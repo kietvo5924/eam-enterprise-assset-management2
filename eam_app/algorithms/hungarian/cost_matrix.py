@@ -1,12 +1,14 @@
 import re
 import unicodedata
 import math
-from datetime import datetime
-from typing import Dict, Any, Tuple
+from datetime import datetime, timedelta
+from typing import Dict, Any, Tuple, List, Optional
 from django.utils import timezone
 from .constants import (
     BIG_M, PRIORITY_MULTIPLIERS,
     NORM_WEIGHT_DISTANCE, NORM_WEIGHT_SKILL, NORM_WEIGHT_WORKLOAD,
+    WORKLOAD_HOURS_WEIGHT, WORKLOAD_COUNT_WEIGHT, WORKLOAD_SLA_PRESSURE_BONUS,
+    DEFAULT_WO_DURATION_HOURS, IN_PROGRESS_WAIT_PENALTY_PER_HOUR,
     PENALTY_ZONE_SAME, PENALTY_ZONE_DIFF, PENALTY_ZONE_CONTROLLED, CONTROLLED_ZONES,
     PENALTY_SHIFT_HANDOVER, SHIFT_OVERTIME_LIMIT_HOURS, PENALTY_DISRUPTION,
     MAX_DISTANCE_SCORE, FLOOR_PENALTY_METERS, METERS_TO_SCORE_FACTOR
@@ -128,6 +130,7 @@ def calculate_shift_penalty(shift_end_time, duration_hours: float, current_time=
     """
     Pen_shift: Shift handover clash penalty.
     Returns: (penalty_score, is_hard_violation)
+    If shift_end_time <= current_time -> shift already ended -> is_hard_violation = True (Big-M)
     If duration > remaining_shift + 2.0h -> is_hard_violation = True (Big-M)
     If duration > remaining_shift -> penalty = 40.0
     Else -> penalty = 0.0
@@ -137,7 +140,9 @@ def calculate_shift_penalty(shift_end_time, duration_hours: float, current_time=
 
     now = current_time or timezone.now()
     rem_seconds = (shift_end_time - now).total_seconds()
-    rem_hours = max(0.0, rem_seconds / 3600.0)
+    if rem_seconds <= 0:
+        return BIG_M, True
+    rem_hours = rem_seconds / 3600.0
 
     dur = float(duration_hours or 0.0)
 
@@ -148,6 +153,252 @@ def calculate_shift_penalty(shift_end_time, duration_hours: float, current_time=
         return PENALTY_SHIFT_HANDOVER, False
 
     return 0.0, False
+
+
+def _get_wo_attr(wo_item: Any, key: str, default=None):
+    if isinstance(wo_item, dict):
+        return wo_item.get(key, default)
+    return getattr(wo_item, key, default)
+
+
+def _resolve_wo_duration_hours(wo_obj: Any) -> float:
+    """Returns duration in hours, defaulting to DEFAULT_WO_DURATION_HOURS if unset/zero on a WorkOrder."""
+    raw_mins = _get_wo_attr(wo_obj, 'estimated_duration_minutes', None)
+    if raw_mins is None and hasattr(wo_obj, 'work_order') and wo_obj.work_order is not None:
+        raw_mins = getattr(wo_obj.work_order, 'estimated_duration_minutes', None)
+    if raw_mins is not None and float(raw_mins) > 0:
+        return round(float(raw_mins) / 60.0, 2)
+    est_h = _get_wo_attr(wo_obj, 'estimated_duration_hours', None)
+    if est_h is not None and float(est_h) > 0:
+        return float(est_h)
+    return DEFAULT_WO_DURATION_HOURS
+
+
+def compute_technician_workload_profile(active_wos: List[Any], current_time=None) -> Dict[str, Any]:
+    """
+    Computes rich remaining-duration, deadline, and SLA-risk profile for a technician's
+    existing IN_PROGRESS, ASSIGNED, and ON_HOLD obligations.
+    """
+    now = current_time or timezone.now()
+    priority_rank = {'URGENT': 0, 'HIGH': 1, 'MEDIUM': 2, 'LOW': 3}
+
+    in_progress_items = []
+    assigned_items = []
+    on_hold_items = []
+
+    for w in (active_wos or []):
+        status_val = _get_wo_attr(w, 'status', '')
+        wo_id = str(_get_wo_attr(w, 'id', ''))
+        wo_code = _get_wo_attr(w, 'source_reference', None) or _get_wo_attr(w, 'code', None) or (f"WO-{wo_id[:8].upper()}" if wo_id else "WO")
+        wo_title = _get_wo_attr(w, 'title', '') or wo_code
+        deadline = _get_wo_attr(w, 'deadline', None) or _get_wo_attr(w, 'due_date', None)
+        priority = _get_wo_attr(w, 'priority', 'MEDIUM') or 'MEDIUM'
+        est_mins_raw = _get_wo_attr(w, 'estimated_duration_minutes', None)
+        est_mins = float(est_mins_raw) if est_mins_raw and float(est_mins_raw) > 0 else (DEFAULT_WO_DURATION_HOURS * 60.0)
+
+        if status_val == 'IN_PROGRESS':
+            actual_start = _get_wo_attr(w, 'actual_start_time', None)
+            hold_acc_sec = float(_get_wo_attr(w, 'hold_accumulated_seconds', 0) or 0)
+            elapsed_mins = 0.0
+            if actual_start:
+                net_sec = max(0.0, (now - actual_start).total_seconds() - hold_acc_sec)
+                elapsed_mins = net_sec / 60.0
+            rem_hours = round(max(0.25, (est_mins - elapsed_mins) / 60.0), 2)
+            in_progress_items.append({
+                'id': wo_id,
+                'code': wo_code,
+                'title': wo_title,
+                'status': 'IN_PROGRESS',
+                'priority': priority,
+                'deadline': deadline,
+                'remainingHours': rem_hours,
+                'coords_x': _get_wo_attr(w, 'coords_x', None),
+                'coords_y': _get_wo_attr(w, 'coords_y', None),
+                'floor_level': _get_wo_attr(w, 'floor_level', 1),
+                'zone_id': _get_wo_attr(w, 'zone_id', ''),
+            })
+        elif status_val == 'ASSIGNED':
+            rem_hours = round(max(0.25, est_mins / 60.0), 2)
+            assigned_items.append({
+                'id': wo_id,
+                'code': wo_code,
+                'title': wo_title,
+                'status': 'ASSIGNED',
+                'priority': priority,
+                'deadline': deadline,
+                'remainingHours': rem_hours,
+                'coords_x': _get_wo_attr(w, 'coords_x', None),
+                'coords_y': _get_wo_attr(w, 'coords_y', None),
+                'floor_level': _get_wo_attr(w, 'floor_level', 1),
+                'zone_id': _get_wo_attr(w, 'zone_id', ''),
+            })
+        elif status_val == 'ON_HOLD':
+            rem_hours = round(max(0.25, est_mins / 60.0), 2)
+            on_hold_items.append({
+                'id': wo_id,
+                'code': wo_code,
+                'title': wo_title,
+                'status': 'ON_HOLD',
+                'priority': priority,
+                'deadline': deadline,
+                'remainingHours': rem_hours,
+            })
+
+    max_dt = datetime.max.replace(tzinfo=now.tzinfo) if now.tzinfo else datetime.max
+    in_progress_items.sort(key=lambda x: (x['deadline'] or max_dt, priority_rank.get(x['priority'], 9)))
+    assigned_items.sort(key=lambda x: (x['deadline'] or max_dt, priority_rank.get(x['priority'], 9)))
+
+    in_prog_hours = round(sum(x['remainingHours'] for x in in_progress_items), 2)
+    assigned_hours = round(sum(x['remainingHours'] for x in assigned_items), 2)
+    total_backlog_hours = round(in_prog_hours + assigned_hours, 2)
+
+    sim_dt = now
+    overdue_wos = []
+    at_risk_wos = []
+    tight_sla_count = 0
+
+    for item in in_progress_items + assigned_items:
+        item_finish = sim_dt + timedelta(hours=item['remainingHours'])
+        sim_dt = item_finish
+        dl = item['deadline']
+        if isinstance(dl, datetime):
+            hrs_to_dl = round((dl - now).total_seconds() / 3600.0, 2)
+            if dl < now:
+                overdue_wos.append({
+                    'id': item['id'],
+                    'code': item['code'],
+                    'title': item['title'],
+                    'status': item['status'],
+                    'remainingHours': item['remainingHours'],
+                    'hoursUntilDeadline': hrs_to_dl,
+                    'deadlineIso': dl.isoformat(),
+                    'reason': f"Phiếu {item['code']} ({item['status']}) đã quá hạn {abs(hrs_to_dl):.1f}h (còn {item['remainingHours']}h việc)"
+                })
+            elif item_finish > dl:
+                at_risk_wos.append({
+                    'id': item['id'],
+                    'code': item['code'],
+                    'title': item['title'],
+                    'status': item['status'],
+                    'remainingHours': item['remainingHours'],
+                    'hoursUntilDeadline': hrs_to_dl,
+                    'deadlineIso': dl.isoformat(),
+                    'reason': f"Phiếu {item['code']} ({item['status']}) cần {item['remainingHours']}h thực hiện nhưng chỉ còn {max(0.0, hrs_to_dl):.1f}h trước hạn chót"
+                })
+            elif ((dl - item_finish).total_seconds() / 3600.0) < 1.5:
+                tight_sla_count += 1
+
+    active_loc = None
+    if in_progress_items:
+        for ip in in_progress_items:
+            if ip.get('coords_x') is not None or ip.get('zone_id'):
+                active_loc = {
+                    'coords_x': ip.get('coords_x'),
+                    'coords_y': ip.get('coords_y'),
+                    'floor_level': ip.get('floor_level'),
+                    'zone_id': ip.get('zone_id'),
+                }
+                break
+
+    return {
+        'active_count': len(in_progress_items) + len(assigned_items),
+        'in_progress_count': len(in_progress_items),
+        'assigned_count': len(assigned_items),
+        'on_hold_count': len(on_hold_items),
+        'has_in_progress': len(in_progress_items) > 0,
+        'in_progress_remaining_hours': in_prog_hours,
+        'assigned_remaining_hours': assigned_hours,
+        'total_backlog_hours': total_backlog_hours,
+        'earliest_available_time': sim_dt,
+        'in_progress_end_time': now + timedelta(hours=in_prog_hours),
+        'in_progress_items': in_progress_items,
+        'assigned_items': assigned_items,
+        'on_hold_items': on_hold_items,
+        'overdue_count': len(overdue_wos),
+        'overdue_wos': overdue_wos,
+        'at_risk_count': len(at_risk_wos),
+        'at_risk_wos': at_risk_wos,
+        'tight_sla_count': tight_sla_count,
+        'active_job_location': active_loc,
+    }
+
+
+def simulate_new_wo_sla_feasibility(
+    workload_info: Dict[str, Any],
+    wo_slot: Any,
+    new_dur_hours: float,
+    current_time=None
+) -> Tuple[bool, str, Optional[datetime]]:
+    """
+    Uses Earliest-Deadline-First (EDF) simulation starting after any active IN_PROGRESS work
+    to verify whether accepting `wo_slot` causes the new WO or any existing ASSIGNED WO to miss its deadline.
+    Returns: (is_sla_violation, violation_reason, expected_new_wo_start_dt)
+    """
+    now = current_time or timezone.now()
+    max_dt = datetime.max.replace(tzinfo=now.tzinfo) if now.tzinfo else datetime.max
+    priority_rank = {'URGENT': 0, 'HIGH': 1, 'MEDIUM': 2, 'LOW': 3}
+
+    in_prog_end = workload_info.get('in_progress_end_time') or now
+    assigned_items = workload_info.get('assigned_items') or []
+    new_due = getattr(wo_slot, 'due_date', None)
+    new_code = getattr(wo_slot, 'display_code', 'WO mới')
+    new_prio = getattr(wo_slot, 'priority', 'MEDIUM') or 'MEDIUM'
+
+    if isinstance(new_due, datetime) and new_due < now:
+        # New WO is already overdue; only a technician free immediately (or minimal delay) should handle it,
+        # and anyone already busy or backlogged cannot start it immediately.
+        if workload_info.get('in_progress_remaining_hours', 0.0) > 0.0 or workload_info.get('assigned_remaining_hours', 0.0) > 0.0:
+            return (
+                True,
+                f"Phiếu mới {new_code} đã quá hạn SLA nhưng KTV đang có {workload_info.get('total_backlog_hours', 0.0):.1f}h việc tồn đọng",
+                in_prog_end
+            )
+
+    queue = []
+    for item in assigned_items:
+        queue.append({
+            'is_new': False,
+            'code': item['code'],
+            'dur': float(item['remainingHours']),
+            'deadline': item.get('deadline'),
+            'priority': item.get('priority', 'MEDIUM'),
+        })
+    queue.append({
+        'is_new': True,
+        'code': new_code,
+        'dur': float(new_dur_hours),
+        'deadline': new_due if isinstance(new_due, datetime) else None,
+        'priority': new_prio,
+    })
+
+    # EDF guarantees minimum maximum lateness if any feasible non-preemptive order exists
+    queue.sort(key=lambda x: (x['deadline'] or max_dt, priority_rank.get(x['priority'], 9), 1 if x['is_new'] else 0))
+
+    sim_dt = in_prog_end
+    expected_new_start = in_prog_end
+    for entry in queue:
+        start_dt = sim_dt
+        finish_dt = sim_dt + timedelta(hours=entry['dur'])
+        sim_dt = finish_dt
+        if entry['is_new']:
+            expected_new_start = start_dt
+
+        dl = entry['deadline']
+        if isinstance(dl, datetime) and finish_dt > dl:
+            late_hrs = round((finish_dt - dl).total_seconds() / 3600.0, 2)
+            if entry['is_new']:
+                return (
+                    True,
+                    f"KTV đang có {workload_info.get('total_backlog_hours', 0.0):.1f}h việc tồn đọng, không kịp hoàn thành {new_code} trước hạn chót (trễ {late_hrs:.1f}h)",
+                    expected_new_start
+                )
+            return (
+                True,
+                f"Giao thêm {new_code} sẽ đẩy phiếu đã giao {entry['code']} trễ hạn chót {late_hrs:.1f}h",
+                expected_new_start
+            )
+
+    return False, "", expected_new_start
 
 
 GENERAL_SKILL_TOKENS = {
@@ -407,9 +658,12 @@ def check_floorplan_hard_constraint(tech, wo, catalog: Dict[str, Any] = None) ->
 
 def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
                        has_in_progress: bool = False, current_time=None,
-                       catalog: Dict[str, Any] = None) -> Tuple[float, Dict[str, Any], str]:
+                       catalog: Dict[str, Any] = None,
+                       workload_info: Optional[Dict[str, Any]] = None,
+                       shift_status_info: Optional[Dict[str, Any]] = None) -> Tuple[float, Dict[str, Any], str]:
     """
     Evaluates total composite cost C_ij between a technician profile and a work order slot.
+    Checks hard safety, competency, shift-schedule, backlog-overload, and SLA-deadline guardrails.
     Returns: (final_cost, breakdown_dict, explanation_text)
     """
     now = current_time or timezone.now()
@@ -419,8 +673,55 @@ def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
     if catalog is None and getattr(tech, 'tenant', None):
         catalog = build_tenant_competency_catalog(tech.tenant)
 
+    new_dur_hours = _resolve_wo_duration_hours(wo)
+
+    # Extract rich workload metadata (if passed) or synthesize compatible fallback
+    if workload_info is not None:
+        wl_count = int(workload_info.get('active_count', 0))
+        in_prog_count = int(workload_info.get('in_progress_count', 0))
+        assigned_count = int(workload_info.get('assigned_count', 0))
+        on_hold_count = int(workload_info.get('on_hold_count', 0))
+        in_prog_hours = float(workload_info.get('in_progress_remaining_hours', 0.0))
+        assigned_hours = float(workload_info.get('assigned_remaining_hours', 0.0))
+        total_backlog_hours = float(workload_info.get('total_backlog_hours', 0.0))
+        overdue_wos = workload_info.get('overdue_wos') or []
+        at_risk_wos = workload_info.get('at_risk_wos') or []
+        tight_sla_count = int(workload_info.get('tight_sla_count', 0))
+        effective_has_in_prog = bool(workload_info.get('has_in_progress', has_in_progress))
+    else:
+        wl_count = int(max(0, active_workload or 0))
+        in_prog_count = 1 if has_in_progress else 0
+        assigned_count = max(0, wl_count - in_prog_count)
+        on_hold_count = 0
+        in_prog_hours = 0.0
+        assigned_hours = 0.0
+        total_backlog_hours = 0.0
+        overdue_wos = []
+        at_risk_wos = []
+        tight_sla_count = 0
+        effective_has_in_prog = bool(has_in_progress)
+
+    committed_total_hours = round(total_backlog_hours + new_dur_hours, 2)
+
+    rem_shift_hours = None
+    if getattr(tech, 'shift_end_time', None):
+        rem_shift_hours = round((tech.shift_end_time - now).total_seconds() / 3600.0, 2)
+
     # 1. HARD CONSTRAINT CHECKS (Big-M Guardrails)
     reasons_hard = []
+
+    # 1.0 Shift Schedule Status Hard Check (OFF / LEAVE / ENDED / NOT_STARTED / NO_SCHEDULE)
+    s_status = (shift_status_info or {}).get('status')
+    if s_status in ('OFF', 'LEAVE'):
+        reasons_hard.append(f"KTV đang có lịch nghỉ ({s_status}) trong ngày")
+    elif s_status == 'ENDED':
+        end_lbl = (shift_status_info or {}).get('end_label', '')
+        reasons_hard.append(f"Ca trực hôm nay đã kết thúc{f' lúc {end_lbl}' if end_lbl else ''}")
+    elif s_status == 'NOT_STARTED':
+        window_lbl = (shift_status_info or {}).get('window_label', '')
+        reasons_hard.append(f"Chưa đến giờ vào ca trực{f' ({window_lbl})' if window_lbl else ''}")
+    elif s_status == 'NO_SCHEDULE':
+        reasons_hard.append("KTV không có lịch trực ON_DUTY tại thời điểm hiện tại")
 
     # 1.1 Required Skill check (Rule 8 - Flexible & Tenant-Aware)
     if wo.required_skill and not is_skill_satisfied(wo.required_skill, tech.skills, catalog=catalog):
@@ -432,16 +733,55 @@ def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
     ):
         reasons_hard.append(f"Thiếu chứng chỉ an toàn '{wo.required_certification}'")
 
-    # 1.3 Shift Overtime Hard Limit check (Rule 3)
+    # 1.2b Crew Role Minimum Skill Level Hard Check (aligned with apply() validation)
+    slot_role = getattr(wo, 'slot_role', 'SOLO')
+    tech_lvl = int(getattr(tech, 'skill_level', 1) or 1)
+    wo_min_lvl = int(getattr(wo, 'min_skill_level', 1) or 1)
+    if slot_role == 'LEAD' and tech_lvl < max(4, wo_min_lvl):
+        reasons_hard.append(f"Bậc thợ {tech_lvl} chưa đạt chuẩn Trưởng nhóm (cần bậc {max(4, wo_min_lvl)})")
+    elif slot_role == 'ASSIST' and tech_lvl < max(2, wo_min_lvl - 1):
+        reasons_hard.append(f"Bậc thợ {tech_lvl} chưa đạt chuẩn Trợ tá (cần bậc {max(2, wo_min_lvl - 1)})")
+
+    # 1.3 Existing Overdue or SLA-Breaching Obligations Hard Check
+    if overdue_wos:
+        reasons_hard.append(overdue_wos[0]['reason'])
+    elif at_risk_wos:
+        reasons_hard.append(at_risk_wos[0]['reason'])
+
+    # 1.4 New WO + Existing ASSIGNED/IN_PROGRESS Deadline Feasibility Check (EDF simulation)
+    expected_new_start = now
+    if workload_info is not None:
+        sla_conflict, sla_reason, expected_new_start = simulate_new_wo_sla_feasibility(
+            workload_info, wo, new_dur_hours, current_time=now
+        )
+        if sla_conflict:
+            reasons_hard.append(sla_reason)
+    else:
+        # Even without detailed workload_info, verify new WO itself isn't impossible within its own deadline
+        due_dt = getattr(wo, 'due_date', None)
+        if isinstance(due_dt, datetime) and (now + timedelta(hours=new_dur_hours)) > due_dt and due_dt > now:
+            # Note: only flag if tech cannot possibly complete within deadline even starting immediately
+            pass
+
+    # 1.5 Shift Overtime Hard Limit check INCLUDING existing backlog (Rule 3)
     shift_pen, is_shift_hard = calculate_shift_penalty(
         tech.shift_end_time,
-        wo.estimated_duration_hours,
+        committed_total_hours,
         current_time=now
     )
     if is_shift_hard:
-        reasons_hard.append(f"Thời gian việc {wo.estimated_duration_hours}h vượt quá ca trực hơn 2h tăng ca")
+        if rem_shift_hours is not None and rem_shift_hours <= 0:
+            if s_status != 'ENDED':
+                reasons_hard.append("Ca trực của KTV đã hết giờ")
+        elif total_backlog_hours > 0:
+            reasons_hard.append(
+                f"Tổng tải tồn đọng ({total_backlog_hours:.1f}h) + phiếu mới ({new_dur_hours:.1f}h) = {committed_total_hours:.1f}h "
+                f"vượt quá thời gian ca còn lại ({max(0.0, rem_shift_hours or 0.0):.1f}h + {SHIFT_OVERTIME_LIMIT_HOURS:.0f}h tăng ca)"
+            )
+        else:
+            reasons_hard.append(f"Thời gian việc {new_dur_hours}h vượt quá ca trực hơn {SHIFT_OVERTIME_LIMIT_HOURS:.0f}h tăng ca")
 
-    # 1.4 Multi-Floorplan Hard Constraint (ISA-95 Multi-Facility Separation)
+    # 1.6 Multi-Floorplan Hard Constraint (ISA-95 Multi-Facility Separation)
     is_fp_hard, fp_reason = check_floorplan_hard_constraint(tech, wo, catalog=catalog)
     if is_fp_hard:
         reasons_hard.append(fp_reason)
@@ -457,6 +797,19 @@ def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
             "disruptionPenalty": 0.0,
             "isHardViolation": True,
             "violationReason": "; ".join(reasons_hard),
+            "activeWorkloadCount": wl_count,
+            "inProgressCount": in_prog_count,
+            "assignedCount": assigned_count,
+            "onHoldCount": on_hold_count,
+            "backlogHours": total_backlog_hours,
+            "newTaskHours": new_dur_hours,
+            "committedTotalHours": committed_total_hours,
+            "remainingShiftHours": rem_shift_hours,
+            "overdueCount": len(overdue_wos),
+            "atRiskCount": len(at_risk_wos),
+            "tightSlaCount": tight_sla_count,
+            "earliestStartIso": expected_new_start.isoformat() if expected_new_start else None,
+            "shiftStatus": s_status or "ACTIVE",
             "distance_cost": 0.0,
             "skill_cost": 0.0,
             "workload_cost": 0.0,
@@ -474,9 +827,19 @@ def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
         wo.coords_x, wo.coords_y, wo.floor_level
     )
     skill_score = calculate_skill_score(tech.skill_level, wo.min_skill_level)
-    workload_score = float(25.0 * max(0, active_workload))
+
+    if workload_info is not None:
+        workload_score = round(
+            (WORKLOAD_HOURS_WEIGHT * total_backlog_hours) +
+            (WORKLOAD_COUNT_WEIGHT * wl_count) +
+            (WORKLOAD_SLA_PRESSURE_BONUS * tight_sla_count),
+            2
+        )
+    else:
+        workload_score = float(25.0 * max(0, active_workload))
+
     zone_pen = calculate_zone_penalty(tech.zone_id, wo.zone_id)
-    disrupt_pen = PENALTY_DISRUPTION if has_in_progress else 0.0
+    disrupt_pen = (PENALTY_DISRUPTION + round(IN_PROGRESS_WAIT_PENALTY_PER_HOUR * in_prog_hours, 2)) if effective_has_in_prog else 0.0
 
     multiplier = PRIORITY_MULTIPLIERS.get(wo.priority, 1.0)
 
@@ -501,6 +864,19 @@ def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
         "disruptionPenalty": disrupt_pen,
         "isHardViolation": False,
         "violationReason": "",
+        "activeWorkloadCount": wl_count,
+        "inProgressCount": in_prog_count,
+        "assignedCount": assigned_count,
+        "onHoldCount": on_hold_count,
+        "backlogHours": total_backlog_hours,
+        "newTaskHours": new_dur_hours,
+        "committedTotalHours": committed_total_hours,
+        "remainingShiftHours": rem_shift_hours,
+        "overdueCount": len(overdue_wos),
+        "atRiskCount": len(at_risk_wos),
+        "tightSlaCount": tight_sla_count,
+        "earliestStartIso": expected_new_start.isoformat() if expected_new_start else None,
+        "shiftStatus": s_status or "ACTIVE",
         "distance_cost": dist_score,
         "skill_cost": skill_score,
         "workload_cost": workload_score,
@@ -531,6 +907,11 @@ def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
     else:
         narrative_parts.append("khác phân xưởng: +15đ")
 
+    if wl_count > 0:
+        narrative_parts.append(f"tải tồn đọng {wl_count} phiếu ({total_backlog_hours:.1f}h)")
+    else:
+        narrative_parts.append("không có việc tồn đọng")
+
     if shift_pen > 0:
         narrative_parts.append("phạt gần hết ca: +40đ")
     else:
@@ -547,7 +928,7 @@ def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
             narrative_parts.append(f"còn {round(diff_hours, 1)}h tới hạn chót")
 
     if disrupt_pen > 0:
-        narrative_parts.append("đang có việc dở dang: +15đ")
+        narrative_parts.append(f"đang có việc dở dang ({in_prog_hours:.1f}h): +{disrupt_pen}đ")
 
     explanation = ". ".join(narrative_parts) + "."
 

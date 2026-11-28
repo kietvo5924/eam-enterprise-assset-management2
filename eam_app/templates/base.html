@@ -1806,7 +1806,7 @@
     <style>
       @media (max-width: 640px) {
         #ai-assistant-widget-container {
-          bottom: 16px !important;
+          bottom: 72px !important;
           right: 16px !important;
         }
         #ai-assistant-drawer {
@@ -1822,7 +1822,7 @@
         }
       }
     </style>
-    <div id="ai-assistant-widget-container" class="notranslate" style="position: fixed; bottom: 24px; right: 24px; z-index: 9999;">
+    <div id="ai-assistant-widget-container" class="notranslate" style="position: fixed; bottom: 80px; right: 24px; z-index: 40;">
       <!-- Circular FAB Button (60px) -->
       <button id="ai-assistant-fab" onclick="toggleAIAssistantChat()" title="Trợ lý Kỹ thuật AI RAG" class="w-[60px] h-[60px] rounded-full bg-primary hover:bg-primary-600 text-white shadow-2xl flex items-center justify-center cursor-pointer transition-transform transform hover:scale-105 active:scale-95 relative group border-2 border-white/60">
         <i class="ph-fill ph-robot text-3xl"></i>
@@ -1835,7 +1835,7 @@
       </button>
 
       <!-- Chat Popup Drawer (400 x 620px) -->
-      <div id="ai-assistant-drawer" class="hidden fixed bottom-6 right-6 w-[400px] h-[620px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-48px)] bg-white rounded-2xl shadow-2xl border border-neutral-200 flex flex-col overflow-hidden z-[10000]">
+      <div id="ai-assistant-drawer" class="hidden fixed bottom-6 right-6 w-[400px] h-[620px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-48px)] bg-white rounded-2xl shadow-2xl border border-neutral-200 flex flex-col overflow-hidden z-[45]">
         <!-- Header -->
         <div class="bg-primary text-white px-4 py-3 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -1969,10 +1969,10 @@
         const icon = document.getElementById('ai-drawer-max-icon');
         isAIDrawerMaximized = !isAIDrawerMaximized;
         if (isAIDrawerMaximized) {
-          drawer.className = 'fixed bottom-6 right-6 w-[700px] h-[800px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-48px)] bg-white rounded-2xl shadow-2xl border border-neutral-200 flex flex-col overflow-hidden z-[10000]';
+          drawer.className = 'fixed bottom-6 right-6 w-[700px] h-[800px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-48px)] bg-white rounded-2xl shadow-2xl border border-neutral-200 flex flex-col overflow-hidden z-[45]';
           icon.className = 'ph ph-arrows-in text-sm';
         } else {
-          drawer.className = 'fixed bottom-6 right-6 w-[400px] h-[620px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-48px)] bg-white rounded-2xl shadow-2xl border border-neutral-200 flex flex-col overflow-hidden z-[10000]';
+          drawer.className = 'fixed bottom-6 right-6 w-[400px] h-[620px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-48px)] bg-white rounded-2xl shadow-2xl border border-neutral-200 flex flex-col overflow-hidden z-[45]';
           icon.className = 'ph ph-arrows-out text-sm';
         }
       }

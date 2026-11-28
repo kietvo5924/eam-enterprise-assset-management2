@@ -13,135 +13,122 @@ from .constants import (
 from algorithms.hungarian.cost_matrix import is_certification_satisfied, is_skill_satisfied
 
 
+def _is_tech_qualified_for_task(task, tech, catalog=None) -> bool:
+    """Checks hard eligibility: available shift capacity, cert, skill, min level, floorplan."""
+    if getattr(tech, 'has_explicit_schedule_context', False) and (getattr(tech, 'total_horizon_minutes', 0) or 0) <= 0:
+        return False
+
+    if task.required_certification and not is_certification_satisfied(
+        task.required_certification, tech.certifications, tech_user=getattr(tech, 'user', None), catalog=catalog
+    ):
+        return False
+
+    if task.required_skill and not is_skill_satisfied(
+        task.required_skill, tech.skills, catalog=catalog
+    ):
+        return False
+
+    req_level = getattr(task, 'min_skill_level', None) or 1
+    if getattr(tech, 'skill_level', 1) < req_level:
+        return False
+
+    if not tech.is_roving and tech.floorplan_id and task.floorplan_id:
+        if tech.floorplan_id != task.floorplan_id:
+            return False
+
+    return True
+
+
 def repair_individual_constraints(individual: GAIndividual,
                                   tasks: List[Any],
                                   technicians: List[Any],
                                   catalog: Dict[str, Any] = None) -> GAIndividual:
     """
-    Repair Operator: Enforces safety certifications, required skills, min skill level, and floorplan compatibility.
-    If a task requiring a safety cert/skill is assigned to an uncertified or underqualified tech,
-    re-assigns to a qualified tech or Virtual Tech N (Backlog).
-    If non-roving tech is assigned to a different floorplan, re-assigns appropriately.
+    Repair Operator: Enforces safety certifications, required skills, min skill level,
+    floorplan compatibility, active shift availability, and dependency validity.
     """
     n_techs = len(technicians)
     for j, task in enumerate(tasks):
         assigned_tech_idx = individual.genes[j]
         if assigned_tech_idx >= n_techs:
-            continue  # Virtual Tech is safe
+            continue
 
         tech = technicians[assigned_tech_idx]
+        if not _is_tech_qualified_for_task(task, tech, catalog=catalog):
+            qualified_indices = [
+                t_idx for t_idx, cand_tech in enumerate(technicians)
+                if _is_tech_qualified_for_task(task, cand_tech, catalog=catalog)
+            ]
+            individual.genes[j] = random.choice(qualified_indices) if qualified_indices else n_techs
 
-        # 1. Certification check
-        needs_repair = False
-        if task.required_certification and not is_certification_satisfied(
-            task.required_certification, tech.certifications, tech_user=getattr(tech, 'user', None), catalog=catalog
-        ):
-            needs_repair = True
-
-        # 2. Required Skill check
-        if task.required_skill and not is_skill_satisfied(
-            task.required_skill, tech.skills, catalog=catalog
-        ):
-            needs_repair = True
-
-        # 3. Minimum Skill Level check
-        req_level = getattr(task, 'min_skill_level', None) or 1
-        if getattr(tech, 'skill_level', 1) < req_level:
-            needs_repair = True
-
-        # 4. Floorplan mismatch check
-        if not tech.is_roving and tech.floorplan_id and task.floorplan_id:
-            if tech.floorplan_id != task.floorplan_id:
-                needs_repair = True
-
-        if needs_repair:
-            # Find candidate technicians matching cert, skill, min level, and floorplan
-            qualified_indices = []
-            for t_idx, cand_tech in enumerate(technicians):
-                cand_ok = True
-                if task.required_certification and not is_certification_satisfied(
-                    task.required_certification, cand_tech.certifications, tech_user=getattr(cand_tech, 'user', None), catalog=catalog
-                ):
-                    cand_ok = False
-                if task.required_skill and not is_skill_satisfied(
-                    task.required_skill, cand_tech.skills, catalog=catalog
-                ):
-                    cand_ok = False
-                if getattr(cand_tech, 'skill_level', 1) < req_level:
-                    cand_ok = False
-                if not cand_tech.is_roving and cand_tech.floorplan_id and task.floorplan_id:
-                    if cand_tech.floorplan_id != task.floorplan_id:
-                        cand_ok = False
-                if cand_ok:
-                    qualified_indices.append(t_idx)
-
-            if qualified_indices:
-                individual.genes[j] = random.choice(qualified_indices)
-            else:
-                individual.genes[j] = n_techs  # Push to Backlog
+    # Ensure if prerequisite WO A in this batch is pushed to Backlog, dependent WO B also goes to Backlog
+    id_to_idx = {t.id: idx for idx, t in enumerate(tasks)}
+    changed = True
+    while changed:
+        changed = False
+        for j, task in enumerate(tasks):
+            if individual.genes[j] >= n_techs:
+                continue
+            dep_id = getattr(task, 'depends_on_wo_id', None)
+            if dep_id and dep_id in id_to_idx:
+                if individual.genes[id_to_idx[dep_id]] >= n_techs:
+                    individual.genes[j] = n_techs
+                    changed = True
 
     return individual
 
 
 def generate_greedy_seed(tasks: List[Any], technicians: List[Any], catalog=None) -> GAIndividual:
     """
-    Rule 6: Generates a high-quality heuristic seed individual using Greedy Workload balancing.
-    Prioritizes urgent tasks, assigns to highest qualified technician with matching zone and shift headroom.
+    Rule 6: Generates a high-quality heuristic seed using Greedy Multi-Shift Workload Balancing.
+    Prioritizes prerequisite tasks, earliest deadlines, urgent priorities, and existing committed loads.
     """
     n_techs = len(technicians)
     m_tasks = len(tasks)
-    genes = [n_techs] * m_tasks  # Default to Virtual Tech
+    genes = [n_techs] * m_tasks
 
-    # Track allocated workload in minutes per tech
-    tech_minutes = {i: 0 for i in range(n_techs)}
+    # Track already-committed minutes + newly assigned minutes per technician
+    tech_minutes = {
+        i: int(getattr(technicians[i], 'committed_minutes', 0) or getattr(technicians[i], 'in_progress_remaining_minutes', 0) or 0)
+        for i in range(n_techs)
+    }
 
-    # Sort tasks: highest priority first, then longest duration
-    sorted_task_indices = sorted(
-        range(m_tasks),
-        key=lambda idx: (-tasks[idx].priority_weight, -tasks[idx].estimated_duration_minutes)
-    )
+    task_ids_in_batch = {t.id for t in tasks}
+
+    def _task_sort_key(idx: int):
+        tsk = tasks[idx]
+        has_intra_dep = 1 if (getattr(tsk, 'depends_on_wo_id', None) in task_ids_in_batch) else 0
+        due_ts = tsk.due_date.timestamp() if getattr(tsk, 'due_date', None) else float('inf')
+        return (has_intra_dep, -tsk.priority_weight, due_ts, -tsk.estimated_duration_minutes)
+
+    sorted_task_indices = sorted(range(m_tasks), key=_task_sort_key)
 
     for j in sorted_task_indices:
         task = tasks[j]
         best_tech_idx = None
-        min_load = float('inf')
-        req_level = getattr(task, 'min_skill_level', None) or 1
+        min_load_ratio = float('inf')
 
-        # Find best eligible tech
         for t_idx, tech in enumerate(technicians):
-            # Check certification
-            if task.required_certification and not is_certification_satisfied(
-                task.required_certification, tech.certifications, tech_user=getattr(tech, 'user', None), catalog=catalog
-            ):
+            if not _is_tech_qualified_for_task(task, tech, catalog=catalog):
                 continue
 
-            # Check required skill
-            if task.required_skill and not is_skill_satisfied(
-                task.required_skill, tech.skills, catalog=catalog
-            ):
+            wins = getattr(tech, 'shift_windows', None)
+            cap = getattr(tech, 'total_horizon_minutes', 0) or tech.max_shift_minutes
+            if wins and not any(w.max_minutes >= task.estimated_duration_minutes for w in wins):
                 continue
 
-            # Check minimum skill level
-            if getattr(tech, 'skill_level', 1) < req_level:
-                continue
-
-            # Check floorplan
-            if not tech.is_roving and tech.floorplan_id and task.floorplan_id:
-                if tech.floorplan_id != task.floorplan_id:
-                    continue
-
-            # Check shift capacity limit
             future_load = tech_minutes[t_idx] + task.estimated_duration_minutes
-            if future_load <= tech.max_shift_minutes:
-                if future_load < min_load:
-                    min_load = future_load
+            if future_load <= cap:
+                load_ratio = future_load / float(max(1, cap))
+                if load_ratio < min_load_ratio:
+                    min_load_ratio = load_ratio
                     best_tech_idx = t_idx
 
         if best_tech_idx is not None:
             genes[j] = best_tech_idx
             tech_minutes[best_tech_idx] += task.estimated_duration_minutes
         else:
-            genes[j] = n_techs  # Exceeds shift capacity -> Backlog
+            genes[j] = n_techs
 
     ind = GAIndividual(genes)
     return repair_individual_constraints(ind, tasks, technicians, catalog=catalog)

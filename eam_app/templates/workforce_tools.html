@@ -100,9 +100,9 @@
     <div class="bg-gradient-to-br from-white {% if stats.expired_count > 0 %}to-rose-50/60 border-rose-200{% else %}to-amber-50/60 border-amber-200{% endif %} rounded-2xl p-5 border shadow-sm hover:shadow-md transition group">
       <div class="flex justify-between items-center">
         <div>
-          <p class="text-xs font-bold {% if stats.expired_count > 0 %}text-rose-700{% else %}text-amber-700{% endif %} uppercase tracking-wider mb-1">Cảnh báo Kiểm định & Giữ chỗ</p>
+          <p class="text-xs font-bold {% if stats.expired_count > 0 %}text-rose-700{% else %}text-amber-700{% endif %} uppercase tracking-wider mb-1">Kiểm định & Cấp phát</p>
           <h3 class="text-2xl font-black {% if stats.expired_count > 0 %}text-rose-600{% else %}text-neutral-900{% endif %} m-0">
-            {{ stats.expired_count }} <span class="text-sm font-medium text-neutral-500">Hết hạn / {{ stats.active_reservations }} Giữ chỗ</span>
+            {{ stats.expired_count }} <span class="text-sm font-medium text-neutral-500">Quá hạn / {{ stats.active_reservations }} Đang mượn</span>
           </h3>
         </div>
         <div class="w-12 h-12 rounded-xl {% if stats.expired_count > 0 %}bg-rose-100 text-rose-600 animate-pulse{% else %}bg-amber-100 text-amber-600{% endif %} flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
@@ -138,7 +138,7 @@
 
     <button onclick="switchTab('reservations')" id="tab-btn-reservations" class="tab-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2.5 transition-all duration-200 {% if active_tab == 'reservations' %}bg-primary text-white shadow-md shadow-primary/25{% else %}text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900{% endif %}">
       <i class="ph ph-clock-countdown text-lg"></i>
-      <span>4. Nhật ký Giữ chỗ Lệnh</span>
+      <span>4. Cấp phát Công cụ</span>
     </button>
   </div>
 
@@ -340,36 +340,57 @@
       <div class="p-5 border-b border-neutral-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-neutral-50/50 to-white">
         <div>
           <h4 class="font-bold text-neutral-900 text-base m-0 flex items-center gap-2">
-            <i class="ph-fill ph-calendar-blank text-primary"></i> Bảng Lịch phân ca Tuần
+            <i class="ph-fill ph-calendar-blank text-primary"></i> Bảng Lịch Phân Ca ({% if roster_view == 'month' %}Tháng{% else %}Tuần{% endif %})
           </h4>
-          <p class="text-xs text-neutral-500 m-0 mt-0.5">Click vào ô ca trực của KTV để đổi ca hoặc đặt trạng thái Nghỉ ca hoặc Nghỉ phép</p>
+          <p class="text-xs text-neutral-500 m-0 mt-0.5">Click vào ô từng ngày để chỉnh sửa ngoại lệ hoặc dùng Xếp lịch hàng loạt để áp dụng cho tuần / cả tháng</p>
         </div>
 
-        <!-- Week Navigation -->
-        <div class="flex items-center gap-2">
-          <a href="?tab=roster&week_offset={{ week_offset|add:'-1' }}" class="w-8 h-8 rounded-lg border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 transition" title="Tuần trước">
+        <!-- Week / Month Toggle & Navigation & Batch Scheduling CTA -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg bg-neutral-100 p-0.5 border border-neutral-200 mr-1">
+            <a href="?tab=roster&view=week&week_offset={{ week_offset }}" class="px-2.5 py-1 rounded-md text-xs font-bold {% if roster_view != 'month' %}bg-white text-primary shadow-xs{% else %}text-neutral-600 hover:text-neutral-900{% endif %}">Tuần</a>
+            <a href="?tab=roster&view=month&month={{ month_str }}" class="px-2.5 py-1 rounded-md text-xs font-bold {% if roster_view == 'month' %}bg-white text-primary shadow-xs{% else %}text-neutral-600 hover:text-neutral-900{% endif %}">Tháng</a>
+          </div>
+          {% if roster_view == 'month' %}
+          <a href="?tab=roster&view=month&month={{ prev_month }}" class="w-8 h-8 rounded-lg border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 transition" title="Tháng trước">
+            <i class="ph ph-caret-left"></i>
+          </a>
+          <span class="px-3 py-1.5 rounded-lg bg-neutral-100 font-bold text-xs text-neutral-800">
+            {{ month_display }}
+          </span>
+          <a href="?tab=roster&view=month&month={{ next_month }}" class="w-8 h-8 rounded-lg border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 transition" title="Tháng sau">
+            <i class="ph ph-caret-right"></i>
+          </a>
+          {% else %}
+          <a href="?tab=roster&view=week&week_offset={{ week_offset|add:'-1' }}" class="w-8 h-8 rounded-lg border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 transition" title="Tuần trước">
             <i class="ph ph-caret-left"></i>
           </a>
           <span class="px-3 py-1.5 rounded-lg bg-neutral-100 font-bold text-xs text-neutral-800">
             {{ base_monday|date:"d/m" }} — {{ days_of_week.6|date:"d/m/Y" }}
             {% if week_offset == 0 %}<span class="ml-1 text-primary">Tuần hiện tại</span>{% endif %}
           </span>
-          <a href="?tab=roster&week_offset={{ week_offset|add:'1' }}" class="w-8 h-8 rounded-lg border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 transition" title="Tuần sau">
+          <a href="?tab=roster&view=week&week_offset={{ week_offset|add:'1' }}" class="w-8 h-8 rounded-lg border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 transition" title="Tuần sau">
             <i class="ph ph-caret-right"></i>
           </a>
           {% if week_offset != 0 %}
-          <a href="?tab=roster&week_offset=0" class="ml-2 text-xs font-bold text-primary hover:underline">Hôm nay</a>
+          <a href="?tab=roster&view=week&week_offset=0" class="ml-1 text-xs font-bold text-primary hover:underline">Hôm nay</a>
+          {% endif %}
+          {% endif %}
+          {% if can_manage_workforce %}
+          <button type="button" id="btn-open-batch-schedule" onclick="openBatchScheduleModal()" class="ml-2 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+            <i class="ph-bold ph-calendar-plus"></i> Xếp lịch hàng loạt (Tuần / Tháng)
+          </button>
           {% endif %}
         </div>
       </div>
 
-      <div class="overflow-x-auto flex-1">
+      <div class="overflow-auto max-h-[68vh] flex-1">
         <table class="w-full text-left text-sm border-collapse min-w-[800px]">
-          <thead class="bg-neutral-50 text-neutral-600 font-bold text-xs uppercase border-b border-neutral-200">
+          <thead class="bg-neutral-50 text-neutral-600 font-bold text-xs uppercase border-b border-neutral-200 sticky top-0 z-20">
             <tr>
-              <th class="py-3.5 px-4 w-60">Kỹ thuật viên</th>
-              {% for d in days_of_week %}
-              <th class="py-3.5 px-3 text-center {% if d == today %}bg-primary-50/60 text-primary border-b-2 border-primary{% endif %}">
+              <th class="py-3 px-3 min-w-[260px] max-w-[280px] sticky left-0 bg-neutral-50 z-30 border-r border-neutral-200">Kỹ thuật viên</th>
+              {% for d in roster_days %}
+              <th class="py-3 px-2 text-center min-w-[96px] {% if d == today %}bg-primary-50/60 text-primary border-b-2 border-primary{% endif %}">
                 <div class="font-extrabold">{{ d|date:"D" }}</div>
                 <div class="text-[11px] font-normal opacity-80">{{ d|date:"d/m" }}</div>
               </th>
@@ -380,24 +401,31 @@
             {% for row in roster_rows %}
             <tr class="hover:bg-neutral-50/60 transition {% if row.tech.id == request.user.id %}bg-primary-50/40 border-l-4 border-primary font-semibold{% endif %}">
               <!-- Cột KTV -->
-              <td class="py-3 px-4">
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                  <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary to-primary-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">
+              <td class="py-2.5 px-3 sticky left-0 bg-white z-10 border-r border-neutral-100 min-w-[260px] max-w-[280px]">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary to-primary-600 text-white font-bold text-xs flex items-center justify-center shadow-sm shrink-0">
                     {{ row.tech.first_name|default:row.tech.username|slice:":2"|upper }}
                   </div>
-                  <div>
+                  <div class="min-w-0 flex-1">
                     <div class="font-bold text-neutral-900 text-xs md:text-sm flex items-center gap-1.5">
-                      <span>{{ row.tech.get_full_name|default:row.tech.username }}</span>
+                      <span class="truncate" title="{{ row.tech.get_full_name|default:row.tech.username }}">{{ row.tech.get_full_name|default:row.tech.username }}</span>
                       {% if row.tech.id == request.user.id %}
-                      <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-primary text-white shadow-xs">Bạn</span>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-primary text-white shadow-xs shrink-0">Bạn</span>
                       {% endif %}
                     </div>
-                    <div class="flex items-center gap-1.5 text-[11px] text-neutral-400">
-                      <span class="font-semibold text-sky-700">Bậc {{ row.profile.skill_level|default:1 }}</span>
-                      <span>•</span>
-                      <span class="text-neutral-600 font-medium" title="Mặt bằng được gán">
-                        <i class="ph ph-buildings text-[10px]"></i> {{ row.assigned_floorplan_name|default:"Chưa gán MB" }}
-                      </span>
+                    <div class="flex items-center justify-between gap-1.5 mt-0.5 text-[11px] text-neutral-400">
+                      <div class="flex items-center gap-1 min-w-0">
+                        <span class="font-semibold text-sky-700 whitespace-nowrap shrink-0">Bậc {{ row.profile.skill_level|default:1 }}</span>
+                        <span class="shrink-0">•</span>
+                        <span class="text-neutral-600 font-medium truncate" title="{{ row.assigned_floorplan_name|default:'Chưa gán MB' }}">
+                          <i class="ph ph-buildings text-[10px]"></i> {{ row.assigned_floorplan_name|default:"Chưa gán MB" }}
+                        </span>
+                      </div>
+                      {% if can_manage_workforce %}
+                      <button type="button" onclick="openBatchScheduleModal('{{ row.tech.id }}')" class="px-1.5 py-0.5 rounded bg-primary-50 hover:bg-primary-100 text-primary-700 font-bold text-[10px] border border-primary/20 cursor-pointer whitespace-nowrap shrink-0" title="Xếp lịch tuần/tháng cho kỹ thuật viên này">
+                        <i class="ph-bold ph-calendar-plus"></i> Xếp lịch
+                      </button>
+                      {% endif %}
                     </div>
                   </div>
                 </div>
@@ -596,6 +624,36 @@
           </tbody>
         </table>
       </div>
+      {% if tools_page_obj.paginator.count > 0 %}
+      <div class="px-5 py-3.5 border-t border-neutral-100 bg-neutral-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-600">
+        <div>
+          Hiển thị <span class="font-bold text-neutral-900">{{ tools_page_obj.start_index }}–{{ tools_page_obj.end_index }}</span> / <span class="font-bold text-neutral-900">{{ tools_page_obj.paginator.count }}</span> thiết bị
+        </div>
+        {% if tools_page_obj.paginator.num_pages > 1 %}
+        <div class="flex items-center gap-1.5 flex-wrap">
+          {% if tools_page_obj.has_previous %}
+          <a href="?tab=tools&tools_page={{ tools_page_obj.previous_page_number }}&res_page={{ reservations_page_obj.number }}" class="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 font-semibold transition">‹ Trước</a>
+          {% else %}
+          <span class="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-100 text-neutral-400 font-semibold cursor-not-allowed">‹ Trước</span>
+          {% endif %}
+          {% for num in tools_page_obj.paginator.page_range %}
+            {% if num == tools_page_obj.number %}
+            <span class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold shadow-xs">{{ num }}</span>
+            {% elif num >= tools_page_obj.number|add:"-2" and num <= tools_page_obj.number|add:"2" or num == 1 or num == tools_page_obj.paginator.num_pages %}
+            <a href="?tab=tools&tools_page={{ num }}&res_page={{ reservations_page_obj.number }}" class="px-3 py-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 font-semibold transition">{{ num }}</a>
+            {% elif num == tools_page_obj.number|add:"-3" or num == tools_page_obj.number|add:"3" %}
+            <span class="px-1.5 text-neutral-400">...</span>
+            {% endif %}
+          {% endfor %}
+          {% if tools_page_obj.has_next %}
+          <a href="?tab=tools&tools_page={{ tools_page_obj.next_page_number }}&res_page={{ reservations_page_obj.number }}" class="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 font-semibold transition">Sau ›</a>
+          {% else %}
+          <span class="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-100 text-neutral-400 font-semibold cursor-not-allowed">Sau ›</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
     </div>
   </div>
 
@@ -605,7 +663,7 @@
       <div class="p-5 border-b border-neutral-100 flex justify-between items-center bg-gradient-to-r from-neutral-50/50 to-white">
         <div>
           <h4 class="font-bold text-neutral-900 text-base m-0 flex items-center gap-2">
-            <i class="ph-fill ph-clock-countdown text-indigo-600"></i> Nhật ký Giữ chỗ & Cấp phát Công cụ
+            <i class="ph-fill ph-clock-countdown text-indigo-600"></i> Nhật ký Cấp phát & Thu hồi Công cụ
           </h4>
           <p class="text-xs text-neutral-500 m-0 mt-0.5">Theo dõi các công cụ đã được khóa cho Work Order và thực hiện hoàn trả về kho</p>
         </div>
@@ -616,7 +674,7 @@
           <thead class="bg-neutral-50 text-neutral-500 font-bold text-xs uppercase border-b border-neutral-200">
             <tr>
               <th class="py-3 px-4">Lệnh bảo trì</th>
-              <th class="py-3 px-4">Công cụ đã giữ chỗ</th>
+              <th class="py-3 px-4">Công cụ cấp phát</th>
               <th class="py-3 px-4">Số lượng</th>
               <th class="py-3 px-4">Thiết bị Serial</th>
               <th class="py-3 px-4">Thời điểm đặt</th>
@@ -643,7 +701,7 @@
               <td class="py-3.5 px-4 text-center">
                 {% if res.status == 'RESERVED' %}
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-sky-500 mr-1.5"></span> Đã giữ chỗ
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-500 mr-1.5"></span> Đã tạm giữ
                 </span>
                 {% elif res.status == 'IN_USE' %}
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
@@ -675,6 +733,36 @@
           </tbody>
         </table>
       </div>
+      {% if reservations_page_obj.paginator.count > 0 %}
+      <div class="px-5 py-3.5 border-t border-neutral-100 bg-neutral-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-600">
+        <div>
+          Hiển thị <span class="font-bold text-neutral-900">{{ reservations_page_obj.start_index }}–{{ reservations_page_obj.end_index }}</span> / <span class="font-bold text-neutral-900">{{ reservations_page_obj.paginator.count }}</span> lượt cấp phát
+        </div>
+        {% if reservations_page_obj.paginator.num_pages > 1 %}
+        <div class="flex items-center gap-1.5 flex-wrap">
+          {% if reservations_page_obj.has_previous %}
+          <a href="?tab=reservations&res_page={{ reservations_page_obj.previous_page_number }}&tools_page={{ tools_page_obj.number }}" class="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 font-semibold transition">‹ Trước</a>
+          {% else %}
+          <span class="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-100 text-neutral-400 font-semibold cursor-not-allowed">‹ Trước</span>
+          {% endif %}
+          {% for num in reservations_page_obj.paginator.page_range %}
+            {% if num == reservations_page_obj.number %}
+            <span class="px-3 py-1.5 rounded-lg bg-primary text-white font-bold shadow-xs">{{ num }}</span>
+            {% elif num >= reservations_page_obj.number|add:"-2" and num <= reservations_page_obj.number|add:"2" or num == 1 or num == reservations_page_obj.paginator.num_pages %}
+            <a href="?tab=reservations&res_page={{ num }}&tools_page={{ tools_page_obj.number }}" class="px-3 py-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 font-semibold transition">{{ num }}</a>
+            {% elif num == reservations_page_obj.number|add:"-3" or num == reservations_page_obj.number|add:"3" %}
+            <span class="px-1.5 text-neutral-400">...</span>
+            {% endif %}
+          {% endfor %}
+          {% if reservations_page_obj.has_next %}
+          <a href="?tab=reservations&res_page={{ reservations_page_obj.next_page_number }}&tools_page={{ tools_page_obj.number }}" class="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 font-semibold transition">Sau ›</a>
+          {% else %}
+          <span class="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-100 text-neutral-400 font-semibold cursor-not-allowed">Sau ›</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
     </div>
   </div>
 
@@ -851,7 +939,7 @@
         <div id="sched-shift-container">
           <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Chọn Ca trực *</label>
           <select id="sched-shift-id" class="w-full h-10 px-3 rounded-xl border border-neutral-300 text-sm focus:border-primary">
-            {% for sh in shift_templates %}
+            {% for sh in active_shift_templates %}
             <option value="{{ sh.id }}">{{ sh.name }} ({{ sh.start_time|time:'H:i' }} - {{ sh.end_time|time:'H:i' }}){% if sh.is_overnight %} [Qua đêm]{% endif %}</option>
             {% endfor %}
           </select>
@@ -885,6 +973,197 @@
         <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold shadow-md hover:bg-primary-600">Cập nhật Lịch trực</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- 4B. Modal Xếp Ca Hàng Loạt (Tuần / Tháng) -->
+<div id="modal-batch-schedule" class="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3 sm:p-4">
+  <div class="bg-white rounded-3xl max-w-5xl w-full shadow-2xl overflow-hidden border border-neutral-100 max-h-[92vh] flex flex-col">
+    <div class="p-4 sm:p-6 border-b border-neutral-100 flex justify-between items-center bg-gradient-to-r from-primary-50 to-white shrink-0">
+      <div>
+        <h3 class="font-black text-lg text-neutral-900 m-0 flex items-center gap-2">
+          <i class="ph-bold ph-calendar-plus text-primary"></i> Xếp Lịch Ca Trực Hàng Loạt (Tuần / Tháng)
+        </h3>
+        <p class="text-xs text-neutral-500 m-0 mt-0.5">Lập lịch ca trực cho kỹ thuật viên theo tuần hoặc tháng, kiểm tra trước xung đột và lưu nguyên tử.</p>
+      </div>
+      <button type="button" onclick="closeModal('modal-batch-schedule')" class="text-neutral-400 hover:text-neutral-600 cursor-pointer"><i class="ph ph-x text-lg"></i></button>
+    </div>
+
+    <div class="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1 custom-scrollbar">
+      <!-- Bước 1: Chọn KTV & Khoảng thời gian -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-neutral-50 p-4 rounded-2xl border border-neutral-200/80">
+        <div class="md:col-span-5">
+          <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">1. Kỹ thuật viên *</label>
+          <select id="batch-user-id" onchange="onBatchTechChanged()" class="w-full h-10 px-3 rounded-xl border border-neutral-300 bg-white text-sm font-semibold focus:border-primary">
+            {% for row in roster_rows %}
+            <option value="{{ row.tech.id }}"
+                    data-fp-id="{{ row.assigned_floorplan_id|default:'' }}"
+                    data-fp-name="{{ row.assigned_floorplan_name|default:'Chưa gán mặt bằng' }}"
+                    data-requires-zone="{{ row.requires_duty_zone|yesno:'true,false' }}">
+              {{ row.tech.get_full_name|default:row.tech.username }} ({{ row.assigned_floorplan_name|default:'Chưa gán MB' }})
+            </option>
+            {% endfor %}
+          </select>
+          <p id="batch-tech-meta-hint" class="text-[11px] text-neutral-500 mt-1 mb-0"></p>
+        </div>
+
+        <div class="md:col-span-7 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold text-neutral-700 uppercase">2. Phạm vi ngày (Tuần / Tháng) *</label>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setBatchRangePreset('this_week')" class="px-2 py-1 rounded-lg bg-white border border-neutral-300 hover:border-primary text-[11px] font-bold text-neutral-700 cursor-pointer">Tuần này</button>
+              <button type="button" onclick="setBatchRangePreset('next_week')" class="px-2 py-1 rounded-lg bg-white border border-neutral-300 hover:border-primary text-[11px] font-bold text-neutral-700 cursor-pointer">Tuần sau</button>
+              <button type="button" onclick="setBatchRangePreset('this_month')" class="px-2 py-1 rounded-lg bg-white border border-neutral-300 hover:border-primary text-[11px] font-bold text-neutral-700 cursor-pointer">Tháng này</button>
+              <button type="button" onclick="setBatchRangePreset('next_month')" class="px-2 py-1 rounded-lg bg-white border border-neutral-300 hover:border-primary text-[11px] font-bold text-neutral-700 cursor-pointer">Tháng sau</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <input type="date" id="batch-start-date" onchange="invalidateBatchPreview()" class="w-full h-10 px-3 rounded-xl border border-neutral-300 bg-white text-sm font-medium focus:border-primary">
+            </div>
+            <div>
+              <input type="date" id="batch-end-date" onchange="invalidateBatchPreview()" class="w-full h-10 px-3 rounded-xl border border-neutral-300 bg-white text-sm font-medium focus:border-primary">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bước 2: Chế độ lặp lịch & Chính sách xung đột -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex rounded-xl bg-neutral-100 p-1 gap-1">
+            <button type="button" id="btn-batch-mode-a" onclick="switchBatchMode('REPEAT_SHIFT')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-primary shadow-sm cursor-pointer">
+              Mode A: Lặp 1 ca theo các thứ
+            </button>
+            <button type="button" id="btn-batch-mode-b" onclick="switchBatchMode('WEEKLY_PATTERN')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-neutral-600 hover:text-neutral-900 cursor-pointer">
+              Mode B: Mẫu ca riêng từng thứ (T2–CN)
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-neutral-600">Khi trùng lịch cũ:</label>
+            <select id="batch-conflict-policy" onchange="invalidateBatchPreview()" class="h-9 px-3 rounded-xl border border-neutral-300 bg-white text-xs font-semibold">
+              <option value="SKIP_EXISTING">Giữ nguyên lịch cũ (Bỏ qua ngày trùng)</option>
+              <option value="OVERWRITE_CONFIRMED">Ghi đè các ngày đã xác nhận trong Preview</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mode A Panel -->
+        <div id="batch-mode-a-panel" class="p-4 rounded-2xl border border-neutral-200 bg-white space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-neutral-700 uppercase">Chọn thứ áp dụng trong tuần *</label>
+              <div class="flex gap-2 text-[11px]">
+                <button type="button" onclick="selectBatchWeekdays([0,1,2,3,4])" class="text-primary font-bold hover:underline cursor-pointer">T2 – T6</button>
+                <button type="button" onclick="selectBatchWeekdays([0,1,2,3,4,5,6])" class="text-primary font-bold hover:underline cursor-pointer">Cả tuần</button>
+                <button type="button" onclick="selectBatchWeekdays([5,6])" class="text-primary font-bold hover:underline cursor-pointer">Cuối tuần</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-2 text-center">
+              <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-neutral-200 bg-neutral-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="batch-wd-cb" value="0" checked onchange="invalidateBatchPreview()"> T2</label>
+              <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-neutral-200 bg-neutral-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="batch-wd-cb" value="1" checked onchange="invalidateBatchPreview()"> T3</label>
+              <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-neutral-200 bg-neutral-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="batch-wd-cb" value="2" checked onchange="invalidateBatchPreview()"> T4</label>
+              <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-neutral-200 bg-neutral-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="batch-wd-cb" value="3" checked onchange="invalidateBatchPreview()"> T5</label>
+              <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-neutral-200 bg-neutral-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="batch-wd-cb" value="4" checked onchange="invalidateBatchPreview()"> T6</label>
+              <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-neutral-200 bg-neutral-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="batch-wd-cb" value="5" onchange="invalidateBatchPreview()"> T7</label>
+              <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-neutral-200 bg-neutral-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="batch-wd-cb" value="6" onchange="invalidateBatchPreview()"> CN</label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Trạng thái</label>
+              <select id="batch-a-status" onchange="toggleBatchModeAShiftFields()" class="w-full h-10 px-3 rounded-xl border border-neutral-300 text-sm font-semibold">
+                <option value="ON_DUTY">Đi ca (ON_DUTY)</option>
+                <option value="OFF">Nghỉ ca (OFF)</option>
+                <option value="LEAVE">Nghỉ phép (LEAVE)</option>
+              </select>
+            </div>
+            <div id="batch-a-shift-wrap">
+              <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Mẫu Ca Trực *</label>
+              <select id="batch-a-shift-id" onchange="invalidateBatchPreview()" class="w-full h-10 px-3 rounded-xl border border-neutral-300 text-sm">
+                {% for sh in active_shift_templates %}
+                <option value="{{ sh.id }}">{{ sh.name }} ({{ sh.start_time|time:'H:i' }}-{{ sh.end_time|time:'H:i' }}){% if sh.is_overnight %} [Qua đêm]{% endif %}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div id="batch-a-zone-wrap">
+              <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Khu Vực Trực (Zone)</label>
+              <select id="batch-a-zone-id" onchange="invalidateBatchPreview()" class="w-full h-10 px-3 rounded-xl border border-neutral-300 text-sm">
+                <option value="">-- Chọn khu vực trực --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Ghi chú</label>
+              <input type="text" id="batch-a-notes" onchange="invalidateBatchPreview()" class="w-full h-10 px-3 rounded-xl border border-neutral-300 text-sm" placeholder="VD: Lịch trực tuần/tháng">
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode B Panel -->
+        <div id="batch-mode-b-panel" class="hidden p-4 rounded-2xl border border-neutral-200 bg-white space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-neutral-700">Thiết lập mẫu ca trực từ Thứ 2 → Chủ nhật (áp dụng lặp cho mọi tuần trong khoảng ngày):</span>
+            <button type="button" onclick="copyMondayPatternToWeekdays()" class="px-2.5 py-1 rounded-lg bg-primary-50 hover:bg-primary-100 text-primary-700 text-xs font-bold border border-primary/20 cursor-pointer">
+              <i class="ph ph-copy"></i> Sao chép T2 cho T3–T6
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead class="bg-neutral-50 text-neutral-600 font-bold border-b border-neutral-200">
+                <tr>
+                  <th class="p-2 text-center w-14">Áp dụng</th>
+                  <th class="p-2 text-left w-24">Thứ</th>
+                  <th class="p-2 text-left w-36">Trạng thái</th>
+                  <th class="p-2 text-left">Mẫu Ca trực</th>
+                  <th class="p-2 text-left">Khu vực trực (Zone)</th>
+                </tr>
+              </thead>
+              <tbody id="batch-mode-b-tbody" class="divide-y divide-neutral-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview Results Panel -->
+      <div id="batch-preview-panel" class="hidden space-y-3 bg-neutral-50 p-4 rounded-2xl border border-neutral-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-bold text-sm text-neutral-900 m-0 flex items-center gap-2">
+            <i class="ph-bold ph-eye text-primary"></i> Kết Quả Xem Trước Lịch Phân Ca
+          </h4>
+          <div id="batch-preview-kpis" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+        <div id="batch-preview-alerts" class="space-y-1.5"></div>
+        <div class="max-h-64 overflow-y-auto bg-white rounded-xl border border-neutral-200">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-neutral-50 text-neutral-600 font-bold sticky top-0 border-b border-neutral-200">
+              <tr>
+                <th class="p-2.5">Ngày</th>
+                <th class="p-2.5">Thứ</th>
+                <th class="p-2.5">Lịch hiện tại</th>
+                <th class="p-2.5">Đề xuất mới</th>
+                <th class="p-2.5">Khu vực</th>
+                <th class="p-2.5">Xử lý / Cảnh báo</th>
+              </tr>
+            </thead>
+            <tbody id="batch-preview-tbody" class="divide-y divide-neutral-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 sm:px-6 sm:py-3.5 border-t border-neutral-100 flex flex-wrap justify-between items-center gap-3 shrink-0 bg-neutral-50/70">
+      <span id="batch-modal-status-msg" class="text-xs text-neutral-500">Nhấn "Xem trước lịch" để kiểm tra trùng ca & xung đột trước khi lưu.</span>
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="closeModal('modal-batch-schedule')" class="px-4 py-2 rounded-xl border border-neutral-300 text-xs sm:text-sm font-semibold text-neutral-600 hover:bg-neutral-50 cursor-pointer">Đóng</button>
+        <button type="button" id="btn-batch-preview" onclick="previewBatchSchedule()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer">
+          <i class="ph-bold ph-magnifying-glass"></i> Xem trước lịch
+        </button>
+        <button type="button" id="btn-batch-save" onclick="saveBatchSchedule()" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 cursor-pointer">
+          <i class="ph-bold ph-floppy-disk"></i> Lưu lịch hàng loạt
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1335,6 +1614,393 @@ async function submitSchedule(e) {
     }
   } catch (err) {
     handleApiError('Lỗi kết nối: ' + err.message);
+  }
+}
+
+// 4B. Batch Multi-Day Shift Scheduling Actions
+let batchScheduleMode = 'REPEAT_SHIFT';
+let batchLastPreviewData = null;
+const BATCH_WEEKDAYS = [
+  { wd: 0, label: 'Thứ 2', defEnabled: true },
+  { wd: 1, label: 'Thứ 3', defEnabled: true },
+  { wd: 2, label: 'Thứ 4', defEnabled: true },
+  { wd: 3, label: 'Thứ 5', defEnabled: true },
+  { wd: 4, label: 'Thứ 6', defEnabled: true },
+  { wd: 5, label: 'Thứ 7', defEnabled: false },
+  { wd: 6, label: 'Chủ nhật', defEnabled: false },
+];
+const ACTIVE_SHIFTS_DATA = [
+  {% for sh in active_shift_templates %}
+  { id: '{{ sh.id }}', name: '{{ sh.name|escapejs }}', label: '{{ sh.name|escapejs }} ({{ sh.start_time|time:"H:i" }}-{{ sh.end_time|time:"H:i" }}){% if sh.is_overnight %} [Qua đêm]{% endif %}' },
+  {% endfor %}
+];
+
+function _fmtYmd(dt) {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function setBatchRangePreset(preset) {
+  const now = new Date();
+  let s = new Date(now);
+  let e = new Date(now);
+  const monDiff = (now.getDay() + 6) % 7;
+  if (preset === 'this_week') {
+    s.setDate(now.getDate() - monDiff);
+    e = new Date(s);
+    e.setDate(s.getDate() + 6);
+  } else if (preset === 'next_week') {
+    s.setDate(now.getDate() - monDiff + 7);
+    e = new Date(s);
+    e.setDate(s.getDate() + 6);
+  } else if (preset === 'this_month') {
+    s = new Date(now.getFullYear(), now.getMonth(), 1);
+    e = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  } else if (preset === 'next_month') {
+    s = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    e = new Date(now.getFullYear(), now.getMonth() + 2, 0);
+  }
+  const sEl = document.getElementById('batch-start-date');
+  const eEl = document.getElementById('batch-end-date');
+  if (sEl) sEl.value = _fmtYmd(s);
+  if (eEl) eEl.value = _fmtYmd(e);
+  invalidateBatchPreview();
+}
+
+function getBatchTechZoneList(fpId, isRequired) {
+  let zones = LOCATIONS_DATA.filter(l => l.zone_type !== 'FLOORPLAN');
+  if (fpId) {
+    zones = zones.filter(l => String(l.parent_id) === String(fpId) || l.zone_type === 'GENERAL');
+  }
+  let html = `<option value="">${isRequired ? '-- Chọn khu vực (Bắt buộc) --' : '-- Mặc định / Toàn mặt bằng --'}</option>`;
+  zones.forEach(l => {
+    html += `<option value="${l.code || l.id}">${l.name} [${l.code || ''}]</option>`;
+  });
+  return html;
+}
+
+function renderBatchModeBTable() {
+  const tbody = document.getElementById('batch-mode-b-tbody');
+  if (!tbody) return;
+  const userSel = document.getElementById('batch-user-id');
+  const opt = userSel ? userSel.options[userSel.selectedIndex] : null;
+  const fpId = opt ? (opt.getAttribute('data-fp-id') || '') : '';
+  const reqZone = opt ? (opt.getAttribute('data-requires-zone') === 'true') : false;
+  const zoneHtml = getBatchTechZoneList(fpId, reqZone);
+  const shiftHtml = ACTIVE_SHIFTS_DATA.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
+
+  tbody.innerHTML = BATCH_WEEKDAYS.map(w => `
+    <tr>
+      <td class="p-2 text-center">
+        <input type="checkbox" id="batch-b-en-${w.wd}" ${w.defEnabled ? 'checked' : ''} onchange="invalidateBatchPreview()" class="rounded border-neutral-300">
+      </td>
+      <td class="p-2 font-bold text-neutral-800">${w.label}</td>
+      <td class="p-2">
+        <select id="batch-b-st-${w.wd}" onchange="toggleBatchBStatus(${w.wd}); invalidateBatchPreview();" class="w-full h-8 px-2 rounded-lg border border-neutral-300 bg-white text-xs">
+          <option value="ON_DUTY">Đi ca</option>
+          <option value="OFF">Nghỉ ca</option>
+          <option value="LEAVE">Nghỉ phép</option>
+        </select>
+      </td>
+      <td class="p-2">
+        <select id="batch-b-sh-${w.wd}" onchange="invalidateBatchPreview()" class="w-full h-8 px-2 rounded-lg border border-neutral-300 bg-white text-xs">
+          ${shiftHtml}
+        </select>
+      </td>
+      <td class="p-2">
+        <select id="batch-b-zn-${w.wd}" onchange="invalidateBatchPreview()" class="w-full h-8 px-2 rounded-lg border border-neutral-300 bg-white text-xs">
+          ${zoneHtml}
+        </select>
+      </td>
+    </tr>
+  `).join('');
+  // Pre-select first real zone if available
+  const firstZoneMatch = LOCATIONS_DATA.find(l => l.zone_type !== 'FLOORPLAN' && (!fpId || String(l.parent_id) === String(fpId) || l.zone_type === 'GENERAL'));
+  if (firstZoneMatch) {
+    const val = firstZoneMatch.code || firstZoneMatch.id;
+    BATCH_WEEKDAYS.forEach(w => {
+      const zEl = document.getElementById(`batch-b-zn-${w.wd}`);
+      if (zEl) zEl.value = val;
+    });
+  }
+}
+
+function toggleBatchBStatus(wd) {
+  const st = document.getElementById(`batch-b-st-${wd}`)?.value || 'ON_DUTY';
+  const shEl = document.getElementById(`batch-b-sh-${wd}`);
+  const znEl = document.getElementById(`batch-b-zn-${wd}`);
+  if (shEl) shEl.disabled = (st !== 'ON_DUTY');
+  if (znEl) znEl.disabled = (st !== 'ON_DUTY');
+}
+
+function copyMondayPatternToWeekdays() {
+  const st0 = document.getElementById('batch-b-st-0')?.value || 'ON_DUTY';
+  const sh0 = document.getElementById('batch-b-sh-0')?.value || '';
+  const zn0 = document.getElementById('batch-b-zn-0')?.value || '';
+  [1, 2, 3, 4].forEach(wd => {
+    const en = document.getElementById(`batch-b-en-${wd}`);
+    const st = document.getElementById(`batch-b-st-${wd}`);
+    const sh = document.getElementById(`batch-b-sh-${wd}`);
+    const zn = document.getElementById(`batch-b-zn-${wd}`);
+    if (en) en.checked = true;
+    if (st) st.value = st0;
+    if (sh) sh.value = sh0;
+    if (zn) zn.value = zn0;
+    toggleBatchBStatus(wd);
+  });
+  invalidateBatchPreview();
+}
+
+function onBatchTechChanged() {
+  const userSel = document.getElementById('batch-user-id');
+  const opt = userSel ? userSel.options[userSel.selectedIndex] : null;
+  const fpId = opt ? (opt.getAttribute('data-fp-id') || '') : '';
+  const fpName = opt ? (opt.getAttribute('data-fp-name') || 'Chưa gán') : '';
+  const reqZone = opt ? (opt.getAttribute('data-requires-zone') === 'true') : false;
+
+  const hintEl = document.getElementById('batch-tech-meta-hint');
+  if (hintEl) {
+    hintEl.innerHTML = reqZone
+      ? `Mặt bằng gán: <b>${fpName}</b> • <span class="text-rose-600 font-semibold">Bắt buộc chọn Khu vực trực</span>`
+      : `Mặt bằng gán: <b>${fpName}</b>`;
+  }
+
+  const zoneA = document.getElementById('batch-a-zone-id');
+  if (zoneA) {
+    zoneA.innerHTML = getBatchTechZoneList(fpId, reqZone);
+    const firstZ = LOCATIONS_DATA.find(l => l.zone_type !== 'FLOORPLAN' && (!fpId || String(l.parent_id) === String(fpId) || l.zone_type === 'GENERAL'));
+    if (firstZ) zoneA.value = firstZ.code || firstZ.id;
+  }
+  renderBatchModeBTable();
+  invalidateBatchPreview();
+}
+
+function switchBatchMode(mode) {
+  batchScheduleMode = mode;
+  const pA = document.getElementById('batch-mode-a-panel');
+  const pB = document.getElementById('batch-mode-b-panel');
+  const bA = document.getElementById('btn-batch-mode-a');
+  const bB = document.getElementById('btn-batch-mode-b');
+  if (mode === 'REPEAT_SHIFT') {
+    if (pA) pA.classList.remove('hidden');
+    if (pB) pB.classList.add('hidden');
+    if (bA) bA.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-primary shadow-sm cursor-pointer';
+    if (bB) bB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-neutral-600 hover:text-neutral-900 cursor-pointer';
+  } else {
+    if (pB) pB.classList.remove('hidden');
+    if (pA) pA.classList.add('hidden');
+    if (bB) bB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-primary shadow-sm cursor-pointer';
+    if (bA) bA.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-neutral-600 hover:text-neutral-900 cursor-pointer';
+  }
+  invalidateBatchPreview();
+}
+
+function selectBatchWeekdays(wdList) {
+  const s = new Set(wdList);
+  document.querySelectorAll('.batch-wd-cb').forEach(cb => {
+    cb.checked = s.has(parseInt(cb.value));
+  });
+  invalidateBatchPreview();
+}
+
+function toggleBatchModeAShiftFields() {
+  const st = document.getElementById('batch-a-status')?.value || 'ON_DUTY';
+  const sw = document.getElementById('batch-a-shift-wrap');
+  const zw = document.getElementById('batch-a-zone-wrap');
+  if (sw) sw.classList.toggle('hidden', st !== 'ON_DUTY');
+  if (zw) zw.classList.toggle('hidden', st !== 'ON_DUTY');
+  invalidateBatchPreview();
+}
+
+function invalidateBatchPreview() {
+  batchLastPreviewData = null;
+  const btnSave = document.getElementById('btn-batch-save');
+  if (btnSave) btnSave.disabled = true;
+}
+
+function openBatchScheduleModal(preselectedUserId = '') {
+  const userSel = document.getElementById('batch-user-id');
+  if (userSel && preselectedUserId) {
+    userSel.value = preselectedUserId;
+  }
+  const sEl = document.getElementById('batch-start-date');
+  if (sEl && !sEl.value) {
+    setBatchRangePreset('this_week');
+  }
+  switchBatchMode('REPEAT_SHIFT');
+  onBatchTechChanged();
+  const prevPanel = document.getElementById('batch-preview-panel');
+  if (prevPanel) prevPanel.classList.add('hidden');
+  openModal('modal-batch-schedule');
+}
+
+function collectBatchPayload(confirmedOverwriteDates = []) {
+  const payload = {
+    user_id: document.getElementById('batch-user-id')?.value || '',
+    start_date: document.getElementById('batch-start-date')?.value || '',
+    end_date: document.getElementById('batch-end-date')?.value || '',
+    mode: batchScheduleMode,
+    conflict_policy: document.getElementById('batch-conflict-policy')?.value || 'SKIP_EXISTING',
+    confirmed_overwrite_dates: confirmedOverwriteDates,
+  };
+  if (batchScheduleMode === 'REPEAT_SHIFT') {
+    payload.weekdays = Array.from(document.querySelectorAll('.batch-wd-cb:checked')).map(cb => parseInt(cb.value));
+    payload.status = document.getElementById('batch-a-status')?.value || 'ON_DUTY';
+    payload.shift_template_id = document.getElementById('batch-a-shift-id')?.value || '';
+    payload.duty_zone_id = document.getElementById('batch-a-zone-id')?.value || '';
+    payload.notes = document.getElementById('batch-a-notes')?.value || '';
+  } else {
+    const wp = {};
+    BATCH_WEEKDAYS.forEach(w => {
+      wp[String(w.wd)] = {
+        enabled: !!document.getElementById(`batch-b-en-${w.wd}`)?.checked,
+        status: document.getElementById(`batch-b-st-${w.wd}`)?.value || 'ON_DUTY',
+        shift_template_id: document.getElementById(`batch-b-sh-${w.wd}`)?.value || '',
+        duty_zone_id: document.getElementById(`batch-b-zn-${w.wd}`)?.value || '',
+        notes: ''
+      };
+    });
+    payload.weekly_pattern = wp;
+  }
+  return payload;
+}
+
+function renderBatchPreviewResults(plan) {
+  const panel = document.getElementById('batch-preview-panel');
+  const kpis = document.getElementById('batch-preview-kpis');
+  const alerts = document.getElementById('batch-preview-alerts');
+  const tbody = document.getElementById('batch-preview-tbody');
+  const btnSave = document.getElementById('btn-batch-save');
+  const statusMsg = document.getElementById('batch-modal-status-msg');
+  if (panel) panel.classList.remove('hidden');
+
+  const s = plan.summary || {};
+  if (kpis) {
+    kpis.innerHTML = `
+      <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">Tạo mới: ${s.create_count || 0}</span>
+      <span class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold">Ghi đè: ${s.update_count || 0}</span>
+      <span class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold">Bỏ qua/Trùng: ${s.skip_or_conflict_count || 0}</span>
+      ${(s.invalid_count || 0) > 0 ? `<span class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Lỗi: ${s.invalid_count}</span>` : ''}
+    `;
+  }
+  if (alerts) {
+    let alertHtml = '';
+    (plan.blocking_errors || []).forEach(err => {
+      alertHtml += `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">⛔ ${err}</div>`;
+    });
+    (plan.warnings || []).forEach(w => {
+      alertHtml += `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">⚠️ ${w}</div>`;
+    });
+    alerts.innerHTML = alertHtml;
+  }
+
+  if (tbody) {
+    const activeRows = (plan.rows || []).filter(r => r.action !== 'NOT_SELECTED');
+    tbody.innerHTML = activeRows.map(r => {
+      const exHtml = r.existing
+        ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${r.existing.shift_name}${r.existing.duty_zone_id ? ' (' + r.existing.duty_zone_id + ')' : ''}</span>`
+        : '<span class="text-neutral-400">Trống</span>';
+      const prop = r.proposed || {};
+      const propHtml = `<span class="font-bold text-neutral-800">${prop.shift_name || '-'}</span> ${prop.shift_time ? `<span class="text-neutral-500">(${prop.shift_time})</span>` : ''}`;
+
+      let actionBadge = '';
+      if (!r.valid) {
+        actionBadge = `<span class="text-rose-700 font-bold">⛔ Lỗi: ${(r.errors || []).join('; ')}</span>`;
+      } else if (r.action === 'CREATE') {
+        actionBadge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Tạo mới</span>';
+      } else if (r.action === 'UPDATE') {
+        actionBadge = `
+          <label class="inline-flex items-center gap-1.5 text-indigo-700 font-bold cursor-pointer">
+            <input type="checkbox" class="batch-overwrite-cb" value="${r.work_date}" checked onchange="previewBatchSchedule()"> Ghi đè
+          </label>`;
+      } else if (r.action === 'CONFLICT_NEEDS_CONFIRM') {
+        actionBadge = `
+          <label class="inline-flex items-center gap-1.5 text-amber-700 font-bold cursor-pointer">
+            <input type="checkbox" class="batch-overwrite-cb" value="${r.work_date}" onchange="previewBatchSchedule()"> Trùng (Tích để ghi đè)
+          </label>`;
+      } else if (r.action === 'SKIP_CONFLICT') {
+        actionBadge = '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">Giữ lịch cũ (Bỏ qua)</span>';
+      }
+
+      const warnText = (r.warnings || []).length > 0 ? `<div class="text-[11px] text-amber-700 mt-0.5">${r.warnings.join('; ')}</div>` : '';
+      return `
+        <tr class="${!r.valid ? 'bg-rose-50/40' : ''}">
+          <td class="p-2.5 font-mono font-semibold text-neutral-800">${r.date_display}</td>
+          <td class="p-2.5 font-medium">${r.weekday_label}</td>
+          <td class="p-2.5">${exHtml}</td>
+          <td class="p-2.5">${propHtml}</td>
+          <td class="p-2.5 font-medium text-primary-700">${prop.duty_zone_id || '-'}</td>
+          <td class="p-2.5">${actionBadge}${warnText}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  if (btnSave) btnSave.disabled = !plan.can_save;
+  if (statusMsg) {
+    statusMsg.innerText = plan.can_save
+      ? `Sẵn sàng lưu: ${s.create_count || 0} tạo mới, ${s.update_count || 0} ghi đè.`
+      : 'Vui lòng xử lý các xung đột/lỗi hoặc chọn ngày cần lưu trước khi xác nhận.';
+  }
+}
+
+async function previewBatchSchedule() {
+  const checkedOverwrites = Array.from(document.querySelectorAll('.batch-overwrite-cb:checked')).map(cb => cb.value);
+  const payload = collectBatchPayload(checkedOverwrites);
+  const btnPrev = document.getElementById('btn-batch-preview');
+  if (btnPrev) btnPrev.disabled = true;
+  try {
+    const res = await fetch("{% url 'portal_schedules_batch_preview_api' %}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    if (!d.success) {
+      handleApiError(d.error || 'Không thể xem trước lịch hàng loạt.');
+      return;
+    }
+    batchLastPreviewData = d.data;
+    renderBatchPreviewResults(d.data);
+  } catch (err) {
+    handleApiError('Lỗi kết nối preview: ' + err.message);
+  } finally {
+    if (btnPrev) btnPrev.disabled = false;
+  }
+}
+
+async function saveBatchSchedule() {
+  if (!batchLastPreviewData || !batchLastPreviewData.can_save) {
+    handleApiError('Vui lòng bấm "Xem trước lịch" và đảm bảo không có lỗi trước khi lưu.');
+    return;
+  }
+  const checkedOverwrites = Array.from(document.querySelectorAll('.batch-overwrite-cb:checked')).map(cb => cb.value);
+  const payload = collectBatchPayload(checkedOverwrites);
+  const btnSave = document.getElementById('btn-batch-save');
+  if (btnSave) btnSave.disabled = true;
+
+  try {
+    const res = await fetch("{% url 'portal_schedules_batch_save_api' %}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    if (d.success) {
+      if (typeof showToast === 'function') {
+        showToast(d.message || 'Lưu lịch hàng loạt thành công!', 'success');
+      } else {
+        alert(d.message || 'Lưu lịch hàng loạt thành công!');
+      }
+      location.href = '?tab=roster&view={{ roster_view }}&week_offset={{ week_offset }}&month={{ month_str }}';
+    } else {
+      handleApiError(d.error || 'Không thể lưu lịch hàng loạt.');
+      if (d.data) renderBatchPreviewResults(d.data);
+    }
+  } catch (err) {
+    handleApiError('Lỗi kết nối lưu lịch: ' + err.message);
   }
 }
 

@@ -698,10 +698,15 @@ class WorkOrderRequestReassignmentView(APIView):
         wo.status = 'ON_HOLD'
         wo.save()
 
-        # Free technician availability
+        # Free technician availability only if no other IN_PROGRESS work order remains
         if hasattr(request.user, 'technician_profile'):
             tp = request.user.technician_profile
-            tp.availability_status = 'AVAILABLE'
+            still_busy = WorkOrder.objects.filter(
+                tenant=wo.tenant,
+                assigned_to=request.user,
+                status='IN_PROGRESS'
+            ).exclude(id=wo.id).exists()
+            tp.availability_status = 'BUSY' if still_busy else 'AVAILABLE'
             tp.save()
 
         # Dispatch notification to Supervisor / Maintenance Managers
@@ -1373,6 +1378,10 @@ class WorkOrderGAAutoAssignInitiateView(APIView):
         work_order_ids = serializer.validated_data.get('workOrderIds')
         max_generations = serializer.validated_data.get('maxGenerations', 150)
         population_size = serializer.validated_data.get('populationSize', 100)
+        horizon_days = serializer.validated_data.get('horizonDays', 7)
+        start_date = serializer.validated_data.get('startDate')
+        end_date = serializer.validated_data.get('endDate')
+        allow_reassign_assigned = serializer.validated_data.get('allowReassignAssigned', False)
 
         job = GASchedulingService.initiate_optimization(
             tenant=tenant,
@@ -1380,7 +1389,11 @@ class WorkOrderGAAutoAssignInitiateView(APIView):
             floorplan_id=str(floorplan_id) if floorplan_id else None,
             work_order_ids=work_order_ids,
             max_generations=max_generations,
-            population_size=population_size
+            population_size=population_size,
+            horizon_days=horizon_days,
+            start_date=start_date.strftime('%Y-%m-%d') if start_date else None,
+            end_date=end_date.strftime('%Y-%m-%d') if end_date else None,
+            allow_reassign_assigned=allow_reassign_assigned
         )
 
         return Response({
@@ -1388,7 +1401,7 @@ class WorkOrderGAAutoAssignInitiateView(APIView):
             "data": {
                 "taskId": str(job.id),
                 "status": job.status,
-                "message": "Tác vụ tối ưu hóa phân công ca GA đã được khởi tạo và đang xử lý ngầm."
+                "message": "Tác vụ tối ưu hóa phân công nhiều ca/ngày GA đã được khởi tạo và đang xử lý ngầm."
             }
         }, status=status.HTTP_202_ACCEPTED)
 
@@ -1447,6 +1460,7 @@ class WorkOrderGAAutoAssignApplyView(APIView):
             raise ValidationError(serializer.errors)
 
         assignments_data = serializer.validated_data.get('assignments')
+        allow_reassign_assigned = serializer.validated_data.get('allowReassignAssigned', False)
         tenant = getattr(request.user, 'tenant', None)
 
         if tenant and not getattr(tenant, 'enable_ai_genetic', True):
@@ -1462,7 +1476,8 @@ class WorkOrderGAAutoAssignApplyView(APIView):
             apply_result = GASchedulingService.apply_solution(
                 tenant=tenant,
                 assignments_data=assignments_data,
-                current_user=request.user
+                current_user=request.user,
+                allow_reassign_assigned=allow_reassign_assigned
             )
             return success_response(apply_result, message="Phân công công việc bằng giải thuật GA thành công.")
         except ConcurrencyConflictError as e:
@@ -1506,54 +1521,131 @@ class WorkOrderAlgorithmReadinessView(APIView):
         algorithm = serializer.validated_data.get('algorithm', 'HUNGARIAN')
         work_order_ids = serializer.validated_data.get('workOrderIds', [])
         floorplan_id = serializer.validated_data.get('floorplanId')
+        horizon_days = serializer.validated_data.get('horizonDays', 7)
+        start_date = serializer.validated_data.get('startDate')
+        end_date = serializer.validated_data.get('endDate')
+        allow_reassign_assigned = serializer.validated_data.get('allowReassignAssigned', False)
         tenant = getattr(request.user, 'tenant', None)
         now = timezone.now()
+        local_now = timezone.localtime(now)
+        local_today = local_now.date()
 
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
         from users.models import User, TechnicianProfile, TechnicianSchedule
+        from assets.models import Location
         from django.db.models import Q
         from algorithms.hungarian.service import filter_task_dependencies
+        from algorithms.genetic.service import _filter_ga_batch_dependencies
+        from algorithms.genetic.chromosome import build_shift_windows
 
         issues = []
+        warnings = []
 
         # 1. Evaluate Technicians
-        # A. Total active technicians with work_order:execute permission
         base_tech_users = User.objects.filter(
             tenant=tenant,
             status='ACTIVE'
         ).filter(
-            Q(roles__permissions__id='work_order:execute') | Q(roles__isnull=True)
+            Q(roles__permissions__id='work_order:execute') |
+            Q(roles__isnull=True) |
+            Q(roles__permissions__isnull=True, roles__name__icontains='TECH')
         ).distinct()
         total_techs = base_tech_users.count()
 
         if total_techs == 0:
             issues.append("Hệ thống chưa có tài khoản kỹ thuật viên nào được phân quyền thực hiện công việc (work_order:execute).")
 
-        # B. Available & On-duty Technicians
-        available_tech_profiles = TechnicianProfile.objects.filter(
-            tenant=tenant,
-            is_on_duty=True,
-            availability_status='AVAILABLE',
-            user__status='ACTIVE'
-        ).filter(
-            Q(user__roles__permissions__id='work_order:execute') | Q(user__roles__isnull=True)
-        ).distinct().select_related('user')
-
-        # Exclude technicians on OFF or LEAVE today
-        try:
-            off_tech_ids = set(TechnicianSchedule.objects.filter(
+        if algorithm == 'HUNGARIAN':
+            available_tech_profiles = TechnicianProfile.objects.filter(
                 tenant=tenant,
-                work_date=now.date(),
-                status__in=['OFF', 'LEAVE']
-            ).values_list('user_id', flat=True))
-            if off_tech_ids:
-                available_tech_profiles = available_tech_profiles.exclude(user_id__in=off_tech_ids)
-        except Exception:
-            pass
+                is_on_duty=True,
+                availability_status='AVAILABLE',
+                user__status='ACTIVE'
+            ).filter(
+                Q(user__roles__permissions__id='work_order:execute') |
+                Q(user__roles__isnull=True) |
+                Q(user__roles__permissions__isnull=True, user__roles__name__icontains='TECH')
+            ).distinct().select_related('user')
 
-        available_techs_count = available_tech_profiles.count()
+            yesterday = local_today - timedelta(days=1)
+            try:
+                off_tech_ids = set(TechnicianSchedule.objects.filter(
+                    tenant=tenant,
+                    work_date=local_today,
+                    status__in=['OFF', 'LEAVE']
+                ).values_list('user_id', flat=True))
+                if off_tech_ids:
+                    active_overnight_ids = set(TechnicianSchedule.objects.filter(
+                        tenant=tenant,
+                        user_id__in=off_tech_ids,
+                        work_date=yesterday,
+                        status='ON_DUTY',
+                        shift_template__is_overnight=True
+                    ).values_list('user_id', flat=True))
+                    off_tech_ids -= active_overnight_ids
+                if off_tech_ids:
+                    available_tech_profiles = available_tech_profiles.exclude(user_id__in=off_tech_ids)
+            except Exception:
+                pass
 
-        if total_techs > 0 and available_techs_count == 0:
-            issues.append(f"Không có kỹ thuật viên nào đang rảnh (AVAILABLE) hoặc đang trực ca (ON DUTY) để tiếp nhận công việc (Tổng số thợ: {total_techs}).")
+            available_techs_count = available_tech_profiles.count()
+            if total_techs > 0 and available_techs_count == 0:
+                issues.append(f"Không có kỹ thuật viên nào đang rảnh (AVAILABLE) và đang trong ca trực để tiếp nhận khẩn cấp ngay (Tổng số KTV: {total_techs}).")
+
+            # Warn if available techs currently hold heavy active obligations
+            if available_techs_count > 0:
+                avail_user_ids = list(available_tech_profiles.values_list('user_id', flat=True))
+                heavy_count = WorkOrder.objects.filter(
+                    tenant=tenant,
+                    assigned_to_id__in=avail_user_ids,
+                    status__in=['ASSIGNED', 'IN_PROGRESS']
+                ).count()
+                if heavy_count > 0:
+                    warnings.append(f"Lưu ý: Có {heavy_count} phiếu ASSIGNED/IN_PROGRESS đang tồn đọng trên nhóm KTV khả dụng; Hungarian sẽ tính toán dư địa giờ công & deadline để tránh quá tải.")
+        else:
+            # GENETIC: multi-day horizon technician check
+            start_d = start_date or local_today
+            end_d = end_date if (end_date and end_date >= start_d) else (start_d + timedelta(days=horizon_days - 1))
+            eff_horizon = max(1, (end_d - start_d).days + 1)
+
+            sched_rows = list(
+                TechnicianSchedule.objects.filter(
+                    tenant=tenant,
+                    work_date__range=(start_d - timedelta(days=1), end_d)
+                ).select_related('shift_template')
+            )
+            has_any_sched = len(sched_rows) > 0
+            sched_by_user = {}
+            for s in sched_rows:
+                sched_by_user.setdefault(s.user_id, []).append(s)
+
+            candidate_profiles = TechnicianProfile.objects.filter(
+                tenant=tenant,
+                user__status='ACTIVE'
+            ).filter(
+                Q(user__roles__permissions__id='work_order:execute') |
+                Q(user__roles__isnull=True) |
+                Q(user__roles__permissions__isnull=True, user__roles__name__icontains='TECH')
+            ).distinct().select_related('user')
+
+            available_techs_count = 0
+            for tp in candidate_profiles:
+                if has_any_sched:
+                    wins, _, _, _ = build_shift_windows(
+                        sched_by_user.get(tp.user_id, []),
+                        current_time=now,
+                        planning_start_date=start_d,
+                        planning_horizon_days=eff_horizon
+                    )
+                    if wins:
+                        available_techs_count += 1
+                else:
+                    if tp.is_on_duty and tp.availability_status == 'AVAILABLE':
+                        available_techs_count += 1
+
+            if total_techs > 0 and available_techs_count == 0:
+                issues.append(f"Không có kỹ thuật viên nào có ca trực khả dụng trong khoảng {start_d.strftime('%d/%m')} – {end_d.strftime('%d/%m')} (Tổng số KTV: {total_techs}).")
 
         # 2. Evaluate Work Orders
         eligible_wos_count = 0
@@ -1564,18 +1656,28 @@ class WorkOrderAlgorithmReadinessView(APIView):
                 WorkOrder.objects.filter(tenant=tenant, id__in=work_order_ids)
                 .select_related('depends_on_wo', 'asset')
             )
-            # Filter out completed/cancelled
-            active_selected = [w for w in selected_wos if w.status not in ['COMPLETED', 'CANCELED', 'CANCELLED']]
-            if not active_selected:
-                issues.append("Các phiếu công việc bạn tích chọn đều đã hoàn thành hoặc đã bị hủy, không thể phân công.")
+            if algorithm == 'GENETIC':
+                allowed_sel = ['CREATED', 'PENDING'] + (['ASSIGNED'] if allow_reassign_assigned else [])
+                active_selected = [w for w in selected_wos if w.status in allowed_sel]
+                if not active_selected:
+                    issues.append("Các phiếu đã chọn không ở trạng thái CREATED/PENDING" + (" (hoặc ASSIGNED khi bật tái phân công)." if not allow_reassign_assigned else "."))
+                else:
+                    eligible_wos, blocked_wos = _filter_ga_batch_dependencies(active_selected)
+                    eligible_wos_count = len(eligible_wos)
+                    blocked_wos_count = len(blocked_wos)
+                    if not eligible_wos:
+                        issues.append(f"Tất cả {len(active_selected)} phiếu được chọn đều bị chặn bởi phiếu tiên quyết ngoài phạm vi.")
             else:
-                eligible_wos, blocked_wos = filter_task_dependencies(active_selected)
-                eligible_wos_count = len(eligible_wos)
-                blocked_wos_count = len(blocked_wos)
-                if not eligible_wos:
-                    issues.append(f"Tất cả {len(active_selected)} phiếu công việc được chọn đều đang bị khóa do phụ thuộc vào công việc khác chưa hoàn tất.")
+                active_selected = [w for w in selected_wos if w.status == 'CREATED']
+                if not active_selected:
+                    issues.append("Các phiếu công việc được chọn không còn ở trạng thái CREATED để điều phối tức thời 1-1.")
+                else:
+                    eligible_wos, blocked_wos = filter_task_dependencies(active_selected)
+                    eligible_wos_count = len(eligible_wos)
+                    blocked_wos_count = len(blocked_wos)
+                    if not eligible_wos:
+                        issues.append(f"Tất cả {len(active_selected)} phiếu được chọn đều đang bị khóa do phụ thuộc vào công việc khác chưa hoàn tất.")
         else:
-            # Automatic candidate selection
             if algorithm == 'HUNGARIAN':
                 created_wos = list(
                     WorkOrder.objects.filter(tenant=tenant, status='CREATED')
@@ -1590,46 +1692,44 @@ class WorkOrderAlgorithmReadinessView(APIView):
                     if not eligible_wos:
                         issues.append(f"Tất cả {len(created_wos)} phiếu công việc mới đều đang bị khóa do phụ thuộc vào công việc khác chưa hoàn tất.")
             else:
-                # GENETIC
-                from datetime import timedelta
-                shift_horizon_cutoff = now + timedelta(hours=24)
-                time_window_q = Q(deadline__isnull=True) | Q(deadline__lte=shift_horizon_cutoff)
+                start_d = start_date or local_today
+                end_d = end_date if (end_date and end_date >= start_d) else (start_d + timedelta(days=horizon_days - 1))
+                vn_tz = ZoneInfo("Asia/Ho_Chi_Minh")
+                horizon_cutoff_dt = datetime(end_d.year, end_d.month, end_d.day, 23, 59, 59, tzinfo=vn_tz)
+                time_window_q = Q(deadline__isnull=True) | Q(deadline__lte=horizon_cutoff_dt)
 
-                ga_wo_qs = WorkOrder.objects.filter(tenant=tenant).exclude(status__in=['COMPLETED', 'CANCELED', 'CANCELLED'])
+                ga_wo_qs = WorkOrder.objects.filter(tenant=tenant).exclude(status__in=['COMPLETED', 'CANCELED', 'CANCELLED', 'IN_PROGRESS', 'ON_HOLD'])
                 if floorplan_id:
                     fp_id_str = str(floorplan_id)
                     ga_wo_qs = ga_wo_qs.filter(
                         Q(asset__location__parent_id=fp_id_str) |
-                        Q(asset__location_id=fp_id_str)
+                        Q(asset__location_id=fp_id_str) |
+                        Q(zone_id__in=list(Location.objects.filter(parent_id=fp_id_str).values_list('code', flat=True)))
                     )
 
-                pending_qs = ga_wo_qs.filter(status__in=['CREATED', 'PENDING'])
-                pending_in_window = pending_qs.filter(time_window_q)
-                if pending_in_window.exists():
-                    target_wos = list(pending_in_window.select_related('depends_on_wo'))
-                elif pending_qs.exists():
-                    target_wos = list(pending_qs.select_related('depends_on_wo'))
-                else:
-                    assigned_qs = ga_wo_qs.filter(status='ASSIGNED')
-                    target_wos = list(assigned_qs.select_related('depends_on_wo'))
+                target_statuses = ['CREATED', 'PENDING'] + (['ASSIGNED'] if allow_reassign_assigned else [])
+                candidate_qs = ga_wo_qs.filter(status__in=target_statuses)
+                candidate_in_window = candidate_qs.filter(time_window_q)
+                target_wos = list((candidate_in_window if candidate_in_window.exists() else candidate_qs).select_related('depends_on_wo'))
 
                 if not target_wos:
-                    issues.append("Không có phiếu công việc nào cần lập lịch hoặc phân bổ ca trực trong phạm vi đã chọn.")
+                    issues.append("Không có phiếu công việc CREATED/PENDING nào cần lập lịch trong phạm vi đã chọn.")
                 else:
-                    eligible_wos, blocked_wos = filter_task_dependencies(target_wos)
+                    eligible_wos, blocked_wos = _filter_ga_batch_dependencies(target_wos)
                     eligible_wos_count = len(eligible_wos)
                     blocked_wos_count = len(blocked_wos)
                     if not eligible_wos:
-                        issues.append(f"Tất cả {len(target_wos)} phiếu công việc đều đang bị khóa do phụ thuộc vào công việc khác chưa hoàn tất.")
+                        issues.append(f"Tất cả {len(target_wos)} phiếu công việc đều bị khóa bởi phiếu tiên quyết ngoài phạm vi.")
 
         can_run = (len(issues) == 0)
-        algo_display_name = "Điều phối tức thời 1-1" if algorithm == 'HUNGARIAN' else "Lập lịch cả ca nhiều việc"
+        algo_display_name = "Điều phối tức thời 1-1 (Hungarian)" if algorithm == 'HUNGARIAN' else "Lập lịch nhiều ca / nhiều ngày (Genetic Algorithm)"
 
         return success_response({
             "canRun": can_run,
             "algorithm": algorithm,
             "algorithmName": algo_display_name,
             "issues": issues,
+            "warnings": warnings,
             "summary": {
                 "totalTechnicians": total_techs,
                 "availableTechnicians": available_techs_count,

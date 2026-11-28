@@ -19,6 +19,13 @@ NORM_WEIGHT_DISTANCE = 0.50   # w_d
 NORM_WEIGHT_SKILL = 0.50      # w_s
 NORM_WEIGHT_WORKLOAD = 0.20   # w_w
 
+# Workload & Backlog Scoring Coefficients
+WORKLOAD_HOURS_WEIGHT = 40.0         # Points per hour of remaining backlog (ASSIGNED + IN_PROGRESS)
+WORKLOAD_COUNT_WEIGHT = 15.0         # Points per active work order in queue
+WORKLOAD_SLA_PRESSURE_BONUS = 25.0   # Extra pressure per existing WO with tight SLA margin (< 1.5h)
+DEFAULT_WO_DURATION_HOURS = 1.0      # Fallback duration when estimated_duration_minutes is unset
+IN_PROGRESS_WAIT_PENALTY_PER_HOUR = 10.0  # Soft penalty reflecting delayed immediate start
+
 # Rule 2: Zone Transition Penalties
 PENALTY_ZONE_SAME = 0.0
 PENALTY_ZONE_DIFF = 15.0

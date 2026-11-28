@@ -304,6 +304,7 @@ class WorkOrderAssignmentPairSerializer(serializers.Serializer):
     workOrderId = serializers.UUIDField()
     technicianId = serializers.UUIDField()
     slotRole = serializers.CharField(required=False, default='SOLO')
+    workDate = serializers.CharField(required=False, allow_blank=True, allow_null=True)
 
 
 class WorkOrderAutoAssignApplyRequestSerializer(serializers.Serializer):
@@ -322,6 +323,10 @@ class WorkOrderGAAutoAssignInitiateRequestSerializer(serializers.Serializer):
     )
     maxGenerations = serializers.IntegerField(required=False, default=150, min_value=10, max_value=500)
     populationSize = serializers.IntegerField(required=False, default=100, min_value=20, max_value=300)
+    horizonDays = serializers.IntegerField(required=False, default=7, min_value=1, max_value=60)
+    startDate = serializers.DateField(required=False, allow_null=True)
+    endDate = serializers.DateField(required=False, allow_null=True)
+    allowReassignAssigned = serializers.BooleanField(required=False, default=False)
 
 
 class WorkOrderGAApplyRequestSerializer(serializers.Serializer):
@@ -329,6 +334,7 @@ class WorkOrderGAApplyRequestSerializer(serializers.Serializer):
         child=WorkOrderAssignmentPairSerializer(),
         allow_empty=False
     )
+    allowReassignAssigned = serializers.BooleanField(required=False, default=False)
 
 
 class WorkOrderAlgorithmReadinessRequestSerializer(serializers.Serializer):
@@ -339,4 +345,8 @@ class WorkOrderAlgorithmReadinessRequestSerializer(serializers.Serializer):
         default=list
     )
     floorplanId = NullableUUIDField(required=False, allow_null=True)
+    horizonDays = serializers.IntegerField(required=False, default=7, min_value=1, max_value=60)
+    startDate = serializers.DateField(required=False, allow_null=True)
+    endDate = serializers.DateField(required=False, allow_null=True)
+    allowReassignAssigned = serializers.BooleanField(required=False, default=False)
 

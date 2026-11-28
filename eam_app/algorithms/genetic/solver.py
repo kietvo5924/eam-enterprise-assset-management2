@@ -31,7 +31,13 @@ class MaintenanceGAScheduler:
                  current_time=None,
                  today_schedules: Optional[Dict[Any, Any]] = None,
                  in_progress_wos: Optional[Dict[Any, Any]] = None,
-                 progress_callback: Optional[Callable[[int, int, float, List[Dict]], None]] = None):
+                 progress_callback: Optional[Callable[[int, int, float, List[Dict]], None]] = None,
+                 schedules_by_tech: Optional[Dict[Any, List[Any]]] = None,
+                 committed_wos_by_tech: Optional[Dict[Any, List[Any]]] = None,
+                 on_hold_wos_by_tech: Optional[Dict[Any, List[Any]]] = None,
+                 planning_start_date=None,
+                 planning_horizon_days: int = 7,
+                 allow_reassign_assigned: bool = False):
         cfg = config or {}
         self.random_seed = cfg.get('randomSeed') or cfg.get('seed') or cfg.get('random_seed')
         if self.random_seed is not None:
@@ -47,16 +53,38 @@ class MaintenanceGAScheduler:
         self.progress_callback = progress_callback
         self.today_schedules = today_schedules or {}
         self.in_progress_wos = in_progress_wos or {}
+        self.schedules_by_tech = schedules_by_tech or {}
+        self.committed_wos_by_tech = committed_wos_by_tech or {}
+        self.on_hold_wos_by_tech = on_hold_wos_by_tech or {}
+        self.planning_start_date = planning_start_date
+        self.planning_horizon_days = int(planning_horizon_days or 7)
+        self.allow_reassign_assigned = bool(allow_reassign_assigned)
 
         # Convert to lightweight representations
-        self.tasks = [GATask(wo, catalog=catalog) for wo in work_orders]
+        self.tasks = [
+            GATask(
+                wo,
+                catalog=catalog,
+                allow_reassign=(
+                    self.allow_reassign_assigned if getattr(wo, 'status', 'CREATED') == 'ASSIGNED'
+                    else (getattr(wo, 'status', 'CREATED') in ('CREATED', 'PENDING'))
+                )
+            )
+            if not isinstance(wo, GATask) else wo
+            for wo in work_orders
+        ]
         self.techs = [
             GATechnician(
                 t,
                 current_time=self.current_time,
                 catalog=catalog,
                 today_schedule=self.today_schedules.get(getattr(t, 'user_id', None)),
-                active_wo=self.in_progress_wos.get(str(getattr(t, 'user_id', '')))
+                active_wo=self.in_progress_wos.get(str(getattr(t, 'user_id', ''))),
+                schedules=self.schedules_by_tech.get(getattr(t, 'user_id', None)) if schedules_by_tech is not None else None,
+                committed_wos=self.committed_wos_by_tech.get(str(getattr(t, 'user_id', ''))),
+                on_hold_wos=self.on_hold_wos_by_tech.get(str(getattr(t, 'user_id', ''))),
+                planning_start_date=self.planning_start_date,
+                planning_horizon_days=self.planning_horizon_days
             )
             if hasattr(t, 'skills') else t
             for t in technicians
@@ -189,13 +217,27 @@ class MaintenanceGAScheduler:
         # -------------------------------------------------------------
         # 4. Extract Top 3 Pareto Front Solutions (Rule 9)
         # -------------------------------------------------------------
+        start_d_str = self.planning_start_date.strftime("%Y-%m-%d") if self.planning_start_date else timezone.localtime(self.current_time).date().strftime("%Y-%m-%d")
+        from datetime import timedelta
+        base_d = self.planning_start_date or timezone.localtime(self.current_time).date()
+        end_d_str = (base_d + timedelta(days=max(1, self.planning_horizon_days) - 1)).strftime("%Y-%m-%d")
+        planning_meta = {
+            "startDate": start_d_str,
+            "endDate": end_d_str,
+            "horizonDays": self.planning_horizon_days,
+            "allowReassignAssigned": self.allow_reassign_assigned,
+            "totalOptimizableTasks": len(self.tasks),
+            "totalTechnicians": len(self.techs),
+        }
+
         pareto_solutions = extract_pareto_front_solutions(
             self.population,
             tasks=self.tasks,
             technicians=self.techs,
             catalog=self.catalog,
             warehouse_coords=self.warehouse_coords,
-            current_time=self.current_time
+            current_time=self.current_time,
+            planning_meta=planning_meta
         )
 
         return {

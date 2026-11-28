@@ -332,6 +332,8 @@ def portal_tenant_admins(request):
             return JsonResponse({'success': False, 'error': str(e)}, status=400)
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
 
+
+
 @login_required(login_url='portal_login')
 @permission_required('tenant:read')
 def portal_settings(request):
@@ -2201,8 +2203,9 @@ def portal_work_orders(request):
                             wo.actual_start_time = timezone.now()
 
                         # Event-based technician positioning: snap tech coords & zone to machine
-                        if hasattr(request.user, 'technician_profile'):
-                            tp = request.user.technician_profile
+                        assigned_user = wo.assigned_to or request.user
+                        if hasattr(assigned_user, 'technician_profile'):
+                            tp = assigned_user.technician_profile
                             snap_x = wo.coords_x or (wo.asset.coords_x if wo.asset else None)
                             snap_y = wo.coords_y or (wo.asset.coords_y if wo.asset else None)
                             snap_zone = wo.zone_id or (wo.asset.zone_id if wo.asset else None)
@@ -2227,7 +2230,12 @@ def portal_work_orders(request):
                         assigned_user = wo.assigned_to or request.user
                         if hasattr(assigned_user, 'technician_profile'):
                             tp = assigned_user.technician_profile
-                            tp.availability_status = 'AVAILABLE'
+                            still_busy = WorkOrder.objects.filter(
+                                tenant_id=wo.tenant_id,
+                                assigned_to=assigned_user,
+                                status='IN_PROGRESS'
+                            ).exclude(id=wo.id).exists()
+                            tp.availability_status = 'BUSY' if still_busy else 'AVAILABLE'
                             tp.save()
                         from algorithms.decision_tree_hsm import DecisionTreeChecklistEngine
                         hold_reason = data.get('holdReason') or data.get('hold_reason') or 'WAITING_PARTS'
@@ -3215,6 +3223,8 @@ def portal_pm_plan_assignments(request, plan_id=None, assignment_id=None):
 
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
 
+
+
 @login_required(login_url='portal_login')
 @permission_required('audit_logs:read')
 def portal_audit_logs(request):
@@ -3356,15 +3366,40 @@ def portal_workforce_tools(request):
 
     tenant_id = request.session.get('tenant_id') or getattr(request.user, 'tenant_id', None)
     now = timezone.now()
-    today = now.date()
+    local_now = timezone.localtime(now)
+    today = local_now.date()
 
     # Active Tab
     active_tab = request.GET.get('tab', 'skills')
 
-    # Week calculation for Roster Matrix
-    week_offset = int(request.GET.get('week_offset', 0))
+    # Week & Month calculation for Roster Matrix
+    import calendar
+    roster_view = 'month' if request.GET.get('view') == 'month' else 'week'
+    try:
+        week_offset = int(request.GET.get('week_offset', 0))
+    except (TypeError, ValueError):
+        week_offset = 0
     base_monday = (today - timedelta(days=today.weekday())) + timedelta(weeks=week_offset)
     days_of_week = [base_monday + timedelta(days=i) for i in range(7)]
+
+    month_param = (request.GET.get('month') or '').strip()
+    try:
+        m_parts = month_param.split('-')
+        sel_year, sel_month = int(m_parts[0]), int(m_parts[1])
+        if not (1 <= sel_month <= 12):
+            raise ValueError()
+    except Exception:
+        sel_year, sel_month = today.year, today.month
+    month_str = f"{sel_year:04d}-{sel_month:02d}"
+    num_days_in_month = calendar.monthrange(sel_year, sel_month)[1]
+    from datetime import date as dt_date
+    month_days = [dt_date(sel_year, sel_month, dd) for dd in range(1, num_days_in_month + 1)]
+    prev_y, prev_m = (sel_year - 1, 12) if sel_month == 1 else (sel_year, sel_month - 1)
+    next_y, next_m = (sel_year + 1, 1) if sel_month == 12 else (sel_year, sel_month + 1)
+    prev_month_str = f"{prev_y:04d}-{prev_m:02d}"
+    next_month_str = f"{next_y:04d}-{next_m:02d}"
+    month_display = f"Tháng {sel_month:02d}/{sel_year}"
+    roster_days = month_days if roster_view == 'month' else days_of_week
 
     # 1. Skills & Certifications Data
     skills = list(WorkforceSkill.objects.filter(tenant_id=tenant_id).order_by('category', 'name'))
@@ -3372,6 +3407,7 @@ def portal_workforce_tools(request):
 
     # 2. Shift Templates & Weekly Roster
     shift_templates = list(ShiftTemplate.objects.filter(tenant_id=tenant_id).order_by('start_time'))
+    active_shift_templates = [sh for sh in shift_templates if sh.is_active]
     tech_qs = User.all_objects.filter(
         tenant_id=tenant_id,
         status='ACTIVE',
@@ -3381,7 +3417,7 @@ def portal_workforce_tools(request):
 
     schedules_qs = TechnicianSchedule.objects.filter(
         tenant_id=tenant_id,
-        work_date__in=days_of_week
+        work_date__in=roster_days
     ).select_related('shift_template', 'user')
 
     schedule_lookup = {}
@@ -3414,7 +3450,7 @@ def portal_workforce_tools(request):
         has_field_permission = any(is_field_workforce_role(r) for r in tech.roles.all())
 
         day_cells = []
-        for d in days_of_week:
+        for d in roster_days:
             d_str = d.isoformat()
             sc = schedule_lookup.get((str(tech.id), d_str))
             day_cells.append({
@@ -3451,11 +3487,16 @@ def portal_workforce_tools(request):
     due_soon_count = sum(1 for ti in tool_instances if ti.inspection_status == 'DUE_SOON' or (ti.calibration_due_date and 0 <= (ti.calibration_due_date - today).days <= 30 and ti.inspection_status != 'EXPIRED'))
 
     # 4. Tool Reservations
-    reservations = list(
+    all_reservations = list(
         ToolReservation.objects.filter(tenant_id=tenant_id)
         .select_related('tool', 'tool_instance', 'work_order')
-        .order_by('-reserved_at')[:50]
+        .order_by('-reserved_at')
     )
+    active_reservations_count = sum(1 for r in all_reservations if r.status in ['RESERVED', 'IN_USE'])
+
+    from django.core.paginator import Paginator
+    tools_page_obj = Paginator(tool_instances, 10).get_page(request.GET.get('tools_page'))
+    reservations_page_obj = Paginator(all_reservations, 10).get_page(request.GET.get('res_page'))
 
     # 5. Locations & Zones (Master Data for Spatial & Shift Duty)
     from assets.models import Location
@@ -3489,14 +3530,23 @@ def portal_workforce_tools(request):
         'skills': skills,
         'cert_types': cert_types,
         'shift_templates': shift_templates,
+        'active_shift_templates': active_shift_templates,
         'roster_rows': roster_rows,
+        'roster_view': roster_view,
+        'roster_days': roster_days,
         'days_of_week': days_of_week,
         'base_monday': base_monday,
         'week_offset': week_offset,
+        'month_str': month_str,
+        'month_display': month_display,
+        'prev_month': prev_month_str,
+        'next_month': next_month_str,
         'today': today,
         'tools': tools,
-        'tool_instances': tool_instances,
-        'reservations': reservations,
+        'tool_instances': tools_page_obj,
+        'tools_page_obj': tools_page_obj,
+        'reservations': reservations_page_obj,
+        'reservations_page_obj': reservations_page_obj,
         'locations': locations,
         'locations_data': locations_data,
         'locations_json': json.dumps(locations_data, default=str),
@@ -3508,7 +3558,7 @@ def portal_workforce_tools(request):
             'passed_count': passed_count,
             'expired_count': expired_count,
             'due_soon_count': due_soon_count,
-            'active_reservations': sum(1 for r in reservations if r.status in ['RESERVED', 'IN_USE']),
+            'active_reservations': active_reservations_count,
         },
         'can_manage_workforce': can_manage_workforce,
         'can_manage_tools': can_manage_tools,
@@ -3580,6 +3630,8 @@ def portal_workforce_skills_api(request):
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
 
 
+
+
 @login_required(login_url='portal_login')
 def portal_cert_types_api(request):
     """API for Managing Certification Types"""
@@ -3633,6 +3685,8 @@ def portal_cert_types_api(request):
             return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
+
+
 
 
 @login_required(login_url='portal_login')
@@ -3691,6 +3745,8 @@ def portal_shift_templates_api(request):
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
 
 
+
+
 @login_required(login_url='portal_login')
 def portal_schedules_api(request):
     """API for Updating Technician Schedules on Specific Dates"""
@@ -3721,8 +3777,12 @@ def portal_schedules_api(request):
 
             work_date = datetime.strptime(work_date_str, '%Y-%m-%d').date()
             shift_template = None
-            if shift_template_id and status == 'ON_DUTY':
-                shift_template = ShiftTemplate.objects.filter(id=shift_template_id, tenant_id=tenant_id).first()
+            if status == 'ON_DUTY':
+                if not shift_template_id:
+                    return JsonResponse({'success': False, 'error': 'Vui lòng chọn ca trực cho trạng thái ON_DUTY.'}, status=400)
+                shift_template = ShiftTemplate.objects.filter(id=shift_template_id, tenant_id=tenant_id, is_active=True).first()
+                if not shift_template:
+                    return JsonResponse({'success': False, 'error': 'Mẫu ca trực không tồn tại hoặc đã bị vô hiệu hóa.'}, status=400)
 
             duty_zone_id = (data.get('duty_zone_id') or '').strip()
 
@@ -3770,26 +3830,36 @@ def portal_schedules_api(request):
                 }
             )
 
-            # If today, sync with technician profile
+            # If today (local timezone), sync with technician profile without clobbering active IN_PROGRESS BUSY state
             from django.utils import timezone
             from datetime import timedelta
+            from workorders.models import WorkOrder
             now = timezone.now()
-            if work_date == now.date():
+            local_now = timezone.localtime(now)
+            if work_date == local_now.date():
                 profile = getattr(user, 'technician_profile', None)
                 if profile:
+                    has_in_progress = WorkOrder.objects.filter(
+                        tenant_id=tenant_id,
+                        assigned_to=user,
+                        status='IN_PROGRESS'
+                    ).exists()
                     if status == 'OFF':
                         profile.is_on_duty = False
-                        profile.availability_status = 'AVAILABLE'
+                        profile.availability_status = 'BUSY' if has_in_progress else 'AVAILABLE'
                     elif status == 'LEAVE':
                         profile.is_on_duty = False
                         profile.availability_status = 'ON_LEAVE'
                     elif status == 'ON_DUTY' and shift_template:
                         profile.is_on_duty = True
-                        profile.availability_status = 'AVAILABLE'
+                        profile.availability_status = 'BUSY' if has_in_progress else 'AVAILABLE'
+                        start_t = shift_template.start_time
                         end_t = shift_template.end_time
-                        end_dt = now.replace(hour=end_t.hour, minute=end_t.minute, second=end_t.second, microsecond=0)
-                        if shift_template.is_overnight or end_dt < now:
+                        start_dt = local_now.replace(hour=start_t.hour, minute=start_t.minute, second=start_t.second, microsecond=0)
+                        end_dt = local_now.replace(hour=end_t.hour, minute=end_t.minute, second=end_t.second, microsecond=0)
+                        if shift_template.is_overnight or end_dt <= start_dt:
                             end_dt += timedelta(days=1)
+                        profile.shift_start_time = start_dt
                         profile.shift_end_time = end_dt
                         if duty_zone_id:
                             profile.zone_id = duty_zone_id
@@ -3814,6 +3884,528 @@ def portal_schedules_api(request):
             return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
+
+def _compute_batch_schedule_plan(tenant_id, data):
+    """
+    Shared validator and planner for Batch Technician Shift Scheduling (Preview & Atomic Save).
+    Supports Mode A (REPEAT_SHIFT across selected weekdays) and Mode B (WEEKLY_PATTERN Mon-Sun).
+    Validates active ShiftTemplates, floorplan/duty-zone rules, existing OFF/LEAVE/ON_DUTY
+    conflicts, and overnight shift carry-over overlaps (< 4h rest or overlapping intervals).
+    """
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    from users.models import User, ShiftTemplate, TechnicianSchedule
+    from assets.models import Location
+
+    user_id = data.get('user_id')
+    start_date_str = data.get('start_date')
+    end_date_str = data.get('end_date')
+    mode = (data.get('mode') or 'REPEAT_SHIFT').upper()
+    conflict_policy = (data.get('conflict_policy') or 'SKIP_EXISTING').upper()
+    confirmed_dates = set(str(x) for x in (data.get('confirmed_overwrite_dates') or []))
+    confirm_overwrite_all = bool(data.get('confirm_overwrite_all', False))
+
+    if not user_id or not start_date_str or not end_date_str:
+        return None, 'Vui lòng chọn kỹ thuật viên, ngày bắt đầu và ngày kết thúc.', 400
+
+    if conflict_policy not in ('SKIP_EXISTING', 'OVERWRITE_CONFIRMED'):
+        return None, f'Chính sách xử lý xung đột không hợp lệ: {conflict_policy}.', 400
+
+    try:
+        start_date = datetime.strptime(str(start_date_str)[:10], '%Y-%m-%d').date()
+        end_date = datetime.strptime(str(end_date_str)[:10], '%Y-%m-%d').date()
+    except ValueError:
+        return None, 'Định dạng ngày không hợp lệ (yêu cầu YYYY-MM-DD).', 400
+
+    if start_date > end_date:
+        return None, 'Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.', 400
+
+    total_days = (end_date - start_date).days + 1
+    if total_days > 62:
+        return None, 'Phạm vi xếp lịch hàng loạt tối đa 62 ngày mỗi lần để đảm bảo độ chính xác.', 400
+
+    user = (
+        User.all_objects.filter(id=user_id, tenant_id=tenant_id)
+        .select_related('technician_profile__floorplan')
+        .prefetch_related('roles__permissions')
+        .first()
+    )
+    if not user:
+        return None, 'Kỹ thuật viên không tồn tại hoặc không thuộc tổ chức hiện tại.', 404
+    if getattr(user, 'status', 'ACTIVE') != 'ACTIVE':
+        return None, f'Tài khoản kỹ thuật viên hiện không hoạt động ({user.status}).', 400
+
+    prof = getattr(user, 'technician_profile', None)
+    if not prof:
+        return None, 'Nhân viên được chọn chưa có hồ sơ kỹ thuật viên.', 400
+
+    has_field_permission = any(is_field_workforce_role(r) for r in user.roles.all())
+
+    # Resolve technician assigned floorplan
+    all_locs = {
+        loc.code: loc
+        for loc in Location.objects.filter(tenant_id=tenant_id, is_active=True)
+        if loc.code
+    }
+    user_fp_id = str(prof.floorplan_id) if prof.floorplan_id else None
+    if not user_fp_id and prof.zone_id and prof.zone_id in all_locs:
+        z_obj = all_locs[prof.zone_id]
+        if z_obj.parent_id:
+            user_fp_id = str(z_obj.parent_id)
+    assigned_fp_name = ''
+    if user_fp_id:
+        fp_obj = Location.objects.filter(tenant_id=tenant_id, id=user_fp_id).first()
+        assigned_fp_name = fp_obj.name if fp_obj else 'mặt bằng đã gán'
+
+    # Load all tenant shift templates once
+    templates_by_id = {
+        str(st.id): st for st in ShiftTemplate.objects.filter(tenant_id=tenant_id)
+    }
+
+    # Parse day specifications by weekday (0=Mon..6=Sun)
+    day_spec_by_weekday = {}
+    if mode == 'REPEAT_SHIFT':
+        weekdays_raw = data.get('weekdays')
+        if not weekdays_raw or not isinstance(weekdays_raw, list):
+            return None, 'Vui lòng chọn ít nhất 1 thứ trong tuần (Thứ 2 – Chủ nhật).', 400
+        try:
+            selected_weekdays = {int(w) for w in weekdays_raw if 0 <= int(w) <= 6}
+        except (TypeError, ValueError):
+            return None, 'Danh sách thứ trong tuần không hợp lệ (0..6).', 400
+        if not selected_weekdays:
+            return None, 'Vui lòng chọn ít nhất 1 thứ trong tuần hợp lệ.', 400
+
+        st_status = (data.get('status') or 'ON_DUTY').upper()
+        if st_status not in ('ON_DUTY', 'OFF', 'LEAVE'):
+            return None, f'Trạng thái lịch trực không hợp lệ: {st_status}.', 400
+        tmpl_id = str(data.get('shift_template_id') or '').strip()
+        zone_id = (data.get('duty_zone_id') or '').strip()
+        notes = (data.get('notes') or '').strip()
+        for wd in selected_weekdays:
+            day_spec_by_weekday[wd] = {
+                'status': st_status,
+                'shift_template_id': tmpl_id if st_status == 'ON_DUTY' else None,
+                'duty_zone_id': zone_id if st_status == 'ON_DUTY' else '',
+                'notes': notes,
+            }
+    elif mode == 'WEEKLY_PATTERN':
+        pattern = data.get('weekly_pattern')
+        if not pattern or not isinstance(pattern, dict):
+            return None, 'Thiếu dữ liệu mẫu tuần (weekly_pattern).', 400
+        for wd_key, cfg in pattern.items():
+            try:
+                wd = int(wd_key)
+            except (TypeError, ValueError):
+                return None, f'Mã thứ trong tuần không hợp lệ: {wd_key}.', 400
+            if not (0 <= wd <= 6):
+                return None, f'Mã thứ trong tuần ngoài phạm vi 0..6: {wd}.', 400
+            if not isinstance(cfg, dict) or not cfg.get('enabled', True):
+                continue
+            st_status = (cfg.get('status') or 'ON_DUTY').upper()
+            if st_status not in ('ON_DUTY', 'OFF', 'LEAVE'):
+                return None, f'Trạng thái không hợp lệ ở thứ {wd}: {st_status}.', 400
+            tmpl_id = str(cfg.get('shift_template_id') or '').strip()
+            zone_id = (cfg.get('duty_zone_id') or '').strip()
+            notes = (cfg.get('notes') or data.get('notes') or '').strip()
+            day_spec_by_weekday[wd] = {
+                'status': st_status,
+                'shift_template_id': tmpl_id if st_status == 'ON_DUTY' else None,
+                'duty_zone_id': zone_id if st_status == 'ON_DUTY' else '',
+                'notes': notes,
+            }
+        if not day_spec_by_weekday:
+            return None, 'Mẫu tuần chưa kích hoạt ngày làm việc/nghỉ nào.', 400
+    else:
+        return None, f'Chế độ xếp lịch không hợp lệ: {mode}.', 400
+
+    # Query existing schedules across [start_date - 1 day, end_date + 1 day] to check both conflicts & overnight carry-over
+    ext_start = start_date - timedelta(days=1)
+    ext_end = end_date + timedelta(days=1)
+    existing_by_date = {
+        sc.work_date: sc
+        for sc in TechnicianSchedule.objects.filter(
+            tenant_id=tenant_id,
+            user=user,
+            work_date__range=(ext_start, ext_end)
+        ).select_related('shift_template')
+    }
+
+    WEEKDAY_LABELS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật']
+    VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+
+    def _shift_interval(d, tmpl):
+        if not tmpl:
+            return None, None
+        s_t = tmpl.start_time
+        e_t = tmpl.end_time
+        s_dt = datetime(d.year, d.month, d.day, s_t.hour, s_t.minute, s_t.second, tzinfo=VN_TZ)
+        e_dt = datetime(d.year, d.month, d.day, e_t.hour, e_t.minute, e_t.second, tzinfo=VN_TZ)
+        if tmpl.is_overnight or e_dt <= s_dt:
+            e_dt += timedelta(days=1)
+        return s_dt, e_dt
+
+    rows = []
+    blocking_errors = []
+    warnings = []
+    matched_count = 0
+
+    # Effective schedule state per date inside [ext_start, ext_end] for overnight overlap analysis
+    effective_by_date = {}
+    for b_d in (ext_start, ext_end):
+        ex = existing_by_date.get(b_d)
+        if ex:
+            effective_by_date[b_d] = (ex.status, ex.shift_template)
+
+    for offset in range(total_days):
+        cur_d = start_date + timedelta(days=offset)
+        d_str = cur_d.isoformat()
+        wd = cur_d.weekday()
+        spec = day_spec_by_weekday.get(wd)
+        ex = existing_by_date.get(cur_d)
+
+        existing_summary = None
+        if ex:
+            ex_label = ex.shift_template.name if (ex.status == 'ON_DUTY' and ex.shift_template) else ('Nghỉ ca' if ex.status == 'OFF' else ('Nghỉ phép' if ex.status == 'LEAVE' else ex.status))
+            existing_summary = {
+                'status': ex.status,
+                'shift_template_id': str(ex.shift_template_id) if ex.shift_template_id else None,
+                'shift_name': ex_label,
+                'duty_zone_id': ex.duty_zone_id or '',
+            }
+
+        if not spec:
+            if ex:
+                effective_by_date[cur_d] = (ex.status, ex.shift_template)
+            rows.append({
+                'work_date': d_str,
+                'date_display': cur_d.strftime('%d/%m/%Y'),
+                'weekday': wd,
+                'weekday_label': WEEKDAY_LABELS[wd],
+                'action': 'NOT_SELECTED',
+                'conflict_type': None,
+                'valid': True,
+                'messages': [],
+                'existing': existing_summary,
+                'proposed': None,
+            })
+            continue
+
+        matched_count += 1
+        row_errors = []
+        row_warnings = []
+        target_status = spec['status']
+        target_tmpl = None
+        target_zone = spec['duty_zone_id']
+
+        if target_status == 'ON_DUTY':
+            if not spec['shift_template_id']:
+                row_errors.append('Thiếu mẫu ca trực cho trạng thái Đi ca (ON_DUTY).')
+            else:
+                target_tmpl = templates_by_id.get(spec['shift_template_id'])
+                if not target_tmpl or not target_tmpl.is_active:
+                    row_errors.append('Mẫu ca trực không tồn tại hoặc đã bị vô hiệu hóa.')
+
+            if has_field_permission and not target_zone:
+                row_errors.append('KTV hiện trường bắt buộc chọn Khu vực trực (Duty Zone).')
+            elif target_zone:
+                z_loc = all_locs.get(target_zone)
+                if not z_loc:
+                    row_errors.append(f'Khu vực trực [{target_zone}] không tồn tại hoặc đã ngừng hoạt động.')
+                elif user_fp_id and z_loc.parent_id and str(z_loc.parent_id) != user_fp_id and z_loc.zone_type != 'GENERAL':
+                    row_errors.append(f'Khu vực [{z_loc.name}] không thuộc {assigned_fp_name}.')
+
+        # Conflict & Policy resolution
+        conflict_type = None
+        will_apply = True
+        action = 'CREATE'
+
+        if ex:
+            if ex.status == 'LEAVE':
+                conflict_type = 'EXISTING_LEAVE'
+                row_warnings.append('Đã có lịch Nghỉ phép (LEAVE).')
+            elif ex.status == 'OFF':
+                conflict_type = 'EXISTING_OFF'
+                row_warnings.append('Đã có lịch Nghỉ ca (OFF).')
+            else:
+                ex_s_name = ex.shift_template.name if ex.shift_template else 'ON_DUTY'
+                conflict_type = 'EXISTING_ON_DUTY'
+                row_warnings.append(f'Đã có ca {ex_s_name}' + (f' ({ex.duty_zone_id})' if ex.duty_zone_id else '') + '.')
+
+            if conflict_policy == 'SKIP_EXISTING':
+                action = 'SKIP_CONFLICT'
+                will_apply = False
+                effective_by_date[cur_d] = (ex.status, ex.shift_template)
+            else:
+                if confirm_overwrite_all or (d_str in confirmed_dates):
+                    action = 'UPDATE'
+                    will_apply = True
+                    effective_by_date[cur_d] = (target_status, target_tmpl)
+                else:
+                    action = 'CONFLICT_NEEDS_CONFIRM'
+                    will_apply = False
+                    effective_by_date[cur_d] = (ex.status, ex.shift_template)
+        else:
+            effective_by_date[cur_d] = (target_status, target_tmpl)
+
+        if row_errors:
+            blocking_errors.append(f"{cur_d.strftime('%d/%m')}: " + '; '.join(row_errors))
+
+        rows.append({
+            'work_date': d_str,
+            'date_display': cur_d.strftime('%d/%m/%Y'),
+            'weekday': wd,
+            'weekday_label': WEEKDAY_LABELS[wd],
+            'action': action,
+            'will_apply': will_apply and len(row_errors) == 0,
+            'conflict_type': conflict_type,
+            'valid': len(row_errors) == 0,
+            'messages': row_errors + row_warnings,
+            'errors': row_errors,
+            'warnings': row_warnings,
+            'existing': existing_summary,
+            'proposed': {
+                'status': target_status,
+                'shift_template_id': str(target_tmpl.id) if target_tmpl else None,
+                'shift_name': target_tmpl.name if target_tmpl else ('Nghỉ ca' if target_status == 'OFF' else 'Nghỉ phép'),
+                'shift_time': f"{target_tmpl.start_time.strftime('%H:%M')}-{target_tmpl.end_time.strftime('%H:%M')}" if target_tmpl else '',
+                'is_overnight': bool(target_tmpl.is_overnight) if target_tmpl else False,
+                'duty_zone_id': target_zone,
+                'notes': spec['notes'],
+            }
+        })
+
+    if matched_count == 0:
+        return None, 'Không có ngày nào trong khoảng thời gian đã chọn khớp với các thứ đã chọn.', 400
+
+    # Check consecutive overnight overlaps / insufficient inter-shift rest across effective timeline
+    row_by_date = {r['work_date']: r for r in rows}
+    all_check_dates = sorted(effective_by_date.keys())
+    for i in range(len(all_check_dates) - 1):
+        d1 = all_check_dates[i]
+        d2 = all_check_dates[i + 1]
+        if (d2 - d1).days != 1:
+            continue
+        st1, tmpl1 = effective_by_date[d1]
+        st2, tmpl2 = effective_by_date[d2]
+        if st1 != 'ON_DUTY' or st2 != 'ON_DUTY' or not tmpl1 or not tmpl2:
+            continue
+        _, end1 = _shift_interval(d1, tmpl1)
+        start2, _ = _shift_interval(d2, tmpl2)
+        if end1 and start2:
+            gap_hours = (start2 - end1).total_seconds() / 3600.0
+            if gap_hours < 4.0:
+                msg = (
+                    f"Xung đột ca qua đêm: {tmpl1.name} ({d1.strftime('%d/%m')}) kết thúc {end1.strftime('%H:%M')} "
+                    f"trùng/sát giờ {tmpl2.name} ({d2.strftime('%d/%m')}) bắt đầu {start2.strftime('%H:%M')} (nghỉ {max(0.0, gap_hours):.1f}h < 4h)."
+                )
+                blocking_errors.append(msg)
+                for target_d in (d2.isoformat(), d1.isoformat()):
+                    if target_d in row_by_date and row_by_date[target_d].get('will_apply'):
+                        row_by_date[target_d]['valid'] = False
+                        row_by_date[target_d]['will_apply'] = False
+                        row_by_date[target_d]['errors'].append(msg)
+                        row_by_date[target_d]['messages'].append(msg)
+            elif gap_hours < 8.0:
+                w_msg = f"Cảnh báo nghỉ ngắn ({gap_hours:.1f}h < 8h) giữa {tmpl1.name} ({d1.strftime('%d/%m')}) và {tmpl2.name} ({d2.strftime('%d/%m')})."
+                warnings.append(w_msg)
+                d2_str = d2.isoformat()
+                if d2_str in row_by_date:
+                    row_by_date[d2_str]['warnings'].append(w_msg)
+                    row_by_date[d2_str]['messages'].append(w_msg)
+
+    create_count = sum(1 for r in rows if r['action'] == 'CREATE' and r['valid'])
+    update_count = sum(1 for r in rows if r['action'] == 'UPDATE' and r['valid'])
+    skip_count = sum(1 for r in rows if r['action'] in ('SKIP_CONFLICT', 'CONFLICT_NEEDS_CONFIRM'))
+    invalid_count = sum(1 for r in rows if not r['valid'])
+
+    can_save = (len(blocking_errors) == 0) and (create_count + update_count > 0)
+
+    return {
+        'user_id': str(user.id),
+        'technician_name': user.get_full_name() or user.username,
+        'assigned_floorplan_id': user_fp_id or '',
+        'assigned_floorplan_name': assigned_fp_name,
+        'requires_duty_zone': has_field_permission,
+        'start_date': start_date.isoformat(),
+        'end_date': end_date.isoformat(),
+        'mode': mode,
+        'conflict_policy': conflict_policy,
+        'can_save': can_save,
+        'blocking_errors': blocking_errors,
+        'warnings': warnings,
+        'summary': {
+            'total_days_in_range': total_days,
+            'matched_pattern_days': matched_count,
+            'create_count': create_count,
+            'update_count': update_count,
+            'skip_or_conflict_count': skip_count,
+            'invalid_count': invalid_count,
+        },
+        'rows': rows,
+    }, None, 200
+
+
+@login_required(login_url='portal_login')
+def portal_schedules_batch_preview_api(request):
+    """POST /portal/workforce-tools/api/schedules/batch-preview/"""
+    from django.http import JsonResponse
+    import json
+
+    tenant_id = request.session.get('tenant_id') or getattr(request.user, 'tenant_id', None)
+    if not check_perm(request, 'user:update'):
+        return JsonResponse({'success': False, 'error': 'Bạn không có quyền xếp lịch trực cho kỹ thuật viên (Yêu cầu: user:update)'}, status=403)
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+        plan, err_msg, err_code = _compute_batch_schedule_plan(tenant_id, data)
+        if err_msg:
+            return JsonResponse({'success': False, 'error': err_msg}, status=err_code)
+        return JsonResponse({'success': True, 'data': plan})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@login_required(login_url='portal_login')
+def portal_schedules_batch_save_api(request):
+    """POST /portal/workforce-tools/api/schedules/batch-save/ — Atomic multi-day schedule persistence."""
+    from django.http import JsonResponse
+    from django.db import transaction
+    from django.utils import timezone
+    from datetime import datetime, timedelta
+    import json
+    from users.models import User, ShiftTemplate, TechnicianSchedule, TechnicianProfile
+    from workorders.models import WorkOrder
+
+    tenant_id = request.session.get('tenant_id') or getattr(request.user, 'tenant_id', None)
+    if not check_perm(request, 'user:update'):
+        return JsonResponse({'success': False, 'error': 'Bạn không có quyền xếp lịch trực cho kỹ thuật viên (Yêu cầu: user:update)'}, status=403)
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+    except Exception:
+        return JsonResponse({'success': False, 'error': 'Dữ liệu JSON không hợp lệ.'}, status=400)
+
+    try:
+        with transaction.atomic():
+            # Acquire row lock on technician profile & schedules in range to avoid concurrent races
+            user_id = data.get('user_id')
+            if user_id:
+                TechnicianProfile.objects.select_for_update(of=('self',)).filter(
+                    tenant_id=tenant_id, user_id=user_id
+                ).first()
+                list(TechnicianSchedule.objects.select_for_update().filter(
+                    tenant_id=tenant_id, user_id=user_id
+                ))
+
+            plan, err_msg, err_code = _compute_batch_schedule_plan(tenant_id, data)
+            if err_msg:
+                transaction.set_rollback(True)
+                return JsonResponse({'success': False, 'error': err_msg}, status=err_code)
+
+            if plan['blocking_errors']:
+                transaction.set_rollback(True)
+                return JsonResponse({
+                    'success': False,
+                    'error': plan['blocking_errors'][0],
+                    'blocking_errors': plan['blocking_errors'],
+                    'data': plan
+                }, status=400)
+
+            rows_to_apply = [r for r in plan['rows'] if r.get('will_apply') and r.get('proposed')]
+            if not rows_to_apply:
+                transaction.set_rollback(True)
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Không có ngày hợp lệ nào cần tạo mới hoặc cập nhật (tất cả ngày đều đang bỏ qua hoặc chưa xác nhận ghi đè).',
+                    'data': plan
+                }, status=400)
+
+            user = User.all_objects.get(id=plan['user_id'], tenant_id=tenant_id)
+            templates_by_id = {str(st.id): st for st in ShiftTemplate.objects.filter(tenant_id=tenant_id, is_active=True)}
+
+            created_count = 0
+            updated_count = 0
+            skipped_count = sum(1 for r in plan['rows'] if r['action'] in ('SKIP_CONFLICT', 'CONFLICT_NEEDS_CONFIRM'))
+            last_saved_sched = None
+            now = timezone.now()
+            local_now = timezone.localtime(now)
+            local_today = local_now.date()
+
+            for r in rows_to_apply:
+                w_date = datetime.strptime(r['work_date'], '%Y-%m-%d').date()
+                prop = r['proposed']
+                st_status = prop['status']
+                tmpl = templates_by_id.get(prop['shift_template_id']) if (st_status == 'ON_DUTY' and prop.get('shift_template_id')) else None
+
+                sched, created = TechnicianSchedule.objects.update_or_create(
+                    tenant_id=tenant_id,
+                    user=user,
+                    work_date=w_date,
+                    defaults={
+                        'shift_template': tmpl,
+                        'status': st_status,
+                        'duty_zone_id': prop.get('duty_zone_id') or '',
+                        'notes': prop.get('notes') or ''
+                    }
+                )
+                if created:
+                    created_count += 1
+                else:
+                    updated_count += 1
+                last_saved_sched = sched
+
+                # Sync today's schedule cleanly to TechnicianProfile without clobbering IN_PROGRESS BUSY
+                if w_date == local_today:
+                    profile = getattr(user, 'technician_profile', None)
+                    if profile:
+                        has_in_progress = WorkOrder.objects.filter(
+                            tenant_id=tenant_id,
+                            assigned_to=user,
+                            status='IN_PROGRESS'
+                        ).exists()
+                        if st_status == 'OFF':
+                            profile.is_on_duty = False
+                            profile.availability_status = 'BUSY' if has_in_progress else 'AVAILABLE'
+                        elif st_status == 'LEAVE':
+                            profile.is_on_duty = False
+                            profile.availability_status = 'ON_LEAVE'
+                        elif st_status == 'ON_DUTY' and tmpl:
+                            profile.is_on_duty = True
+                            profile.availability_status = 'BUSY' if has_in_progress else 'AVAILABLE'
+                            s_t = tmpl.start_time
+                            e_t = tmpl.end_time
+                            s_dt = local_now.replace(hour=s_t.hour, minute=s_t.minute, second=s_t.second, microsecond=0)
+                            e_dt = local_now.replace(hour=e_t.hour, minute=e_t.minute, second=e_t.second, microsecond=0)
+                            if tmpl.is_overnight or e_dt <= s_dt:
+                                e_dt += timedelta(days=1)
+                            profile.shift_start_time = s_dt
+                            profile.shift_end_time = e_dt
+                            if prop.get('duty_zone_id'):
+                                profile.zone_id = prop['duty_zone_id']
+                        profile.save()
+
+            if last_saved_sched:
+                try:
+                    from notifications.services import notify_technician_shift_assigned
+                    notify_technician_shift_assigned(last_saved_sched, actor=request.user, is_update=(updated_count > 0))
+                except Exception:
+                    pass
+
+            return JsonResponse({
+                'success': True,
+                'message': f'Đã xếp lịch thành công cho {plan["technician_name"]}: {created_count} mới, {updated_count} ghi đè, {skipped_count} bỏ qua.',
+                'created_count': created_count,
+                'updated_count': updated_count,
+                'skipped_count': skipped_count,
+                'applied_dates': [r['work_date'] for r in rows_to_apply],
+            })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
 
 
 @login_required(login_url='portal_login')
@@ -4230,6 +4822,8 @@ def portal_locations_api(request):
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
 
 
+
+
 @login_required(login_url='portal_login')
 def portal_tools_api(request):
     """API for Managing Specialized Tools"""
@@ -4280,6 +4874,8 @@ def portal_tools_api(request):
             return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
+
+
 
 
 @login_required(login_url='portal_login')
@@ -4351,6 +4947,8 @@ def portal_tool_instances_api(request):
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
 
 
+
+
 @login_required(login_url='portal_login')
 def portal_tool_reservations_api(request):
     """API for Managing Tool Reservations (Mark Returned, Cancel)"""
@@ -4395,6 +4993,8 @@ def portal_tool_reservations_api(request):
             return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
+
+
 
 
 @login_required(login_url='portal_login')

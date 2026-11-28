@@ -34,12 +34,18 @@ WEIGHTS_MIN_TRAVEL = {
     'travel': 0.60
 }
 
+# Multi-Day Planning Horizon & Rest Constraints
+DEFAULT_PLANNING_HORIZON_DAYS = 7
+MIN_INTER_SHIFT_REST_HOURS = 8.0
+
 # Penalty Coefficients
 PENALTY_OVERLOAD_BETA = 0.05        # Quadratic coefficient: Beta * (overload_minutes)^2
 PENALTY_LATE_GAMMA = 0.5           # Linear late penalty per minute * Priority Weight
 PENALTY_BACKLOG_BASE = 50.0        # Base backlog multiplier: Priority_Weight * 50
 PENALTY_ZONE_FRAG = 15.0           # Penalty per zone hop over 2 transitions
 PENALTY_FLOORPLAN_MISMATCH = 1000.0# Massive penalty for non-roving cross-floorplan dispatch
+PENALTY_TOOL_CONFLICT = 35.0       # Penalty per overlapping tool contention excess across technicians
+PENALTY_DEPENDENCY_ORDER = 45.0    # Penalty when prerequisite WO finishes later than dependent WO
 BIG_M = 1000000.0
 
 # Logistics & Spatial Parameters

@@ -1656,10 +1656,10 @@
       </div>
       <div>
         <div class="flex items-center gap-2">
-          <h3 class="text-lg font-black text-white m-0">Lập Lịch Phân Bổ Cả Ca Làm Việc (Genetic Algorithm)</h3>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">Cân bằng tải nhiều việc</span>
+          <h3 class="text-lg font-black text-white m-0">Lập Lịch Nhiều Ca / Nhiều Ngày (Genetic Algorithm)</h3>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">Đa ca • Đa ngày • Cân bằng tải</span>
         </div>
-        <p class="text-[11px] text-neutral-300 mt-0.5 mb-0">Lập kế hoạch phân bổ việc cho ca 8 tiếng: Cân bằng tải thợ • Đúng tay nghề • Quãng đường • Kịp hạn SLA • Tồn đọng (Backlog)</p>
+        <p class="text-[11px] text-neutral-300 mt-0.5 mb-0">Xếp lịch nhiều Work Order theo lịch trực thực tế từng ngày: Bảo toàn việc đang làm/đã giao • Tránh ngày OFF/LEAVE • Quãng đường • SLA • Backlog</p>
       </div>
     </div>
     <button onclick="closeGASchedulerDrawer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors relative z-10 cursor-pointer">
@@ -1671,7 +1671,7 @@
   <div class="flex-1 overflow-y-auto p-5 space-y-5 bg-neutral-50" id="ga-drawer-body">
     <!-- Controls Bar -->
     <div class="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex-1 min-w-[200px]">
           <label class="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Mặt bằng áp dụng (Floorplan Scope)</label>
           <select id="ga-floorplan-select" onchange="onGAFloorplanScopeChanged()" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-emerald-600">
@@ -1681,11 +1681,11 @@
             {% endfor %}
           </select>
         </div>
-        <div class="w-28">
+        <div class="w-24">
           <label class="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Số thế hệ</label>
-          <input type="number" id="ga-input-max-gen" value="50" min="20" max="300" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-emerald-600 text-center">
+          <input type="number" id="ga-input-max-gen" value="50" min="15" max="300" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-emerald-600 text-center">
         </div>
-        <div class="w-28">
+        <div class="w-24">
           <label class="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Quần thể</label>
           <input type="number" id="ga-input-pop-size" value="50" min="20" max="200" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-emerald-600 text-center">
         </div>
@@ -1695,9 +1695,36 @@
           </button>
         </div>
       </div>
+
+      <!-- Multi-day Horizon & Reassignment Controls -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-neutral-100 items-end">
+        <div class="md:col-span-3">
+          <label class="block text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Từ ngày</label>
+          <input type="date" id="ga-start-date" onchange="syncGAHorizonDaysFromDates()" class="w-full px-2.5 py-1.5 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-emerald-600">
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Đến ngày</label>
+          <input type="date" id="ga-end-date" onchange="syncGAHorizonDaysFromDates()" class="w-full px-2.5 py-1.5 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-emerald-600">
+        </div>
+        <div class="md:col-span-6">
+          <label class="block text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Khoảng thời gian lập lịch nhanh</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setGAHorizonPreset(1)" class="ga-preset-btn px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-emerald-50 text-[11px] font-bold text-neutral-700 cursor-pointer" data-days="1">1 ngày</button>
+            <button type="button" onclick="setGAHorizonPreset(3)" class="ga-preset-btn px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-emerald-50 text-[11px] font-bold text-neutral-700 cursor-pointer" data-days="3">3 ngày</button>
+            <button type="button" onclick="setGAHorizonPreset(7)" class="ga-preset-btn px-2.5 py-1.5 rounded-lg border border-emerald-500 bg-emerald-50 text-[11px] font-bold text-emerald-800 cursor-pointer" data-days="7">7 ngày (Tuần)</button>
+            <button type="button" onclick="setGAHorizonPreset(14)" class="ga-preset-btn px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-emerald-50 text-[11px] font-bold text-neutral-700 cursor-pointer" data-days="14">14 ngày</button>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <label class="inline-flex items-center gap-2 text-xs text-neutral-700 font-medium cursor-pointer select-none">
+          <input type="checkbox" id="ga-allow-reassign" class="rounded border-neutral-300 text-emerald-600 focus:ring-emerald-500">
+          <span>Cho phép tái phân công các phiếu <b class="text-neutral-900">ASSIGNED</b> trong phạm vi (mặc định giữ nguyên thợ cũ & việc đang làm)</span>
+        </label>
+      </div>
       <div id="ga-scope-info" class="text-xs text-neutral-500 flex items-center gap-2 pt-1 border-t border-neutral-100">
         <i class="ph-bold ph-info text-emerald-600"></i>
-        <span>Chọn phạm vi mặt bằng và nhấn nút để bắt đầu lập lịch phân ca tối ưu.</span>
+        <span>Chọn phạm vi mặt bằng, khoảng ngày và nhấn nút để bắt đầu lập lịch đa ca tối ưu.</span>
       </div>
     </div>
 
@@ -1788,15 +1815,16 @@
 
       <!-- Technician Route & Timeline Schedule -->
       <div class="space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h4 class="text-xs font-bold text-neutral-500 uppercase tracking-wider m-0">Lịch Trình Chi Tiết Từng Kỹ Thuật Viên</h4>
-            <p class="text-[11px] text-neutral-400 mt-0.5 mb-0">Lộ trình theo ca 8h: Phân bổ thứ tự việc, dự tính thời gian sửa chữa và đi bộ di chuyển giữa các máy.</p>
+            <h4 class="text-xs font-bold text-neutral-500 uppercase tracking-wider m-0">Lịch Trình Đa Ca / Nhiều Ngày Theo Từng Kỹ Thuật Viên</h4>
+            <p class="text-[11px] text-neutral-400 mt-0.5 mb-0">Phân bổ đúng ca trực thực tế, bảo toàn phiếu đang làm / giữ nguyên, tuân thủ ngày nghỉ OFF/LEAVE và giờ nghỉ giữa ca.</p>
           </div>
-          <span class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 shrink-0">
-            <i class="ph-bold ph-clock"></i> Định mức ca 8h (480 phút)
+          <span id="ga-horizon-badge" class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 shrink-0">
+            <i class="ph-bold ph-calendar"></i> Lập lịch theo lịch trực thực tế
           </span>
         </div>
+        <div id="ga-strategy-summary-chips" class="flex flex-wrap gap-2 text-[11px]"></div>
         <!-- Legend bar -->
         <div class="flex flex-wrap items-center gap-3 px-3.5 py-2 bg-neutral-100/90 rounded-xl text-[11px] text-neutral-600 border border-neutral-200/60">
           <span class="font-bold text-neutral-700"><i class="ph-bold ph-info text-emerald-600"></i> Chú thích thông số:</span>
@@ -5404,20 +5432,22 @@
   // ==========================================
   // ALGORITHM PREREQUISITE CONDITION VALIDATION
   // ==========================================
-  function checkAlgorithmReadiness(algorithm, workOrderIds = [], floorplanId = null) {
+  function checkAlgorithmReadiness(algorithm, workOrderIds = [], floorplanId = null, extraParams = {}) {
       const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
       const cleanFloorplanId = (floorplanId && typeof floorplanId === 'string' && floorplanId.trim() !== '') ? floorplanId.trim() : (floorplanId || null);
+      const payload = {
+          algorithm: algorithm,
+          workOrderIds: workOrderIds,
+          floorplanId: cleanFloorplanId,
+          ...extraParams
+      };
       return fetch('/api/v1/work-orders/algorithm-readiness/', {
           method: 'POST',
           headers: {
               'Content-Type': 'application/json',
               'X-CSRFToken': csrfToken
           },
-          body: JSON.stringify({
-              algorithm: algorithm,
-              workOrderIds: workOrderIds,
-              floorplanId: cleanFloorplanId
-          })
+          body: JSON.stringify(payload)
       })
       .then(res => res.json())
       .then(body => {
@@ -5567,12 +5597,32 @@
       const originalTechId = (hungarianPreviewData.assignments && hungarianPreviewData.assignments[idx]) ? hungarianPreviewData.assignments[idx].technicianId : null;
       hungarianSelectedAssignments[idx].technicianId = newTechId;
       const badge = document.getElementById(`override-badge-${idx}`);
-      if (badge) {
-          if (newTechId !== originalTechId) {
-              badge.classList.remove('hidden');
-          } else {
-              badge.classList.add('hidden');
+      if (newTechId !== originalTechId) {
+          // Check matrix compatibility warning if technician was switched manually
+          let hasHardRisk = false;
+          if (hungarianPreviewData && hungarianPreviewData.costMatrix && hungarianPreviewData.matrixHeader) {
+              const techIdx = (hungarianPreviewData.availableTechnicians || []).findIndex(t => t.id === newTechId);
+              const techObj = (hungarianPreviewData.availableTechnicians || [])[techIdx];
+              const mTechIdx = techObj ? (hungarianPreviewData.matrixHeader.technicians || []).indexOf(techObj.username || techObj.name) : -1;
+              const woHeaders = hungarianPreviewData.matrixHeader.workOrders || [];
+              const woCode = hungarianPreviewData.assignments[idx].workOrderCode || '';
+              const mWoIdx = woHeaders.findIndex(h => h && h.includes(woCode));
+              if (mTechIdx >= 0 && mWoIdx >= 0 && hungarianPreviewData.costMatrix[mTechIdx] && hungarianPreviewData.costMatrix[mTechIdx][mWoIdx] >= 5000000) {
+                  hasHardRisk = true;
+              }
           }
+          if (badge) {
+              badge.classList.remove('hidden');
+              if (hasHardRisk) {
+                  badge.innerText = 'Cảnh báo vi phạm!';
+                  badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-800 border border-rose-300 shrink-0';
+              } else {
+                  badge.innerText = 'Đã đổi';
+                  badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0';
+              }
+          }
+      } else if (badge) {
+          badge.classList.add('hidden');
       }
       const select = document.getElementById(`tech-select-${idx}`);
       if (select) {
@@ -5641,6 +5691,7 @@
       } else {
           data.assignments.forEach((item, idx) => {
               const priorityClass = {
+                  'URGENT': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
                   'CRITICAL': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
                   'HIGH': 'bg-rose-50 text-rose-700 border-rose-200',
                   'MEDIUM': 'bg-amber-50 text-amber-700 border-amber-200',
@@ -5660,7 +5711,12 @@
               const explanationHtml = renderHumanExplanation(item);
 
               const techOptions = (data.availableTechnicians && data.availableTechnicians.length > 0)
-                  ? data.availableTechnicians.map(t => `<option value="${t.id}" ${t.id === item.technicianId ? 'selected' : ''}>${t.name} (Bậc ${t.skillLevel || 1})</option>`).join('')
+                  ? data.availableTechnicians.map(t => {
+                      const wlCnt = t.activeWorkloadCount || 0;
+                      const wlHrs = Number(t.backlogHours || 0).toFixed(1);
+                      const wlLabel = wlCnt > 0 ? ` | Tồn: ${wlCnt} việc/${wlHrs}h` : ' | Rảnh';
+                      return `<option value="${t.id}" ${t.id === item.technicianId ? 'selected' : ''}>${t.name} (Bậc ${t.skillLevel || 1}${wlLabel})</option>`;
+                  }).join('')
                   : `<option value="${item.technicianId}" selected>${item.technicianName}</option>`;
 
               tbody.innerHTML += `
@@ -5702,15 +5758,21 @@
           unassignedSec.classList.remove('hidden');
           unassignedList.innerHTML = '';
           (data.unassignedSlots || []).forEach(slot => {
+              const failDetails = (slot.candidateFailures && slot.candidateFailures.length > 0)
+                  ? `<div class="mt-1.5 pt-1.5 border-t border-amber-200/70 space-y-0.5 text-[10px] text-amber-900">` +
+                    slot.candidateFailures.slice(0, 3).map(f => `<div>• <b>${f.technicianName}:</b> ${f.reason}</div>`).join('') +
+                    `</div>`
+                  : '';
               unassignedList.innerHTML += `
                   <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 flex items-start justify-between gap-3">
-                      <div>
-                          <div class="font-bold text-amber-900 text-xs">${slot.title}</div>
-                          <div class="text-amber-700 text-[11px] mt-1 leading-relaxed">
-                            ⚠️ <b>Chưa đủ nhân sự:</b> Các kỹ thuật viên đạt chuẩn đều đã kín lịch hoặc đã được gán các phiếu có độ ưu tiên cao hơn.
+                      <div class="min-w-0 flex-1">
+                          <div class="font-bold text-amber-900 text-xs">${slot.workOrderCode ? `[${slot.workOrderCode}] ` : ''}${slot.title}</div>
+                          <div class="text-amber-800 text-[11px] mt-1 leading-relaxed">
+                            ⚠️ <b>Lý do chưa phân công:</b> ${slot.reason || 'Không có kỹ thuật viên đạt chuẩn hoặc còn đủ dư địa ca/deadline để tiếp nhận.'}
                           </div>
+                          ${failDetails}
                       </div>
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">Đang chờ ca</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0">Chờ xử lý</span>
                   </div>
               `;
           });
@@ -5796,11 +5858,25 @@
 
       // 3. Mức ưu tiên
       const mult = b.priorityMultiplier !== undefined ? b.priorityMultiplier : 1.0;
-      if (mult > 1.2 || item.priority === 'CRITICAL' || item.priority === 'HIGH') {
+      if (mult > 1.2 || item.priority === 'URGENT' || item.priority === 'CRITICAL' || item.priority === 'HIGH') {
           tags.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 font-semibold"><i class="ph-bold ph-lightning"></i> Ưu tiên xử lý sớm</span>');
       }
 
-      // 4. Lưu ý ca trực
+      // 4. Tải tồn đọng & Thời gian ca còn lại
+      const activeCnt = b.activeWorkloadCount || 0;
+      const backlogHrs = Number(b.backlogHours || 0);
+      if (activeCnt > 0 || backlogHrs > 0) {
+          const badgeTone = backlogHrs >= 2.0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-sky-50 text-sky-800 border-sky-200';
+          tags.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md ${badgeTone} border font-medium"><i class="ph-bold ph-stack"></i> Tồn ${activeCnt} việc (${backlogHrs.toFixed(1)}h)</span>`);
+      } else {
+          tags.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium"><i class="ph-bold ph-sparkle"></i> Chưa có việc tồn</span>');
+      }
+
+      if (b.shiftRemainingHours !== undefined && b.shiftRemainingHours !== null) {
+          tags.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 border border-neutral-200 font-medium"><i class="ph-bold ph-hourglass-medium"></i> Ca còn ${Number(b.shiftRemainingHours).toFixed(1)}h</span>`);
+      }
+
+      // 5. Lưu ý ca trực
       const shiftPen = b.shiftPenalty !== undefined ? b.shiftPenalty : 0;
       if (shiftPen > 0 && shiftPen < 1000) {
           tags.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 font-medium"><i class="ph-bold ph-clock"></i> Cần chú ý giờ giao ca</span>');
@@ -5964,17 +6040,80 @@
   let gaCurrentParetoSolutions = [];
   let gaActiveScheduleData = null;
 
+  function getGAHorizonParams() {
+      const startEl = document.getElementById('ga-start-date');
+      const endEl = document.getElementById('ga-end-date');
+      const reassignEl = document.getElementById('ga-allow-reassign');
+      const startVal = startEl && startEl.value ? startEl.value : null;
+      const endVal = endEl && endEl.value ? endEl.value : null;
+      let horizonDays = 7;
+      if (startVal && endVal) {
+          const diffMs = new Date(endVal + 'T00:00:00') - new Date(startVal + 'T00:00:00');
+          horizonDays = Math.max(1, Math.min(60, Math.round(diffMs / 86400000) + 1));
+      }
+      return {
+          startDate: startVal,
+          endDate: endVal,
+          horizonDays: horizonDays,
+          allowReassignAssigned: !!(reassignEl && reassignEl.checked)
+      };
+  }
+
+  function formatLocalYmd(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+  }
+
+  function setGAHorizonPreset(days) {
+      const today = new Date();
+      const end = new Date(today.getTime() + (Math.max(1, days) - 1) * 86400000);
+      const startEl = document.getElementById('ga-start-date');
+      const endEl = document.getElementById('ga-end-date');
+      if (startEl) startEl.value = formatLocalYmd(today);
+      if (endEl) endEl.value = formatLocalYmd(end);
+      document.querySelectorAll('.ga-preset-btn').forEach(btn => {
+          const bDays = parseInt(btn.getAttribute('data-days') || '0');
+          if (bDays === days) {
+              btn.className = 'ga-preset-btn px-2.5 py-1.5 rounded-lg border border-emerald-500 bg-emerald-50 text-[11px] font-bold text-emerald-800 cursor-pointer';
+          } else {
+              btn.className = 'ga-preset-btn px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-emerald-50 text-[11px] font-bold text-neutral-700 cursor-pointer';
+          }
+      });
+  }
+
+  function syncGAHorizonDaysFromDates() {
+      const { horizonDays } = getGAHorizonParams();
+      document.querySelectorAll('.ga-preset-btn').forEach(btn => {
+          const bDays = parseInt(btn.getAttribute('data-days') || '0');
+          if (bDays === horizonDays) {
+              btn.className = 'ga-preset-btn px-2.5 py-1.5 rounded-lg border border-emerald-500 bg-emerald-50 text-[11px] font-bold text-emerald-800 cursor-pointer';
+          } else {
+              btn.className = 'ga-preset-btn px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-emerald-50 text-[11px] font-bold text-neutral-700 cursor-pointer';
+          }
+      });
+  }
+
   function openGASchedulerDrawer() {
       const btn = document.getElementById('btn-ga-scheduler');
       const originalHtml = btn ? btn.innerHTML : '';
       const selectedWos = Array.from(document.querySelectorAll('.wo-select-cb:checked')).map(cb => cb.value);
+
+      // Initialize default 7-day planning horizon if empty
+      const startEl = document.getElementById('ga-start-date');
+      const endEl = document.getElementById('ga-end-date');
+      if (startEl && !startEl.value) {
+          setGAHorizonPreset(7);
+      }
 
       if (btn) {
           btn.disabled = true;
           btn.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Kiểm tra...';
       }
 
-      checkAlgorithmReadiness('GENETIC', selectedWos, null)
+      const hParams = getGAHorizonParams();
+      checkAlgorithmReadiness('GENETIC', selectedWos, null, hParams)
           .then(res => {
               if (btn) {
                   btn.disabled = false;
@@ -6056,11 +6195,12 @@
 
       // Check if user selected specific work orders via checkboxes on table
       const selectedWos = Array.from(document.querySelectorAll('.wo-select-cb:checked')).map(cb => cb.value);
+      const hParams = getGAHorizonParams();
 
       btnRun.disabled = true;
       btnRun.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Kiểm tra điều kiện...';
 
-      checkAlgorithmReadiness('GENETIC', selectedWos, floorplanId)
+      checkAlgorithmReadiness('GENETIC', selectedWos, floorplanId, hParams)
           .then(res => {
               if (!res.canRun) {
                   btnRun.disabled = false;
@@ -6094,7 +6234,11 @@
                       floorplanId: floorplanId || null,
                       workOrderIds: selectedWos.length > 0 ? selectedWos : [],
                       maxGenerations: maxGen,
-                      populationSize: popSize
+                      populationSize: popSize,
+                      horizonDays: hParams.horizonDays,
+                      startDate: hParams.startDate,
+                      endDate: hParams.endDate,
+                      allowReassignAssigned: hParams.allowReassignAssigned
                   })
               })
               .then(res => res.json())
@@ -6432,7 +6576,29 @@
           }
       }
 
-      // Render Technician schedules with explicit, clear metric descriptions
+      // Update horizon badge & strategy summary chips
+      const horizonBadge = document.getElementById('ga-horizon-badge');
+      const pMeta = sol.planningMeta || {};
+      if (horizonBadge) {
+          if (pMeta.startDate && pMeta.endDate) {
+              horizonBadge.innerHTML = `<i class="ph-bold ph-calendar"></i> Phạm vi: ${pMeta.startDate} → ${pMeta.endDate} (${pMeta.horizonDays || 1} ngày)`;
+          } else {
+              horizonBadge.innerHTML = `<i class="ph-bold ph-calendar"></i> Lập lịch theo lịch trực thực tế`;
+          }
+      }
+      const summaryChips = document.getElementById('ga-strategy-summary-chips');
+      if (summaryChips) {
+          summaryChips.innerHTML = `
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">Mới đề xuất: ${sol.newAssignedCount || 0} việc</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-bold">Việc đang giữ/làm: ${sol.committedTasksCount || 0} việc</span>
+              ${sol.reassignedCount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 font-bold">Tái phân công: ${sol.reassignedCount}</span>` : ''}
+              ${sol.slaRiskCount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">⚠ Rủi ro SLA/quá tải: ${sol.slaRiskCount}</span>` : ''}
+              ${sol.toolConflictCount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">🔧 Trùng lịch dụng cụ: ${sol.toolConflictCount}</span>` : ''}
+              ${(sol.onHoldWarnings && sol.onHoldWarnings.length > 0) ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-300 font-bold">⏸ Đang tạm dừng (ON_HOLD): ${sol.onHoldWarnings.length}</span>` : ''}
+          `;
+      }
+
+      // Render Technician schedules with multi-day shifts & fixed vs new tags
       const schedContainer = document.getElementById('ga-technicians-schedules');
       if (schedContainer) {
           const schedules = sol.schedules || [];
@@ -6441,9 +6607,22 @@
           } else {
               schedContainer.innerHTML = schedules.map(techSched => {
                   const tasks = techSched.orderedTasks || [];
+                  const capMins = techSched.capacityMinutes || 0;
+                  const capDisplay = capMins > 0 ? `/ ${capMins}p (${techSched.utilizationPercent || 0}%)` : '';
                   const overloadBadge = techSched.overloadMinutes > 0 
-                      ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200" title="Thời lượng vượt quá thời gian ca chuẩn">Quá tải ca +${techSched.overloadMinutes}p</span>`
-                      : `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200" title="Khối lượng việc nằm trong định mức ca chuẩn">Trong định mức ca</span>`;
+                      ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200" title="Thời lượng vượt quá tổng thời gian các ca trực">Quá tải +${techSched.overloadMinutes}p</span>`
+                      : `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200" title="Khối lượng việc khả thi trong lịch ca">Khả thi</span>`;
+
+                  const shiftsBar = (techSched.shiftsSummary && techSched.shiftsSummary.length > 0)
+                      ? `<div class="px-3.5 py-2 bg-neutral-50/40 border-b border-neutral-100 flex flex-wrap gap-1.5 text-[10px]">
+                          ${techSched.shiftsSummary.map(s => `<span class="px-2 py-0.5 rounded-md bg-white border border-neutral-200 text-neutral-700 font-medium">${s.workDateDisplay} • ${s.shiftName}: <b>${s.usedMinutes}/${s.capacityMinutes}p</b> (${s.taskCount}v)</span>`).join('')}
+                         </div>`
+                      : '';
+                  const extraNotes = []
+                      .concat((techSched.restWarnings || []).map(w => `<span class="text-amber-700">⚠ ${w}</span>`))
+                      .concat((techSched.offDates && techSched.offDates.length) ? [`<span class="text-slate-600">Nghỉ OFF: ${techSched.offDates.join(', ')}</span>`] : [])
+                      .concat((techSched.leaveDates && techSched.leaveDates.length) ? [`<span class="text-amber-700">Nghỉ phép: ${techSched.leaveDates.join(', ')}</span>`] : [])
+                      .concat((techSched.onHoldTasks || []).map(h => `<span class="text-amber-800">⏸ Phiếu tạm dừng: <b>${h.taskCode}</b></span>`));
 
                   return `
                     <div class="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
@@ -6454,49 +6633,71 @@
                           </div>
                           <div>
                             <h5 class="text-xs font-bold text-neutral-800 m-0">${techSched.technicianName}</h5>
-                            <span class="text-[10px] text-neutral-500">Tổng thời gian: <b>${techSched.totalMinutes} phút</b> (${(techSched.totalMinutes/60).toFixed(1)}h) • <b>${techSched.taskCount}</b> việc trong ca</span>
+                            <span class="text-[10px] text-neutral-500">Tổng tải: <b>${techSched.totalMinutes}p</b> ${capDisplay} • <b>${techSched.taskCount}</b> việc mới / <b>${techSched.committedTaskCount || 0}</b> việc cố định</span>
                           </div>
                         </div>
                         <div class="flex items-center gap-2 text-xs flex-wrap">
-                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-neutral-100 text-neutral-700 text-[11px]" title="Tổng thời gian thao tác sửa chữa thực tế tại thiết bị">
-                            <i class="ph-bold ph-wrench text-emerald-600"></i> Sửa máy: <b>${techSched.repairMinutes} phút</b>
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-neutral-100 text-neutral-700 text-[11px]" title="Thời gian thao tác sửa chữa mới">
+                            <i class="ph-bold ph-wrench text-emerald-600"></i> Sửa mới: <b>${techSched.repairMinutes}p</b>
                           </span>
-                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-neutral-100 text-neutral-700 text-[11px]" title="Tổng thời gian đi bộ di chuyển giữa các máy và phân xưởng">
-                            <i class="ph-bold ph-person-simple-walk text-blue-600"></i> Đi bộ: <b>${techSched.travelMinutes} phút</b>
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-neutral-100 text-neutral-700 text-[11px]" title="Tổng thời gian di chuyển">
+                            <i class="ph-bold ph-person-simple-walk text-blue-600"></i> Đi bộ: <b>${techSched.travelMinutes}p</b>
                           </span>
-                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-neutral-100 text-neutral-700 text-[11px]" title="Thời gian ghé kho vật tư để nhận linh kiện phụ tùng">
-                            <i class="ph-bold ph-package text-purple-600"></i> Lấy kho: <b>${techSched.warehouseMinutes} phút</b>
-                          </span>
+                          ${techSched.committedMinutes > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px]"><i class="ph-bold ph-lock"></i> Cố định: <b>${techSched.committedMinutes}p</b></span>` : ''}
                           ${overloadBadge}
                         </div>
                       </div>
+                      ${shiftsBar}
+                      ${extraNotes.length > 0 ? `<div class="px-3.5 py-1.5 bg-amber-50/50 border-b border-amber-100 flex flex-wrap gap-3 text-[10px]">${extraNotes.join('')}</div>` : ''}
                       <div class="p-3 divide-y divide-neutral-100">
-                        ${tasks.length === 0 ? '<p class="text-xs text-neutral-400 py-1">Nghỉ ca / Không được gán việc.</p>' : tasks.map((t, idx) => {
+                        ${tasks.length === 0 ? '<p class="text-xs text-neutral-400 py-1">Không có công việc trong phạm vi lập lịch.</p>' : tasks.map((t, idx) => {
                             let lateTag = '';
-                            if (t.isBacklogPastDue) {
-                                lateTag = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200" title="Phiếu tồn đọng từ trước ca - Được xếp lịch ưu tiên xử lý đầu ca">Tồn đọng ưu tiên</span>`;
+                            if (t.unscheduledInHorizon) {
+                                lateTag = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">Vượt lịch ca</span>`;
+                            } else if (t.isBacklogPastDue) {
+                                lateTag = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Tồn đọng quá hạn</span>`;
                             } else if (t.isLate) {
-                                lateTag = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200" title="Hoàn thành sau hạn chót SLA">Trễ ${t.latenessMinutes}p (Hạn: ${t.dueTime})</span>`;
+                                lateTag = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Trễ ${t.latenessMinutes}p (Hạn: ${t.dueDateDisplay || ''} ${t.dueTime})</span>`;
                             } else if (t.dueTime && t.dueTime !== 'N/A') {
-                                lateTag = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Hoàn thành trước hạn SLA">Kịp SLA (${t.dueTime})</span>`;
+                                lateTag = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Kịp SLA (${t.dueDateDisplay || ''} ${t.dueTime})</span>`;
                             } else {
                                 lateTag = `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-neutral-100 text-neutral-600">Không gắn SLA</span>`;
                             }
 
-                            const partsTag = t.hasSpareParts 
-                                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-100 text-purple-700 shrink-0" title="Cần ghé kho lấy phụ tùng thay thế"><i class="ph-bold ph-package"></i> Cần phụ tùng kho</span>`
+                            let originTag = '';
+                            if (t.assignmentTag === 'DANG_THUC_HIEN') {
+                                originTag = '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-cyan-100 text-cyan-800 border border-cyan-300 shrink-0">Đang làm (Cố định)</span>';
+                            } else if (t.assignmentTag === 'GIU_NGUYEN') {
+                                originTag = '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-700 border border-slate-300 shrink-0">Đã giao (Giữ nguyên)</span>';
+                            } else if (t.assignmentTag === 'TAI_PHAN_CONG') {
+                                originTag = `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-100 text-purple-800 border border-purple-300 shrink-0" title="Chuyển từ ${t.previousAssigneeName || 'thợ cũ'}">Tái phân công</span>`;
+                            } else {
+                                originTag = '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">Đề xuất mới</span>';
+                            }
+
+                            const shiftTag = t.workDateDisplay
+                                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">${t.workDateDisplay}${t.shiftName ? ' • ' + t.shiftName : ''}</span>`
+                                : '';
+                            const partsTag = t.hasSpareParts
+                                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-100 text-purple-700 shrink-0"><i class="ph-bold ph-package"></i> Kho VT</span>`
+                                : '';
+                            const toolConflictTag = t.hasToolConflict
+                                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-700 border border-rose-300 shrink-0">⚠ Trùng dụng cụ ${t.toolConflictCode || ''}</span>`
                                 : '';
 
                             return `
-                              <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
-                                <div class="flex items-center gap-2 flex-1 min-w-0">
+                              <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div class="flex items-center gap-1.5 flex-1 min-w-0 flex-wrap">
                                   <span class="w-5 h-5 rounded-full bg-neutral-100 font-bold text-[10px] text-neutral-600 flex items-center justify-center shrink-0">${idx + 1}</span>
+                                  ${originTag}
+                                  ${shiftTag}
                                   <b class="text-neutral-800 font-mono text-[11px] shrink-0">${t.taskCode}</b>
-                                  <span class="truncate text-neutral-700 font-medium" title="${t.taskTitle}">${t.taskTitle}</span>
+                                  <span class="truncate text-neutral-700 font-medium max-w-[220px]" title="${t.taskTitle}">${t.taskTitle}</span>
                                   ${partsTag}
+                                  ${toolConflictTag}
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
-                                  <span class="text-[11px] font-semibold text-neutral-600 font-mono bg-neutral-50 px-2 py-0.5 rounded border border-neutral-200" title="Khung giờ thực hiện dự kiến trong ca">
+                                  <span class="text-[11px] font-semibold text-neutral-600 font-mono bg-neutral-50 px-2 py-0.5 rounded border border-neutral-200">
                                     <i class="ph-bold ph-clock text-neutral-400"></i> ${t.startTime} → ${t.finishTime}
                                   </span>
                                   ${lateTag}
@@ -6511,25 +6712,28 @@
           }
       }
 
-      // Render Backlog Card
+      // Render Backlog Card with Root Reasons
       const backlogList = document.getElementById('ga-backlog-list');
       const backlogBadge = document.getElementById('ga-backlog-badge');
       if (backlogList && backlogBadge) {
           const backlogTasks = sol.backlogTasks || [];
           backlogBadge.innerText = `${backlogTasks.length} phiếu`;
           if (backlogTasks.length === 0) {
-              backlogList.innerHTML = '<p class="text-xs text-neutral-400 py-1">Toàn bộ phiếu đều được phân công trong ca, không có việc tồn đọng!</p>';
+              backlogList.innerHTML = '<p class="text-xs text-neutral-400 py-1">Toàn bộ phiếu đều được xếp lịch thành công, không có việc tồn đọng!</p>';
           } else {
               backlogList.innerHTML = backlogTasks.map(bt => `
-                <div class="p-2 bg-white rounded-xl border border-amber-200 flex items-center justify-between text-xs">
-                  <div class="flex items-center gap-2">
-                    <b class="font-mono text-amber-900">${bt.code}</b>
-                    <span class="text-neutral-800 font-medium">${bt.title}</span>
+                <div class="p-2.5 bg-white rounded-xl border border-amber-200 space-y-1 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <b class="font-mono text-amber-900 shrink-0">${bt.code}</b>
+                      <span class="text-neutral-800 font-medium truncate">${bt.title}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-neutral-100 text-neutral-600">${bt.priority}</span>
+                      <span class="text-[11px] text-amber-700 font-medium">${bt.estimatedMinutes} phút</span>
+                    </div>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-neutral-100 text-neutral-600">${bt.priority}</span>
-                    <span class="text-[11px] text-amber-700 font-medium">${bt.estimatedMinutes} phút</span>
-                  </div>
+                  <div class="text-[11px] text-rose-700 font-medium">Lý do: ${bt.reason || 'Vượt năng lực ca'}</div>
                 </div>
               `).join('');
           }
@@ -6542,27 +6746,30 @@
       const btnApply = document.getElementById('btn-ga-apply');
       const statusText = document.getElementById('ga-drawer-status');
 
-      // Extract assignments
+      // Extract only modifiable assignments (never overwrite IN_PROGRESS or kept fixed ASSIGNED WOs)
       const assignments = [];
       (gaActiveScheduleData.schedules || []).forEach(techSched => {
           (techSched.orderedTasks || []).forEach(t => {
+              if (t.isFixed || t.unscheduledInHorizon) return;
               assignments.push({
                   workOrderId: t.taskId,
                   technicianId: techSched.technicianId,
-                  slotRole: 'SOLO'
+                  slotRole: 'SOLO',
+                  workDate: t.workDate || ''
               });
           });
       });
 
       if (assignments.length === 0) {
           if (typeof showToast === 'function') {
-              showToast("Không có phiếu công việc nào để áp dụng.", "warning");
+              showToast("Không có phiếu công việc mới nào cần áp dụng trong phương án này.", "warning");
           } else {
-              alert("Không có phiếu công việc nào để áp dụng.");
+              alert("Không có phiếu công việc mới nào cần áp dụng trong phương án này.");
           }
           return;
       }
 
+      const hParams = getGAHorizonParams();
       btnApply.disabled = true;
       btnApply.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></div> Đang lưu & áp dụng...';
       if (statusText) statusText.innerText = 'Đang khóa dữ liệu và áp dụng phân bổ ca...';
@@ -6573,7 +6780,10 @@
               'Content-Type': 'application/json',
               'X-CSRFToken': getCsrfToken()
           },
-          body: JSON.stringify({ assignments: assignments })
+          body: JSON.stringify({
+              assignments: assignments,
+              allowReassignAssigned: hParams.allowReassignAssigned
+          })
       })
       .then(res => res.json().then(data => ({ status: res.status, body: data })))
       .then(({ status, body }) => {

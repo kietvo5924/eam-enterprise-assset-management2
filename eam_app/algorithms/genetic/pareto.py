@@ -25,14 +25,23 @@ def is_pareto_dominated(candidate, baseline) -> bool:
 def format_solution_response(strategy_code: str, label: str,
                              individual,
                              technicians: List[Any],
-                             focus_description: str = "") -> Dict[str, Any]:
+                             focus_description: str = "",
+                             planning_meta: Dict[str, Any] = None) -> Dict[str, Any]:
     """Formats an individual into the API Pareto solution schema."""
     schedules_list = []
+    committed_count = 0
+    new_assigned_count = 0
+    reassigned_count = 0
+    sla_risk_count = 0
+    tool_conflict_count = 0
+    on_hold_warnings = []
+
     for t_idx, tech in enumerate(technicians):
         sched_data = individual.schedules.get(t_idx, {
             "technicianId": tech.user_id,
             "technicianName": tech.name,
             "taskCount": 0,
+            "committedTaskCount": 0,
             "repairMinutes": 0,
             "travelMinutes": 0,
             "warehouseMinutes": 0,
@@ -40,7 +49,26 @@ def format_solution_response(strategy_code: str, label: str,
             "orderedTasks": []
         })
         schedules_list.append(sched_data)
+        for ot in sched_data.get("orderedTasks", []):
+            if ot.get("isFixed"):
+                committed_count += 1
+            else:
+                new_assigned_count += 1
+            if ot.get("wasReassigned"):
+                reassigned_count += 1
+            if ot.get("isLate") or ot.get("unscheduledInHorizon"):
+                sla_risk_count += 1
+            if ot.get("hasToolConflict"):
+                tool_conflict_count += 1
+        for oh in sched_data.get("onHoldTasks", []):
+            on_hold_warnings.append({
+                "technicianName": tech.name,
+                "taskId": oh.get("taskId"),
+                "taskCode": oh.get("taskCode"),
+                "taskTitle": oh.get("taskTitle"),
+            })
 
+    meta = planning_meta or {}
     return {
         "strategy": strategy_code,
         "label": label,
@@ -51,6 +79,13 @@ def format_solution_response(strategy_code: str, label: str,
         "travelScore": round(float(individual.travel_score), 1),
         "backlogCount": len(individual.backlog_tasks),
         "backlogTasks": individual.backlog_tasks,
+        "newAssignedCount": new_assigned_count,
+        "committedTasksCount": committed_count,
+        "reassignedCount": reassigned_count,
+        "slaRiskCount": sla_risk_count,
+        "toolConflictCount": tool_conflict_count,
+        "onHoldWarnings": on_hold_warnings,
+        "planningMeta": meta,
         "schedules": schedules_list
     }
 
@@ -60,7 +95,8 @@ def extract_pareto_front_solutions(population,
                                   technicians: List[Any],
                                   catalog: Dict[str, Any] = None,
                                   warehouse_coords=None,
-                                  current_time=None) -> List[Dict[str, Any]]:
+                                  current_time=None,
+                                  planning_meta: Dict[str, Any] = None) -> List[Dict[str, Any]]:
     """
     Extracts Top 3 non-dominated managerial strategy alternatives representing:
     1. Balanced Strategy (Recommended)
@@ -137,21 +173,24 @@ def extract_pareto_front_solutions(population,
             "Phương án Cân Bằng (Khuyến nghị)",
             best_balanced,
             technicians,
-            focus_description="Hài hòa tối ưu giữa trình độ tay nghề, cân bằng tải ca và lộ trình đi lại."
+            focus_description="Hài hòa tối ưu giữa trình độ tay nghề, cân bằng tải nhiều ca/ngày và lộ trình di chuyển.",
+            planning_meta=planning_meta
         ),
         format_solution_response(
             "SKILL_FOCUSED",
             "Phương án Tối Đa Tay Nghề",
             best_skill_ind or best_balanced,
             technicians,
-            focus_description="Ưu tiên giao các phiếu quan trọng cho kỹ thuật viên bậc cao nhất."
+            focus_description="Ưu tiên giao các phiếu quan trọng cho kỹ thuật viên bậc cao nhất.",
+            planning_meta=planning_meta
         ),
         format_solution_response(
             "MIN_TRAVEL",
             "Phương án Quãng Đường Ngắn Nhất",
             best_travel_ind or best_balanced,
             technicians,
-            focus_description="Gom cụm thiết bị gần nhau để tiết kiệm tối đa thời gian đi bộ trong ca."
+            focus_description="Gom cụm thiết bị gần nhau trong cùng ca trực để tiết kiệm tối đa thời gian di chuyển.",
+            planning_meta=planning_meta
         ),
     ]
 

@@ -440,12 +440,20 @@ class WorkOrderTransitionService:
     def _position_technician_on_complete(cls, wo, technician_user, now):
         try:
             if hasattr(technician_user, 'technician_profile'):
+                from django.utils import timezone as dj_tz
+                from workorders.models import WorkOrder
+                local_today = dj_tz.localtime(now).date()
                 tp = technician_user.technician_profile
-                tp.availability_status = 'AVAILABLE'
+                still_in_progress = WorkOrder.objects.filter(
+                    tenant=wo.tenant,
+                    assigned_to=technician_user,
+                    status='IN_PROGRESS'
+                ).exclude(id=wo.id).exists()
+                tp.availability_status = 'BUSY' if still_in_progress else 'AVAILABLE'
                 today_sched = TechnicianSchedule.objects.filter(
                     tenant=wo.tenant,
                     user=technician_user,
-                    work_date=now.date(),
+                    work_date=local_today,
                     status='ON_DUTY'
                 ).first()
                 if today_sched and today_sched.duty_zone_id:
