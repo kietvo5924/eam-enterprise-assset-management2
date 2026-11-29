@@ -49,6 +49,9 @@ Toàn bộ logic phát hiện bất thường đo đạc phải tuân thủ nghi
   2. Hệ thống tự động kích hoạt **Cắt tỉa & Tái lập cửa sổ trượt (Sliding Window Reset / Pruning)**.
   3. Toàn bộ các lần đo trước thời điểm hoàn thành sửa chữa bị đánh dấu đóng băng (`is_pre_repair = True`). Cửa sổ trượt mới chỉ tính các lần đo phát sinh sau ngày sửa chữa (khởi động lại chế độ Cold-Start so sánh ngưỡng tĩnh OEM cho đến khi tích lũy đủ 15 lần đo mới).
 
+> [!NOTE]
+> **Trạng thái triển khai thực tế (`workorders/signals.py` — `on_work_order_completed`)**: Code hiện tại **không** tự động đóng băng `MeterReading` cho mọi Work Order `CORRECTIVE` hoặc `PREVENTIVE`; hệ thống **chỉ** đặt `is_pre_repair = True` (ngoại trừ các mẫu `measurement_phase='POST_REPAIR_ACCEPTANCE'`) khi `WorkOrder.maintenance_action == 'CORE_REPLACEMENT'`. Các bảo trì nhỏ (`GENERAL`, `MICRO_MAINTENANCE`) giữ nguyên cửa sổ trượt và chỉ đóng `AssetAnomalyAlert` liên kết sang `RESOLVED`.
+
 ### Quy Tắc 3: Hồi Quy Xu Hướng Mạnh Mẽ Chống Điểm Đo Trượt Tay (Theil-Sen Robust Regression Guardrail)
 - **Điểm Yếu Nghiệp Vụ**: Trong 10 lần đo gần nhất, có 1 lần kỹ thuật viên cầm súng đo hồng ngoại bị trượt tay (đo nhầm vào ống xả nhiệt $120^\circ\text{C}$ thay vì thân máy $80^\circ\text{C}$). Phương pháp hồi quy bình phương tối thiểu thông thường (OLS) rất nhạy cảm với ngoại lai, chỉ cần 1 điểm dị biệt sẽ kéo đường xu hướng dốc đứng lên trời, kích hoạt lệnh tạo phiếu PM khẩn cấp sai sự thật.
 - **Quy Tắc Bắt Buộc**:
@@ -120,6 +123,11 @@ Toàn bộ logic phát hiện bất thường đo đạc phải tuân thủ nghi
    - Dự báo số ngày còn lại: $\text{Days Remaining} = (Y_{\text{limit}} - y_{\text{today}}) / a$.
    - Nếu $\text{Days Remaining} \le 7$ ngày và chưa có cảnh báo mở: Tự động tạo bản thảo `Draft PM Work Order`.
 
+> [!NOTE]
+> **Trạng thái triển khai thực tế (`eam_app/algorithms/anomaly_detection/engine.py` — `_run_ai_analysis`)**:
+> - **Nhánh `CRITICAL`**: Hệ thống kiểm tra Work Order `CORRECTIVE` đang mở (`CREATED`, `ASSIGNED`, `IN_PROGRESS`, `ON_HOLD`, `PENDING`). Nếu chưa có, tự động tạo `WorkOrder(type='CORRECTIVE', priority='URGENT', status='CREATED', deadline=+4h)`, gắn vào `active_alert.draft_work_order`, gợi ý dụng cụ/phụ tùng (metadata tham khảo, không trừ kho), thử tự động phân công qua `HungarianAssignmentService` (nếu không có KTV khả dụng sẽ ghi chú vào `description`), và gửi thông báo `CRITICAL`.
+> - **Nhánh `WARNING` / `days_remaining <= 7` (Implementation Gap so với đặc tả Draft PM)**: Code hiện tại **không** tự động tạo bản ghi `WorkOrder` trong database. Thay vào đó, hệ thống ghi nhận `AssetAnomalyAlert` (`draftWorkOrderAction = "ALERT_LOGGED_AWAITING_MANAGER"`) và gửi thông báo `WARNING` cho Quản lý kèm thông tin điền sẵn để chủ động tạo phiếu.
+
 ---
 
 ## 5. Quy Tắc Bảo Mật, Phân Quyền & Đa Khách Hàng (Security, RBAC & Multi-Tenant Rules)
@@ -145,17 +153,22 @@ Toàn bộ logic phát hiện bất thường đo đạc phải tuân thủ nghi
           └── (3) Chuyển giao tác vụ phân tích ngầm
                       │
                       ▼
-[Condition Monitoring Anomaly Engine]
-  ├── Bước 1: Kiểm tra trạng thái máy (Bỏ qua nếu WARM_UP hoặc IDLE)
-  ├── Bước 2: Kiểm tra tín hiệu sửa chữa ──► Tái lập cửa sổ nếu có WO COMPLETED
-  ├── Bước 3: Tính Sliding Z-Score trên 30 lần đo RUNNING gần nhất
-  ├── Bước 4: Đánh giá tương quan đa biến qua Isolation Forest (với biến Delta T)
-  └── Bước 5: Hồi quy mạnh mẽ Theil-Sen tính tốc độ suy thoái chống nhiễu
-                      │
-                      ▼
-[Bộ Lọc Giảm Âm Cảnh Báo (Alert Throttling)]
-  ├── Đã có Alert OPEN hoặc Draft PM? ──► Cập nhật occurrence_count, KHÔNG tạo mới
-  └── Chưa có cảnh báo? ──► Tạo Alert mới + Tự động tạo Draft PM nếu chạm ngưỡng <= 7 ngày
+[Condition Monitoring Anomaly Engine - engine.py]
+  ├── Bước 1: Kiểm tra giới hạn vật lý (validate_physical_bounds)
+  ├── Bước 2: Phân luồng tài sản tĩnh (is_static_asset -> lưu số đo, bỏ qua AI)
+  ├── Bước 3: Lưu/cập nhật MeterReading vào PostgreSQL
+  ├── Bước 4: Kiểm tra trạng thái máy (Bỏ qua toàn bộ AI nếu machine_state != 'RUNNING')
+  ├── Bước 5: Kiểm tra AI Governance Toggle (tenant.enable_ai_anomaly_detection)
+  └── Bước 6: _run_ai_analysis:
+        ├── Sliding Z-Score & Frozen Sensor (mẫu RUNNING, is_pre_repair=False, is_suppressed=False)
+        ├── ISO 10816-3 (cho VIBRATION)
+        ├── Theil-Sen Robust Drift (tối thiểu 5 mẫu)
+        ├── Multivariate Isolation Forest (biến Delta T)
+        └── Alert De-duplication & Hybrid Dispatch:
+              ├── Đã có Alert OPEN cho (tenant, asset, metric_code)? -> Cập nhật occurrence_count
+              ├── CRITICAL -> Tạo WO CORRECTIVE/URGENT (nếu chưa có WO mở) + Hungarian Auto-Dispatch
+              ├── WARNING / days_rem <= 7 -> Tạo Alert + Notify Quản lý (KHÔNG tự tạo WO trong DB)
+              └── Kích hoạt liên hoàn Phase 11.5 (RULPredictiveService.predict_asset_rul)
 ```
 
 ---
@@ -314,7 +327,11 @@ Dưới đây là bảng ma trận kiểm thử chi tiết hóa toàn bộ 12 k�
 
 - [ ] **TC-ANOM-12: Dự báo ngày chạm ngưỡng & tự động tạo Draft PM khi $\le 7$ ngày**
   - *Mô tả*: Độ rung máy tăng đều đặn theo quy luật Theil-Sen, dự báo chạm ngưỡng đỏ sau 4 ngày.
-  - *Kỳ vọng*: Hệ thống tạo 1 bản thảo Draft PM duy nhất kèm thông báo gửi Quản đốc.
+  - *Kỳ vọng đặc tả*: Hệ thống tạo 1 bản thảo Draft PM duy nhất kèm thông báo gửi Quản đốc.
+  - *Hiện trạng code (`engine.py`)*: Nhánh `WARNING` / `days_rem <= 7` hiện chỉ tạo `AssetAnomalyAlert` (`ALERT_LOGGED_AWAITING_MANAGER`) và gửi thông báo kèm link pre-fill cho Quản đốc, **chưa** tự tạo bản ghi `WorkOrder` trong DB (chỉ nhánh `CRITICAL` mới tự tạo `WorkOrder(type='CORRECTIVE', priority='URGENT')`). Test suite `algorithms.tests.test_sensor_anomaly_detection` chưa chạy xác minh được trong phiên này do PostgreSQL/Docker chưa khởi động.
+
+- [ ] **TC-ANOM-13 .. TC-ANOM-15 & Regression Tests (Mở rộng trong `test_sensor_anomaly_detection.py`)**
+  - *Phạm vi mở rộng trong source test*: Kiểm thử chỉ số đo động & validation nghiêm ngặt (`TC-ANOM-13`), cold-start với chỉ số tùy biến & checklist đo kiểm động trên Work Order (`TC-ANOM-14`), luồng xử lý phân cấp Hybrid `WARNING` vs `CRITICAL` (`TC-ANOM-15`), cô lập đa chỉ số trên cùng tài sản, chống giả mạo header Tenant, hoàn trả dụng cụ/tồn kho khi hoàn thành/hủy Work Order, và đồng bộ đóng `AssetAnomalyAlert`. *(Chưa chạy xác minh trong phiên này do PostgreSQL/Docker chưa khởi động)*.
 
 ---
 

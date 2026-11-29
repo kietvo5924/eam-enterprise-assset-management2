@@ -13,7 +13,7 @@ Tài liệu là **Đặc Tả Kỹ Thuật & Chuẩn Kiểm Thử (Technical Spe
 
 ## 1. Mục Tiêu & Cơ Sở Khoa Học Theo Đề Cương Tốt Nghiệp
 
-Trong Đề cương tốt nghiệp [`DeCuong_1150080143_VoAnhKiet.docx`](file:///C:/Users/Admin/Downloads/DATN/DeCuong_1150080143_VoAnhKiet.docx), yêu cầu nghiệp vụ được cam kết nguyên văn tại **Mục 104 (Kết quả dự kiến đạt được)** và **Mục 3.1.2 (Quy trình nghiệp vụ cốt lõi)**:
+Trong Đề cương tốt nghiệp `DeCuong_1150080143_VoAnhKiet.docx` *(tài liệu tham khảo ngoài repository)*, yêu cầu nghiệp vụ được cam kết nguyên văn tại **Mục 104 (Kết quả dự kiến đạt được)** và **Mục 3.1.2 (Quy trình nghiệp vụ cốt lõi)**:
 > *"Chức năng quản lý quy trình bảo trì hoàn thiện có khả năng theo dõi cơ sở vật chất, được xây dựng từ **mô hình cây quyết định Decision Tree phân loại mức độ sự cố kết hợp giải thuật máy trạng thái phân cấp Hierarchical State Machine** nhằm tự động thiết lập luồng quy trình xử lý riêng biệt cho các ca hỏng hóc phức tạp cần sửa chữa nhiều lần, kết hợp hệ thống báo cáo động toàn diện cho ban quản lý."*
 
 ### 1.1. Thực Trạng Nghiệp Vụ & Nhu Cầu Tự Động Soạn Checklist Chuẩn
@@ -115,7 +115,7 @@ Khi Work Order được xếp vào loại **Đại tu bổ máy (`CORE_REPLACEME
   - Mục 6: `Đo lại nhiệt độ ổ trục sau chạy thử (°C)` (`NUMBER`, `is_mandatory = True`).
 
 ### Quy Tắc 3: Rào Chắn Nghiệm Thu & Kiểm Tra Số Đo Chạy Thử
-- Tận dụng trực tiếp rào chắn trong [`workorders/services.py`](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/eam_app/workorders/services.py#L110-L122):
+- Tận dụng trực tiếp rào chắn trong [`workorders/services.py`](../eam_app/workorders/services.py#L110-L122):
   - Kỹ thuật viên **không thể bấm hoàn thành phiếu** nếu các checklist `is_mandatory = True` chưa được đánh dấu hoàn thành.
   - Đối với các mục kiểm tra kiểu `NUMBER` (độ rung, nhiệt độ), hệ thống bắt buộc phải có số liệu đo đạc thực tế, chống gian lận báo cáo khống.
 - Nếu số đo độ rung sau sửa chữa vượt ngưỡng an toàn ($> 4.5\text{ mm/s}$ theo ISO 10816), hệ thống từ chối đóng phiếu và yêu cầu **Lùi bước (Rollback)** để thợ căn tâm cân bằng động lại.
@@ -271,7 +271,7 @@ CREATE INDEX idx_hsm_transitions ON hsm_stage_transitions(tenant_id, work_order_
 
 ## 6. Đặc Tả Giao Diện Người Dùng (UI/UX Web Portal)
 
-Tích hợp trực tiếp trên trang [`work_orders.html`](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/eam_app/templates/work_orders.html):
+Tích hợp trực tiếp trên trang [`work_orders.html`](../eam_app/templates/work_orders.html):
 
 1. **Khung Trợ Lý AI Lập Phiếu (AI Workflow Assistant Card)**:
    - Khi mở modal tạo phiếu từ thông báo cảnh báo (có param `alert_id`), hệ thống hiển thị một khung thẻ nổi bật màu chàm (indigo):

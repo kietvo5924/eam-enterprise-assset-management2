@@ -193,6 +193,7 @@ Hệ thống tự động lựa chọn 1 trong 3 cơ chế tính khoảng cách 
 | `POST` | `/api/v1/routing/optimize-route/` | Tối ưu hóa lộ trình đầu ca (hỗ trợ cả có bản đồ và tô-pô phân cấp) |
 | `POST` | `/api/v1/routing/re-route-mid-shift/` | Tái định tuyến động giữa ca từ vị trí hiện tại hoặc khi về kho |
 | `GET` | `/api/v1/routing/my-daily-route/` | Lấy lộ trình tối ưu trong ngày của kỹ thuật viên |
+| `POST` | `/api/v1/routing/scan-to-relocate/` | Quét mã QR định vị/di dời tài sản di động để cập nhật tọa độ lộ trình |
 
 ### Cấu Trúc Dữ Liệu Mẫu:
 

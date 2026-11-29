@@ -9,8 +9,8 @@ This repository is an enterprise-grade, multi-tenant **Enterprise Asset Manageme
 The codebase strictly consists of three core pillars. No task or refactoring should treat this workspace as merely a backend or merely a mobile application:
 
 ### Pillar 1: Backend Layer (`eam_app/`)
-- **Framework**: Django 6.1 with Django REST Framework (DRF), Celery background queues, and Redis.
-- **8 Core Django Apps**:
+- **Framework**: Django 5.2 LTS (`5.2.17`) with Django REST Framework (DRF), Celery background queues, and Redis.
+- **9 Core Django Apps**:
   1. `core`: Multi-tenant foundation (`Tenant`, `BaseTenantModel`, `TenantManager`, thread-local tenancy), automated `AuditLog`, MinIO S3 file storage integration.
   2. `users`: Custom `User` model, RBAC (`Role`, `Permission`), technician workforce profiles (`TechnicianProfile`, `WorkforceSkill`, `CertificationType`, `UserCertification`), and shift schedules (`ShiftTemplate`, `TechnicianSchedule`).
   3. `assets`: Hierarchy topologies (`Location`, `AssetCategory`, `HierarchyTemplate`, `Asset`), MRO inventory (`SparePart`, `StockTransaction`), specialized tools (`Tool`, `ToolInstance`, `ToolReservation`), sensor readings (`MeterReading`), and alerts (`AssetAnomalyAlert`, `AssetRulPrediction`).
@@ -19,16 +19,20 @@ The codebase strictly consists of three core pillars. No task or refactoring sho
   6. `portal`: Server-Side Rendered (SSR) web console and executive dashboard for planners and asset managers.
   7. `notifications`: Multi-channel notifications (In-App, Email, FCM Mobile Push), preference matrices (`NotificationPreference`), and device push token registration (`DevicePushToken`).
   8. `analytics`: KPI summary engines, asynchronous multi-format report exports (`ExportJob` for XLSX, PDF, CSV), time-series cost forecasting (`BudgetForecast`, `TenantFinancialSetting`, `PeriodApprovedBudget`), and reliability analytics (`ReliabilityMetricsService` for MTBF, MTTR, Plant Availability).
+  9. `assistant`: RAG technical maintenance chatbot (`TechnicalDocument`, `DocumentChunk`, `CuratedQAKnowledge`, `CurationQueueItem`), PGVector retrieval, and offline knowledge packs.
 - **Computational Modules (`eam_app/algorithms/`)**:
   - `hungarian`: Kuhn-Munkres LSAP algorithm for optimal technician task auto-assignment.
   - `genetic`: NSGA-II multi-objective genetic algorithm for multi-shift maintenance scheduling.
   - `tsp_routing`: Traveling Salesperson Problem solver with 2-opt and warehouse pit-stops for technician plant routing.
-  - `anomaly_detection`: Real-time ISO 10816 vibration severity and Theil-Sen drift detection.
-  - `predictive_rul`: Remaining Useful Life prediction using degradation modeling and Monte Carlo dropout intervals.
+  - `anomaly_detection`: Real-time ISO 10816 vibration severity, Sliding Z-Score, Frozen Sensor, Isolation Forest, and Theil-Sen drift detection.
+  - `predictive_rul`: Remaining Useful Life prediction using an untrained LSTM prototype (`NumpyLSTMRULPredictor`) with Monte Carlo dropout intervals and physics-informed guardrails.
   - `cost_forecasting`: Quantile Regression Forest (QRF) and hybrid maintenance budget forecasting with "Lemon" asset detection.
+  - `biometric`: YuNet + SFace 128D face verification, AES-256-GCM biometric storage, and ESP32 BLE log-distance proximity engine.
+  - `decision_tree_hsm`: Transparent IF-THEN decision tree and 8-stage High-Severity Maintenance (HSM) workflow engine.
+  - `rag_chatbot`: Hybrid RAG pipeline (PGVector + Ollama/offline fallback), safety classifier, contradiction guard, and inventory interlock.
 
 ### Pillar 2: Mobile Application Layer (`mobile_app/`)
-- **Framework**: Flutter with Dart SDK (`^3.9.2`), Null Safety.
+- **Framework**: Flutter with Dart SDK (`^3.13.0` in `pubspec.yaml`), Null Safety.
 - **Architecture**: Feature-Driven Clean Architecture (`lib/core/` and `lib/features/`).
 - **State Management**: `provider` (`UserProvider`, `WorkOrderProvider`, `NetworkService`).
 - **Routing**: `go_router` (`AppRouter`) with authentication state redirect guards.

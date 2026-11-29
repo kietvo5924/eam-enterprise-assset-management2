@@ -2,43 +2,45 @@
 
 Tài liệu này cung cấp các hướng dẫn chi tiết để thực hiện sao lưu (backup) và khôi phục (restore) cơ sở dữ liệu PostgreSQL của hệ thống EAM chạy trên Docker.
 
-## 1. Cấu Trúc Script
+## 1. Công Cụ & Lệnh Backup / Restore Hiện Hành
 
-Hệ thống cung cấp sẵn các script hỗ trợ backup và restore nằm trong thư mục `scripts/`:
-- **Windows**: `backup.ps1`, `restore.ps1`
-- **Linux/Mac**: `backup.sh`, `restore.sh`
+Hệ thống cung cấp sẵn các Django management commands nằm trong `eam_app/core/management/commands/`:
+- **Sao lưu toàn bộ CSDL**: `backup_full_database`
+- **Khôi phục toàn bộ CSDL**: `restore_full_database`
+- **Sao lưu / Khôi phục riêng Tenant demo Vân Lam**: `backup_vanlam_demo`, `reset_vanlam_demo`
 
-Các script này sẽ tự động kết nối vào container PostgreSQL (tên `eam_postgres`) và thực hiện thao tác tương ứng.
+Các lệnh này kết nối trực tiếp vào PostgreSQL container (`eam_postgres`, port `5433->5432`) hoặc gọi `pg_dump` / `pg_restore` theo cấu hình `DATABASES` trong `eam_app/config/settings.py`.
+
+> **Lưu ý hiện trạng**: Các script shell cũ (`scripts/backup.ps1`, `scripts/restore.ps1`, `scripts/backup.sh`, `scripts/restore.sh`) không còn tồn tại trong thư mục `scripts/`.
 
 ## 2. Quy Trình Backup (Sao Lưu)
 
 ### Hướng dẫn chạy thủ công
 **Trên Windows (PowerShell):**
 ```powershell
-.\scripts\backup.ps1
+.\venv\Scripts\python.exe eam_app\manage.py backup_full_database
 ```
 
 **Trên Linux/Mac:**
 ```bash
-chmod +x scripts/backup.sh
-./scripts/backup.sh
+./venv/bin/python eam_app/manage.py backup_full_database
 ```
 
-Kết quả: Hệ thống sẽ tạo một file SQL có định dạng `eam_backup_YYYYMMDD_HHMMSS.sql` trong thư mục `backups/`.
+Kết quả: Hệ thống sẽ tạo bản sao lưu trong thư mục `backups/` (đã được loại trừ khỏi Git trong `.gitignore`).
 
 ### Tự động Backup (Retention 30 ngày) cho NFR20
 
-Để đảm bảo NFR20, bạn cần thiết lập Cron job (Linux) hoặc Task Scheduler (Windows) để chạy script backup tự động hàng ngày.
+Để đảm bảo NFR20, bạn có thể thiết lập Cron job (Linux) hoặc Task Scheduler (Windows) chạy lệnh `backup_full_database` hàng ngày:
 
 **Ví dụ cấu hình Cron job trên Linux (chạy vào 02:00 sáng mỗi ngày):**
 ```bash
-0 2 * * * /path/to/eam-enterprise-assset-management/scripts/backup.sh
+0 2 * * * /path/to/eam-enterprise-assset-management/venv/bin/python /path/to/eam-enterprise-assset-management/eam_app/manage.py backup_full_database
 ```
 
 **Quản lý Retention 30 ngày:**
-Để tránh đầy ổ cứng, bạn có thể thêm một lệnh xóa các file cũ hơn 30 ngày vào `backup.sh`:
+Để tránh đầy ổ cứng, bạn có thể thêm lệnh xóa các file sao lưu cũ hơn 30 ngày:
 ```bash
-find /path/to/backups -type f -name "*.sql" -mtime +30 -exec rm {} \;
+find /path/to/backups -type f \( -name "*.sql" -o -name "*.dump" \) -mtime +30 -exec rm {} \;
 ```
 
 ## 3. Quy Trình Restore (Khôi Phục)
@@ -49,26 +51,21 @@ find /path/to/backups -type f -name "*.sql" -mtime +30 -exec rm {} \;
 
 **Trên Windows (PowerShell):**
 ```powershell
-.\scripts\restore.ps1 -BackupFilePath .\backups\eam_backup_YYYYMMDD_HHMMSS.sql
+.\venv\Scripts\python.exe eam_app\manage.py restore_full_database --dump-file .\backups\<ten_file_backup>
 ```
 
 **Trên Linux/Mac:**
 ```bash
-chmod +x scripts/restore.sh
-./scripts/restore.sh ./backups/eam_backup_YYYYMMDD_HHMMSS.sql
+./venv/bin/python eam_app/manage.py restore_full_database --dump-file ./backups/<ten_file_backup>
 ```
 
-### Xử lý đồng bộ dữ liệu Kafka (Data Consistency)
+> **Lưu ý chế độ không tương tác (`--force`)**: Lệnh mặc định yêu cầu nhập xác nhận `RESTORE_ENTIRE_DATABASE` qua bàn phím. Nếu chạy tự động với `--force`, bắt buộc phải truyền kèm `--confirm-destructive RESTORE_ENTIRE_DATABASE`.
 
-Khi restore cơ sở dữ liệu về một thời điểm trong quá khứ, state của Database và Kafka message (event stream) có thể bị mất đồng bộ.
-- **Hiện tượng**: Có những message đã sinh ra nhưng chưa được tiêu thụ, hoặc message liên quan đến những thay đổi sau thời điểm backup.
-- **Xử lý**: 
-  - Trong giai đoạn MVP, Kafka được sử dụng chủ yếu cho Notification (real-time notification qua Websocket/Push). Do vậy, việc mất đồng bộ sẽ không ảnh hưởng nhiều đến tính toàn vẹn dữ liệu gốc (Single Source of Truth vẫn là PostgreSQL).
-  - Tuy nhiên, để đảm bảo an toàn, trước khi bắt đầu dịch vụ sau khi restore, nên xóa bỏ toàn bộ queue hiện tại bằng cách xóa volume của Kafka/Zookeeper và cho chúng khởi động lại với queue trống.
+### Xử lý đồng bộ Cache & Celery Queue (Redis)
+
+Hệ thống hiện tại sử dụng **Redis (`eam_redis`) + Celery** thay cho kiến trúc Kafka/Zookeeper cũ. Khi restore cơ sở dữ liệu về một thời điểm trong quá khứ, cache trong Redis hoặc các task đang chờ trong Celery queue có thể không còn khớp với trạng thái mới của PostgreSQL.
+- **Xử lý**: Khởi động lại container Redis hoặc xóa cache trước khi chạy lại dịch vụ sau khi restore:
 
 ```bash
-docker-compose stop kafka zookeeper
-docker-compose rm kafka zookeeper
-# Khởi động lại
-docker-compose up -d kafka zookeeper
+docker-compose restart redis
 ```

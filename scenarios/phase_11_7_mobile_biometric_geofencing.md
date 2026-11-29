@@ -2,6 +2,12 @@
 
 > **Căn cứ Đề cương Đồ án Tốt nghiệp**: Mục 3.1.3 (Thuật toán nghiên cứu cốt lõi) & Mã chức năng 106.
 > **Mục tiêu nghiên cứu**: Ứng dụng mô hình mạng nơ-ron học sâu **MobileFaceNet** nhận diện khuôn mặt hai giai đoạn (**Đăng ký hồ sơ trên Web $\rightarrow$ Điểm danh thời gian thực trên Mobile**) kết hợp cơ chế kiểm soát không gian vi định vị **ESP32 Universal BLE Beacon** trong bán kính **năm mươi mét ($50\text{m}$)** theo mô hình suy hao tín hiệu logarit (Log-Distance Path Loss Model) cho nhà xưởng trong nhà, kết hợp cơ chế bật/tắt linh hoạt theo từng thiết bị (**Asset-Level BLE Toggle**) và cơ chế **Cổng Kép Đầu - Cuối (Dual-Gate Interlock: Bắt đầu & Nghiệm thu hoàn thành)** vào ứng dụng di động Flutter để ngăn chặn triệt để tình trạng "lệnh làm việc ma" và "nghiệm thu khống từ xa".
+>
+> **Trạng thái triển khai thực tế (`eam_app/algorithms/biometric/`)**:
+> - **Mô hình nhận diện khuôn mặt**: Code thực tế triển khai pipeline **OpenCV YuNet** (`face_detection_yunet_2023mar.onnx`) + **SFace 128D** (`face_recognition_sface_2021dec.onnx`) tại `enrollment.py` (thay cho `MobileFaceNet` / `mobilefacenet.tflite`).
+> - **Ngưỡng Cosine Similarity (`cosine_similarity.py`)**: Hiệu chỉnh thực tế ở mức `DEFAULT_ACCEPTANCE_THRESHOLD = 0.55` (Verified), `0.50 <= Sim < 0.55` (Indeterminate), `< 0.50` (Rejected), thay vì `0.72` / `0.65`.
+> - **Mã hóa kiểm toán**: Sử dụng **AES-256-GCM** (`EAM_GCM1`, hỗ trợ giải mã ngược AES-CBC cũ).
+> - **Vi định vị BLE (`proximity_engine.py`)**: Đã triển khai với `MAX_GEOFENCE_RADIUS_METERS = 50.0` và `RSSI_THRESHOLD_50M = -92` dBm (`EAM-UNIVERSAL-BEACON`).
 
 ---
 

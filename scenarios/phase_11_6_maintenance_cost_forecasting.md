@@ -304,6 +304,7 @@ CREATE INDEX idx_budget_forecast_center ON budget_forecasts(tenant_id, cost_cent
 | `GET` | `/api/v1/cost-forecasting/lemon-assets/` | Lấy danh sách thiết bị "Quả chanh" & Bad Actors theo kiểm định Pareto 80/20 và ngưỡng $RRR \ge 70\%$ |
 | `GET` | `/api/v1/cost-forecasting/historical-trends/` | Lấy chuỗi chi phí thực tế quá khứ đối sánh với đường phân vị dự báo $P_{10}, P_{50}, P_{90}$ |
 | `GET` | `/api/v1/cost-forecasting/readiness/` | Kiểm tra tính sẵn sàng của dữ liệu huấn luyện và trạng thái cờ quản trị AI của Tenant |
+| `GET` / `PUT` | `/api/v1/cost-forecasting/settings/` | Đọc và cập nhật cấu hình tài chính của Tenant (`TenantFinancialSetting`) |
 
 ### Cấu Trúc Dữ Liệu Mẫu:
 
@@ -519,6 +520,9 @@ eam_app/algorithms/cost_forecasting/
 ---
 
 ## 12. Kế Hoạch Triển Khai & Nghiệm Thu (Implementation Checklist)
+
+> [!NOTE]
+> **Trạng thái hiện tại**: Mã nguồn thuật toán (`eam_app/algorithms/cost_forecasting/`), API (`analytics/cost_forecasting_views.py`, `analytics/cost_forecasting_urls.py`), và test (`eam_app/algorithms/tests/test_cost_forecasting.py`) đã tồn tại trong repository; các checkbox bên dưới giữ nguyên `[ ]` do test suite chưa chạy được trong môi trường hiện tại (PostgreSQL/Docker chưa khởi động).
 
 - [ ] **Task 11.6.1 — Immutable Cost Snapshot & Net Cost Schema**
   - [ ] Mở rộng bảng `work_order_costs`: Lưu snapshot đơn giá vật tư (`unit_price`) và nhân công (`hourly_rate`), bóc tách `gross_cost`, `warranty_covered_amount`, `insurance_covered_amount`, `net_cost`.

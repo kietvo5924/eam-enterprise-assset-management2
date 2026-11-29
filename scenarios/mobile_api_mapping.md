@@ -37,3 +37,5 @@ This document serves as an audit of all API calls made by the `mobile_app` (Flut
 - Flutter calls match the Legacy backend's controllers structurally.
 - A critical issue lies in Django's routing: **Trailing slashes (`/`)** are appended to `auth` routes in Django (`path('auth/login/', ...)`), while Flutter calls them without the slash (`/api/v1/auth/login`). This discrepancy on `POST` requests will result in HTTP 301 Redirects by Django's `APPEND_SLASH`, which natively strips the POST request bodies and turns them into `GET`s, breaking authentication.
 - This mapping fulfills Task 9.1.1 requirements, setting the stage for `urls.py` adjustment in Task 9.1.2.
+
+> **Historical Status Note**: The trailing-slash issue above was resolved in `eam_app/users/urls.py` using `re_path(r'^auth/login/?$', ...)` (and `/refresh/?$`, `/change-password/?$`) so both trailing-slash and non-trailing-slash requests are accepted without HTTP 301 redirects.

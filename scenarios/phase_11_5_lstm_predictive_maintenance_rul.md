@@ -4,6 +4,9 @@ Tài liệu này xác định kiến trúc mô hình học sâu chuỗi thời g
 
 Tài liệu đóng vai trò là **Đặc Tả Kỹ Thuật & Chuẩn Kiểm Thử (Technical Specification & Audit Baseline)** nhằm đối chiếu, rà soát và thực thi trọn vẹn toàn bộ tính năng mà không bị thiếu sót bất kỳ nghiệp vụ enterprise nào.
 
+> [!IMPORTANT]
+> **Trạng thái huấn luyện mô hình thực tế (`eam_app/algorithms/predictive_rul/constants.py`, `model.py`)**: Hiện tại mô-đun `predictive_rul` đang ở trạng thái **nguyên mẫu chưa huấn luyện (`MODEL_VERSION = 'v1.0.0-untrained-prototype'`, `IS_MODEL_TRAINED = False`, `MODEL_TRAINING_STATUS = 'UNTRAINED_PROTOTYPE'`)**. Hàm `get_rul_model()` sử dụng `NumpyLSTMRULPredictor` với trọng số khởi tạo xác định (Xavier/He `seed=42`, `b_fc=45.0`) kết hợp công thức hiệu chỉnh heuristic theo độ rung/nhiệt vi sai và Monte Carlo Dropout ($M=20$); chưa được huấn luyện trên dữ liệu hỏng hóc thực tế có nhãn và chưa có chỉ số MAE/RMSE kiểm chứng thực địa. Lớp `PyTorchLSTMRULPredictor` đã được định nghĩa sẵn khi có PyTorch nhưng chưa kích hoạt trong luồng suy diễn mặc định.
+
 ---
 
 ## 1. Mục Tiêu & Phạm Vi (Objective & Scope)

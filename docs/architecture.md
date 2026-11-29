@@ -39,7 +39,7 @@ flowchart TD
     subgraph BackendLayer["Backend Application Layer (Django / DRF)"]
         Middleware["Core Middlewares\nTenantMiddleware | AuditMiddleware | PermissionDeniedMiddleware"]
         
-        subgraph DjangoApps["Modular Django Apps (8 Apps)"]
+        subgraph DjangoApps["Modular Django Apps (9 Apps)"]
             Core["core\n(Multi-tenancy, AuditLog, File Storage)"]
             Users["users\n(RBAC, Shifts, Skills, Certs)"]
             Assets["assets\n(Topology, Assets, Meters, Tools)"]
@@ -48,6 +48,7 @@ flowchart TD
             Portal["portal\n(SSR Web UI, Console, Floorplans)"]
             Notifications["notifications\n(Multi-channel, Preferences, Escalation)"]
             Analytics["analytics\n(BI Reports, MTBF/MTTR, QRF Forecasting)"]
+            Assistant["assistant\n(RAG Chatbot, PGVector, Safety Guard)"]
         end
 
         subgraph AlgoEngines["Computational AI / Math Algorithms (eam_app/algorithms/)"]
@@ -55,8 +56,11 @@ flowchart TD
             GA["genetic\n(NSGA-II Multi-Shift Scheduling)"]
             TSP["tsp_routing\n(Technician Facility Path Optimization)"]
             Anomaly["anomaly_detection\n(ISO 10816, Z-Score, Isolation Forest)"]
-            RUL["predictive_rul\n(LSTM & Monte Carlo RUL Estimation)"]
+            RUL["predictive_rul\n(Untrained LSTM Prototype & MC Dropout)"]
             CostForecast["cost_forecasting\n(Hybrid QRF & Lemon Asset Detection)"]
+            Biometric["biometric\n(YuNet/SFace 128D & BLE Proximity)"]
+            HSM["decision_tree_hsm\n(Decision Tree & 8-Stage HSM)"]
+            RAG["rag_chatbot\n(PGVector, Ollama, Safety Classifier)"]
         end
 
         Middleware --> DjangoApps
@@ -86,9 +90,9 @@ flowchart TD
 
 ## 2. Pillar 1: Backend Layer Architecture (`eam_app/`)
 
-The backend is built with Django 6.1 and Django REST Framework (DRF), following a strictly decoupled modular design. Every tenant-owned model inherits from `core.models.BaseTenantModel`.
+The backend is built with Django 5.2 LTS (`5.2.17`) and Django REST Framework (DRF), following a strictly decoupled modular design. Every tenant-owned model inherits from `core.models.BaseTenantModel`.
 
-### 2.1 The 8 Django Apps Breakdown
+### 2.1 The 9 Django Apps Breakdown
 
 | App Name | Responsibility & Domain | Key Models & Entities |
 | :--- | :--- | :--- |
@@ -100,6 +104,7 @@ The backend is built with Django 6.1 and Django REST Framework (DRF), following 
 | **`portal`** | Server-Side Rendered (SSR) web console for system administrators, asset managers, and planners. Interactive floorplans and KPI dashboards. | SSR Views, Templates, Navigation Context Processors |
 | **`notifications`** | Multi-channel messaging (In-App, Email, Mobile Push via FCM), Out-Of-Office (OOO) delegation, actionable workflows, SLA escalations. | `Notification`, `NotificationPreference`, `DevicePushToken` |
 | **`analytics`** | Executive dashboards, asynchronous report export engine (Excel, PDF, CSV), reliability engineering (MTBF, MTTR, Availability), cost forecasting. | `ExportJob`, `BudgetForecast`, `TenantFinancialSetting`, `PeriodApprovedBudget` |
+| **`assistant`** | RAG maintenance technical assistant, PGVector document chunking, safety keyword guardrails, tacit knowledge curation, and offline knowledge packs. | `TechnicalDocument`, `DocumentChunk`, `CuratedQAKnowledge`, `CurationQueueItem` |
 
 ### 2.2 API Architecture & Authentication
 
@@ -110,6 +115,7 @@ The backend is built with Django 6.1 and Django REST Framework (DRF), following 
   - `/api/v1/work-orders/` (`workorders.urls`): Work order CRUD, auto-assignment preview/apply, attachments, checklists.
   - `/api/v1/pm-plans/` (`maintenance.urls`): Preventive maintenance definitions and assignments.
   - `/api/v1/notifications/` (`notifications.urls`): Notification listing, mark-read, action resolution.
+  - `/api/v1/assistant/` (`assistant.urls`): RAG chat, feedback, draft WO creation, offline packs, and admin knowledge management.
   - `/api/v1/dashboard/` & `/api/v1/reports/` (`analytics.urls`, `analytics.report_urls`): KPI summaries, trends, export jobs.
   - `/api/v1/cost-forecasting/` (`analytics.cost_forecasting_urls`): QRF model forecasting and lemon asset reviews.
   - `/api/v1/routing/` (`algorithms.tsp_routing.urls`): Facility routing and mid-shift path rerouting.
@@ -123,7 +129,7 @@ The backend is built with Django 6.1 and Django REST Framework (DRF), following 
 
 ### 2.3 Computational Modules & Algorithms (`eam_app/algorithms/`)
 
-The platform integrates 6 specialized computational and machine-learning engines:
+The platform integrates 9 specialized computational and machine-learning modules:
 
 1. **Hungarian Assignment Optimization (`algorithms/hungarian/`)**:
    - Solves the Linear Sum Assignment Problem (LSAP) via the Kuhn-Munkres algorithm.
@@ -135,14 +141,22 @@ The platform integrates 6 specialized computational and machine-learning engines
    - Generates optimal technician travel routes inside industrial complexes.
    - Computes distance matrices factoring in CAD floor coordinates, cross-floor transit via staircases and elevators, warehouse pit-stops for specialized tools/spare parts, and real-time mid-shift dynamic rerouting.
 4. **Condition Monitoring & Anomaly Detection (`algorithms/anomaly_detection/`)**:
-   - Real-time evaluation of asset telemetry against ISO 10816 vibration severity standards.
-   - Combines statistical Z-Score thresholding, Isolation Forest outlier detection, and Theil-Sen robust linear regression for sensor drift identification.
+   - Real-time evaluation of asset telemetry against ISO 10816-3 vibration severity standards and physical sanity bounds.
+   - Combines statistical Sliding Z-Score thresholding, Frozen Sensor detection, Isolation Forest outlier detection (with $\Delta T$ normalization), and Theil-Sen robust linear regression for sensor drift identification.
+   - Distinguishes `CRITICAL` (auto-creates `CORRECTIVE`/`URGENT` Work Order + attempts Hungarian auto-dispatch) from `WARNING` (logs `AssetAnomalyAlert` + notifies manager with pre-filled WO link).
 5. **Remaining Useful Life (RUL) Prediction (`algorithms/predictive_rul/`)**:
-   - Prognostics and health management (PHM) estimation for critical rotating machinery.
-   - Features operating day vs. calendar day conversion based on duty cycles, Monte Carlo dropout uncertainty intervals (90% confidence), and protection algorithms against "phantom recovery" traps (artificial baseline resets post-greasing).
+   - Prognostics and health management (PHM) estimation for critical rotating machinery (`NumpyLSTMRULPredictor`, currently `v1.0.0-untrained-prototype` with `IS_MODEL_TRAINED = False` using deterministic Xavier/He weights and physics-informed heuristic adjustment; `PyTorchLSTMRULPredictor` class is also defined when `torch` is available).
+   - Features operating day vs. calendar day conversion based on duty cycles, Monte Carlo dropout uncertainty intervals (90% confidence, $M=20$), and protection algorithms against "phantom recovery" traps (artificial baseline resets post-greasing).
 6. **Maintenance Cost Forecasting (`algorithms/cost_forecasting/`)**:
    - Quantile Regression Forests (QRF) combining deterministic PM schedules with probabilistic corrective maintenance costs.
    - Integrates "Lemon" asset detection (assets whose cumulative repair costs surpass replacement thresholds), annual inflation rates, and contingency buffer allocations.
+7. **Biometric Attendance & BLE Proximity (`algorithms/biometric/`)**:
+   - Face verification pipeline using OpenCV YuNet (`face_detection_yunet_2023mar.onnx`) and SFace 128D (`face_recognition_sface_2021dec.onnx`), pure-Python L2-norm and Cosine Similarity matching (acceptance threshold `0.55`), and AES-256-GCM encrypted audit snapshots.
+   - Log-distance path loss BLE proximity engine (`MAX_GEOFENCE_RADIUS_METERS = 50.0`, `RSSI_THRESHOLD_50M = -92` dBm) with dual-gate Work Order interlocks (`START_GATE` and `COMPLETE_GATE`).
+8. **Decision Tree & HSM Workflow (`algorithms/decision_tree_hsm/`)**:
+   - Transparent IF-THEN decision tree classifying maintenance severity (`NORMAL_MAINTENANCE` vs `CRITICAL_OVERHAUL`) with marginal boundary warnings ($\pm 5\%$) and an 8-stage High-Severity Maintenance (HSM) workflow.
+9. **RAG Maintenance Chatbot (`algorithms/rag_chatbot/`)**:
+   - Hybrid retrieval-augmented generation pipeline using `SentenceTransformer` embeddings + PGVector (with Ollama local LLM and offline knowledge pack fallback), safety keyword classifier, contradiction guard, and inventory interlock.
 
 ### 2.4 Reliability Engineering Metrics (RCM)
 

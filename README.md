@@ -31,18 +31,19 @@ A modern, multi-tenant **Enterprise Asset Management (EAM / CMMS)** platform des
 - **Automated Resource Lifecycle**: Automatic check-out/check-in of reserved tools (`ToolReservation`) and inventory spare parts stock adjustment on completion or cancellation.
 
 ### 3. AI Algorithm Governance & Safe Fallbacks (Trung Tâm Quản Trị Thuật Toán AI)
-Each organization/tenant has full granular control to enable or temporarily disable 6 advanced operations research and machine learning algorithms with automated defensive safe fallbacks:
-- **Hungarian Algorithm Dispatcher**: Optimal assignment of pending work orders to technicians based on skill levels, certifications, and location. *When disabled: Falls back cleanly to Manual Dispatch mode.*
-- **Genetic Algorithm (GA) Scheduler**: Multi-day NP-hard Pareto optimization distributing work orders across shifts and teams. *When disabled: Falls back to sequential calendar-based preventive maintenance (Calendar PM).*
-- **Predictive Remaining Useful Life (RUL)**: Weibull distribution degradation modeling with 95% uncertainty bands for failure prediction. *When disabled: Falls back to cumulative runtime hours or calendar thresholds.*
-- **Real-Time Sensor Anomaly Detection**: ISO 10816 vibration standards, Theil-Sen robust drift regression, and Isolation Forest. Automatically generates emergency Work Orders. *When disabled: Evaluates static min/max thresholds only, skipping automated AI WO generation.*
-- **2D CAD Floorplan & TSP Routing**: Traveling Salesperson Problem (ATTSP) navigating technicians via stairs and corridors between factory floors. *When disabled: Falls back to pure business priority sequencing.*
-- **Maintenance Cost Forecasting**: Time-series predictive models for labor and material cost projections. *When disabled: Displays historical actual invoiced expenses.*
+Each organization/tenant has full granular control to enable or temporarily disable 7 advanced operations research, machine learning, and spatial governance policies with automated defensive safe fallbacks:
+- **Hungarian Algorithm Dispatcher (`enable_ai_hungarian`)**: Optimal assignment of pending work orders to technicians based on skill levels, certifications, and location. *When disabled: Falls back cleanly to Manual Dispatch mode.*
+- **Genetic Algorithm (GA) Scheduler (`enable_ai_genetic`)**: Multi-day NP-hard Pareto optimization distributing work orders across shifts and teams. *When disabled: Falls back to sequential calendar-based preventive maintenance (Calendar PM).*
+- **Predictive Remaining Useful Life (RUL) (`enable_ai_rul`)**: LSTM sequence degradation prototype (`NumpyLSTMRULPredictor`, `v1.0.0-untrained-prototype`, `IS_MODEL_TRAINED = False`) with physics-informed heuristic adjustment and 90% Monte Carlo Dropout uncertainty bands. *When disabled: Falls back to cumulative runtime hours or calendar thresholds.*
+- **Real-Time Sensor Anomaly Detection (`enable_ai_anomaly_detection`)**: ISO 10816-3 vibration standards, Sliding Z-Score, Frozen Sensor detection, Theil-Sen robust drift regression, and Isolation Forest. Automatically generates `CORRECTIVE`/`URGENT` Work Orders on `CRITICAL` anomalies (with Hungarian auto-dispatch), and logs alerts + notifies managers on `WARNING` anomalies. *When disabled: Evaluates static min/max thresholds only, skipping automated AI analysis and WO generation.*
+- **2D CAD Floorplan & TSP Routing (`enable_tsp_routing`)**: Traveling Salesperson Problem (ATTSP) navigating technicians via stairs and corridors between factory floors. *When disabled: Falls back to pure business priority sequencing.*
+- **Maintenance Cost Forecasting (`enable_ai_cost_forecasting`)**: Time-series Quantile Regression Forest (QRF) models for labor and material cost projections. *When disabled: Displays historical actual invoiced expenses.*
+- **BLE Spatial Micro-Geofencing (`enable_geofencing`)**: Controls ESP32 BLE proximity verification at Work Order `START_GATE` and `COMPLETE_GATE`.
 
 ### 4. Biometric Attendance & BLE Micro-Geofencing (Điểm Danh Thực Địa & Vi Định Vị BLE)
 - **ESP32 BLE Proximity Micro-Geofencing**:
   - Utilizes Bluetooth Low Energy (BLE) spatial beacons conforming to the Apple iBeacon specification (UUID, Major, Minor, TxPower).
-  - High-precision indoor proximity verification (1 - 5 meter radius) via RSSI filtering (`rssi >= -85 dBm`), overcoming GPS signal attenuation inside metal and reinforced concrete factory buildings.
+  - Indoor proximity verification (up to 50 meter radius via Log-Distance Path Loss model, `rssi >= -92 dBm`), overcoming GPS signal attenuation inside metal and reinforced concrete factory buildings.
   - **Granular Asset-Level & Tenant-Level Controls**: Assets feature a `require_ble_beacon` toggle to distinguish on-site physical machinery from remote or virtual inspection tasks, backed by a master `enable_geofencing` tenant policy.
   - **Industrial Low-Power Beacon Firmware**: Included in `scripts/firmware/esp32_asset_beacon.ino` (80MHz CPU downclock, 100ms advertising interval, WiFi radio disabled for 24/7 cool operation).
 - **Deep Learning Biometric Pipeline (YuNet + SFace)**:
@@ -52,7 +53,7 @@ Each organization/tenant has full granular control to enable or temporarily disa
   - **Calibrated Similarity Threshold (0.55)**: Rigorously calibrated threshold balancing False Acceptance Rate (FAR) and False Rejection Rate (FRR) for real-world front-camera smartphone captures compared against studio ID enrollment photos.
 - **Strict Compliance with Decree 13/2023/ND-CP (Bảo Vệ Dữ Liệu Cá Nhân)**:
   - **Ephemeral In-Memory Processing**: Smartphone camera frames are processed temporarily in RAM and immediately freed after vector extraction—no raw unencrypted photos are ever stored on disk or in database tables.
-  - **Military-Grade AES-256 Encrypted Audit Trail**: Mandatory dispute/audit snapshots stored in `media/biometric_audits/` are encrypted using AES-256 (`.enc`), completely impenetrable to unauthorized file inspection.
+  - **Military-Grade AES-256-GCM Encrypted Audit Trail**: Mandatory dispute/audit snapshots stored in `media/biometric_audits/` are encrypted using AES-256-GCM (`EAM_GCM1`, `.enc`), completely impenetrable to unauthorized file inspection.
 
 ### 5. Enterprise Personalization & Multilingual Experience
 - **Personalized Multi-Palette Themes**: 5 curated enterprise themes (**EAM Cyan**, **Emerald**, **Navy Blue**, **Indigo**, **Amber**) customizable directly from the header dropdown, persistently synchronized with each user profile (`User.theme_color`) and runtime Tailwind CSS variables.
@@ -108,7 +109,10 @@ eam-enterprise-assset-management/
 │   ├── assets/                 # Asset hierarchy, BLE beacon configurations, spare parts
 │   ├── workorders/             # Work order lifecycle, field attendance API, checklists
 │   ├── maintenance/            # Preventive maintenance schedules, PM triggers
-│   ├── algorithms/             # Anomaly detection, Hungarian dispatch, TSP, Biometrics (YuNet/SFace)
+│   ├── notifications/          # Multi-channel notifications (In-App, Email, FCM Push)
+│   ├── analytics/              # KPI summaries, MTBF/MTTR, cost forecasting, report exports
+│   ├── assistant/              # RAG maintenance chatbot, PGVector chunks, safety config
+│   ├── algorithms/             # Anomaly detection, Hungarian, GA, TSP, RUL, QRF, Biometrics, HSM, RAG
 │   ├── portal/                 # Web views, dashboards, CAD floorplan maps
 │   ├── templates/              # Server-rendered HTML templates with TailwindCSS
 │   └── static/                 # Static assets, JavaScript utilities, stylesheets
@@ -137,7 +141,7 @@ eam-enterprise-assset-management/
 ```bash
 # Clone the repository
 git clone https://github.com/kietvo5924/eam-enterprise-assset-management2.git
-cd eam-enterprise-assset-management
+cd eam-enterprise-assset-management2
 
 # Copy environment variable template
 # On Windows (PowerShell):
@@ -198,8 +202,9 @@ cd eam_app
 # Run database schema migrations
 python manage.py migrate
 
-# Seed comprehensive factory, asset, technician, and work order demo data
-python manage.py seed_hungarian_demo
+# Seed core tenant/permissions and comprehensive demo data
+python manage.py seed_core
+python manage.py seed_vanlam_demo
 ```
 
 ---
@@ -223,7 +228,7 @@ The web application is now active at **http://localhost:8000**.
 | **VinFast Tenant Admin** | `http://localhost:8000` | Username: `admin_vf@vinfast.vn`<br>Password: `password123` | Factory Tenant Admin (`VF_MFG`) |
 | **Field Technician** | Mobile App / Web | Username: `Le Thi Hoa`<br>Password: `admin123` | Field maintenance technician |
 | **pgAdmin 4 (Web UI)** | `http://localhost:5050` | Email: `admin@admin.com`<br>Password: `admin` | Web-based PostgreSQL browser |
-| **MinIO Console** | `http://localhost:9001` | Username: `minioadmin`<br>Password: `minioadmin` | Object storage browser (Host S3 API: `http://localhost:9900`, mapped to internal port `9000`) |
+| **MinIO Console** | `http://localhost:9901` | Username: `minioadmin`<br>Password: `minioadmin` | Object storage browser (Host S3 API: `http://localhost:9900`, mapped to internal ports `9000`/`9001`) |
 | **PostgreSQL Database** | `localhost:5433` | User: `eam_user`<br>Password: `eam_password`<br>DB: `eam_db` | Direct host connection (internal port: `5432`) |
 
 > 📖 **Full Credentials Directory**: For a comprehensive table of all 20+ specialized technician accounts (electrical, hydraulic, PLC, robotics) and managers across all organizations, see **[TEST_CREDENTIALS.md](TEST_CREDENTIALS.md)**.
@@ -308,7 +313,7 @@ flutter test
 
 ## 🔧 Common Troubleshooting
 
-1. **Port Conflicts (`5433`, `5050`, `6379`, `8000`, `9001`)**
+1. **Port Conflicts (`5433`, `5050`, `6379`, `8000`, `9900`, `9901`)**
    - Check if existing services or old Docker containers are occupying the ports:
      ```bash
      docker ps
@@ -330,7 +335,8 @@ flutter test
    # Reapply migrations and seed data
    cd eam_app
    python manage.py migrate
-   python manage.py seed_hungarian_demo
+   python manage.py seed_core
+   python manage.py seed_vanlam_demo
    ```
 
 ---

@@ -118,7 +118,7 @@ Toàn bộ trợ lý kỹ thuật AI RAG phải tuân thủ nghiêm ngặt 10 qu
 - **Điểm Yếu Nghiệp Vụ**: AI hướng dẫn thợ tháo banh máy ra để thay phớt cơ khí. Thợ tháo xong chạy vào kho thì thủ kho báo hết hàng từ tuần trước. Máy bị tháo trơ khung phơi sương gió nhiều tuần.
 - **Quy Tắc Bắt Buộc**:
   1. Khi câu trả lời của AI có chứa tên hoặc mã phụ tùng / dụng cụ chuyên dụng (ví dụ: `SKF-2210`, `Cảo thủy lực 10 tấn`):
-  2. Hệ thống tự động kích hoạt truy vấn ngầm sang Phân hệ Quản lý Kho ([Task 10.1](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/scenarios/phase_10_1_maintenance_work_order_lifecycle.md)):
+  2. Hệ thống tự động kích hoạt truy vấn ngầm sang Phân hệ Quản lý Kho (`assets.SparePart`):
   3. Hiển thị thông tin tồn kho trực tiếp ngay dưới câu trả lời:
      - ✅ *Phớt cơ khí SKF-2210: Còn 3 cái tại Kệ A2-04*.
      - ⚠️ *Cảo thủy lực 10 tấn: Đang được mượn bởi Thợ Nam (Dự kiến trả: 15:00)*.

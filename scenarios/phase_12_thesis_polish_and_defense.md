@@ -4,6 +4,12 @@ Tài liệu này xác định kiến trúc bộ khung thực nghiệm, khởi t�
 
 Tài liệu đóng vai trò là **Đặc Tả Kỹ Thuật & Chuẩn Kiểm Thử (Technical Specification & Audit Baseline)** nhằm đối chiếu, rà soát và thực thi trọn vẹn toàn bộ tính năng phục vụ hội đồng chấm bảo vệ luận văn đạt kết quả xuất sắc nhất.
 
+> [!IMPORTANT]
+> **Trạng thái đối soát với source code hiện tại (`wip/work-order-anomaly-inspection`)**:
+> - Các lệnh/tệp đóng gói đặc thù trong đặc tả này (`seed_defense_demo`, `run_academic_benchmarks`, `run_defense_demo.bat`, `POST /api/v1/demo/trigger-scenario/`) **chưa được triển khai** trong source code hiện tại (Implementation Gap). Thực tế hệ thống sử dụng bộ lệnh `seed_core`, `seed_vanlam_demo`, `seed_analytics_demo`, `augment_vanlam_scale`, `reset_vanlam_demo`, `verify_vanlam_demo` (xem [`VANLAM_DEMO_GUIDE.md`](../VANLAM_DEMO_GUIDE.md)) và các notebook benchmark trong `scripts/`.
+> - **Task 11.5 (RUL)**: Hiện chạy `NumpyLSTMRULPredictor` (`v1.0.0-untrained-prototype`, `IS_MODEL_TRAINED = False`) với trọng số khởi tạo và hiệu chỉnh heuristic; chưa phải mô hình PyTorch LSTM đã huấn luyện trên dữ liệu hỏng hóc thực tế.
+> - **Task 11.7 (Biometrics & Geofencing)**: Thực tế triển khai **OpenCV YuNet + SFace 128D** (ngưỡng `0.55`) và **ESP32 BLE Beacon** (`<= 50m`, `RSSI >= -92 dBm`), không dùng MobileFaceNet hay Haversine GPS.
+
 ---
 
 ## 1. Mục Tiêu & Phạm Vi (Objective & Scope)
@@ -51,7 +57,7 @@ Toàn bộ công tác đóng gói và chuẩn bị bảo vệ đồ án phải t
   2. **Bộ sinh dữ liệu Du hành thời gian (Time-Travel Generator)**:
      - Tự động sinh dữ liệu lùi về quá khứ $12 - 24\text{ tháng}$ với hơn 1,000 bản ghi Work Order đã hoàn thành rải rác.
      - Sinh chuỗi số đo viễn thám cảm biến mượt mà theo chu kỳ vận hành và mùa vụ.
-     - Sinh đầy đủ nhật ký kiểm toán `AuditLog` và tiêu hao vật tư để biểu đồ Phân tích ([Task 10.3](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/scenarios/phase_10_3_reports_export_engine.md)) và Dự báo chi phí ([Task 11.6](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/scenarios/phase_11_6_maintenance_cost_forecasting.md)) hiển thị sống động như một nhà máy đang vận hành thực tế.
+     - Sinh đầy đủ nhật ký kiểm toán `AuditLog` và tiêu hao vật tư để biểu đồ Phân tích ([Task 10.3](phase_10_3_reports_export_engine.md)) và Dự báo chi phí ([Task 11.6](phase_11_6_maintenance_cost_forecasting.md)) hiển thị sống động như một nhà máy đang vận hành thực tế.
 
 ### Quy Tắc 2: Tính Tái Lập Khoa Học & Kiểm Thử Hạt Giống Đôi (Dual-Seed: Reproducibility vs Live Robustness)
 - **Điểm Yếu Nghiệp Vụ (Overfitted Golden Seed)**: Giảng viên phản biện hỏi: *"Em set seed cố định (Seed=42) thì ra kết quả đẹp, nhỡ đâu thuật toán chỉ chạy tốt với seed này? Em thử đổi seed ngẫu nhiên xem hệ thống có sập không?"*. Sinh viên không có cơ chế chứng minh tính bền vững sẽ bị đánh giá thấp.
@@ -74,9 +80,9 @@ Toàn bộ công tác đóng gói và chuẩn bị bảo vệ đồ án phải t
 - **Điểm Yếu Nghiệp Vụ (Ad-hoc Destructive Testing)**: Hội đồng yêu cầu: *"Bây giờ Thầy muốn thợ điện và cơ khí đều bận hết, hệ thống Hungary của em sẽ chia 5 Work Order khẩn cấp này thế nào?"*. Nếu chỉ có dữ liệu mẫu hoàn hảo, sinh viên sẽ lúng túng không diễn giải được.
 - **Quy Tắc Bắt Buộc**:
   1. Lệnh seed tạo riêng một **Tenant Sandbox (Khu vực Cách ly Thử thách)** với các trạng thái biên cực đoan:
-     - Toàn bộ thợ đang bận làm việc khác $\rightarrow$ Trình diễn cơ chế Thợ ảo (Virtual Technician) và đẩy việc vào Backlog của GA ([Task 11.2](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/scenarios/phase_11_2_genetic_algorithm_assignment.md)).
-     - Rung chấn cảm biến bị nhiễu loạn $\rightarrow$ Trình diễn bộ lọc Theil-Sen Robust Drift ([Task 11.4](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/scenarios/phase_11_4_sensor_anomaly_detection.md)).
-     - Kho hết sạch phụ tùng $\rightarrow$ Trình diễn rào chắn Stage 2 Kitting Gate khóa đại tu ([Task 11.8](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/scenarios/phase_11_8_decision_tree_hsm_workflow.md)).
+     - Toàn bộ thợ đang bận làm việc khác $\rightarrow$ Trình diễn cơ chế Thợ ảo (Virtual Technician) và đẩy việc vào Backlog của GA ([Task 11.2](phase_11_2_genetic_algorithm_assignment.md)).
+     - Rung chấn cảm biến bị nhiễu loạn $\rightarrow$ Trình diễn bộ lọc Theil-Sen Robust Drift ([Task 11.4](phase_11_4_sensor_anomaly_detection.md)).
+     - Kho hết sạch phụ tùng $\rightarrow$ Trình diễn rào chắn Stage 2 Kitting Gate khóa đại tu ([Task 11.8](phase_11_8_decision_tree_hsm_workflow.md)).
   2. Tích hợp chế độ diễn tập bí mật (Presentation Mode - Chạm 5 lần vào Logo) để bơm nhanh số đo giả lập khi camera hoặc phần cứng bị trục trặc ánh sáng.
 
 ### Quy Tắc 5: Phân Lập Thực Nghiệm 3 Miền & Dữ Liệu Tổng Hợp Tuân Thủ Nghị Định 13 (Synthetic Privacy Compliance & ND13)

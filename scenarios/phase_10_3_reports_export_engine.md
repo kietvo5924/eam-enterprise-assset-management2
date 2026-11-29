@@ -207,6 +207,7 @@ Chỉ mục tối ưu:
 | `POST` | `/api/v1/reports/preview/` | Lấy dữ liệu xem trước cho bảng và biểu đồ (tối đa 50 bản ghi) |
 | `POST` | `/api/v1/reports/export/` | Khởi tạo tác vụ xuất file bất đồng bộ (trả về `job_id`) |
 | `GET` | `/api/v1/reports/export-jobs/{id}/` | Thăm dò tiến độ tác vụ và lấy liên kết tải tệp khi hoàn tất |
+| `GET` | `/api/v1/reports/export-jobs/{id}/download/` | Tải trực tiếp tệp báo cáo đã xuất (tùy chọn `/{filename}`) |
 | `GET` | `/api/v1/reports/export-jobs/` | Danh sách lịch sử các yêu cầu xuất gần đây của người dùng |
 
 ### Cấu Trúc Dữ Liệu Mẫu:

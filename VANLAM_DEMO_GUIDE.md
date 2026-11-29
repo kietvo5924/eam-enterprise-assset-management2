@@ -94,12 +94,12 @@ docker-compose up -d
 ### 3.2. Khởi động Backend Django
 Mở cửa sổ PowerShell mới:
 ```powershell
-.\venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+.\venv\Scripts\python.exe eam_app\manage.py runserver 127.0.0.1:8000
 ```
 Truy cập hệ thống tại: **`http://127.0.0.1:8000/login/`**
 
 ### 3.3. Cấu hình Mobile Flutter (Android Emulator)
-File [mobile_app/lib/core/constants/api_constants.dart](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/mobile_app/lib/core/constants/api_constants.dart) đã được thiết lập `baseUrl = 'http://10.0.2.2:8000'` (IP bridge chuẩn của Android Emulator để kết nối đến Backend Django host).
+File [mobile_app/lib/core/constants/api_constants.dart](mobile_app/lib/core/constants/api_constants.dart) đã được thiết lập `baseUrl = 'http://10.0.2.2:8000'` (IP bridge chuẩn của Android Emulator để kết nối đến Backend Django host).
 Khởi chạy ứng dụng trên máy ảo Android:
 ```powershell
 cd mobile_app
@@ -169,7 +169,7 @@ Qua các vòng kiểm toán độc lập, các lỗi kỹ thuật và giao diệ
 ## 6. QUẢN TRỊ GIT, AN TOÀN BẢO MẬT VÀ DỌN DẸP WORKSPACE
 
 ### 6.1. Bảo vệ An toàn CSDL & Git
-- File [`.gitignore`](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/.gitignore) đã bổ sung chặn triệt để:
+- File [`.gitignore`](.gitignore) đã bổ sung chặn triệt để:
   ```gitignore
   # Backups and Demo Dumps
   backups/
@@ -193,17 +193,18 @@ Qua các vòng kiểm toán độc lập, các lỗi kỹ thuật và giao diệ
 ### 7.1. Lệnh khôi phục về Baseline V2 chuẩn
 Khi cần đưa tenant Vân Lam về trạng thái chuẩn ban đầu sau các phiên trình diễn hoặc kiểm thử:
 ```powershell
-.\venv\Scripts\python.exe manage.py reset_vanlam_demo --restore-baseline --baseline-file backups/VANLAM_DEMO_BASELINE_V2_20261121.dump --force
+.\venv\Scripts\python.exe eam_app\manage.py reset_vanlam_demo --restore-baseline --baseline-file backups/VANLAM_DEMO_BASELINE_V2_20261121.dump --force
 ```
 
 ### 7.2. Lệnh kiểm tra xác minh đối soát (Zero Drift Check)
 Kiểm tra tính toàn vẹn của cơ sở dữ liệu và so khớp với Baseline Manifest V2:
 ```powershell
-.\venv\Scripts\python.exe manage.py verify_vanlam_demo --check-baseline --baseline-file backups/VANLAM_DEMO_BASELINE_V2_20261121.json
+.\venv\Scripts\python.exe eam_app\manage.py verify_vanlam_demo --check-baseline --baseline-file backups/VANLAM_DEMO_BASELINE_V2_20261121.json
 ```
 *Kết quả chuẩn: `[OK] 100% MATCH with Baseline Manifest! Zero drift detected. Warnings: 0, Errors: 0. [PASS] VAN LAM DEMO TENANT INTEGRITY VERIFIED!`*
 
-### 7.3. Lệnh kiểm tra tính Idempotent của Seeder
+### 7.3. Lệnh kiểm tra tính Idempotent của Seeder *(Lịch sử)*
+*(Lưu ý: Script `scripts/test_seeder_idempotency.py` đã được dọn dẹp khỏi `scripts/` sau khi nghiệm thu)*:
 ```powershell
 .\venv\Scripts\python.exe scripts/test_seeder_idempotency.py
 ```
@@ -215,7 +216,8 @@ Kiểm tra tính toàn vẹn của cơ sở dữ liệu và so khớp với Base
 ```
 *Kết quả chuẩn: `OVERALL RESULT: ALL PASS (8/8 modules passed).`*
 
-### 7.5. Lệnh chạy kiểm thử thuật toán và cách ly đa thuê bao
+### 7.5. Lệnh chạy kiểm thử thuật toán và cách ly đa thuê bao *(Lịch sử)*
+*(Lưu ý: Các script `scripts/test_all_algorithms_vanlam.py` và `scripts/test_tenant_reset_isolation.py` đã được dọn dẹp khỏi `scripts/` sau khi nghiệm thu; bộ kiểm thử hiện hành nằm tại `eam_app/algorithms/tests/`)*:
 ```powershell
 .\venv\Scripts\python.exe scripts/test_all_algorithms_vanlam.py
 .\venv\Scripts\python.exe scripts/test_tenant_reset_isolation.py

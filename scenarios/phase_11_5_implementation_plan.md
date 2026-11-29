@@ -100,28 +100,28 @@ Khi bổ sung các trường vào bảng `assets`, chúng được phân định
 ```
 
 ### Bước 1: Mở Rộng Cơ Sở Dữ Liệu
-- Cập nhật model `Asset` trong [assets/models.py](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/eam_app/assets/models.py): Thêm `current_rul_calendar_days`, `duty_cycle_ratio`, `rul_confidence_lower`, `rul_confidence_upper`, `rapid_degradation_alert`, `last_rul_predicted_at`.
+- Cập nhật model `Asset` trong [assets/models.py](../eam_app/assets/models.py): Thêm `current_rul_calendar_days`, `duty_cycle_ratio`, `rul_confidence_lower`, `rul_confidence_upper`, `rapid_degradation_alert`, `last_rul_predicted_at`.
 - Tạo model `AssetRulPrediction` lưu lịch sử dự phóng phục vụ phân tích xu hướng và đối soát kiểm toán.
 - Chạy `makemigrations` và `migrate`.
 
 ### Bước 2: Đóng Gói Package Giải Thuật `predictive_rul`
-- Tạo module chuyên biệt [eam_app/algorithms/predictive_rul/](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/eam_app/algorithms/):
-  - `model.py`: Mạng 2 tầng LSTM gọn nhẹ kết hợp Monte Carlo Dropout ($M=20$).
+- Tạo module chuyên biệt [eam_app/algorithms/predictive_rul/](../eam_app/algorithms/predictive_rul/):
+  - `model.py`: Mạng 2 tầng LSTM gọn nhẹ kết hợp Monte Carlo Dropout ($M=20$). *(Hiện trạng thực tế: `get_rul_model()` đang khởi tạo `NumpyLSTMRULPredictor` với `MODEL_VERSION = 'v1.0.0-untrained-prototype'`, `IS_MODEL_TRAINED = False` — nguyên mẫu chưa huấn luyện trên dữ liệu hỏng hóc thực tế, dùng trọng số Xavier/He seed=42 kết hợp hiệu chỉnh heuristic; lớp `PyTorchLSTMRULPredictor` được định nghĩa sẵn nhưng chưa dùng trong luồng suy diễn).*
   - `guardrails.py`: Cài đặt trọn vẹn 10 quy tắc nghiệp vụ phòng thủ (Cold Start Bypass $<15$ mẫu, Phantom Recovery Clamp $>30\%$, Monotonic Filter $\epsilon=1.0$, Dynamic Lead-Time Critical Threshold $\max(14, \text{lead\_time} + 5)$).
   - `service.py`: Nhạc trưởng `RULPredictiveService` nạp chuỗi trượt 30x4, suy diễn, cập nhật tài sản, tra cứu kho phụ tùng và tự động tạo phiếu PM đón đầu.
 
 ### Bước 3: Tích Hợp API RESTful
-- Thêm các endpoint tại [assets/views.py](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/eam_app/assets/views.py) và [assets/urls.py](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/eam_app/assets/urls.py):
+- Thêm các endpoint tại [assets/views.py](../eam_app/assets/views.py) và [assets/urls.py](../eam_app/assets/urls.py):
   - `GET /api/v1/assets/{id}/rul-prediction/`
   - `POST /api/v1/assets/{id}/rul-prediction/run/`
   - `POST /api/v1/assets/{id}/rul-prediction/override-phantom/`
   - `GET /api/v1/predictive-maintenance/critical-assets/`
 
 ### Bước 4: Tích Hợp Hai Tầng (11.4 $\rightarrow$ 11.5)
-- Trong [ConditionMonitoringEngine.process_readings()](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/eam_app/algorithms/anomaly_detection/engine.py), khi phát hiện bất thường đo đạc, tự động kích hoạt tính toán RUL và gom cảnh báo phát 1 thông báo duy nhất.
+- Trong [ConditionMonitoringEngine.process_readings()](../eam_app/algorithms/anomaly_detection/engine.py), khi phát hiện bất thường đo đạc, tự động kích hoạt tính toán RUL và gom cảnh báo phát 1 thông báo duy nhất.
 
 ### Bước 5: Nâng Cấp Web Portal UI
-- Cập nhật [asset_registry.html](file:///d:/GameLinkNeverDie/eam-enterprise-assset-management/eam_app/templates/asset_registry.html):
+- Cập nhật [asset_registry.html](../eam_app/templates/asset_registry.html):
   - Thêm RUL Health Card trực quan với dải bóng mờ khoảng tin cậy 90%.
   - Thêm Banner cảnh báo Phantom Recovery kèm nút Quản đốc Override.
   - Tích hợp nút bấm kiểm tra RUL tức thời.

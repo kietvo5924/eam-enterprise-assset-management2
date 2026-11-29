@@ -440,6 +440,9 @@ class MaintenanceGAScheduler:
 
 ## 12. Kế Hoạch Triển Khai & Nghiệm Thu (Implementation Checklist)
 
+> [!NOTE]
+> **Trạng thái hiện tại**: Mã nguồn thuật toán (`eam_app/algorithms/genetic/`), API (`workorders/views.py`, `workorders/urls.py`), và test (`eam_app/algorithms/tests/test_genetic_assignment.py`, `test_genetic_multiday_audit.py`) đã tồn tại trong repository; các checkbox bên dưới giữ nguyên `[ ]` do test suite chưa chạy được trong môi trường hiện tại (PostgreSQL/Docker chưa khởi động).
+
 - [ ] **Task 11.2.1 — Sub-decoding & Timeline Simulation Engine**
   - [ ] Cài đặt thuật toán giải mã phụ (Sub-decoding Heuristic) sắp xếp thứ tự thực hiện theo Nearest Neighbor & Hạn chót.
   - [ ] Xây dựng mô hình mô phỏng dòng thời gian tích lũy gộp: Thời gian sửa chữa + Thời gian di chuyển + Thời gian nhận phụ tùng tại kho.
