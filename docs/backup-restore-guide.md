@@ -28,6 +28,14 @@ Các lệnh này kết nối trực tiếp vào PostgreSQL container (`eam_postg
 
 Kết quả: Hệ thống sẽ tạo bản sao lưu trong thư mục `backups/` (đã được loại trừ khỏi Git trong `.gitignore`).
 
+**Các tham số tùy chọn của `backup_full_database`**:
+- `--output-dir <dir>`: Chỉ định thư mục lưu file dump (mặc định: `<project_root>/backups`).
+- `--filename <name>`: Đặt tên file dump tùy chỉnh (tự thêm hậu tố `.dump` nếu thiếu).
+
+**Phân biệt phạm vi**:
+- `backup_full_database` / `restore_full_database`: Sao lưu và khôi phục **toàn bộ** PostgreSQL database (`eam_db`, gồm mọi Tenant).
+- `backup_vanlam_demo` / `reset_vanlam_demo`: Chỉ sao lưu hoặc đặt lại dữ liệu riêng của Tenant demo `VANLAM_DEMO_2026`.
+
 ### Tự động Backup (Retention 30 ngày) cho NFR20
 
 Để đảm bảo NFR20, bạn có thể thiết lập Cron job (Linux) hoặc Task Scheduler (Windows) chạy lệnh `backup_full_database` hàng ngày:
@@ -59,7 +67,13 @@ find /path/to/backups -type f \( -name "*.sql" -o -name "*.dump" \) -mtime +30 -
 ./venv/bin/python eam_app/manage.py restore_full_database --dump-file ./backups/<ten_file_backup>
 ```
 
-> **Lưu ý chế độ không tương tác (`--force`)**: Lệnh mặc định yêu cầu nhập xác nhận `RESTORE_ENTIRE_DATABASE` qua bàn phím. Nếu chạy tự động với `--force`, bắt buộc phải truyền kèm `--confirm-destructive RESTORE_ENTIRE_DATABASE`.
+> **Lưu ý chế độ không tương tác & các tham số của `restore_full_database`**:
+> - `--dump-file <path>`: Đường dẫn tới file `.dump` hoặc `.sql` cần khôi phục (nếu bỏ qua sẽ tìm `backups/FULL_DB_LATEST.dump`).
+> - `--backup-dir <dir>`: Thư mục lưu bản pre-restore backup tự động (mặc định: `<project_root>/backups`).
+> - `--force` + `--confirm-destructive RESTORE_ENTIRE_DATABASE`: Bỏ qua bước nhập xác nhận tương tác; bắt buộc phải truyền đúng chuỗi `RESTORE_ENTIRE_DATABASE`.
+> - `--skip-pre-backup`: Bỏ qua bước tạo pre-restore backup (không khuyến nghị).
+>
+> **CẢNH BÁO RỦI RO IMPLEMENTATION (`restore_full_database.py`)**: Khi không truyền `--skip-pre-backup`, lệnh có cố gắng tạo pre-restore backup qua Docker `pg_dump` hoặc host `pg_dump`. Tuy nhiên, nếu cả hai cách đều thất bại, code hiện tại **chỉ ghi cảnh báo và vẫn tiếp tục thực hiện restore ghi đè database**. Do đó, không được xem bước pre-restore backup là cơ chế bảo vệ đảm bảo 100% mọi thao tác restore đều đã có bản sao lưu thành công; hãy tự chạy `backup_full_database` và kiểm tra file dump trước khi restore. *(Đây là rủi ro ở implementation chưa được sửa trong source code).*
 
 ### Xử lý đồng bộ Cache & Celery Queue (Redis)
 

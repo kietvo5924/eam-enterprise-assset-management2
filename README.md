@@ -28,7 +28,9 @@ A modern, multi-tenant **Enterprise Asset Management (EAM / CMMS)** platform des
 - **Interactive Checklists**: Multi-type inspection steps (`PASS_FAIL`, `NUMBER`, `TEXT`).
 - **Real-Time Measurement Validation**: Strict validation on numeric measurements (temperature, vibration, pressure, etc.) preventing incomplete submissions.
 - **Mandatory Live Photo Proof**: Strict hardware camera requirement (`ImageSource.camera`) for technicians at machine sites.
-- **Automated Resource Lifecycle**: Automatic check-out/check-in of reserved tools (`ToolReservation`) and inventory spare parts stock adjustment on completion or cancellation.
+- **Automated Resource Lifecycle**:
+  - **Spare Parts (`SparePart` & `WorkOrderMaterial`)**: When a Work Order is created with attached materials (`eam_app/workorders/views.py`), the backend immediately validates available `quantity_in_stock`, deducts stock, creates `WorkOrderMaterial`, and records an `ISSUE` `StockTransaction` (with reversal/adjustment on completion or cancellation).
+  - **Specialized Tools (`ToolReservation`)**: Managed separately from spare parts inventory via reservation/check-out/check-in workflows linked to `ToolInstance` and `WorkOrder`.
 
 ### 3. AI Algorithm Governance & Safe Fallbacks (Trung Tâm Quản Trị Thuật Toán AI)
 Each organization/tenant has full granular control to enable or temporarily disable 7 advanced operations research, machine learning, and spatial governance policies with automated defensive safe fallbacks:
@@ -43,17 +45,22 @@ Each organization/tenant has full granular control to enable or temporarily disa
 ### 4. Biometric Attendance & BLE Micro-Geofencing (Điểm Danh Thực Địa & Vi Định Vị BLE)
 - **ESP32 BLE Proximity Micro-Geofencing**:
   - Utilizes Bluetooth Low Energy (BLE) spatial beacons conforming to the Apple iBeacon specification (UUID, Major, Minor, TxPower).
-  - Indoor proximity verification (up to 50 meter radius via Log-Distance Path Loss model, `rssi >= -92 dBm`), overcoming GPS signal attenuation inside metal and reinforced concrete factory buildings.
+  - Indoor proximity verification via Log-Distance Path Loss model (`d = 10 ^ ((A - RSSI) / (10 * n))` with `A = -59 dBm`, `n = 2.8`), configured with `MAX_GEOFENCE_RADIUS_METERS = 50.0` and `RSSI_THRESHOLD_50M = -92 dBm`.
+  - **Implementation Limitations & Known Issues (Unresolved in Code)**:
+    - *RSSI vs. 50m Radius Inconsistency*: With `A = -59` and `n = 2.8`, `RSSI = -92 dBm` corresponds to `~15.09m`, whereas `50m` corresponds to `~-106.57 dBm`. Because the backend (`eam_app/algorithms/biometric/proximity_engine.py`) enforces **both** `distance <= 50.0m` and `rssi >= -92 dBm`, effective range is capped at ~15m rather than 50m. Meanwhile, Flutter (`mobile_app/lib/features/work_orders/services/ble_beacon_service.dart`) only checks `distance <= 50.0m` without the `-92 dBm` cutoff, so mobile may report in-range while the backend rejects check-in.
+    - *Beacon Identification & Spoofing Risk*: Flutter `isMatchingBeacon()` returns `true` on advertising name substrings (`EAM`, `BEACON`, `ESP32`, `P102`, `PUMP`, `KUKA`) before validating UUID/Manufacturer Data and may send the configured `targetUuid` as `canonicalBeaconId`. Backend `AttendanceCheckInView` trusts client-supplied `rssi` and `bleBeaconId` without cryptographic challenge-response, so the current BLE mechanism is **not** spoof-proof.
+    - *Attendance vs. HSM `ON_HOLD` & RSSI Input Validation*: `AttendanceCheckInView` blocks `COMPLETED`/`CANCELLED` Work Orders but allows `ON_HOLD` to transition to `IN_PROGRESS` without clearing `is_on_hold`, `hold_started_at`, or `hold_accumulated_seconds` (causing HSM/SLA desync). In addition, `AttendanceLog.all_objects.create()` casts `int(rssi_val)` directly, which can raise an unhandled `ValueError` (HTTP 500) on non-numeric `rssi` input.
   - **Granular Asset-Level & Tenant-Level Controls**: Assets feature a `require_ble_beacon` toggle to distinguish on-site physical machinery from remote or virtual inspection tasks, backed by a master `enable_geofencing` tenant policy.
-  - **Industrial Low-Power Beacon Firmware**: Included in `scripts/firmware/esp32_asset_beacon.ino` (80MHz CPU downclock, 100ms advertising interval, WiFi radio disabled for 24/7 cool operation).
+  - **Industrial Low-Power Beacon Firmware**: Included in `scripts/firmware/esp32_asset_beacon.ino` (80MHz CPU downclock, 100ms advertising interval, WiFi radio disabled).
 - **Deep Learning Biometric Pipeline (YuNet + SFace)**:
-  - **YuNet Face Detector** (`face_detection_yunet_2023mar.onnx`): High-speed on-device/edge face detection and 5-point facial landmark alignment.
-  - **SFace 128D Deep Feature Extractor** (`face_recognition_sface_2021dec.onnx`): Deep CNN feature extractor mapping faces into high-discriminability 128-dimensional unit hyperspheres.
-  - **Pure Mathematical Cosine Similarity**: Evaluated from scratch via vector dot product and L2-norm normalization.
-  - **Calibrated Similarity Threshold (0.55)**: Rigorously calibrated threshold balancing False Acceptance Rate (FAR) and False Rejection Rate (FRR) for real-world front-camera smartphone captures compared against studio ID enrollment photos.
-- **Strict Compliance with Decree 13/2023/ND-CP (Bảo Vệ Dữ Liệu Cá Nhân)**:
-  - **Ephemeral In-Memory Processing**: Smartphone camera frames are processed temporarily in RAM and immediately freed after vector extraction—no raw unencrypted photos are ever stored on disk or in database tables.
-  - **Military-Grade AES-256-GCM Encrypted Audit Trail**: Mandatory dispute/audit snapshots stored in `media/biometric_audits/` are encrypted using AES-256-GCM (`EAM_GCM1`, `.enc`), completely impenetrable to unauthorized file inspection.
+  - **Client Capture & Backend Inference**: Flutter (`FieldAttendanceScreen`) captures a front-camera photo (`camera` `XFile`) and sends `faceImageBase64` to the Django backend (`eam_app/workorders/attendance_views.py`); feature extraction runs on the **backend** (`eam_app/algorithms/biometric/enrollment.py`), not on-device TFLite (though `assets/models/mobilefacenet.tflite` is listed in `mobile_app/pubspec.yaml` and some backend comments/errors still reference MobileFaceNet, the actual inference model is OpenCV SFace).
+  - **YuNet Face Detector** (`face_detection_yunet_2023mar.onnx`): Server-side face detection and 5-point facial landmark alignment, with an OpenCV Haar Cascade fallback (`haarcascade_frontalface_default.xml`) when YuNet detects no face.
+  - **SFace 128D Deep Feature Extractor** (`face_recognition_sface_2021dec.onnx`): OpenCV SFace model mapping aligned faces into 128-dimensional unit vectors (distinct from MobileFaceNet).
+  - **Pure Mathematical Cosine Similarity**: Evaluated from scratch via vector dot product and L2-norm normalization (`cosine_similarity.py`).
+  - **Similarity Threshold (`0.55`)**: Code currently applies a `0.55` cosine similarity threshold (`DEFAULT_ACCEPTANCE_THRESHOLD = 0.55`); empirical FAR/FRR calibration benchmark reports are not present in the repository (`Not Verified`).
+- **Biometric Data Retention & Encryption**:
+  - **Encrypted Audit Snapshots (`MEDIA_ROOT`)**: `save_audit_snapshot()` encrypts received portrait/check-in images with **AES-256-GCM** (`EAM_GCM1`, `.enc`) and writes them to local `MEDIA_ROOT` (`media/biometric_audits/<tenant_id>/`), not directly to MinIO.
+  - **Temporary Client Files & Compliance Note**: Flutter `takePicture()` creates a temporary `XFile` on the device without explicit deletion after upload. Therefore, the system should **not** be claimed to never touch disk or to guarantee full legal compliance with Decree 13/2023/ND-CP without an independent legal/privacy audit and retention-purge workflow.
 
 ### 5. Enterprise Personalization & Multilingual Experience
 - **Personalized Multi-Palette Themes**: 5 curated enterprise themes (**EAM Cyan**, **Emerald**, **Navy Blue**, **Indigo**, **Amber**) customizable directly from the header dropdown, persistently synchronized with each user profile (`User.theme_color`) and runtime Tailwind CSS variables.
@@ -81,7 +88,7 @@ Each organization/tenant has full granular control to enable or temporarily disa
 | **Algorithms & AI** | NumPy, SciPy, Scikit-learn (Isolation Forest, Theil-Sen, Hungarian algorithm), OpenCV SFace & YuNet Deep Biometrics |
 | **IoT & Spatial Firmware** | ESP32 C/C++ DevKit V1 (Apple iBeacon Protocol, RSSI Proximity Calibrated) |
 | **Web Frontend** | Django Templates, TailwindCSS, Phosphor Icons, Modern Vanilla JavaScript |
-| **Mobile Client** | Flutter 3.x, Dart, Dio, Provider, GoRouter, Drift (SQLite), flutter_blue_plus (BLE), camera |
+| **Mobile Client** | Flutter 3.x (CI uses `3.50.1`), Dart (`sdk: ^3.13.0` in `mobile_app/pubspec.yaml`), Dio, Provider, GoRouter, Drift (SQLite), flutter_blue_plus (BLE), camera |
 | **Data Storage & Cache** | PostgreSQL 15, Redis 7 (Cache & Task Broker), MinIO (S3-compatible Object Storage) |
 | **Database Tooling** | pgAdmin 4 |
 | **Testing Framework** | Pytest, Microsoft Playwright (E2E), Django Test Runner, Flutter Test |
@@ -95,8 +102,7 @@ Each organization/tenant has full granular control to enable or temporarily disa
 eam-enterprise-assset-management/
 ├── docker-compose.yml          # Container configuration (PostgreSQL, Redis, MinIO, pgAdmin)
 ├── requirements.txt            # Python dependencies for backend and testing
-├── .env.example                # Template for environment variables
-├── TEST_CREDENTIALS.md         # Comprehensive test credentials and tenant directory
+├── .env.example                # Template for environment variables (does not yet include SECRET_KEY)
 ├── docs/                       # Architectural specs, migration guides, and idea documentation
 ├── scenarios/                  # Phase design specs (Algorithms, Mobile, Biometrics, Geofencing)
 ├── scripts/                    # Industrial firmware and utility tools
@@ -131,7 +137,7 @@ eam-enterprise-assset-management/
 ### Prerequisites
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Docker Compose v2+)
 - [Python 3.11+](https://www.python.org/downloads/)
-- [Flutter SDK 3.x+](https://docs.flutter.dev/get-started/install) *(if developing on the mobile app)*
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) supporting **Dart SDK `^3.13.0`** (CI runs Flutter `3.50.1` `stable`; required if developing/testing `mobile_app/`)
 - [Git](https://git-scm.com/)
 
 ---
@@ -153,7 +159,9 @@ cp .env.example .env
 cp .env.example eam_app/.env
 ```
 
-Open `.env` (and `eam_app/.env`) to configure optional external services (such as `RESEND_API_KEY` for email notifications).
+Open `.env` (and `eam_app/.env`) to configure environment variables such as `SECRET_KEY` and optional external services (e.g., `RESEND_API_KEY`).
+
+> ⚠️ **Security Warning (`SECRET_KEY`)**: `eam_app/config/settings.py` currently contains a hardcoded fallback `SECRET_KEY` (`django-insecure-...`) when `SECRET_KEY` is not set in the environment, and `.env.example` does not yet include a `SECRET_KEY` placeholder. That fallback is **not safe for production** (and is also used to derive biometric AES-256 keys). Before any non-local or production deployment, generate a unique random `SECRET_KEY` (e.g., via `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`) and set it in `.env` / `eam_app/.env`. Removing the insecure fallback in `settings.py` remains an open source-code issue.
 
 ---
 
@@ -222,16 +230,20 @@ The web application is now active at **http://localhost:8000**.
 
 ## 🌐 Service Endpoints & Default Credentials
 
+> **Seeded Accounts Distinction**:
+> - **System Tenant (`SYSTEM`)**: Created by `python manage.py seed_core` (`superadmin@eam.local`).
+> - **Vân Lam Demo Tenant (`VANLAM_DEMO_2026`)**: Created by `python manage.py seed_vanlam_demo` (`vanlam_admin`, `vanlam_manager`, `vanlam_tech_an`, `vanlam_tech_binh`, `vanlam_tech_cuong`, `vanlam_tech_dung`, `vanlam_viewer`). Their password is read from the `VANLAM_DEMO_PASSWORD` environment variable (defaulting to `Admin@123456` in `seed_vanlam_demo.py` when unset — override it in `.env` for non-local use). Running `python manage.py augment_vanlam_scale` adds additional demo users/technicians on top of the base seed.
+
 | Service | Access URL | Credentials | Notes |
 | :--- | :--- | :--- | :--- |
-| **EAM Web Portal** | `http://localhost:8000` | Username: `superadmin@eam.local`<br>Password: `admin123` | Global System Super Admin (`SUPER_ADMIN`) |
-| **VinFast Tenant Admin** | `http://localhost:8000` | Username: `admin_vf@vinfast.vn`<br>Password: `password123` | Factory Tenant Admin (`VF_MFG`) |
-| **Field Technician** | Mobile App / Web | Username: `Le Thi Hoa`<br>Password: `admin123` | Field maintenance technician |
+| **EAM Web Portal (System)** | `http://localhost:8000` | Username: `superadmin@eam.local`<br>Password: `admin123` | Global System Super Admin (`SUPER_ADMIN`, created by `seed_core`) |
+| **Vân Lam Tenant Admin** | `http://localhost:8000` | Username: `vanlam_admin`<br>Password: `VANLAM_DEMO_PASSWORD` (default `Admin@123456`) | Vân Lam Demo Tenant Admin (`TENANT_ADMIN`, created by `seed_vanlam_demo`) |
+| **Vân Lam Manager / Techs / Viewer** | Mobile App / Web | `vanlam_manager`, `vanlam_tech_an`, `vanlam_tech_binh`, `vanlam_tech_cuong`, `vanlam_tech_dung`, `vanlam_viewer`<br>Password: `VANLAM_DEMO_PASSWORD` (default `Admin@123456`) | Created by `seed_vanlam_demo` (see [VANLAM_DEMO_GUIDE.md](VANLAM_DEMO_GUIDE.md) for the full augmented demo role directory) |
 | **pgAdmin 4 (Web UI)** | `http://localhost:5050` | Email: `admin@admin.com`<br>Password: `admin` | Web-based PostgreSQL browser |
 | **MinIO Console** | `http://localhost:9901` | Username: `minioadmin`<br>Password: `minioadmin` | Object storage browser (Host S3 API: `http://localhost:9900`, mapped to internal ports `9000`/`9001`) |
 | **PostgreSQL Database** | `localhost:5433` | User: `eam_user`<br>Password: `eam_password`<br>DB: `eam_db` | Direct host connection (internal port: `5432`) |
 
-> 📖 **Full Credentials Directory**: For a comprehensive table of all 20+ specialized technician accounts (electrical, hydraulic, PLC, robotics) and managers across all organizations, see **[TEST_CREDENTIALS.md](TEST_CREDENTIALS.md)**.
+> 📖 **Demo Tenant Guide**: See [VANLAM_DEMO_GUIDE.md](VANLAM_DEMO_GUIDE.md) for seeded & augmented Vân Lam demo workflows and restore commands. *(Note: `TEST_CREDENTIALS.md` is gitignored and not tracked in this repository.)*
 
 ### Connecting pgAdmin to PostgreSQL:
 When adding a new server in pgAdmin (`http://localhost:5050`):
@@ -271,6 +283,11 @@ The mobile application is located in `mobile_app/` and supports Android and iOS.
 ---
 
 ## 🧪 Testing Suite
+
+> **GitHub Actions CI Scope (`.github/workflows/ci.yml`)**:
+> - **Backend CI (`django-backend-checks`)**: Runs `python eam_app/manage.py check` and `python eam_app/manage.py test algorithms.tests analytics core notifications --noinput` against PostgreSQL 15 (`pgvector`) + Redis 7.
+> - **Mobile CI (`mobile-checks`)**: Runs `flutter analyze` and `flutter test` using Flutter `3.50.1` (`stable`).
+> - **Outside Current CI Workflow**: Tests for `assets`, `maintenance`, `portal`, `users`, `workorders`, `assistant`, and Playwright E2E tests in `e2e_tests/` are **not** executed by the current `.github/workflows/ci.yml` pipeline and must be run manually when verifying those modules.
 
 ### 1. Backend Unit & Integration Tests
 ```bash

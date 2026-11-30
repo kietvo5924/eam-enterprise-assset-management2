@@ -12,9 +12,9 @@ The codebase strictly consists of three core pillars. No task or refactoring sho
 - **Framework**: Django 5.2 LTS (`5.2.17`) with Django REST Framework (DRF), Celery background queues, and Redis.
 - **9 Core Django Apps**:
   1. `core`: Multi-tenant foundation (`Tenant`, `BaseTenantModel`, `TenantManager`, thread-local tenancy), automated `AuditLog`, MinIO S3 file storage integration.
-  2. `users`: Custom `User` model, RBAC (`Role`, `Permission`), technician workforce profiles (`TechnicianProfile`, `WorkforceSkill`, `CertificationType`, `UserCertification`), and shift schedules (`ShiftTemplate`, `TechnicianSchedule`).
+  2. `users`: Custom `User` model, RBAC (`Role`, `Permission`), technician workforce profiles (`TechnicianProfile`, `WorkforceSkill`, `CertificationType`, `UserCertification`), shift schedules (`ShiftTemplate`, `TechnicianSchedule`), and `BiometricProfile`.
   3. `assets`: Hierarchy topologies (`Location`, `AssetCategory`, `HierarchyTemplate`, `Asset`), MRO inventory (`SparePart`, `StockTransaction`), specialized tools (`Tool`, `ToolInstance`, `ToolReservation`), sensor readings (`MeterReading`), and alerts (`AssetAnomalyAlert`, `AssetRulPrediction`).
-  4. `workorders`: Work order lifecycle (`WorkOrder`), checklist items (`WorkOrderChecklistItem`), attachments (`WorkOrderAttachment`), material consumption (`WorkOrderMaterial`), labor logs (`LaborLog`), frozen cost breakdowns (`WorkOrderCost`), and GA jobs (`GAOptimizationJob`).
+  4. `workorders`: Work order lifecycle (`WorkOrder`), checklist items (`WorkOrderChecklistItem`), attachments (`WorkOrderAttachment`), material consumption (`WorkOrderMaterial`), labor logs (`LaborLog`), frozen cost breakdowns (`WorkOrderCost`), GA jobs (`GAOptimizationJob`), field attendance logs (`AttendanceLog`), and HSM stage transitions (`HsmStageTransition`).
   5. `maintenance`: Reliability-Centered Maintenance (RCM) & Preventive Maintenance (PM) plans (`PmPlan`, `PmPlanChecklistItem`, `PmPlanMaterial`, `PmPlanAssignment`) evaluated via Celery Beat periodic triggers.
   6. `portal`: Server-Side Rendered (SSR) web console and executive dashboard for planners and asset managers.
   7. `notifications`: Multi-channel notifications (In-App, Email, FCM Mobile Push), preference matrices (`NotificationPreference`), and device push token registration (`DevicePushToken`).
@@ -28,24 +28,28 @@ The codebase strictly consists of three core pillars. No task or refactoring sho
   - `predictive_rul`: Remaining Useful Life prediction using an untrained LSTM prototype (`NumpyLSTMRULPredictor`) with Monte Carlo dropout intervals and physics-informed guardrails.
   - `cost_forecasting`: Quantile Regression Forest (QRF) and hybrid maintenance budget forecasting with "Lemon" asset detection.
   - `biometric`: YuNet + SFace 128D face verification, AES-256-GCM biometric storage, and ESP32 BLE log-distance proximity engine.
-  - `decision_tree_hsm`: Transparent IF-THEN decision tree and 8-stage High-Severity Maintenance (HSM) workflow engine.
+  - `decision_tree_hsm`: Transparent IF-THEN decision tree and 4-stage HSM checklist engine (`DIAGNOSIS`, `STAGING_PARTS`, `OVERHAUL_EXECUTION`, `TRIAL_ACCEPTANCE`) with Rollback and `ON_HOLD` transitions (note: `FacilityComponent` catalog is not yet implemented).
   - `rag_chatbot`: Hybrid RAG pipeline (PGVector + Ollama/offline fallback), safety classifier, contradiction guard, and inventory interlock.
 
 ### Pillar 2: Mobile Application Layer (`mobile_app/`)
-- **Framework**: Flutter with Dart SDK (`^3.13.0` in `pubspec.yaml`), Null Safety.
-- **Architecture**: Feature-Driven Clean Architecture (`lib/core/` and `lib/features/`).
-- **State Management**: `provider` (`UserProvider`, `WorkOrderProvider`, `NetworkService`).
+- **Framework**: Flutter with Dart SDK (`^3.13.0` in `pubspec.yaml`; CI runs Flutter `3.50.1`), Null Safety.
+- **Architecture**: Feature-Driven / Feature-Based Organization (`lib/core/` and `lib/features/<feature>/{models,providers,screens,services,widgets}`).
+- **State Management**: `provider` (`UserProvider`, `WorkOrderProvider`, `AssistantProvider`, `NetworkService`).
 - **Routing**: `go_router` (`AppRouter`) with authentication state redirect guards.
 - **Networking**: `dio` (`DioClient`) with JWT bearer token injection, timeout handling, and idempotency headers.
-- **Hardware Integration**:
+- **Hardware & Platform Integration**:
   - `mobile_scanner`: High-speed camera QR/barcode scanner with haptic vibration feedback.
   - `image_picker`: Camera capture for work order visual attachments.
+  - `camera`: Front camera capture in `FieldAttendanceScreen` (captures temporary `XFile`, encodes base64, and sends to Django backend for YuNet/SFace verification).
+  - `flutter_blue_plus`: BLE scanning for ESP32 proximity beacons (`BleBeaconService`).
+  - `firebase_core` & `firebase_messaging`: FCM push notification integration.
 - **Key Modules (`lib/features/`)**:
   - `auth`: `LoginScreen`, `AuthService`.
-  - `dashboard`: `HomeScreen`, `CalendarScreen`, `EquipmentScreen`, `EquipmentDetailScreen`, `FloorplanViewerScreen` (CAD layout visualizer), `NotificationsScreen`.
+  - `dashboard`: `MainLayout`, `HomeScreen`, `CalendarScreen`, `EquipmentScreen`, `EquipmentDetailScreen`, `FloorplanViewerScreen` (CAD layout visualizer), `NotificationsScreen`, `NotificationService`, `NotificationModel`.
   - `scanner`: `QRScannerScreen` with local Drift SQLite caching.
   - `sync`: `SyncEngine`, `OfflineSyncIndicator`.
-  - `work_orders`: `WorkOrderListScreen`, `CreateWorkOrderScreen`, `WorkOrderDetailScreen`, `TechnicianRouteScreen`, `RouteMapPainter`, `SwipeableChecklistTile`.
+  - `work_orders`: `WorkOrderListScreen`, `CreateWorkOrderScreen`, `WorkOrderDetailScreen`, `FieldAttendanceScreen` (BLE + Face Biometric), `BleBeaconService`, `TechnicianRouteScreen`, `TspRoutingService`, `TechnicianRouteModel`, `WorkOrderProvider`, `WorkOrderService`, `RouteMapPainter`, `SwipeableChecklistTile`.
+  - `assistant`: `AssistantChatScreen`, `AssistantProvider`, `AssistantService`, `AssistantMessage`, and specialized RAG/safety/interlock widgets (`ChatBubble`, `DiagramAnchorCard`, `InventoryInterlockCard`, `LifeSafetyBanner`, `OemTacitContentCard`, `SemanticRelevanceBadge`, `WorkOrderDraftCard`).
 
 ### Pillar 3: Data & Offline-Sync Layer
 - **Mobile Local Storage**: Local SQLite managed by `drift` (`eam_db.sqlite`, `sqlite3_flutter_libs`).

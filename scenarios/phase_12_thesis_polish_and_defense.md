@@ -8,7 +8,7 @@ Tài liệu đóng vai trò là **Đặc Tả Kỹ Thuật & Chuẩn Kiểm Th�
 > **Trạng thái đối soát với source code hiện tại (`wip/work-order-anomaly-inspection`)**:
 > - Các lệnh/tệp đóng gói đặc thù trong đặc tả này (`seed_defense_demo`, `run_academic_benchmarks`, `run_defense_demo.bat`, `POST /api/v1/demo/trigger-scenario/`) **chưa được triển khai** trong source code hiện tại (Implementation Gap). Thực tế hệ thống sử dụng bộ lệnh `seed_core`, `seed_vanlam_demo`, `seed_analytics_demo`, `augment_vanlam_scale`, `reset_vanlam_demo`, `verify_vanlam_demo` (xem [`VANLAM_DEMO_GUIDE.md`](../VANLAM_DEMO_GUIDE.md)) và các notebook benchmark trong `scripts/`.
 > - **Task 11.5 (RUL)**: Hiện chạy `NumpyLSTMRULPredictor` (`v1.0.0-untrained-prototype`, `IS_MODEL_TRAINED = False`) với trọng số khởi tạo và hiệu chỉnh heuristic; chưa phải mô hình PyTorch LSTM đã huấn luyện trên dữ liệu hỏng hóc thực tế.
-> - **Task 11.7 (Biometrics & Geofencing)**: Thực tế triển khai **OpenCV YuNet + SFace 128D** (ngưỡng `0.55`) và **ESP32 BLE Beacon** (`<= 50m`, `RSSI >= -92 dBm`), không dùng MobileFaceNet hay Haversine GPS.
+> - **Task 11.7 (Biometrics & Geofencing)**: Thực tế triển khai **OpenCV YuNet + SFace 128D** trên backend (ngưỡng `0.55`, ảnh chụp từ Flutter gửi lên và lưu snapshot AES-256-GCM tại `MEDIA_ROOT`) và **ESP32 BLE Beacon** (`distance <= 50m` và `RSSI >= -92 dBm` ở backend, lưu ý với `A=-59, n=2.8` thì `-92 dBm` tương ứng ~15.09m chứ chưa phải 50m), không dùng MobileFaceNet on-device hay Haversine GPS.
 
 ---
 

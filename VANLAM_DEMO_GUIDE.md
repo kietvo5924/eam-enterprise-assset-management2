@@ -10,7 +10,7 @@
 > **Baseline V1 Gốc (20/11/2026)**: `backups/VANLAM_DEMO_BASELINE_20261120.dump` (339 bản ghi cốt lõi)  
 > **Baseline V2 Toàn Diện (21/11/2026)**: `backups/VANLAM_DEMO_BASELINE_V2_20261121.dump` / `.json` (4,502 thực thể xác thực qua 42 model)  
 > **SHA256 Baseline V2**: `a188ed53e2c22d31be29444f968357c9d20ce6ba560d00ece4493c31f60654a6`  
-> **Trạng thái đối soát Manifest**: `[OK] 100% MATCH with Baseline Manifest! Zero drift detected. Warnings: 0, Errors: 0`  
+> **Trạng thái đối soát Manifest (Baseline V2 local)**: `[OK] 100% MATCH with Baseline Manifest! Zero drift detected. Warnings: 0, Errors: 0` *(Lưu ý: Các tệp trong `backups/` bị loại trừ khỏi Git qua `.gitignore`; số liệu đối soát trên là bản ghi từ snapshot cục bộ và ở trạng thái `Not Verified` trên bản clone sạch không có tệp dump/manifest đi kèm)*.
 
 ---
 
@@ -27,7 +27,12 @@
 
 ## 1. BẢNG ĐỐI SOÁT QUY MÔ DỮ LIỆU THỰC TẾ
 
-Toàn bộ dữ liệu được trích xuất trực tiếp từ PostgreSQL database `eam_db` qua `scripts/verify_vanlam_scale_and_details.py` và `manage.py verify_vanlam_demo`:
+> **Phân biệt quy trình tạo & kiểm chứng dữ liệu**:
+> - `python manage.py seed_vanlam_demo`: Khởi tạo dữ liệu nền ban đầu (7 tài khoản cốt lõi: `vanlam_admin`, `vanlam_manager`, 4 KTV `an/binh/cuong/dung`, `vanlam_viewer`).
+> - `python manage.py augment_vanlam_scale`: Mở rộng dữ liệu lên quy mô trình diễn (mục tiêu 32 Users / 24 KTV, 18 Locations, 9 Asset Categories, 55 Assets, v.v.).
+> - `python manage.py verify_vanlam_demo`: Kiểm tra đối soát tính toàn vẹn dữ liệu trên database hiện hành. *(Ghi chú: Script `scripts/verify_vanlam_scale_and_details.py` trước đây không còn nằm trong Git-tracked tree hiện tại)*.
+>
+> **Lưu ý về số liệu bảng dưới**: Các con số trong cột *Số lượng thực tế (V2)* là dữ liệu ghi nhận từ **Baseline V2 snapshot** (`VANLAM_DEMO_BASELINE_V2_20261121`), không phải số lượng mặc định nếu chỉ chạy `seed_vanlam_demo` đơn lẻ, và chưa được tái kiểm chứng trực tiếp trên một database mới trong phiên kiểm toán này (`Not Verified`).
 
 | Phân hệ / Nhóm thực thể | Mục tiêu cam kết | Số lượng thực tế (V2) | Model Django | Đánh giá | Ghi chú nghiệp vụ đối soát |
 | :--- | :---: | :---: | :--- | :---: | :--- |
@@ -55,7 +60,7 @@ Toàn bộ dữ liệu được trích xuất trực tiếp từ PostgreSQL data
 
 ## 2. DANH MỤC TÀI KHOẢN NGƯỜI DÙNG VÀ VAI TRÒ
 
-> **Lưu ý bảo mật:** Mật khẩu tài khoản demo được quản lý an toàn qua biến môi trường `DEMO_ACCOUNTS_PASSWORD` hoặc tham chiếu file nội bộ `.env` (nằm trong `.gitignore`, tuyệt đối không đưa lên Git). Đối với môi trường thử nghiệm cục bộ, liên hệ quản trị viên nội bộ để nhận thông tin xác thực.
+> **Lưu ý bảo mật:** Mật khẩu tài khoản demo Vân Lam trong `seed_vanlam_demo.py` và `augment_vanlam_scale.py` được đọc từ biến môi trường `VANLAM_DEMO_PASSWORD` (mặc định fallback là `Admin@123456` nếu không đặt biến môi trường). Đối với môi trường trình diễn hoặc dùng chung, hãy cấu hình `VANLAM_DEMO_PASSWORD` trong `.env` (nằm trong `.gitignore`, không đưa lên Git).
 
 ### 2.1. Tài khoản quản trị & điều hành cốt lõi (Core Management Accounts)
 | Họ và Tên | Tên đăng nhập | Email | Vai trò (Role) | Chức năng demo khuyến nghị |
@@ -158,8 +163,8 @@ Qua các vòng kiểm toán độc lập, các lỗi kỹ thuật và giao diệ
    - Đã kiểm chứng chạy lặp 3 lần liên tiếp: **0 bản ghi duplicate sinh thêm**.
 5. **Khắc phục Lỗi Sinh bản ghi Drift trên GET Cost Forecasting (`service.py`)**:
    - Sửa hàm `get_current_forecast()` trả về đối tượng in-memory `BudgetForecast(...)` thay vì gọi `.create()`. Chấm dứt vĩnh viễn hiện tượng drift +2 bản ghi mỗi khi duyệt trang.
-6. **Kết quả Bộ Kiểm thử Hồi quy Tự động (Playwright E2E & Flutter)**:
-   - `e2e_tests/tests/test_vanlam_remediation_regression.py`: **ALL PASS** trên cả 8 module nghiệp vụ.
+6. **Kết quả Bộ Kiểm thử Hồi quy Tự động (Playwright E2E & Flutter — Bản ghi lịch sử / `Not Verified` trong phiên kiểm toán tài liệu)**:
+   - `e2e_tests/tests/test_vanlam_remediation_regression.py`: **ALL PASS** trên cả 8 module nghiệp vụ *(bản ghi từ đợt kiểm thử trước; không thuộc `.github/workflows/ci.yml`)*.
    - `flutter analyze`: **No issues found!** (ran in 26.5s).
    - `flutter test`: **52/52 tests passed** (100% PASS).
    - Android Emulator (`Pixel_7_API_34`): Đăng nhập, tải WOs, duyệt Assets, mở Checklist thực tế thành công. *(Ghi chú minh bạch: Kiểm thử trên điện thoại vật lý ngoài đời thực được đánh dấu là NOT TESTED do môi trường làm việc từ xa)*.

@@ -9,6 +9,13 @@ Hệ thống kết hợp hài hòa 3 trụ cột:
 
 Tài liệu là **Đặc Tả Kỹ Thuật & Chuẩn Kiểm Thử (Technical Specification & Audit Baseline)** bám sát $100\%$ cam kết trong Đề cương tốt nghiệp đại học đã nộp cho nhà trường.
 
+> [!IMPORTANT]
+> **Trạng Thái Triển Khai Thực Tế (Implementation Status — `wip/work-order-anomaly-inspection`)**:
+> - **Implemented**: `DecisionTreeChecklistEngine` (`eam_app/algorithms/decision_tree_hsm/engine.py`), bộ Checklist 4 giai đoạn (`DIAGNOSIS`, `STAGING_PARTS`, `OVERHAUL_EXECUTION`, `TRIAL_ACCEPTANCE`), các trường HSM trên `WorkOrder` (`severity_level`, `marginal_boundary_warning`, `decision_path_explanation`, `override_reason`, `is_on_hold`, `hold_reason`, `hold_started_at`, `hold_accumulated_seconds`), bảng `HsmStageTransition`, các API `evaluate-alert/`, `hsm-rollback/`, `hsm-hold/`, tích hợp UI `work_orders.html`, và cơ chế Baseline Reset Bridge.
+> - **Not Implemented (Implementation Gap — giữ nguyên đặc tả bên dưới)**: Model `FacilityComponent` (`facility_components`), trường liên kết `WorkOrder.component_id`, endpoint `GET /api/v1/assets/{id}/components/`, và UI quản lý/hiển thị Component Catalog hiện **chưa được triển khai** trong `assets/` và `workorders/`.
+> - **Known Integration Bug (Chưa sửa trong code)**: `AttendanceCheckInView` (`eam_app/workorders/attendance_views.py`) chưa chặn `ON_HOLD` và có thể chuyển Work Order từ `ON_HOLD` sang `IN_PROGRESS` mà không cập nhật `is_on_hold`, `hold_started_at`, `hold_accumulated_seconds`, gây nguy cơ lệch trạng thái HSM và sai lệch SLA/MTTR.
+> - **Test Verification**: Bộ test `eam_app/algorithms/tests/test_decision_tree_hsm.py` hiện có các test case từ `TC-HSM-01` đến `TC-HSM-27`, nhưng trạng thái xác minh thực thi trên phiên bản hiện tại được ghi nhận là `Not Verified` trong phiên kiểm toán tài liệu này.
+
 ---
 
 ## 1. Mục Tiêu & Cơ Sở Khoa Học Theo Đề Cương Tốt Nghiệp
@@ -313,26 +320,26 @@ Tích hợp trực tiếp trên trang [`work_orders.html`](../eam_app/templates/
 
 ## 8. Kế Hoạch Triển Khai Chi Tiết (Implementation Checklist)
 
-- [ ] **Task 11.8.1 — Database Models & Migrations**
-  - [ ] Tạo model `FacilityComponent` quản lý cụm chi tiết cơ sở vật chất.
-  - [ ] Mở rộng model `WorkOrder`: `severity_level`, `marginal_boundary_warning`, `decision_path_explanation`, `override_reason`, `is_on_hold`, `hold_accumulated_seconds`, `component`.
-  - [ ] Tạo model `HsmStageTransition` lưu vết đánh giá AI và lùi bước.
-  - [ ] Chạy migration Django hoàn tất.
+- [ ] **Task 11.8.1 — Database Models & Migrations** *(Partially Implemented — thiếu `FacilityComponent` & `component_id`)*
+  - [ ] Tạo model `FacilityComponent` quản lý cụm chi tiết cơ sở vật chất *(Not Implemented)*.
+  - [x] Mở rộng model `WorkOrder`: `severity_level`, `marginal_boundary_warning`, `decision_path_explanation`, `override_reason`, `is_on_hold`, `hold_reason`, `hold_started_at`, `hold_accumulated_seconds` *(thiếu `component_id` — Not Implemented)*.
+  - [x] Tạo model `HsmStageTransition` lưu vết đánh giá AI và lùi bước.
+  - [x] Chạy migration Django cho các model đã triển khai *(chưa có migration cho `FacilityComponent`/`component_id`)*.
 
-- [ ] **Task 11.8.2 — Decision Tree & Checklist Template Engine**
-  - [ ] Xây dựng service `DecisionTreeChecklistEngine` tại `eam_app/algorithms/decision_tree_hsm/engine.py`.
-  - [ ] Cài đặt luật phân loại Cây quyết định kết nối dữ liệu từ 11.4 & 11.5.
-  - [ ] Cài đặt kho mẫu Checklist chuẩn 4 giai đoạn cho các ca đại tu bổ máy cốt lõi.
-  - [ ] Xây dựng API `POST /api/v1/work-orders/evaluate-alert/`.
+- [x] **Task 11.8.2 — Decision Tree & Checklist Template Engine**
+  - [x] Xây dựng service `DecisionTreeChecklistEngine` tại `eam_app/algorithms/decision_tree_hsm/engine.py`.
+  - [x] Cài đặt luật phân loại Cây quyết định kết nối dữ liệu từ 11.4 & 11.5.
+  - [x] Cài đặt kho mẫu Checklist chuẩn 4 giai đoạn cho các ca đại tu bổ máy cốt lõi.
+  - [x] Xây dựng API `POST /api/v1/work-orders/evaluate-alert/`.
 
-- [ ] **Task 11.8.3 — Workflow Rollback & On-Hold Service**
-  - [ ] Cài đặt logic Lùi bước kỹ thuật (Rollback checklist).
-  - [ ] Cài đặt logic tạm hoãn `ON_HOLD` và tích lũy thời gian đóng băng SLA.
+- [x] **Task 11.8.3 — Workflow Rollback & On-Hold Service** *(Lưu ý lỗi tích hợp `AttendanceCheckInView` với `ON_HOLD`)*
+  - [x] Cài đặt logic Lùi bước kỹ thuật (Rollback checklist).
+  - [x] Cài đặt logic tạm hoãn `ON_HOLD` và tích lũy thời gian đóng băng SLA.
 
-- [ ] **Task 11.8.4 — UI Integration on `work_orders.html`**
-  - [ ] Tích hợp khung trợ lý AI vào modal tạo Work Order khi mở từ thông báo cảnh báo.
-  - [ ] Hiển thị badge giai đoạn và trường nhập số đo cho các checklist bắt buộc.
-  - [ ] Thêm nút Rollback cho Quản đốc trong modal chi tiết phiếu.
+- [x] **Task 11.8.4 — UI Integration on `work_orders.html`**
+  - [x] Tích hợp khung trợ lý AI vào modal tạo Work Order khi mở từ thông báo cảnh báo.
+  - [x] Hiển thị badge giai đoạn và trường nhập số đo cho các checklist bắt buộc.
+  - [x] Thêm nút Rollback cho Quản đốc trong modal chi tiết phiếu.
 
-- [ ] **Task 11.8.5 — Test Verification**
-  - [ ] Viết bộ test kiểm chứng 10 kịch bản (`TC-HSM-01` $\to$ `TC-HSM-10`).
+- [ ] **Task 11.8.5 — Test Verification** *(Not Verified trong phiên này)*
+  - [ ] Viết và xác minh đầy đủ bộ test `eam_app/algorithms/tests/test_decision_tree_hsm.py` (`TC-HSM-01` $\to$ `TC-HSM-27`).

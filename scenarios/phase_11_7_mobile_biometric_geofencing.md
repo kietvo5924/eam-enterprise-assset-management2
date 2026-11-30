@@ -3,11 +3,15 @@
 > **Căn cứ Đề cương Đồ án Tốt nghiệp**: Mục 3.1.3 (Thuật toán nghiên cứu cốt lõi) & Mã chức năng 106.
 > **Mục tiêu nghiên cứu**: Ứng dụng mô hình mạng nơ-ron học sâu **MobileFaceNet** nhận diện khuôn mặt hai giai đoạn (**Đăng ký hồ sơ trên Web $\rightarrow$ Điểm danh thời gian thực trên Mobile**) kết hợp cơ chế kiểm soát không gian vi định vị **ESP32 Universal BLE Beacon** trong bán kính **năm mươi mét ($50\text{m}$)** theo mô hình suy hao tín hiệu logarit (Log-Distance Path Loss Model) cho nhà xưởng trong nhà, kết hợp cơ chế bật/tắt linh hoạt theo từng thiết bị (**Asset-Level BLE Toggle**) và cơ chế **Cổng Kép Đầu - Cuối (Dual-Gate Interlock: Bắt đầu & Nghiệm thu hoàn thành)** vào ứng dụng di động Flutter để ngăn chặn triệt để tình trạng "lệnh làm việc ma" và "nghiệm thu khống từ xa".
 >
-> **Trạng thái triển khai thực tế (`eam_app/algorithms/biometric/`)**:
-> - **Mô hình nhận diện khuôn mặt**: Code thực tế triển khai pipeline **OpenCV YuNet** (`face_detection_yunet_2023mar.onnx`) + **SFace 128D** (`face_recognition_sface_2021dec.onnx`) tại `enrollment.py` (thay cho `MobileFaceNet` / `mobilefacenet.tflite`).
-> - **Ngưỡng Cosine Similarity (`cosine_similarity.py`)**: Hiệu chỉnh thực tế ở mức `DEFAULT_ACCEPTANCE_THRESHOLD = 0.55` (Verified), `0.50 <= Sim < 0.55` (Indeterminate), `< 0.50` (Rejected), thay vì `0.72` / `0.65`.
-> - **Mã hóa kiểm toán**: Sử dụng **AES-256-GCM** (`EAM_GCM1`, hỗ trợ giải mã ngược AES-CBC cũ).
-> - **Vi định vị BLE (`proximity_engine.py`)**: Đã triển khai với `MAX_GEOFENCE_RADIUS_METERS = 50.0` và `RSSI_THRESHOLD_50M = -92` dBm (`EAM-UNIVERSAL-BEACON`).
+> **Trạng thái triển khai thực tế (`eam_app/algorithms/biometric/`, `workorders/attendance_views.py`, `mobile_app/`)**:
+> - **Kiến trúc xử lý khuôn mặt (Client Capture -> Backend Inference)**: Flutter (`FieldAttendanceScreen`) chụp ảnh camera trước (`camera` `XFile`, chưa thấy xóa tệp tạm sau khi chụp) và gửi `faceImageBase64` lên backend. Django backend (`enrollment.py`) chạy **OpenCV YuNet** (`face_detection_yunet_2023mar.onnx`, có nhánh fallback Haar Cascade) + **SFace 128D** (`face_recognition_sface_2021dec.onnx`) — không chạy `MobileFaceNet` TFLite on-device (dù `mobilefacenet.tflite` có trong `pubspec.yaml` và một số comment/thông báo lỗi còn nhắc `MobileFaceNet`).
+> - **Ngưỡng Cosine Similarity (`cosine_similarity.py`)**: Code dùng `DEFAULT_ACCEPTANCE_THRESHOLD = 0.55` (Verified), `0.50 <= Sim < 0.55` (Indeterminate), `< 0.50` (Rejected), thay vì `0.72` / `0.65`. Chưa có báo cáo hiệu chuẩn thực nghiệm FAR/FRR kèm dataset trong repo (`Not Verified`).
+> - **Mã hóa & Lưu trữ kiểm toán**: Ảnh chụp được mã hóa **AES-256-GCM** (`EAM_GCM1`, hỗ trợ giải mã ngược AES-CBC cũ) và lưu vào **`MEDIA_ROOT`** cục bộ (`media/biometric_audits/<tenant_id>/`), không lưu trực tiếp qua MinIO storage.
+> - **Lỗi/Khoảng trống triển khai BLE & Attendance (Chưa sửa trong source code)**:
+>   1. *Sai lệch RSSI và bán kính 50m*: Với `A = -59 dBm`, `n = 2.8`, công thức cho `d(50m) => RSSI ≈ -106.57 dBm`, còn `RSSI = -92 dBm => d ≈ 15.09m`. Backend (`proximity_engine.py`) kiểm tra đồng thời `distance <= 50.0m` và `rssi >= -92 dBm` (giới hạn thực tế ~15m), trong khi Flutter (`ble_beacon_service.dart`) chỉ kiểm tra `distance <= 50.0m` mà không kiểm tra `-92 dBm`, dẫn tới lệch kết quả giữa Mobile và Backend.
+>   2. *Nguy cơ nhận diện nhầm & giả mạo Beacon*: Flutter `isMatchingBeacon()` trả về `true` theo tên quảng bá (`EAM`, `BEACON`, `ESP32`, `P102`, `PUMP`, `KUKA`) trước khi kiểm tra UUID/Manufacturer Data và có thể gửi `targetUuid` làm `canonicalBeaconId`. Backend tin tưởng `rssi` và `bleBeaconId` do client gửi lên mà chưa có challenge-response hay xác thực mật mã từng Beacon.
+>   3. *Xung đột `ON_HOLD` với HSM*: `AttendanceCheckInView` không chặn trạng thái `ON_HOLD` và có thể chuyển Work Order về `IN_PROGRESS` mà không cập nhật `is_on_hold`, `hold_started_at`, `hold_accumulated_seconds`, gây sai lệch HSM và SLA/MTTR.
+>   4. *Thiếu validation `rssi` khi ghi `AttendanceLog`*: `AttendanceCheckInView` ép kiểu trực tiếp `int(rssi_val)` khi tạo `AttendanceLog`, có thể gây lỗi HTTP 500 nếu client gửi `rssi` không phải số.
 
 ---
 

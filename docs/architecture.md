@@ -17,11 +17,11 @@ The platform is structured across three core architectural pillars:
 flowchart TD
     subgraph MobileLayer["Mobile Application Layer (Flutter / Dart)"]
         UI["Presentation Layer\n(GoRouter, AppTheme, PhosphorIcons)"]
-        Providers["State Management (Provider)\nUserProvider | WorkOrderProvider | NetworkService"]
-        Features["Feature Modules\nauth | dashboard | scanner | sync | work_orders"]
+        Providers["State Management (Provider)\nUserProvider | WorkOrderProvider | AssistantProvider | NetworkService"]
+        Features["Feature Modules\nauth | dashboard | scanner | sync | work_orders | assistant"]
         LocalDB["Local Storage (Drift SQLite)\nAssets | WorkOrders | SyncQueues"]
         SyncEngine["SyncEngine & Dio Client\n(Idempotency-Key, Exponential Backoff)"]
-        Hardware["Device Hardware\n(mobile_scanner QR, camera image_picker)"]
+        Hardware["Device Hardware\n(mobile_scanner QR, camera, image_picker, flutter_blue_plus BLE)"]
 
         UI --> Providers
         Providers --> Features
@@ -58,8 +58,8 @@ flowchart TD
             Anomaly["anomaly_detection\n(ISO 10816, Z-Score, Isolation Forest)"]
             RUL["predictive_rul\n(Untrained LSTM Prototype & MC Dropout)"]
             CostForecast["cost_forecasting\n(Hybrid QRF & Lemon Asset Detection)"]
-            Biometric["biometric\n(YuNet/SFace 128D & BLE Proximity)"]
-            HSM["decision_tree_hsm\n(Decision Tree & 8-Stage HSM)"]
+            Biometric["biometric\n(Server YuNet/SFace 128D & BLE Proximity)"]
+            HSM["decision_tree_hsm\n(Decision Tree & 4-Stage HSM Checklist)"]
             RAG["rag_chatbot\n(PGVector, Ollama, Safety Classifier)"]
         end
 
@@ -71,6 +71,7 @@ flowchart TD
         Postgres[(Relational Database\nPostgreSQL / SQLite via Django ORM)]
         RedisCache[(Redis Cache & Message Broker\nCelery Task Queues & Result Backend)]
         MinIO[(MinIO Object Storage / S3\nFloorplans, Attachments, Reports)]
+        MediaRoot[(Local MEDIA_ROOT\nAES-256-GCM Biometric Snapshots & Fallback)]
         CeleryWorkers["Celery Background Workers & Beat\n(notifications, periodic, reports_export)"]
     end
 
@@ -81,6 +82,7 @@ flowchart TD
     DjangoApps <--> Postgres
     DjangoApps <--> RedisCache
     DjangoApps <--> MinIO
+    DjangoApps <--> MediaRoot
     CeleryWorkers <--> RedisCache
     CeleryWorkers <--> Postgres
     CeleryWorkers <--> MinIO
@@ -97,9 +99,9 @@ The backend is built with Django 5.2 LTS (`5.2.17`) and Django REST Framework (D
 | App Name | Responsibility & Domain | Key Models & Entities |
 | :--- | :--- | :--- |
 | **`core`** | Platform foundation, multi-tenant isolation context, automated audit trails, central exception handling, and object storage management. | `Tenant`, `BaseTenantModel`, `AuditLog`, `DummyTenantModel` |
-| **`users`** | Identity, authentication, fine-grained RBAC, and workforce management (technician skills, certifications, shift schedules). | `User`, `Role`, `Permission`, `TechnicianProfile`, `WorkforceSkill`, `CertificationType`, `UserCertification`, `ShiftTemplate`, `TechnicianSchedule`, `InviteToken` |
+| **`users`** | Identity, authentication, fine-grained RBAC, biometric profiles, and workforce management (technician skills, certifications, shift schedules). | `User`, `Role`, `Permission`, `TechnicianProfile`, `WorkforceSkill`, `CertificationType`, `UserCertification`, `ShiftTemplate`, `TechnicianSchedule`, `InviteToken`, `BiometricProfile` |
 | **`assets`** | Enterprise asset registry, physical tree topology, CAD floorplan coordinates, MRO spare parts, specialized tool calibration/reservations, telemetry meter readings, and condition alerts. | `Location`, `AssetCategory`, `HierarchyTemplate`, `Asset`, `SparePart`, `StockTransaction`, `Tool`, `ToolInstance`, `ToolReservation`, `MeterReading`, `AssetAnomalyAlert`, `AssetRulPrediction` |
-| **`workorders`** | Work order lifecycle management, step checklists, multi-media attachments, labor time logs, material consumption, and frozen cost breakdowns. | `WorkOrder`, `WorkOrderChecklistItem`, `WorkOrderAttachment`, `WorkOrderMaterial`, `LaborLog`, `WorkOrderCost`, `GAOptimizationJob` |
+| **`workorders`** | Work order lifecycle management, step checklists, multi-media attachments, labor time logs, material consumption, frozen cost breakdowns, field attendance, and HSM transitions. | `WorkOrder`, `WorkOrderChecklistItem`, `WorkOrderAttachment`, `WorkOrderMaterial`, `LaborLog`, `WorkOrderCost`, `GAOptimizationJob`, `AttendanceLog`, `HsmStageTransition` |
 | **`maintenance`** | Reliability-Centered Maintenance (RCM) and Preventive Maintenance (PM) schedules, trigger engines (time, usage, sensor meters). | `PmPlan`, `PmPlanChecklistItem`, `PmPlanMaterial`, `PmPlanAssignment` |
 | **`portal`** | Server-Side Rendered (SSR) web console for system administrators, asset managers, and planners. Interactive floorplans and KPI dashboards. | SSR Views, Templates, Navigation Context Processors |
 | **`notifications`** | Multi-channel messaging (In-App, Email, Mobile Push via FCM), Out-Of-Office (OOO) delegation, actionable workflows, SLA escalations. | `Notification`, `NotificationPreference`, `DevicePushToken` |
@@ -151,10 +153,10 @@ The platform integrates 9 specialized computational and machine-learning modules
    - Quantile Regression Forests (QRF) combining deterministic PM schedules with probabilistic corrective maintenance costs.
    - Integrates "Lemon" asset detection (assets whose cumulative repair costs surpass replacement thresholds), annual inflation rates, and contingency buffer allocations.
 7. **Biometric Attendance & BLE Proximity (`algorithms/biometric/`)**:
-   - Face verification pipeline using OpenCV YuNet (`face_detection_yunet_2023mar.onnx`) and SFace 128D (`face_recognition_sface_2021dec.onnx`), pure-Python L2-norm and Cosine Similarity matching (acceptance threshold `0.55`), and AES-256-GCM encrypted audit snapshots.
-   - Log-distance path loss BLE proximity engine (`MAX_GEOFENCE_RADIUS_METERS = 50.0`, `RSSI_THRESHOLD_50M = -92` dBm) with dual-gate Work Order interlocks (`START_GATE` and `COMPLETE_GATE`).
+   - **Client Capture -> Backend Inference**: Flutter (`FieldAttendanceScreen`) captures a front-camera photo (`camera` `XFile`, without explicit temp-file deletion) and sends `faceImageBase64` + BLE `rssi` / `bleBeaconId` to `AttendanceCheckInView`. The Django backend runs OpenCV YuNet (`face_detection_yunet_2023mar.onnx`) with Haar Cascade fallback and SFace 128D (`face_recognition_sface_2021dec.onnx`), pure-Python L2-norm and Cosine Similarity matching (`DEFAULT_ACCEPTANCE_THRESHOLD = 0.55`), and writes AES-256-GCM encrypted audit snapshots to local `MEDIA_ROOT` (`media/biometric_audits/`), not MinIO.
+   - **BLE Proximity & Known Implementation Issues**: Log-distance path loss BLE proximity engine (`MAX_GEOFENCE_RADIUS_METERS = 50.0`, `RSSI_THRESHOLD_50M = -92` dBm, `A = -59`, `n = 2.8`) with dual-gate Work Order interlocks (`START_GATE` and `COMPLETE_GATE`). *Known gaps*: (a) `-92 dBm` corresponds to `~15.09m` rather than `50m` (`~-106.57 dBm`), and Flutter checks `distance <= 50m` without `-92 dBm`; (b) `isMatchingBeacon()` matches advertising name substrings before UUID/Manufacturer Data and backend trusts client-supplied RSSI/Beacon ID without cryptographic challenge-response; (c) `AttendanceCheckInView` allows `ON_HOLD` -> `IN_PROGRESS` without clearing `is_on_hold`/`hold_started_at`/`hold_accumulated_seconds`; (d) `int(rssi_val)` in `AttendanceLog.all_objects.create()` can raise `ValueError` (HTTP 500) on non-numeric input.
 8. **Decision Tree & HSM Workflow (`algorithms/decision_tree_hsm/`)**:
-   - Transparent IF-THEN decision tree classifying maintenance severity (`NORMAL_MAINTENANCE` vs `CRITICAL_OVERHAUL`) with marginal boundary warnings ($\pm 5\%$) and an 8-stage High-Severity Maintenance (HSM) workflow.
+   - Transparent IF-THEN decision tree classifying maintenance severity (`NORMAL_MAINTENANCE` vs `CRITICAL_OVERHAUL`) with marginal boundary warnings ($\pm 5\%$) and a 4-stage High-Severity Maintenance (HSM) checklist (`DIAGNOSIS`, `STAGING_PARTS`, `OVERHAUL_EXECUTION`, `TRIAL_ACCEPTANCE`) with Rollback and `ON_HOLD`/`RESUME` transitions (`FacilityComponent` catalog is not yet implemented).
 9. **RAG Maintenance Chatbot (`algorithms/rag_chatbot/`)**:
    - Hybrid retrieval-augmented generation pipeline using `SentenceTransformer` embeddings + PGVector (with Ollama local LLM and offline knowledge pack fallback), safety keyword classifier, contradiction guard, and inventory interlock.
 
@@ -195,15 +197,28 @@ mobile_app/lib/
 │   ├── routes/app_router.dart             # Declarative GoRouter with auth redirection guards
 │   └── theme/app_theme.dart               # Colors, typography, component styles
 └── features/
+    ├── assistant/                         # RAG maintenance chatbot, safety guard, offline packs
+    │   ├── models/assistant_message.dart
+    │   ├── providers/assistant_provider.dart
+    │   ├── screens/assistant_chat_screen.dart
+    │   ├── services/assistant_service.dart
+    │   └── widgets/                       # ChatBubble, LifeSafetyBanner, InventoryInterlockCard, etc.
     ├── auth/                              # LoginScreen, AuthService, secure token storage
-    ├── dashboard/                         # MainLayout, HomeScreen, EquipmentScreen, CalendarScreen
+    ├── dashboard/                         # MainLayout, HomeScreen, EquipmentScreen, EquipmentDetailScreen, CalendarScreen
+    │   ├── models/notification_model.dart
     │   ├── screens/floorplan_viewer_screen.dart # Interactive CAD floorplan viewer with CustomPainter
-    │   └── screens/notifications_screen.dart   # Real-time notification list & actions
+    │   ├── screens/notifications_screen.dart   # Real-time notification list & actions
+    │   └── services/notification_service.dart
     ├── scanner/                           # Hardware QR/Barcode scanner via mobile_scanner
     ├── sync/                              # Offline synchronization engine and indicator
     │   ├── presentation/widgets/offline_sync_indicator.dart # Sticky status header
     │   └── services/sync_engine.dart      # Background sync loop, exponential backoff
     └── work_orders/                       # Work order lists, details, creation, checklist execution
+        ├── models/technician_route_model.dart
+        ├── providers/work_order_provider.dart
+        ├── screens/field_attendance_screen.dart # 2-step BLE Beacon + Front Camera Face Capture
+        ├── screens/technician_route_screen.dart
+        ├── services/ble_beacon_service.dart    # ESP32 BLE scanner & Log-Distance Path Loss
         ├── services/tsp_routing_service.dart   # Route optimization client
         ├── widgets/route_map_painter.dart      # CustomPainter CAD route visualizer
         └── widgets/swipeable_checklist_tile.dart # Interactive checklist tiles
@@ -214,6 +229,7 @@ mobile_app/lib/
 - **Provider (`provider: ^6.1.5`)**:
   - `UserProvider`: Manages logged-in technician identity, permissions, tenant context, and active shifts.
   - `WorkOrderProvider`: Manages work order stream subscriptions from Drift, filter criteria, and search queries.
+  - `AssistantProvider`: Manages RAG chatbot conversation state, safety banners, and draft work order suggestions.
   - `NetworkService`: Subscribes to `connectivity_plus` to expose reactive online/offline states across the widget tree.
 - **Routing (`go_router: ^17.2.3`)**:
   - Top-level `rootNavigatorKey` with authentication redirection guard.
@@ -224,6 +240,9 @@ mobile_app/lib/
 
 ### 3.3 Hardware Integration & Specialized UI Components
 
+- **Field Attendance Hardware (`flutter_blue_plus: ^1.34.5`, `camera: ^0.12.0+1`)**:
+  - `BleBeaconService` scans for ESP32 BLE beacons (`flutter_blue_plus`) and computes log-distance estimates.
+  - `FieldAttendanceScreen` captures a front-camera frame (`camera` `XFile` -> base64) and posts it with BLE `rssi` / `bleBeaconId` to `/api/v1/attendance/check-in/` for server-side YuNet/SFace verification.
 - **Barcode/QR Scanner (`mobile_scanner: ^7.2.0`)**: Backed by device hardware camera with automated haptic feedback (`HapticFeedback.vibrate()`). Performs an immediate local Drift database lookup first, fetching remote asset metadata asynchronously.
 - **Interactive Floorplan CAD Viewer (`FloorplanViewerScreen`)**:
   - Supports 2D plant visualization using `InteractiveViewer` and `TransformationController` for fluid pinch-to-zoom and panning.
@@ -441,6 +460,8 @@ Celery manages background processes via Redis brokers across dedicated queues:
 ---
 
 ## 7. Verification & Codebase Validation Commands
+
+> **GitHub Actions CI Scope (`.github/workflows/ci.yml`)**: Automated CI runs `python eam_app/manage.py check`, `python eam_app/manage.py test algorithms.tests analytics core notifications --noinput` (with PostgreSQL 15 `pgvector` + Redis 7), `flutter analyze`, and `flutter test` (Flutter `3.50.1`). Test suites for `assets`, `maintenance`, `portal`, `users`, `workorders`, `assistant`, and Playwright `e2e_tests/` are outside the current CI workflow and must be executed manually.
 
 The test suite ensures the stability of both the backend algorithms and mobile components:
 
