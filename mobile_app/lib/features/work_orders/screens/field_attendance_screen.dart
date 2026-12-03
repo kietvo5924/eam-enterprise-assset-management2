@@ -282,8 +282,17 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
         }
       },
       child: Scaffold(
+        backgroundColor: AppTheme.neutral50,
         appBar: AppBar(
-          title: const Text('Điểm Danh Hiện Trường', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
+          foregroundColor: AppTheme.neutral900,
+          elevation: 0,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(height: 1, color: AppTheme.neutral200),
+          ),
+          title: const Text('Điểm Danh Hiện Trường', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.neutral900)),
           leading: IconButton(
             icon: Icon(_currentStep == 2 ? PhosphorIconsRegular.arrowLeft : PhosphorIconsRegular.x),
             onPressed: () async {
@@ -309,13 +318,13 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
         ),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Header Card
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryLightColor,
                     borderRadius: BorderRadius.circular(12),
@@ -323,7 +332,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                   ),
                   child: Row(
                     children: [
-                      const Icon(PhosphorIconsRegular.shieldCheck, color: AppTheme.primaryColor, size: 32),
+                      const Icon(PhosphorIconsRegular.shieldCheck, color: AppTheme.primaryColor, size: 30),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -346,7 +355,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
 
                 // Step indicator
                 Row(
@@ -361,7 +370,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                     _buildStepBubble(2, 'Khuôn Mặt AI', _currentStep == 2, _isFacePassed),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 14),
 
                 if (_errorMessage != null) ...[
                   Container(
@@ -442,6 +451,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.neutral200),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 4)),
         ],
@@ -450,7 +460,8 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
         children: [
           const Text(
             'Bước 1: Quét Sóng ESP32 Micro-Geofencing',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.neutral900),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           const Text(
@@ -710,10 +721,11 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     }
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.neutral200),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 4)),
         ],
@@ -722,23 +734,24 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
         children: [
           const Text(
             'Bước 2: Quét Khuôn Mặt Tự Động (AI eKYC)',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5, color: AppTheme.neutral900),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           const Text(
             'Nhìn thẳng vào khung hình oval camera trước để hệ thống tự động nhận diện sinh trắc học.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppTheme.neutral600),
+            style: TextStyle(fontSize: 12.5, color: AppTheme.neutral600),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
 
           // Live Camera Viewfinder Oval
           Center(
             child: Container(
-              width: 220,
-              height: 290,
+              width: 196,
+              height: 248,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(110),
+                borderRadius: BorderRadius.circular(98),
                 border: Border.all(
                   color: frameBorderColor,
                   width: _isFacePassed ? 3.5 : 3.0,
@@ -746,9 +759,9 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                 boxShadow: frameShadow,
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(107),
+                borderRadius: BorderRadius.circular(95),
                 child: Container(
-                  color: Colors.black,
+                  color: AppTheme.neutral100,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -764,7 +777,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                         )
                       else
                         Container(
-                          color: const Color(0xFF0F172A),
+                          color: AppTheme.neutral100,
                           child: Center(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -774,13 +787,13 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                                   height: 28,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.5,
-                                    color: _isCameraInitializing ? const Color(0xFF00E5FF) : Colors.white70,
+                                    color: _isCameraInitializing ? AppTheme.primaryColor : AppTheme.neutral500,
                                   ),
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
                                   _isCameraInitializing ? 'Đang mở Camera trước...' : 'Chờ khởi động camera...',
-                                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                  style: const TextStyle(color: AppTheme.neutral700, fontSize: 12, fontWeight: FontWeight.w500),
                                 ),
                               ],
                             ),
@@ -791,12 +804,12 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                       if (!_isFacePassed)
                         Center(
                           child: Container(
-                            width: 160,
-                            height: 210,
+                            width: 142,
+                            height: 182,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(80),
+                              borderRadius: BorderRadius.circular(71),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.35),
+                                color: Colors.white.withValues(alpha: 0.45),
                                 width: 1.5,
                               ),
                             ),
@@ -809,7 +822,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                           animation: _scanLineController,
                           builder: (context, child) {
                             return Positioned(
-                              top: _scanLineController.value * 260,
+                              top: _scanLineController.value * 222,
                               left: 0,
                               right: 0,
                               child: Container(

@@ -55,7 +55,7 @@ class RouteMapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 1. Nền CAD Grid tối màu (#0f172a)
+    // 1. Nền CAD Grid sáng màu (#f8fafc) đồng bộ Light Theme
     _drawCadGrid(canvas, size);
 
     // 2. Viền tòa nhà (Outer Building Envelope)
@@ -82,13 +82,13 @@ class RouteMapPainter extends CustomPainter {
     _drawStopPins(canvas, size);
   }
 
-  /// 1. Vẽ lưới CAD và thước đo mét
+  /// 1. Vẽ lưới CAD và thước đo mét trên nền sáng
   void _drawCadGrid(Canvas canvas, Size size) {
-    final bgPaint = Paint()..color = const Color(0xFF0f172a);
+    final bgPaint = Paint()..color = const Color(0xFFF8FAFC);
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
 
     final gridPaint = Paint()
-      ..color = const Color(0xFF1e293b).withValues(alpha: 0.8)
+      ..color = const Color(0xFFE2E8F0)
       ..strokeWidth = 0.8;
 
     // Lưới dọc mỗi 40px
@@ -101,8 +101,8 @@ class RouteMapPainter extends CustomPainter {
     }
 
     // Vạch chia thước đo mét phía trên và bên trái
-    final rulerTextPaint = const TextStyle(
-      color: Color(0xFF64748b),
+    const rulerTextPaint = TextStyle(
+      color: Color(0xFF475569),
       fontSize: 8.5,
       fontWeight: FontWeight.bold,
       fontFamily: 'monospace',
@@ -111,7 +111,7 @@ class RouteMapPainter extends CustomPainter {
     for (int m = 0; m <= 220; m += 20) {
       double px = 90.0 + (m / 220.0) * 920.0;
       final tickPaint = Paint()
-        ..color = const Color(0xFF475569)
+        ..color = const Color(0xFF94A3B8)
         ..strokeWidth = 1.0;
       canvas.drawLine(Offset(px, 59), Offset(px, 65), tickPaint);
 
@@ -126,7 +126,7 @@ class RouteMapPainter extends CustomPainter {
     for (int m = 0; m <= 130; m += 20) {
       double py = 105.0 + (m / 130.0) * 520.0;
       final tickPaint = Paint()
-        ..color = const Color(0xFF475569)
+        ..color = const Color(0xFF94A3B8)
         ..strokeWidth = 1.0;
       canvas.drawLine(Offset(54, py), Offset(60, py), tickPaint);
 
@@ -139,7 +139,7 @@ class RouteMapPainter extends CustomPainter {
     }
   }
 
-  /// 2. Vẽ viền bao tòa nhà phân xưởng
+  /// 2. Vẽ viền bao tòa nhà phân xưởng trên nền trắng sạch
   void _drawBuildingEnvelope(Canvas canvas, Size size) {
     final buildingRect = RRect.fromRectAndRadius(
       const Rect.fromLTWH(60, 65, 980, 620),
@@ -147,14 +147,25 @@ class RouteMapPainter extends CustomPainter {
     );
 
     final fillPaint = Paint()
-      ..color = const Color(0xFF080e1a).withValues(alpha: 0.95)
+      ..color = Colors.white
       ..style = PaintingStyle.fill;
     canvas.drawRRect(buildingRect, fillPaint);
 
+    // Lưới nhẹ bên trong nền trắng của phân xưởng
+    final innerGridPaint = Paint()
+      ..color = const Color(0xFFF1F5F9)
+      ..strokeWidth = 0.8;
+    for (double x = 80; x <= 1020; x += 40) {
+      canvas.drawLine(Offset(x, 65), Offset(x, 685), innerGridPaint);
+    }
+    for (double y = 85; y <= 665; y += 40) {
+      canvas.drawLine(Offset(60, y), Offset(1040, y), innerGridPaint);
+    }
+
     final borderPaint = Paint()
-      ..color = const Color(0xFF0284c7)
+      ..color = const Color(0xFF0284C7)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
+      ..strokeWidth = 2.2;
     canvas.drawRRect(buildingRect, borderPaint);
 
     final facilityTitle = (routeData.detectedFloorplanName != null && routeData.detectedFloorplanName!.isNotEmpty)
@@ -163,7 +174,7 @@ class RouteMapPainter extends CustomPainter {
     final titleSpan = TextSpan(
       text: '🏢 $facilityTitle - TẦNG $currentFloor',
       style: const TextStyle(
-        color: Color(0xFF38bdf8),
+        color: Color(0xFF0369A1),
         fontSize: 10.5,
         fontWeight: FontWeight.w900,
         fontFamily: 'monospace',
@@ -182,31 +193,31 @@ class RouteMapPainter extends CustomPainter {
       Rect.fromLTWH(badgeLeft, 22, badgeWidth, 26),
       const Radius.circular(6),
     );
-    canvas.drawRRect(badgeRect, Paint()..color = const Color(0xFF0f172a));
+    canvas.drawRRect(badgeRect, Paint()..color = const Color(0xFFF0F9FF));
     canvas.drawRRect(badgeRect, Paint()
-      ..color = const Color(0xFF0284c7)
+      ..color = const Color(0xFF0284C7)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2);
 
     titlePainter.paint(canvas, Offset(550 - titlePainter.width / 2, 35 - titlePainter.height / 2));
   }
 
-  /// 3. Vẽ các phân khu chức năng (Child Zones) theo tầng
+  /// 3. Vẽ các phân khu chức năng (Child Zones) theo tầng với màu pastel nhẹ
   void _drawZones(Canvas canvas, Size size) {
     if (currentFloor == 1) {
       // Hàng trên (Top Row)
-      _drawZoneRect(canvas, const Rect.fromLTWH(80, 85, 280, 240), 'PHÂN XƯỞNG DẬP (STAMPING)', const Color(0xFF0284c7), const Color(0x240ea5e9));
-      _drawZoneRect(canvas, const Rect.fromLTWH(375, 85, 320, 240), 'PHÂN XƯỞNG HÀN THÂN VỎ', const Color(0xFF0d9488), const Color(0x2414b8a6));
-      _drawZoneRect(canvas, const Rect.fromLTWH(710, 85, 310, 240), 'XƯỞNG SƠN NHÚNG & PHỦ BÓNG', const Color(0xFF6366f1), const Color(0x246366f1));
+      _drawZoneRect(canvas, const Rect.fromLTWH(80, 85, 280, 240), 'PHÂN XƯỞNG DẬP (STAMPING)', const Color(0xFF0369A1), const Color(0x140EA5E9));
+      _drawZoneRect(canvas, const Rect.fromLTWH(375, 85, 320, 240), 'PHÂN XƯỞNG HÀN THÂN VỎ', const Color(0xFF0F766E), const Color(0x1414B8A6));
+      _drawZoneRect(canvas, const Rect.fromLTWH(710, 85, 310, 240), 'XƯỞNG SƠN NHÚNG & PHỦ BÓNG', const Color(0xFF4338CA), const Color(0x126366F1));
       // Hàng dưới (Bottom Row)
-      _drawZoneRect(canvas, const Rect.fromLTWH(80, 365, 360, 290), 'DÂY CHUYỀN LẮP RÁP HOÀN THIỆN', const Color(0xFF10b981), const Color(0x2410b981));
-      _drawZoneRect(canvas, const Rect.fromLTWH(455, 365, 315, 290), 'TỔNG KHO VẬT TƯ & TIẾP VẬN CKD', const Color(0xFFd97706), const Color(0x24f59e0b));
-      _drawZoneRect(canvas, const Rect.fromLTWH(785, 365, 235, 290), 'TRUNG TÂM KIỂM ĐỊNH CL (QA/QC)', const Color(0xFF0891b2), const Color(0x2406b6d4));
+      _drawZoneRect(canvas, const Rect.fromLTWH(80, 365, 360, 290), 'DÂY CHUYỀN LẮP RÁP HOÀN THIỆN', const Color(0xFF047857), const Color(0x1410B981));
+      _drawZoneRect(canvas, const Rect.fromLTWH(455, 365, 315, 290), 'TỔNG KHO VẬT TƯ & TIẾP VẬN CKD', const Color(0xFFB45309), const Color(0x16F59E0B));
+      _drawZoneRect(canvas, const Rect.fromLTWH(785, 365, 235, 290), 'TRUNG TÂM KIỂM ĐỊNH CL (QA/QC)', const Color(0xFF0E7490), const Color(0x1406B6D4));
     } else {
-      _drawZoneRect(canvas, const Rect.fromLTWH(80, 85, 450, 240), 'PHÒNG ĐIỀU HÀNH SCADA & SERVER', const Color(0xFF9333ea), const Color(0x24a855f7));
-      _drawZoneRect(canvas, const Rect.fromLTWH(550, 85, 470, 240), 'VĂN PHÒNG KỸ SƯ & R&D', const Color(0xFF10b981), const Color(0x2410b981));
-      _drawZoneRect(canvas, const Rect.fromLTWH(80, 365, 470, 290), 'TRUNG TÂM BẢO TRÌ CƠ ĐIỆN TẦNG 2', const Color(0xFFd97706), const Color(0x24f59e0b));
-      _drawZoneRect(canvas, const Rect.fromLTWH(570, 365, 450, 290), 'PHÒNG NGHỈ & DỤNG CỤ KTV', const Color(0xFF0284c7), const Color(0x240ea5e9));
+      _drawZoneRect(canvas, const Rect.fromLTWH(80, 85, 450, 240), 'PHÒNG ĐIỀU HÀNH SCADA & SERVER', const Color(0xFF6D28D9), const Color(0x148B5CF6));
+      _drawZoneRect(canvas, const Rect.fromLTWH(550, 85, 470, 240), 'VĂN PHÒNG KỸ SƯ & R&D', const Color(0xFF047857), const Color(0x1410B981));
+      _drawZoneRect(canvas, const Rect.fromLTWH(80, 365, 470, 290), 'TRUNG TÂM BẢO TRÌ CƠ ĐIỆN TẦNG 2', const Color(0xFFB45309), const Color(0x16F59E0B));
+      _drawZoneRect(canvas, const Rect.fromLTWH(570, 365, 450, 290), 'PHÒNG NGHỈ & DỤNG CỤ KTV', const Color(0xFF0369A1), const Color(0x140EA5E9));
     }
   }
 
@@ -214,22 +225,11 @@ class RouteMapPainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(6));
     canvas.drawRRect(rrect, Paint()..color = fillColor);
     canvas.drawRRect(rrect, Paint()
-      ..color = strokeColor.withValues(alpha: 0.8)
+      ..color = strokeColor.withValues(alpha: 0.65)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4);
+      ..strokeWidth = 1.5);
 
     // Tag nhãn phân khu góc trên trái
-    final tagW = (title.length * 6.5 + 16).clamp(110.0, 240.0);
-    final tagRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(rect.left + 8, rect.top + 8, tagW, 18),
-      const Radius.circular(3),
-    );
-    canvas.drawRRect(tagRect, Paint()..color = const Color(0xFF0f172a).withValues(alpha: 0.9));
-    canvas.drawRRect(tagRect, Paint()
-      ..color = strokeColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8);
-
     final span = TextSpan(
       text: title,
       style: TextStyle(
@@ -243,6 +243,17 @@ class RouteMapPainter extends CustomPainter {
       text: span,
       textDirection: TextDirection.ltr,
     )..layout();
+    final tagW = math.max(tp.width + 16.0, 110.0);
+    final tagRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(rect.left + 8, rect.top + 8, tagW, 18),
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(tagRect, Paint()..color = Colors.white.withValues(alpha: 0.94));
+    canvas.drawRRect(tagRect, Paint()
+      ..color = strokeColor.withValues(alpha: 0.75)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9);
+
     tp.paint(canvas, Offset(rect.left + 16, rect.top + 17 - tp.height / 2));
   }
 
@@ -251,9 +262,23 @@ class RouteMapPainter extends CustomPainter {
     const startX = 75.0;
     const endX = 1025.0;
 
+    // Dải hành lang xám nhạt giúp nhận diện lối đi rõ ràng
+    final corridorRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(startX, midHallY - 12, endX - startX, 24),
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(corridorRect, Paint()..color = const Color(0xFFF1F5F9));
+    canvas.drawRRect(
+      corridorRect,
+      Paint()
+        ..color = const Color(0xFFCBD5E1)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8,
+    );
+
     // Đường nét đứt hành lang
     final aislePaint = Paint()
-      ..color = const Color(0xFF38bdf8).withValues(alpha: 0.35)
+      ..color = const Color(0xFF0284C7).withValues(alpha: 0.55)
       ..strokeWidth = 1.6;
 
     double x = startX;
@@ -263,22 +288,22 @@ class RouteMapPainter extends CustomPainter {
     }
 
     // Nhãn "HÀNH LANG VẬN CHUYỂN (AISLE)"
-    const badgeW = 200.0;
+    const badgeW = 206.0;
     const badgeH = 18.0;
     final aisleBadgeRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(200.0, midHallY - (badgeH / 2), badgeW, badgeH),
       const Radius.circular(4),
     );
-    canvas.drawRRect(aisleBadgeRect, Paint()..color = const Color(0xFF0f172a).withValues(alpha: 0.9));
+    canvas.drawRRect(aisleBadgeRect, Paint()..color = Colors.white.withValues(alpha: 0.96));
     canvas.drawRRect(aisleBadgeRect, Paint()
-      ..color = const Color(0xFF38bdf8).withValues(alpha: 0.6)
+      ..color = const Color(0xFF0284C7).withValues(alpha: 0.7)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8);
+      ..strokeWidth = 0.9);
 
-    final span = const TextSpan(
+    const span = TextSpan(
       text: 'HÀNH LANG VẬN CHUYỂN (AISLE)',
       style: TextStyle(
-        color: Color(0xFF38bdf8),
+        color: Color(0xFF0369A1),
         fontSize: 8.5,
         fontWeight: FontWeight.bold,
         fontFamily: 'monospace',
@@ -289,7 +314,7 @@ class RouteMapPainter extends CustomPainter {
       text: span,
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(300.0 - tp.width / 2, midHallY - tp.height / 2));
+    tp.paint(canvas, Offset(303.0 - tp.width / 2, midHallY - tp.height / 2));
   }
 
   /// 5. Vẽ footprint các máy móc thiết bị trong xưởng
@@ -314,12 +339,12 @@ class RouteMapPainter extends CustomPainter {
             const Offset(700, 490),
           ];
 
-    final machineBoxPaint = Paint()..color = const Color(0xFF1e293b);
+    final machineBoxPaint = Paint()..color = const Color(0xFFE2E8F0);
     final machineBorderPaint = Paint()
-      ..color = const Color(0xFF38bdf8).withValues(alpha: 0.6)
+      ..color = const Color(0xFF64748B)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
-    final dotPaint = Paint()..color = const Color(0xFF38bdf8);
+    final dotPaint = Paint()..color = const Color(0xFF0284C7);
 
     for (final pt in machinePositions) {
       final rect = Rect.fromCenter(center: pt, width: 22, height: 16);
@@ -341,7 +366,7 @@ class RouteMapPainter extends CustomPainter {
       final pt2 = getStopCanvasOffset(s2, i + 1);
 
       final isUrgentEdge = s2.isUrgent;
-      final edgeColor = isUrgentEdge ? const Color(0xFFef4444) : const Color(0xFFf59e0b);
+      final edgeColor = isUrgentEdge ? const Color(0xFFDC2626) : const Color(0xFFEA580C);
 
       if (s1.floorNumber == currentFloor && s2.floorNumber == currentFloor) {
         // Cả 2 điểm cùng trên tầng hiện tại -> Nối qua hành lang giữa
@@ -369,19 +394,19 @@ class RouteMapPainter extends CustomPainter {
       path.lineTo(p2.dx, p2.dy);
     }
 
-    // A. Glow Underlay
+    // A. Halo nhẹ giúp đường lộ trình tách biệt rõ với nền sáng
     final glowPaint = Paint()
-      ..color = color.withValues(alpha: isUrgent ? 0.35 : 0.22)
-      ..strokeWidth = isUrgent ? 5.5 : 4.0
+      ..color = color.withValues(alpha: isUrgent ? 0.22 : 0.16)
+      ..strokeWidth = isUrgent ? 6.5 : 5.0
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(path, glowPaint);
 
-    // B. Đường nét chính
+    // B. Đường nét chính độ tương phản cao
     final mainPaint = Paint()
       ..color = color
-      ..strokeWidth = isUrgent ? 2.8 : 2.0
+      ..strokeWidth = isUrgent ? 3.2 : 2.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
@@ -391,14 +416,14 @@ class RouteMapPainter extends CustomPainter {
     _drawAnimatedPathDash(canvas, path);
 
     // D. Mũi tên chỉ hướng di chuyển
-    _drawDirectionArrow(canvas, p1, p2);
+    _drawDirectionArrow(canvas, p1, p2, color);
   }
 
-  /// Vẽ nét đứt chuyển động nhấp nháy mô phỏng luồng di chuyển
+  /// Vẽ nét đứt chuyển động mô phỏng luồng di chuyển
   void _drawAnimatedPathDash(Canvas canvas, Path path) {
     final metrics = path.computeMetrics();
     final dashPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.8)
+      ..color = Colors.white.withValues(alpha: 0.85)
       ..strokeWidth = 1.2
       ..style = PaintingStyle.stroke;
 
@@ -422,12 +447,12 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// Vẽ mũi tên chỉ hướng dọc theo đoạn đường Manhattan
-  void _drawDirectionArrow(Canvas canvas, Offset p1, Offset p2) {
+  void _drawDirectionArrow(Canvas canvas, Offset p1, Offset p2, Color color) {
     // Đặt mũi tên tại đoạn hành lang giữa (midHallY)
     if ((p1.dx - p2.dx).abs() > 30) {
       final midX = (p1.dx + p2.dx) / 2;
       final isRight = p2.dx > p1.dx;
-      _drawArrowHead(canvas, Offset(midX, midHallY), isRight ? 0.0 : math.pi, const Color(0xFFffffff));
+      _drawArrowHead(canvas, Offset(midX, midHallY), isRight ? 0.0 : math.pi, color);
     }
   }
 
@@ -437,14 +462,22 @@ class RouteMapPainter extends CustomPainter {
     canvas.rotate(angle);
 
     final arrowPath = Path()
-      ..moveTo(5, 0)
-      ..lineTo(-5, -4)
-      ..lineTo(-3, 0)
-      ..lineTo(-5, 4)
+      ..moveTo(6, 0)
+      ..lineTo(-5, -4.5)
+      ..lineTo(-2.5, 0)
+      ..lineTo(-5, 4.5)
       ..close();
 
-    final paint = Paint()..color = color;
-    canvas.drawPath(arrowPath, paint);
+    // Viền trắng nhẹ xung quanh mũi tên để nổi bật trên nền sáng và đường màu
+    canvas.drawPath(
+      arrowPath,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(arrowPath, Paint()..color = color);
     canvas.restore();
   }
 
@@ -475,16 +508,16 @@ class RouteMapPainter extends CustomPainter {
 
     // Khung biểu tượng cầu thang kiến trúc CAD
     final stairRect = Rect.fromCenter(center: stairCenter, width: 56, height: 38);
-    canvas.drawRRect(RRect.fromRectAndRadius(stairRect, const Radius.circular(4)), Paint()..color = const Color(0xFF0f172a));
+    canvas.drawRRect(RRect.fromRectAndRadius(stairRect, const Radius.circular(4)), Paint()..color = Colors.white);
     canvas.drawRRect(RRect.fromRectAndRadius(stairRect, const Radius.circular(4)), Paint()
-      ..color = const Color(0xFF94a3b8)
+      ..color = const Color(0xFF475569)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6);
 
     // Bậc thang bên trong
     final rungPaint = Paint()
-      ..color = const Color(0xFFcbd5e1)
-      ..strokeWidth = 1.2;
+      ..color = const Color(0xFF334155)
+      ..strokeWidth = 1.3;
     for (double rx = stairRect.left + 8; rx <= stairRect.right - 8; rx += 7) {
       canvas.drawLine(Offset(rx, stairRect.top + 5), Offset(rx, stairRect.bottom - 5), rungPaint);
     }
@@ -492,14 +525,14 @@ class RouteMapPainter extends CustomPainter {
     canvas.drawLine(
       Offset(stairRect.left, stairCenter.dy),
       Offset(stairRect.right, stairCenter.dy),
-      Paint()..color = const Color(0xFF64748b)..strokeWidth = 1.2,
+      Paint()..color = const Color(0xFF64748B)..strokeWidth = 1.2,
     );
 
     // Chữ "CẦU THANG BỘ" phía dưới
-    final textSpan = const TextSpan(
+    const textSpan = TextSpan(
       text: 'CẦU THANG BỘ',
       style: TextStyle(
-        color: Color(0xFF94a3b8),
+        color: Color(0xFF334155),
         fontSize: 7.5,
         fontWeight: FontWeight.bold,
         fontFamily: 'monospace',
@@ -522,16 +555,16 @@ class RouteMapPainter extends CustomPainter {
         Rect.fromCenter(center: Offset(stairCenter.dx, pillY), width: pillW, height: 18),
         const Radius.circular(4),
       );
-      canvas.drawRRect(pillRect, Paint()..color = const Color(0xFF0f172a));
+      canvas.drawRRect(pillRect, Paint()..color = const Color(0xFFF0F9FF));
       canvas.drawRRect(pillRect, Paint()
-        ..color = const Color(0xFF38bdf8)
+        ..color = const Color(0xFF0284C7)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0);
 
       final pillSpan = TextSpan(
         text: text,
         style: const TextStyle(
-          color: Color(0xFFf1f5f9),
+          color: Color(0xFF0369A1),
           fontSize: 8.5,
           fontWeight: FontWeight.bold,
           fontFamily: 'monospace',
@@ -567,16 +600,16 @@ class RouteMapPainter extends CustomPainter {
         const Rect.fromLTWH(320, 280, 360, 80),
         const Radius.circular(12),
       );
-      canvas.drawRRect(noticeRect, Paint()..color = const Color(0xFF0b1329).withValues(alpha: 0.95));
+      canvas.drawRRect(noticeRect, Paint()..color = Colors.white.withValues(alpha: 0.96));
       canvas.drawRRect(noticeRect, Paint()
-        ..color = const Color(0xFF0284c7)
+        ..color = const Color(0xFF0284C7)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.6);
 
       final titleSpan = TextSpan(
         text: '🏢 Không có trạm bảo trì trên Tầng $currentFloor',
         style: const TextStyle(
-          color: Color(0xFF38bdf8),
+          color: Color(0xFF0369A1),
           fontSize: 12.0,
           fontWeight: FontWeight.bold,
         ),
@@ -584,10 +617,10 @@ class RouteMapPainter extends CustomPainter {
       final tp = TextPainter(text: titleSpan, textDirection: TextDirection.ltr)..layout();
       tp.paint(canvas, Offset(500 - tp.width / 2, 305));
 
-      final subSpan = const TextSpan(
+      const subSpan = TextSpan(
         text: 'Các trạm trong lộ trình thuộc các tầng làm việc khác.',
         style: TextStyle(
-          color: Color(0xFF94a3b8),
+          color: Color(0xFF475569),
           fontSize: 10.0,
         ),
       );
@@ -607,35 +640,48 @@ class RouteMapPainter extends CustomPainter {
       const double baseRadius = 14.0;
 
       // Halo viền mờ bên ngoài
-      canvas.drawCircle(pt, baseRadius + 5, Paint()..color = pinColor.withValues(alpha: 0.22));
+      canvas.drawCircle(pt, baseRadius + 5, Paint()..color = pinColor.withValues(alpha: 0.20));
 
-      // Hiệu ứng vòng tròn phát sáng Pulsing Ring khi trạm đang được chọn
+      // Hiệu ứng vòng tròn Pulsing Ring khi trạm đang được chọn
       if (isSelected) {
         final double pulseRadius = baseRadius + 7 + (pulseValue * 8);
         final pulsePaint = Paint()
-          ..color = const Color(0xFF38bdf8).withValues(alpha: 1.0 - pulseValue)
+          ..color = const Color(0xFF0284C7).withValues(alpha: 1.0 - pulseValue)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5;
         canvas.drawCircle(pt, pulseRadius, pulsePaint);
 
-        // Vòng viền cyan cố định
+        // Vòng viền xanh nổi bật cố định
         final activeRing = Paint()
-          ..color = const Color(0xFF38bdf8)
+          ..color = const Color(0xFF0284C7)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.2;
         canvas.drawCircle(pt, baseRadius + 5, activeRing);
       }
 
+      // Đổ bóng nhẹ giúp Pin nổi trên nền trắng
+      canvas.drawCircle(
+        pt.translate(0, 2),
+        baseRadius + 1,
+        Paint()..color = Colors.black.withValues(alpha: 0.16),
+      );
+
       // Hình tròn lõi chính của Pin
       final pinPaint = Paint()..color = pinColor;
       canvas.drawCircle(pt, baseRadius, pinPaint);
 
-      // Viền trắng của Pin
+      // Viền trắng bên trong + viền mảnh ngoài để tách nền trắng
       final borderPaint = Paint()
         ..color = Colors.white
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.0;
       canvas.drawCircle(pt, baseRadius, borderPaint);
+
+      final outerHairline = Paint()
+        ..color = pinColor.withValues(alpha: 0.75)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0;
+      canvas.drawCircle(pt, baseRadius + 1.0, outerHairline);
 
       // Số thứ tự trạm dừng ở tâm Pin
       final numberSpan = TextSpan(
@@ -643,7 +689,7 @@ class RouteMapPainter extends CustomPainter {
         style: TextStyle(
           color: (stop.isDepot || stop.isUrgent || stop.isWarehouse || stop.isToolPickup)
               ? Colors.white
-              : const Color(0xFF0f172a),
+              : const Color(0xFF0F172A),
           fontSize: 11.5,
           fontWeight: FontWeight.w900,
           fontFamily: 'sans-serif',

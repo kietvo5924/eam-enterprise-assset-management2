@@ -171,7 +171,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     final fitScale = math.min(scaleX, scaleY).clamp(0.2, 1.0);
 
     final dx = (vw - RouteMapPainter.canvasWidth * fitScale) / 2;
-    final dy = math.max(16.0, (availableH - RouteMapPainter.canvasHeight * fitScale) / 2);
+    final dy = math.max(120.0, (availableH - RouteMapPainter.canvasHeight * fitScale) / 2 + 28.0);
 
     _transformController.value = Matrix4.diagonal3Values(fitScale, fitScale, 1.0)
       ..setTranslationRaw(dx, dy, 0.0);
@@ -447,35 +447,40 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     availableFloors.sort();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0f172a),
+      backgroundColor: AppTheme.neutral50,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Sơ Đồ Lộ Trình Di Chuyển',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(color: AppTheme.neutral900, fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (_routeData != null)
               Text(
                 '${_routeData!.technicianName ?? "Kỹ thuật viên"} • Tầng $_currentFloor',
-                style: const TextStyle(color: Colors.white70, fontSize: 11),
+                style: const TextStyle(color: AppTheme.neutral500, fontSize: 11),
               ),
           ],
         ),
-        backgroundColor: const Color(0xFF0f172a),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppTheme.neutral200),
+        ),
+        iconTheme: const IconThemeData(color: AppTheme.neutral900),
         actions: [
           // Nút Lưu đệm ngoại tuyến
           IconButton(
-            icon: Icon(PhosphorIconsBold.cloudArrowDown, color: Colors.white),
+            icon: Icon(PhosphorIconsBold.cloudArrowDown, color: AppTheme.neutral700),
             tooltip: 'Lưu đệm ngoại tuyến',
             onPressed: _saveOfflineCache,
           ),
           // Nút Reset Zoom
           IconButton(
-            icon: Icon(PhosphorIconsBold.arrowsCounterClockwise, color: Colors.white),
+            icon: Icon(PhosphorIconsBold.arrowsCounterClockwise, color: AppTheme.neutral700),
             tooltip: 'Căn giữa bản đồ',
             onPressed: _resetZoom,
           ),
@@ -486,11 +491,11 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(color: Color(0xFF38bdf8)),
+                  CircularProgressIndicator(color: AppTheme.primaryColor),
                   SizedBox(height: 16),
                   Text(
                     'Đang tính toán ma trận khoảng cách & lộ trình tối ưu...',
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                    style: TextStyle(color: AppTheme.neutral600, fontSize: 13),
                   ),
                 ],
               ),
@@ -506,7 +511,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
                         const SizedBox(height: 16),
                         Text(
                           _errorMessage ?? 'Không tìm thấy dữ liệu lộ trình.',
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                          style: const TextStyle(color: AppTheme.neutral900, fontSize: 14),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 16),
@@ -543,10 +548,15 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
                           height: RouteMapPainter.canvasHeight,
                           child: Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0f172a),
+                              color: AppTheme.neutral50,
                               borderRadius: BorderRadius.circular(16),
-                              boxShadow: const [
-                                BoxShadow(color: Colors.black87, blurRadius: 40, spreadRadius: 8),
+                              border: Border.all(color: AppTheme.neutral200, width: 1.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.08),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 6),
+                                ),
                               ],
                             ),
                             child: AnimatedBuilder(
@@ -678,9 +688,12 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: const Color(0xFF1e293b).withValues(alpha: 0.9),
+              color: Colors.white.withValues(alpha: 0.96),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: AppTheme.neutral200),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2)),
+              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -700,7 +713,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
                     child: Text(
                       'Tầng $floor',
                       style: TextStyle(
-                        color: isSelected ? Colors.white : Colors.white60,
+                        color: isSelected ? Colors.white : AppTheme.neutral700,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -721,25 +734,28 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: _showMachines ? const Color(0xFF0284c7).withValues(alpha: 0.25) : const Color(0xFF1e293b).withValues(alpha: 0.9),
+              color: _showMachines ? const Color(0xFFE0F2FE) : Colors.white.withValues(alpha: 0.96),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: _showMachines ? const Color(0xFF38bdf8) : const Color(0xFF334155),
+                color: _showMachines ? const Color(0xFF0284c7) : AppTheme.neutral200,
               ),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2)),
+              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   PhosphorIconsBold.cpu,
-                  color: _showMachines ? const Color(0xFF38bdf8) : Colors.white60,
+                  color: _showMachines ? const Color(0xFF0369a1) : AppTheme.neutral600,
                   size: 14,
                 ),
                 const SizedBox(width: 5),
                 Text(
                   'Máy móc',
                   style: TextStyle(
-                    color: _showMachines ? const Color(0xFF38bdf8) : Colors.white60,
+                    color: _showMachines ? const Color(0xFF0369a1) : AppTheme.neutral600,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -753,22 +769,25 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
         // Zoom controls
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF1e293b).withValues(alpha: 0.9),
+            color: Colors.white.withValues(alpha: 0.96),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFF334155)),
+            border: Border.all(color: AppTheme.neutral200),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2)),
+            ],
           ),
           child: Column(
             children: [
               IconButton(
-                icon: Icon(PhosphorIconsBold.plus, color: Colors.white, size: 16),
+                icon: Icon(PhosphorIconsBold.plus, color: AppTheme.neutral800, size: 16),
                 tooltip: 'Phóng to',
                 onPressed: () => _adjustZoom(1.2),
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                 padding: EdgeInsets.zero,
               ),
-              const Divider(color: Color(0xFF334155), height: 1),
+              const Divider(color: AppTheme.neutral200, height: 1),
               IconButton(
-                icon: Icon(PhosphorIconsBold.minus, color: Colors.white, size: 16),
+                icon: Icon(PhosphorIconsBold.minus, color: AppTheme.neutral800, size: 16),
                 tooltip: 'Thu nhỏ',
                 onPressed: () => _adjustZoom(0.8),
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
@@ -789,11 +808,11 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF1e293b).withValues(alpha: 0.92),
+        color: Colors.white.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF38bdf8).withValues(alpha: 0.4)),
-        boxShadow: const [
-          BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(0, 4)),
+        border: Border.all(color: AppTheme.neutral200),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 10, offset: const Offset(0, 4)),
         ],
       ),
       child: Row(
@@ -801,7 +820,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
         children: [
           // Nút Lùi
           IconButton(
-            icon: Icon(PhosphorIconsBold.caretLeft, color: Colors.white, size: 16),
+            icon: Icon(PhosphorIconsBold.caretLeft, color: AppTheme.neutral800, size: 16),
             tooltip: 'Trạm trước',
             onPressed: () {
               final prev = (_selectedStopIndex - 1 + totalStops) % totalStops;
@@ -817,7 +836,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
             child: Text(
               'Chặng $_selectedStopIndex/${totalStops - 1}',
               style: const TextStyle(
-                color: Color(0xFF38bdf8),
+                color: Color(0xFF0369a1),
                 fontSize: 11.5,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'monospace',
@@ -827,7 +846,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
 
           // Nút Tiến
           IconButton(
-            icon: Icon(PhosphorIconsBold.caretRight, color: Colors.white, size: 16),
+            icon: Icon(PhosphorIconsBold.caretRight, color: AppTheme.neutral800, size: 16),
             tooltip: 'Trạm kế tiếp',
             onPressed: () {
               final next = (_selectedStopIndex + 1) % totalStops;

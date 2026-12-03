@@ -734,23 +734,30 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      PhosphorIconsRegular.mapPin,
-                      size: 14,
-                      color: AppTheme.neutral500,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      location,
-                      style: const TextStyle(
-                        fontSize: 11,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                        PhosphorIconsRegular.mapPin,
+                        size: 14,
                         color: AppTheme.neutral500,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          location,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppTheme.neutral500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   timeOrInfo,
                   style: TextStyle(

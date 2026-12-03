@@ -313,19 +313,19 @@
                     border-radius: 0px !important;
                 }
 
-                /* Crisp Dark Dropdowns for Studio - Fix white-on-white text (Item 7) */
+                /* Crisp Light Theme for Studio Blueprint (In ấn A4 & hiển thị sáng rõ) */
                 #locations-view-studio,
                 #locations-view-studio select {
-                    color-scheme: dark !important;
+                    color-scheme: light !important;
                 }
                 #locations-view-studio select {
-                    background-color: #0f172a !important;
-                    color: #38bdf8 !important;
-                    border: 1px solid #334155 !important;
+                    background-color: #ffffff !important;
+                    color: #0369a1 !important;
+                    border: 1px solid #cbd5e1 !important;
                 }
                 #locations-view-studio select option {
-                    background-color: #0f172a !important;
-                    color: #f8fafc !important;
+                    background-color: #ffffff !important;
+                    color: #0f172a !important;
                     font-weight: 700 !important;
                     padding: 8px 12px !important;
                 }
@@ -334,6 +334,94 @@
                 #locations-view-studio select option:checked {
                     background-color: #0284c7 !important;
                     color: #ffffff !important;
+                }
+
+                /* Scoped Light Theme palette inside #locations-view-studio */
+                #locations-view-studio {
+                    background-color: #f8fafc !important;
+                    border-color: #cbd5e1 !important;
+                    color: #0f172a !important;
+                }
+                #locations-view-studio .bg-slate-950,
+                #locations-view-studio .bg-slate-950\/95,
+                #locations-view-studio .bg-slate-950\/80 {
+                    background-color: #f1f5f9 !important;
+                }
+                #locations-view-studio .bg-slate-900,
+                #locations-view-studio .bg-slate-900\/95,
+                #locations-view-studio .bg-slate-900\/90,
+                #locations-view-studio .bg-slate-900\/60 {
+                    background-color: #ffffff !important;
+                }
+                #locations-view-studio .bg-slate-800,
+                #locations-view-studio .bg-slate-800\/90,
+                #locations-view-studio .bg-slate-800\/80 {
+                    background-color: #f8fafc !important;
+                }
+                #locations-view-studio .bg-sky-950,
+                #locations-view-studio .bg-sky-950\/70 {
+                    background-color: #e0f2fe !important;
+                }
+                #locations-view-studio .bg-sky-500\/20 {
+                    background-color: #e0f2fe !important;
+                }
+                #locations-view-studio .border-slate-800,
+                #locations-view-studio .border-slate-800\/80,
+                #locations-view-studio .border-slate-700,
+                #locations-view-studio .border-slate-700\/90,
+                #locations-view-studio .border-slate-700\/80,
+                #locations-view-studio .border-slate-700\/60 {
+                    border-color: #cbd5e1 !important;
+                }
+                #locations-view-studio .border-sky-800,
+                #locations-view-studio .border-sky-800\/60,
+                #locations-view-studio .border-sky-400\/30 {
+                    border-color: #7dd3fc !important;
+                }
+                #locations-view-studio .text-slate-100,
+                #locations-view-studio .text-slate-200 {
+                    color: #0f172a !important;
+                }
+                #locations-view-studio .text-slate-300 {
+                    color: #1e293b !important;
+                }
+                #locations-view-studio .text-slate-400,
+                #locations-view-studio .text-slate-500 {
+                    color: #475569 !important;
+                }
+                #locations-view-studio .text-sky-300,
+                #locations-view-studio .text-sky-200 {
+                    color: #0369a1 !important;
+                }
+                #locations-view-studio .text-sky-400 {
+                    color: #0284c7 !important;
+                }
+                #locations-view-studio .text-amber-300,
+                #locations-view-studio .text-amber-400 {
+                    color: #b45309 !important;
+                }
+                #locations-view-studio h4.text-white,
+                #locations-view-studio input.text-white {
+                    color: #0f172a !important;
+                }
+                #locations-view-studio #studio-hud-coords {
+                    color: #0369a1 !important;
+                }
+                #locations-view-studio .bg-sky-500,
+                #locations-view-studio .bg-sky-600,
+                #locations-view-studio .bg-primary {
+                    background-color: #0284c7 !important;
+                    color: #ffffff !important;
+                }
+                #locations-view-studio .bg-sky-500 i,
+                #locations-view-studio .bg-sky-500 span,
+                #locations-view-studio .bg-primary i,
+                #locations-view-studio .bg-primary span,
+                #locations-view-studio .bg-sky-600 span {
+                    color: #ffffff !important;
+                }
+                #locations-view-studio #studio-canvas-stage {
+                    background-color: #eef2f6 !important;
                 }
 
                 /* Pan mode cursor across entire floorplan including all children */
@@ -346,10 +434,10 @@
                     cursor: grabbing !important;
                 }
             </style>
-            <div id="locations-view-studio" class="hidden flex flex-col bg-slate-950 rounded-none overflow-hidden border border-slate-800 m-2 shadow-2xl relative select-none transition-all duration-300 h-[calc(100vh-220px)] min-h-[680px]">
+            <div id="locations-view-studio" class="hidden flex flex-col bg-slate-50 rounded-none overflow-hidden border border-slate-300 m-2 shadow-xl relative select-none transition-all duration-300 h-[calc(100vh-220px)] min-h-[680px]">
                 
                 <!-- 1. DRAW.IO TOP RIBBON TOOLBAR -->
-                <div class="px-3 py-2 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5 text-white shrink-0 z-30 shadow-md">
+                <div class="px-3 py-2 bg-white border-b border-slate-300 flex flex-wrap items-center justify-between gap-2.5 text-slate-900 shrink-0 z-30 shadow-sm">
                     <!-- Left: Brand, Mặt Bằng & Tầng Combined, và Tool Selector -->
                     <div class="flex items-center gap-2.5 flex-wrap">
                         <!-- Brand -->
@@ -580,28 +668,28 @@
                                 </button>
                                 
                                 <!-- Floating Status & Coordinate HUD -->
-                                <div class="absolute top-3 left-3 z-30 flex items-center gap-2 bg-slate-900/95 border border-slate-700/80 px-3 py-1.5 rounded text-xs text-slate-200 font-mono shadow-xl pointer-events-none">
-                                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <div class="absolute top-3 left-3 z-30 flex items-center gap-2 bg-white/95 border border-slate-300 px-3 py-1.5 rounded text-xs text-slate-800 font-mono shadow-md pointer-events-none">
+                                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     <span id="studio-hud-status" class="pointer-events-auto">Sẵn sàng kéo thả tài sản</span>
-                                    <span class="text-slate-600">|</span>
-                                    <span id="studio-hud-coords" class="text-sky-300 font-bold">X: 0.0m, Y: 0.0m</span>
+                                    <span class="text-slate-400">|</span>
+                                    <span id="studio-hud-coords" class="text-sky-700 font-bold">X: 0.0m, Y: 0.0m</span>
                                 </div>
 
 
 
                                 <!-- THE 2D WORLD CONTAINER (Translated & Scaled by Pan/Zoom) -->
-                                <div id="studio-canvas-world" class="absolute top-0 left-0 w-[1000px] h-[700px] shadow-2xl origin-top-left" style="transform: translate3d(0px, 0px, 0px) scale(1); will-change: transform;">
+                                <div id="studio-canvas-world" class="absolute top-0 left-0 w-[1000px] h-[700px] shadow-xl origin-top-left" style="transform: translate3d(0px, 0px, 0px) scale(1); will-change: transform;">
                                     
                                     <!-- Base SVG Blueprint with Draw.io Major & Minor Grids (Square corners) -->
-                                    <svg id="studio-svg-blueprint" class="w-full h-full rounded-none border border-slate-800 shadow-2xl block" style="overflow: visible;" viewBox="0 0 1000 700" preserveAspectRatio="none">
+                                    <svg id="studio-svg-blueprint" class="w-full h-full rounded-none border border-slate-300 shadow-lg block" style="overflow: visible;" viewBox="0 0 1000 700" preserveAspectRatio="none">
                                         <defs>
                                             <!-- Major Grid (10m = 100px) -->
                                             <pattern id="studio-grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
-                                                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#334155" stroke-width="1.2"/>
+                                                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
                                             </pattern>
                                             <!-- Minor Grid (2m = 20px) -->
                                             <pattern id="studio-grid-minor" width="20" height="20" patternUnits="userSpaceOnUse">
-                                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.75"/>
+                                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.75"/>
                                             </pattern>
                                             <!-- Building Clip Path (Cắt nền và lưới theo hình dáng tòa nhà lớn nhất) -->
                                             <clipPath id="studio-building-clippath">
@@ -610,11 +698,11 @@
                                         </defs>
 
                                         <!-- Canvas Void Background (Phần bên ngoài ranh giới tòa nhà) -->
-                                        <rect id="svg-outer-void-bg" width="100%" height="100%" fill="#050811" />
+                                        <rect id="svg-outer-void-bg" width="100%" height="100%" fill="#eef2f6" />
 
                                         <!-- TÒA NHÀ LỚN NHẤT (Nơi chứa các đường lưới - Cắt chính xác bên trong khung viền) -->
                                         <g id="studio-building-interior-group" clip-path="url(#studio-building-clippath)">
-                                            <rect id="svg-canvas-bg" width="3000" height="2000" fill="#090d16" />
+                                            <rect id="svg-canvas-bg" width="3000" height="2000" fill="#ffffff" />
                                             <rect id="svg-grid-minor-layer" width="3000" height="2000" fill="url(#studio-grid-minor)" />
                                             <rect id="svg-grid-major-layer" width="3000" height="2000" fill="url(#studio-grid-major)" />
                                             <image id="studio-svg-underlay-image" href="" x="0" y="0" width="1000" height="700" preserveAspectRatio="none" opacity="0.5" class="transition-opacity duration-200" />
@@ -3833,8 +3921,8 @@
             const screenPx = panX + (m / FACTORY_WIDTH_METERS) * CANVAS_WIDTH_PX * studioZoom;
             topHtml += `
                 <div class="absolute bottom-0 flex flex-col items-center pointer-events-none" style="left: ${screenPx}px; transform: translateX(-50%);">
-                    <span class="text-[9px] font-mono leading-none text-slate-400 mb-0.5 whitespace-nowrap">${m}m</span>
-                    <div class="w-px h-2 bg-slate-700"></div>
+                    <span class="text-[9px] font-mono leading-none text-slate-600 mb-0.5 whitespace-nowrap">${m}m</span>
+                    <div class="w-px h-2 bg-slate-400"></div>
                 </div>
             `;
         }
@@ -3847,8 +3935,8 @@
             const screenPy = panY + (m / FACTORY_HEIGHT_METERS) * CANVAS_HEIGHT_PX * studioZoom;
             leftHtml += `
                 <div class="absolute right-0 flex items-center justify-end pointer-events-none pr-1 w-full" style="top: ${screenPy}px; transform: translateY(-50%);">
-                    <span class="text-[9px] font-mono leading-none text-slate-400 mr-1 text-right whitespace-nowrap select-none">${m}m</span>
-                    <div class="w-1.5 h-px bg-slate-700 shrink-0"></div>
+                    <span class="text-[9px] font-mono leading-none text-slate-600 mr-1 text-right whitespace-nowrap select-none">${m}m</span>
+                    <div class="w-1.5 h-px bg-slate-400 shrink-0"></div>
                 </div>
             `;
         }
@@ -4860,40 +4948,40 @@
             let innerGraphic = '';
             if (el.type === 'aisle_main') {
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#1e293b" fill-opacity="0.85" stroke="#f59e0b" stroke-width="1.5"/>
-                    <line x1="${left + 10}" y1="${py}" x2="${left + wPx - 10}" y2="${py}" stroke="#f59e0b" stroke-width="2"/>
-                    <text x="${left + 15}" y="${py - 5}" fill="#f59e0b" font-size="10" font-family="monospace" font-weight="bold">${el.name || 'ĐƯỜNG ĐI CHÍNH XE NÂNG'}</text>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#fef3c7" fill-opacity="0.92" stroke="#d97706" stroke-width="1.5"/>
+                    <line x1="${left + 10}" y1="${py}" x2="${left + wPx - 10}" y2="${py}" stroke="#d97706" stroke-width="2"/>
+                    <text x="${left + 15}" y="${py - 5}" fill="#92400e" font-size="10" font-family="monospace" font-weight="bold">${el.name || 'ĐƯỜNG ĐI CHÍNH XE NÂNG'}</text>
                 `;
             } else if (el.type === 'walkway_safe') {
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#064e3b" fill-opacity="0.75" stroke="#10b981" stroke-width="1.5"/>
-                    <text x="${left + 15}" y="${py + 4}" fill="#34d399" font-size="10" font-weight="bold">${el.name || 'LỐI ĐI BỘ AN TOÀN'}</text>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#dcfce7" fill-opacity="0.92" stroke="#16a34a" stroke-width="1.5"/>
+                    <text x="${left + 15}" y="${py + 4}" fill="#15803d" font-size="10" font-weight="bold">${el.name || 'LỐI ĐI BỘ AN TOÀN'}</text>
                 `;
             } else if (el.type === 'dock_door') {
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
-                    <line x1="${left}" y1="${top + hPx}" x2="${left + wPx}" y2="${top + hPx}" stroke="#f59e0b" stroke-width="3"/>
-                    <text x="${left + 10}" y="${py + 4}" fill="#38bdf8" font-size="10" font-weight="bold">${el.name || 'CỬA XUẤT NHẬP DOCK'}</text>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                    <line x1="${left}" y1="${top + hPx}" x2="${left + wPx}" y2="${top + hPx}" stroke="#d97706" stroke-width="3"/>
+                    <text x="${left + 10}" y="${py + 4}" fill="#0369a1" font-size="10" font-weight="bold">${el.name || 'CỬA XUẤT NHẬP DOCK'}</text>
                 `;
             } else if (el.type === 'wall_partition') {
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#64748b" stroke="#94a3b8" stroke-width="1.2"/>
-                    <text x="${left + 6}" y="${py + 3}" fill="#cbd5e1" font-size="9" font-weight="bold">${el.name || 'VÁCH NGĂN'}</text>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+                    <text x="${left + 6}" y="${py + 3}" fill="#0f172a" font-size="9" font-weight="bold">${el.name || 'VÁCH NGĂN'}</text>
                 `;
             } else if (el.type === 'buffer_staging') {
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#164e63" fill-opacity="0.4" stroke="#06b6d4" stroke-width="1.5"/>
-                    <text x="${left + 12}" y="${top + 18}" fill="#22d3ee" font-size="10" font-weight="bold">${el.name || 'BÃI TẬP KẾT HÀNG & PALLET'}</text>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#cffafe" fill-opacity="0.7" stroke="#0891b2" stroke-width="1.5"/>
+                    <text x="${left + 12}" y="${top + 18}" fill="#0e7490" font-size="10" font-weight="bold">${el.name || 'BÃI TẬP KẾT HÀNG & PALLET'}</text>
                 `;
             } else if (el.type === 'safety_station') {
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#881337" stroke="#f43f5e" stroke-width="2"/>
-                    <text x="${px}" y="${py + 4}" fill="#fda4af" font-size="10" font-weight="bold" text-anchor="middle">PCCC</text>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+                    <text x="${px}" y="${py + 4}" fill="#be123c" font-size="10" font-weight="bold" text-anchor="middle">PCCC</text>
                 `;
             } else if (el.type === 'electrical_station') {
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#713f12" stroke="#eab308" stroke-width="2"/>
-                    <text x="${px}" y="${py + 4}" fill="#fde047" font-size="10" font-weight="bold" text-anchor="middle">TỦ ĐIỆN</text>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+                    <text x="${px}" y="${py + 4}" fill="#854d0e" font-size="10" font-weight="bold" text-anchor="middle">TỦ ĐIỆN</text>
                 `;
             } else if (el.type === 'stairs') {
                 const isHorizontal = wPx >= hPx;
@@ -4906,8 +4994,8 @@
                     const numSteps = Math.max(6, Math.min(12, Math.floor(flightW / 9)));
                     
                     // Chiếu nghỉ (Landing platform at left)
-                    let treads = `<rect x="${left}" y="${top}" width="${landingW}" height="${hPx}" fill="#1e293b" fill-opacity="0.9" stroke="#64748b" stroke-width="1.2"/>`;
-                    treads += `<text x="${left + landingW / 2}" y="${midY + 3}" fill="#94a3b8" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">CHIẾU NGHỈ</text>`;
+                    let treads = `<rect x="${left}" y="${top}" width="${landingW}" height="${hPx}" fill="#e2e8f0" fill-opacity="0.95" stroke="#64748b" stroke-width="1.2"/>`;
+                    treads += `<text x="${left + landingW / 2}" y="${midY + 3}" fill="#334155" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">CHIẾU NGHỈ</text>`;
                     
                     // Khe giếng thang giữa 2 vế (Center well divider)
                     treads += `<line x1="${left + landingW}" y1="${midY}" x2="${left + wPx}" y2="${midY}" stroke="#64748b" stroke-width="1.8"/>`;
@@ -4941,8 +5029,8 @@
                     const numSteps = Math.max(6, Math.min(12, Math.floor(flightH / 9)));
                     
                     // Chiếu nghỉ (Landing platform at top)
-                    let treads = `<rect x="${left}" y="${top}" width="${wPx}" height="${landingH}" fill="#1e293b" fill-opacity="0.9" stroke="#64748b" stroke-width="1.2"/>`;
-                    treads += `<text x="${midX}" y="${top + landingH / 2 + 3}" fill="#94a3b8" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">CHIẾU NGHỈ</text>`;
+                    let treads = `<rect x="${left}" y="${top}" width="${wPx}" height="${landingH}" fill="#e2e8f0" fill-opacity="0.95" stroke="#64748b" stroke-width="1.2"/>`;
+                    treads += `<text x="${midX}" y="${top + landingH / 2 + 3}" fill="#334155" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">CHIẾU NGHỈ</text>`;
                     
                     // Khe giếng thang giữa 2 vế
                     treads += `<line x1="${midX}" y1="${top + landingH}" x2="${midX}" y2="${top + hPx}" stroke="#64748b" stroke-width="1.8"/>`;
@@ -4967,21 +5055,21 @@
                 }
 
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#0f172a" fill-opacity="0.88" stroke="#94a3b8" stroke-width="1.6"/>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#f8fafc" fill-opacity="0.95" stroke="#64748b" stroke-width="1.6"/>
                     ${stairCadSvg}
-                    <rect x="${px - 44}" y="${top - 16}" width="88" height="14" rx="2" fill="#0f172a" fill-opacity="0.95" stroke="#64748b" stroke-width="0.8"/>
-                    <text x="${px}" y="${top - 6}" fill="#e2e8f0" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">🪜 ${el.name || 'CẦU THANG BỘ'}</text>
+                    <rect x="${px - 44}" y="${top - 16}" width="88" height="14" rx="2" fill="#ffffff" fill-opacity="0.95" stroke="#64748b" stroke-width="0.8"/>
+                    <text x="${px}" y="${top - 6}" fill="#0f172a" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">🪜 ${el.name || 'CẦU THANG BỘ'}</text>
                 `;
             } else if (el.type === 'elevator') {
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#1e1b4b" fill-opacity="0.85" stroke="#6366f1" stroke-width="2"/>
-                    <rect x="${left + 6}" y="${top + 4}" width="${wPx - 12}" height="${hPx - 8}" rx="0" fill="#312e81" stroke="#818cf8" stroke-width="1"/>
-                    <text x="${px}" y="${py + 4}" fill="#e0e7ff" font-size="9.5" font-weight="bold" text-anchor="middle">🛗 ${el.name || 'THANG MÁY'}</text>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#e0e7ff" fill-opacity="0.92" stroke="#4f46e5" stroke-width="2"/>
+                    <rect x="${left + 6}" y="${top + 4}" width="${wPx - 12}" height="${hPx - 8}" rx="0" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+                    <text x="${px}" y="${py + 4}" fill="#312e81" font-size="9.5" font-weight="bold" text-anchor="middle">🛗 ${el.name || 'THANG MÁY'}</text>
                 `;
             } else {
                 innerGraphic = `
-                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
-                    <text x="${px}" y="${py + 4}" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">${el.name || 'KHÔNG GIAN'}</text>
+                    <rect x="${left}" y="${top}" width="${wPx}" height="${hPx}" rx="0" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+                    <text x="${px}" y="${py + 4}" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle">${el.name || 'KHÔNG GIAN'}</text>
                 `;
             }
 
@@ -5102,8 +5190,8 @@
                     return `
                         <!-- Edge Dimension Badge (${lenM.toFixed(1)}m) -->
                         <g class="pointer-events-none select-none">
-                            <rect x="${(tagX - 18).toFixed(1)}" y="${(tagY - 8).toFixed(1)}" width="36" height="16" fill="#090d16" stroke="#38bdf8" stroke-width="1" rx="2" />
-                            <text x="${tagX.toFixed(1)}" y="${(tagY + 3.5).toFixed(1)}" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace" font-weight="bold">${lenM.toFixed(1)}m</text>
+                            <rect x="${(tagX - 18).toFixed(1)}" y="${(tagY - 8).toFixed(1)}" width="36" height="16" fill="#ffffff" stroke="#0284c7" stroke-width="1" rx="2" />
+                            <text x="${tagX.toFixed(1)}" y="${(tagY + 3.5).toFixed(1)}" text-anchor="middle" fill="#0369a1" font-size="9" font-family="monospace" font-weight="bold">${lenM.toFixed(1)}m</text>
                         </g>
                         <!-- Midpoint (+) Insert Vertex Handle -->
                         <g class="pointer-events-auto cursor-pointer"
@@ -7864,7 +7952,7 @@
         const sy = canvas.height / CANVAS_HEIGHT_PX;
 
         // Background
-        ctx.fillStyle = '#070b13';
+        ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         // Zones
