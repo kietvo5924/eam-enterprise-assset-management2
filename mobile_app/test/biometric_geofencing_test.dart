@@ -16,14 +16,23 @@ void main() {
       expect(BleBeaconService.isWithinProximity(-68, maxRadiusMeters: 50.0), isTrue);
     });
 
-    test('TC-BLE-03: Edge cutoff verification RSSI -92 dBm is within 50m radius', () {
-      expect(BleBeaconService.isWithinProximity(-92, maxRadiusMeters: 50.0), isTrue);
+    test('TC-BLE-03: Edge cutoff verification RSSI -92 dBm passes, -93 dBm and -96 dBm fail', () {
+      expect(BleBeaconService.calculateDistance(-92), closeTo(15.09, 0.01));
+      expect(BleBeaconService.isWithinProximity(-92), isTrue);
+      expect(BleBeaconService.calculateDistance(-93), closeTo(16.38, 0.01));
+      expect(BleBeaconService.isWithinProximity(-93), isFalse);
+      expect(BleBeaconService.calculateDistance(-96), closeTo(20.96, 0.01));
+      expect(BleBeaconService.isWithinProximity(-96), isFalse);
     });
 
-    test('TC-BLE-04: Far signal RSSI -115 dBm exceeds 50m boundary', () {
+    test('TC-BLE-04: Physical signal bounds and far signal RSSI -115 dBm rejected', () {
       final distance = BleBeaconService.calculateDistance(-115);
       expect(distance, greaterThan(50.0));
-      expect(BleBeaconService.isWithinProximity(-115, maxRadiusMeters: 50.0), isFalse);
+      expect(BleBeaconService.isWithinProximity(-115), isFalse);
+      expect(BleBeaconService.isWithinProximity(-111), isFalse);
+      expect(BleBeaconService.isWithinProximity(-15), isTrue);
+      expect(BleBeaconService.isWithinProximity(-14), isFalse);
+      expect(BleBeaconService.isWithinProximity(0), isFalse);
     });
 
     test('TC-BLE-05: From-scratch Cosine Similarity and L2-Norm linear algebra', () {
@@ -57,7 +66,17 @@ void main() {
       expect(res1.isWithinRange, isTrue);
       expect(res1.rssi, -65);
 
-      // Out-of-range scan (> 50m)
+      // Weak signal below -92 dBm (-93 / -96 / -118 dBm) -> found but out of range
+      BleBeaconService.simulatedRssi = -93;
+      final resWeak93 = await service.scanForBeacon(timeout: const Duration(milliseconds: 10));
+      expect(resWeak93.isFound, isTrue);
+      expect(resWeak93.isWithinRange, isFalse);
+
+      BleBeaconService.simulatedRssi = -96;
+      final resWeak96 = await service.scanForBeacon(timeout: const Duration(milliseconds: 10));
+      expect(resWeak96.isFound, isTrue);
+      expect(resWeak96.isWithinRange, isFalse);
+
       BleBeaconService.simulatedRssi = -118;
       final res2 = await service.scanForBeacon(timeout: const Duration(milliseconds: 10));
       expect(res2.isFound, isTrue);

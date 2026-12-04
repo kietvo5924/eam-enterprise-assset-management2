@@ -884,6 +884,114 @@ class BiometricGeofencingTestSuite(TestCase):
         after_count = MeterReading.all_objects.filter(asset=self.robot_asset).count()
         self.assertEqual(before_count, after_count)
 
+    def test_tc_bio_edge_09_ble_sync_boundary_gates_and_sensor_v33_beacon(self):
+        """
+        EDGE-09: Kiểm chứng đồng bộ điều kiện BLE tại biên (-92 vs -93 dBm), giới hạn vật lý [-110, -15],
+        hai firmware EAM-UNIVERSAL-BEACON & EAM-BEACON-P102, sai Beacon, mất tín hiệu và hết hạn 15 phút Cổng 2.
+        """
+        from algorithms.biometric.proximity_engine import is_beacon_identifier_matched
+
+        # 1. Biên công thức & vật lý đồng bộ với Mobile
+        ok_92, d_92 = verify_ble_proximity(-92)
+        self.assertTrue(ok_92)
+        self.assertAlmostEqual(d_92, 15.09, places=2)
+
+        ok_93, d_93 = verify_ble_proximity(-93)
+        self.assertFalse(ok_93)
+        self.assertAlmostEqual(d_93, 16.38, places=2)
+
+        self.assertTrue(verify_ble_proximity(-15)[0])
+        self.assertFalse(verify_ble_proximity(-14)[0])
+        self.assertFalse(verify_ble_proximity(-111)[0])
+
+        # 2. Cả hai định danh firmware (Universal & Sensor v3.3) khớp với Universal UUID asset
+        self.assertTrue(is_beacon_identifier_matched("EAM-UNIVERSAL-BEACON", asset=self.robot_asset))
+        self.assertTrue(is_beacon_identifier_matched("EAM-BEACON-P102", asset=self.robot_asset))
+        self.assertFalse(is_beacon_identifier_matched("RANDOM-APPLE-BEACON", asset=self.robot_asset))
+
+        # 3. Cổng 1 (check-in): sát biên -92 đạt, -93 bị từ chối, sai Beacon bị từ chối
+        self.client.force_authenticate(user=self.technician)
+        res_93 = self.client.post(
+            "/api/v1/attendance/check-in/",
+            data={
+                "workOrderId": str(self.wo_robot.id),
+                "bleBeaconId": "EAM-BEACON-P102",
+                "rssi": -93,
+                "liveEmbedding": self.baseline_embedding,
+            },
+            format="json",
+        )
+        self.assertEqual(res_93.status_code, 400)
+        self.assertFalse(res_93.json()["data"]["proximity"]["isPassed"])
+
+        res_wrong = self.client.post(
+            "/api/v1/attendance/check-in/",
+            data={
+                "workOrderId": str(self.wo_robot.id),
+                "bleBeaconId": "UNKNOWN-BEACON-999",
+                "rssi": -65,
+                "liveEmbedding": self.baseline_embedding,
+            },
+            format="json",
+        )
+        self.assertEqual(res_wrong.status_code, 400)
+        self.assertFalse(res_wrong.json()["data"]["proximity"]["isPassed"])
+
+        res_92 = self.client.post(
+            "/api/v1/attendance/check-in/",
+            data={
+                "workOrderId": str(self.wo_robot.id),
+                "bleBeaconId": "EAM-BEACON-P102",
+                "rssi": -92,
+                "liveEmbedding": self.baseline_embedding,
+            },
+            format="json",
+        )
+        self.assertEqual(res_92.status_code, 200)
+        self.assertTrue(res_92.json()["data"]["proximity"]["isPassed"])
+
+        # 4. Cổng 2 (verify-presence): -93 bị chặn 403, sai Beacon chặn 403, mất tín hiệu chặn 403, EAM-BEACON-P102 tại -92 đạt 200
+        res_c2_93 = self.client.post(
+            "/api/v1/attendance/verify-presence/",
+            data={"workOrderId": str(self.wo_robot.id), "bleBeaconId": "EAM-BEACON-P102", "rssi": -93},
+            format="json",
+        )
+        self.assertEqual(res_c2_93.status_code, 403)
+
+        res_c2_wrong = self.client.post(
+            "/api/v1/attendance/verify-presence/",
+            data={"workOrderId": str(self.wo_robot.id), "bleBeaconId": "UNKNOWN-BEACON", "rssi": -65},
+            format="json",
+        )
+        self.assertEqual(res_c2_wrong.status_code, 403)
+
+        res_c2_no_id = self.client.post(
+            "/api/v1/attendance/verify-presence/",
+            data={"workOrderId": str(self.wo_robot.id), "rssi": -65},
+            format="json",
+        )
+        self.assertEqual(res_c2_no_id.status_code, 403)
+
+        res_c2_92 = self.client.post(
+            "/api/v1/attendance/verify-presence/",
+            data={"workOrderId": str(self.wo_robot.id), "bleBeaconId": "EAM-BEACON-P102", "rssi": -92},
+            format="json",
+        )
+        self.assertEqual(res_c2_92.status_code, 200)
+        self.assertTrue(res_c2_92.json()["data"]["isPresenceVerified"])
+
+        # 5. Hết hạn cửa sổ 15 phút ở Cổng 2 -> PUT COMPLETED bị chặn 403
+        AttendanceLog.objects.filter(work_order=self.wo_robot, gate_type="COMPLETE_GATE").update(
+            created_at=timezone.now() - timedelta(minutes=16)
+        )
+        res_comp_exp = self.client.put(
+            f"/api/v1/work-orders/{self.wo_robot.id}/status",
+            data={"status": "COMPLETED", "machineState": "RUNNING_NORMAL"},
+            format="json",
+        )
+        self.assertEqual(res_comp_exp.status_code, 403)
+        self.assertIn("PRESENCE_VERIFICATION_REQUIRED", str(res_comp_exp.json()))
+
 
 class AUD03BiometricSecurityAndVANLAMIoTTests(TestCase):
     """Kiểm thử chuyên sâu AUD-03 (sinh trắc học & AES-256-GCM) và định tuyến IoT sang VANLAM."""

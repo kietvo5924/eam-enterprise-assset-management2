@@ -465,7 +465,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
           ),
           const SizedBox(height: 8),
           const Text(
-            'Yêu cầu kỹ thuật viên có mặt trong bán kính tối đa 50m quanh máy phát sóng ESP32.',
+            'Yêu cầu kỹ thuật viên lại gần thiết bị để thu sóng ESP32 đạt từ -92 dBm trở lên (tương ứng khoảng 15 m lý thuyết).',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: AppTheme.neutral600),
           ),

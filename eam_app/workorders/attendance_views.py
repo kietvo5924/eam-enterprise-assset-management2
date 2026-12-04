@@ -309,7 +309,9 @@ class AttendanceCheckInView(APIView):
                 "method": "ESP32_UNIVERSAL_BEACON",
                 "beaconId": ble_beacon_id,
                 "rssi": rssi_val,
+                "rssiThreshold": -92,
                 "estimatedDistanceMeters": dist_meters,
+                "effectiveAuthRadiusMeters": 15.09,
                 "maxAllowedRadius": 50.0,
                 "isPassed": is_location_verified
             }
@@ -411,7 +413,7 @@ class AttendanceCheckInView(APIView):
             elif not is_face_verified:
                 fail_reason = f"Khuôn mặt không khớp hồ sơ thợ đã đăng ký ({round(similarity_score * 100, 1)}% < 55%)."
             elif not is_location_verified:
-                fail_reason = "Không tìm thấy sóng ESP32 Beacon hợp lệ trong bán kính 50m quanh thiết bị!"
+                fail_reason = "Tín hiệu ESP32 Beacon không khớp định danh hoặc yếu hơn ngưỡng xác thực (-92 dBm, ~15,09 m lý thuyết)!"
 
         return Response({
             "success": (overall_compliance != 'FAILED'),
@@ -432,7 +434,7 @@ class AttendanceVerifyPresenceView(APIView):
     """
     POST /api/v1/attendance/verify-presence/
     Xác thực hiện diện nhanh Cổng 2 (Complete Gate) trước khi cho phép nghiệm thu.
-    Quét sóng ESP32 trong 3 giây. Nếu bắt được sóng RSSI >= -92 dBm (<= 50m) thì mở khóa form nghiệm thu.
+    Yêu cầu bắt được sóng ESP32 hợp lệ với RSSI >= -92 dBm (~15,09 m lý thuyết).
     """
     permission_classes = [IsAuthenticated]
 
@@ -503,15 +505,15 @@ class AttendanceVerifyPresenceView(APIView):
                 }
             }, status=status.HTTP_200_OK)
 
-        ble_beacon_id = data.get('bleBeaconId') or data.get('ble_beacon_id') or 'EAM-UNIVERSAL-BEACON'
+        ble_beacon_id = (data.get('bleBeaconId') or data.get('ble_beacon_id') or '').strip()
         rssi_val = data.get('rssi')
 
-        if rssi_val is None:
+        if rssi_val is None or not ble_beacon_id:
             return Response({
                 "success": False,
                 "error": {
                     "code": "PRESENCE_VERIFICATION_REQUIRED",
-                    "message": "Không nhận được tín hiệu sóng ESP32. Vui lòng lại gần thiết bị trong bán kính <= 50m!"
+                    "message": "Không nhận được tín hiệu sóng ESP32 hợp lệ. Vui lòng lại gần thiết bị để đạt ngưỡng RSSI >= -92 dBm (~15,09 m lý thuyết)!"
                 }
             }, status=status.HTTP_403_FORBIDDEN)
 
@@ -520,15 +522,11 @@ class AttendanceVerifyPresenceView(APIView):
         except (ValueError, TypeError):
             rssi_int = -999
 
-        if not (-120 <= rssi_int <= 0):
-            rssi_int = -999
+        is_valid_signal = (-110 <= rssi_int <= -15)
+        beacon_matched = is_beacon_identifier_matched(ble_beacon_id, asset=asset)
 
-        beacon_matched = (ble_beacon_id == 'EAM-UNIVERSAL-BEACON') or (
-            asset and asset.ble_beacon_uuid and ble_beacon_id == asset.ble_beacon_uuid
-        )
-
-        is_valid, dist_meters = verify_ble_proximity(rssi_int, max_radius_meters=50.0)
-        is_verified = is_valid and beacon_matched
+        is_within_range, dist_meters = verify_ble_proximity(rssi_int, max_radius_meters=50.0)
+        is_verified = is_valid_signal and is_within_range and beacon_matched
 
         # Ghi log Cổng 2
         AttendanceLog.all_objects.create(
@@ -551,7 +549,7 @@ class AttendanceVerifyPresenceView(APIView):
                 "success": False,
                 "error": {
                     "code": "PRESENCE_VERIFICATION_REQUIRED",
-                    "message": f"Vi phạm hiện trường: Khoảng cách tới máy ({dist_meters}m, RSSI: {rssi_int}dBm) vượt quá bán kính 50m hoặc không khớp mỏ neo ESP32!"
+                    "message": f"Vi phạm hiện trường: Tín hiệu ESP32 không khớp định danh hoặc yếu hơn ngưỡng xác thực -92 dBm (RSSI: {rssi_int} dBm, ~{dist_meters} m lý thuyết)!"
                 }
             }, status=status.HTTP_403_FORBIDDEN)
 
@@ -562,7 +560,9 @@ class AttendanceVerifyPresenceView(APIView):
                 "method": "ESP32_UNIVERSAL_BEACON",
                 "beaconId": ble_beacon_id,
                 "rssi": rssi_int,
+                "rssiThreshold": -92,
                 "distanceMeters": dist_meters,
+                "effectiveAuthRadiusMeters": 15.09,
                 "maxAllowedRadius": 50.0,
                 "message": "Xác thực hiện diện thành công. Đã mở khóa biểu mẫu nghiệm thu."
             }

@@ -31,7 +31,7 @@ class BleScanResult {
       rssi: -999,
       distanceMeters: 999.0,
       isWithinRange: false,
-      message: customMessage ?? 'Không tìm thấy sóng ESP32 của máy móc. Vui lòng bật nguồn ESP32 và di chuyển vào bán kính <= 50m!',
+      message: customMessage ?? 'Không tìm thấy sóng ESP32 của máy móc. Vui lòng bật nguồn ESP32 và lại gần máy để đạt ngưỡng RSSI >= -92 dBm (~15,09 m lý thuyết)!',
     );
   }
 
@@ -63,8 +63,8 @@ class BleScanResult {
       isWithinRange: isWithinRange,
       message: message ??
           (isWithinRange
-              ? 'Đã nhận diện tín hiệu ESP32 ($rssi dBm ~ ${distanceMeters.toStringAsFixed(1)}m)'
-              : 'Tín hiệu ESP32 quá yếu ($rssi dBm ~ ${distanceMeters.toStringAsFixed(1)}m > 50m). Vui lòng lại gần máy!'),
+              ? 'Đã nhận diện tín hiệu ESP32 ($rssi dBm ~ ${distanceMeters.toStringAsFixed(1)} m lý thuyết)'
+              : 'Tín hiệu ESP32 quá yếu ($rssi dBm < -92 dBm, ~${distanceMeters.toStringAsFixed(1)} m lý thuyết). Vui lòng lại gần máy!'),
     );
   }
 }
@@ -72,14 +72,20 @@ class BleScanResult {
 /// BleBeaconService:
 /// Implements pure math Log-Distance Path Loss Model:
 ///   d = 10 ^ ((A - RSSI) / (10 * n))
-/// with Measured Power at 1m A = -59 dBm, Path Loss Exponent n = 2.8.
-/// Cutoff: RSSI >= -92 dBm <=> distance <= 50.0m.
+/// with nominal Measured Power at 1m A = -59 dBm, Path Loss Exponent n = 2.8.
+/// Conservative authentication cutoff synced with Backend:
+///   -110 <= RSSI <= -15 dBm AND RSSI >= -92 dBm (theoretical ~15.09m) AND d <= 50.0m nominal cap.
 class BleBeaconService {
   static const double defaultMeasuredPower = -59.0; // A in dBm
   static const double defaultPathLossExponent = 2.8; // n in industrial factory
-  static const double defaultMaxRadiusMeters = 50.0;
+  static const double defaultMaxRadiusMeters = 50.0; // Nominal coverage cap
+  static const double effectiveAuthRadiusMeters = 15.09; // Theoretical d at -92 dBm
+  static const int defaultRssiThreshold = -92; // Conservative auth cutoff synced with Backend
+  static const int minValidRssi = -110;
+  static const int maxValidRssi = -15;
   static const String universalBeaconUuid = 'e2c56db5-dffb-48d2-b060-d0f5a71096e0';
   static const String universalBeaconName = 'EAM-UNIVERSAL-BEACON';
+  static const String sensorBeaconName = 'EAM-BEACON-P102';
 
   // Test injection hook for simulated RSSI and Embedding
   static int? simulatedRssi;
@@ -101,13 +107,21 @@ class BleBeaconService {
     return double.parse(distance.toStringAsFixed(2));
   }
 
-  /// Verifies if RSSI falls within the maximum permitted proximity radius (default 50.0m).
+  /// Verifies if RSSI meets both conservative RSSI cutoff (>= -92 dBm) and nominal radius cap.
+  /// Synced identically with Backend proximity_engine.verify_ble_proximity.
   static bool isWithinProximity(
     int rssi, {
     double maxRadiusMeters = defaultMaxRadiusMeters,
     double measuredPower = defaultMeasuredPower,
     double pathLossExponent = defaultPathLossExponent,
+    int rssiThreshold = defaultRssiThreshold,
   }) {
+    if (rssi == 0 || rssi < minValidRssi || rssi > maxValidRssi) {
+      return false;
+    }
+    if (rssi < rssiThreshold) {
+      return false;
+    }
     final dist = calculateDistance(
       rssi,
       measuredPower: measuredPower,
@@ -169,24 +183,28 @@ class BleBeaconService {
     return math.max(-1.0, math.min(1.0, sim));
   }
 
-  /// Helper nhận diện chính xác duy nhất ESP32 Beacon của hệ thống EAM
-  /// Loại bỏ hoàn toàn việc nhận diện nhầm các thiết bị Apple khác (iPhone, iPad, AirPods...)
+  /// Helper nhận diện chính xác ESP32 Beacon của hệ thống EAM (Universal Minor=100 & Sensor v3.3 Minor=102)
+  /// Loại bỏ nhận diện nhầm thiết bị Apple khác và tôn trọng custom UUID nếu thiết bị có cấu hình riêng.
   static bool isMatchingBeacon(ScanResult r, String cleanTargetUuid) {
+    final universalClean = universalBeaconUuid.toLowerCase().replaceAll('-', '');
+    final bool isUniversalTarget = cleanTargetUuid.isEmpty || cleanTargetUuid == universalClean;
+
     // 1. Kiểm tra Tên thiết bị quảng bá
     final name = '${r.device.advName} ${r.advertisementData.advName}'.toUpperCase();
-    if (name.contains('EAM') ||
-        name.contains('BEACON') ||
-        name.contains('ESP32') ||
-        name.contains('P102') ||
-        name.contains('PUMP') ||
-        name.contains('KUKA')) {
+    if (name.contains('EAM-UNIVERSAL-BEACON')) {
+      return true;
+    }
+    if (isUniversalTarget &&
+        (name.contains('EAM-') ||
+            name.contains('ESP32-ASSET-BEACON') ||
+            name.contains('ESP32'))) {
       return true;
     }
 
-    // Tiền tố nhận diện 4-byte đầu của Universal UUID (e2c56db5)
+    // Tiền tố nhận diện 4-byte đầu của target UUID
     final prefix4 = cleanTargetUuid.length >= 8 ? cleanTargetUuid.substring(0, 8) : 'e2c56db5';
 
-    // 2. Kiểm tra Manufacturer Data: BẮT BUỘC phải chứa đúng UUID hoặc Major/Minor của ESP32 EAM
+    // 2. Kiểm tra Manufacturer Data: phải chứa đúng UUID (hoặc Major=1, Minor=100/102 khi target là Universal)
     for (final entry in r.advertisementData.manufacturerData.entries) {
       final List<int> bytes = entry.value;
       if (bytes.isEmpty) continue;
@@ -194,20 +212,20 @@ class BleBeaconService {
       final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join().toLowerCase();
       final revHex = bytes.reversed.map((b) => b.toRadixString(16).padLeft(2, '0')).join().toLowerCase();
 
-      // Phải khớp đúng UUID của hệ thống EAM (e2c56db5-dffb-48d2-b060-d0f5a71096e0)
       if (hex.contains(cleanTargetUuid) || revHex.contains(cleanTargetUuid)) {
         return true;
       }
-      if (hex.contains(prefix4) || revHex.contains(prefix4)) {
+      if (isUniversalTarget && (hex.contains(prefix4) || revHex.contains(prefix4))) {
         return true;
       }
 
-      // Hoặc khớp đúng Major=1 (0x0001) và Minor=102 (0x0066) của ESP32 Beacon
-      if (bytes.length >= 22) {
+      // Khớp Major=1 (0x0001) và Minor=100 (0x0064 Universal) hoặc Minor=102 (0x0066 Sensor v3.3)
+      if (isUniversalTarget && bytes.length >= 22) {
         for (int i = 0; i <= bytes.length - 4; i++) {
           final isMajor1 = (bytes[i] == 0 && bytes[i + 1] == 1) || (bytes[i] == 1 && bytes[i + 1] == 0);
+          final isMinor100 = (bytes[i + 2] == 0 && bytes[i + 3] == 100) || (bytes[i + 2] == 100 && bytes[i + 3] == 0);
           final isMinor102 = (bytes[i + 2] == 0 && bytes[i + 3] == 102) || (bytes[i + 2] == 102 && bytes[i + 3] == 0);
-          if (isMajor1 && isMinor102) {
+          if (isMajor1 && (isMinor100 || isMinor102)) {
             return true;
           }
         }
@@ -217,7 +235,7 @@ class BleBeaconService {
     // 3. Kiểm tra Service UUIDs
     for (final s in r.advertisementData.serviceUuids) {
       final sClean = s.str.toLowerCase().replaceAll('-', '');
-      if (sClean == cleanTargetUuid || sClean.contains(prefix4)) {
+      if (sClean == cleanTargetUuid || (isUniversalTarget && sClean.contains(prefix4))) {
         return true;
       }
     }
@@ -225,7 +243,7 @@ class BleBeaconService {
     // 4. Kiểm tra Service Data
     for (final sData in r.advertisementData.serviceData.entries) {
       final sHex = sData.value.map((b) => b.toRadixString(16).padLeft(2, '0')).join().toLowerCase();
-      if (sHex.contains(cleanTargetUuid) || sHex.contains(prefix4)) {
+      if (sHex.contains(cleanTargetUuid) || (isUniversalTarget && sHex.contains(prefix4))) {
         return true;
       }
     }
@@ -233,7 +251,7 @@ class BleBeaconService {
     return false;
   }
 
-  /// Quét sóng BLE thực tế đồng bộ với nRF Connect
+  /// Quét sóng BLE thực tế đồng bộ điều kiện xác thực với Backend (RSSI >= -92 dBm)
   Future<BleScanResult> scanForBeacon({
     String? targetUuid,
     Duration timeout = const Duration(seconds: 4),
@@ -246,10 +264,10 @@ class BleBeaconService {
       final rssi = simulatedRssi ?? -68;
       final dist = calculateDistance(rssi);
       return BleScanResult.found(
-        beaconId: targetUuid ?? universalBeaconName,
+        beaconId: (targetUuid != null && targetUuid.isNotEmpty) ? targetUuid : universalBeaconName,
         rssi: rssi,
         distanceMeters: dist,
-        isWithinRange: dist <= defaultMaxRadiusMeters,
+        isWithinRange: isWithinProximity(rssi),
       );
     }
 
@@ -269,7 +287,7 @@ class BleBeaconService {
       }
 
       // 3. Chuẩn hóa target UUID
-      final cleanTargetUuid = (targetUuid ?? universalBeaconUuid)
+      final cleanTargetUuid = (targetUuid != null && targetUuid.isNotEmpty ? targetUuid : universalBeaconUuid)
           .toLowerCase()
           .replaceAll('-', '')
           .trim();
@@ -277,22 +295,31 @@ class BleBeaconService {
       final completer = Completer<BleScanResult>();
       StreamSubscription? subscription;
       Timer? timer;
+      ScanResult? bestWeakMatch;
+
+      String resolveBeaconId(ScanResult r) {
+        if (targetUuid != null && targetUuid.isNotEmpty) {
+          return targetUuid;
+        }
+        return r.device.advName.isNotEmpty ? r.device.advName : universalBeaconName;
+      }
 
       subscription = FlutterBluePlus.onScanResults.listen((results) {
         for (final r in results) {
           debugPrint('BLE Seen: "${r.device.advName}" | RSSI: ${r.rssi} | mfg: ${r.advertisementData.manufacturerData.keys}');
           if (isMatchingBeacon(r, cleanTargetUuid)) {
-            final dist = calculateDistance(r.rssi);
-            if (!completer.isCompleted) {
-              final String canonicalBeaconId = (targetUuid != null && targetUuid.isNotEmpty)
-                  ? targetUuid
-                  : (r.device.advName.isNotEmpty ? r.device.advName : universalBeaconName);
-              completer.complete(BleScanResult.found(
-                beaconId: canonicalBeaconId,
-                rssi: r.rssi,
-                distanceMeters: dist,
-                isWithinRange: dist <= defaultMaxRadiusMeters,
-              ));
+            if (isWithinProximity(r.rssi)) {
+              if (!completer.isCompleted) {
+                final dist = calculateDistance(r.rssi);
+                completer.complete(BleScanResult.found(
+                  beaconId: resolveBeaconId(r),
+                  rssi: r.rssi,
+                  distanceMeters: dist,
+                  isWithinRange: true,
+                ));
+              }
+            } else if (bestWeakMatch == null || r.rssi > bestWeakMatch!.rssi) {
+              bestWeakMatch = r;
             }
           }
         }
@@ -304,12 +331,22 @@ class BleBeaconService {
         androidUsesFineLocation: true,
       );
 
-      // Timer dự phòng khi hết thời gian mà không thấy Beacon
+      // Timer dự phòng khi hết thời gian mà không thấy Beacon đạt ngưỡng -92 dBm
       timer = Timer(timeout, () {
         if (!completer.isCompleted) {
-          completer.complete(BleScanResult.notFound(
-            'Không tìm thấy tín hiệu ESP32 của máy móc (khoảng cách > 50m hoặc chưa bật mạch). Vui lòng lại gần máy!'
-          ));
+          if (bestWeakMatch != null) {
+            final weak = bestWeakMatch!;
+            completer.complete(BleScanResult.found(
+              beaconId: resolveBeaconId(weak),
+              rssi: weak.rssi,
+              distanceMeters: calculateDistance(weak.rssi),
+              isWithinRange: false,
+            ));
+          } else {
+            completer.complete(BleScanResult.notFound(
+              'Không tìm thấy tín hiệu ESP32 của máy móc đạt ngưỡng -92 dBm (~15,09 m lý thuyết). Vui lòng lại gần máy!'
+            ));
+          }
         }
       });
 

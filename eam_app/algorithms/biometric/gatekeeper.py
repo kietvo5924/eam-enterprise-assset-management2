@@ -63,7 +63,7 @@ def verify_start_work_order_gate(work_order, user) -> Response | None:
                 "success": False,
                 "error": {
                     "code": "LOCATION_VERIFICATION_REQUIRED",
-                    "message": "Thiết bị này yêu cầu xác thực vị trí qua sóng mỏ neo ESP32 (<= 50m). Vui lòng lại gần máy móc để điểm danh!"
+                    "message": "Thiết bị này yêu cầu xác thực vị trí qua sóng mỏ neo ESP32 (RSSI >= -92 dBm, ~15,09 m lý thuyết). Vui lòng lại gần máy móc để điểm danh!"
                 }
             }, status=status.HTTP_403_FORBIDDEN)
 
@@ -110,12 +110,12 @@ def verify_complete_work_order_gate(work_order, user, ble_verification_data: dic
     # 2. Hoặc kiểm tra dữ liệu BLE kèm RSSI thực tế truyền lên trong payload
     if ble_verification_data and isinstance(ble_verification_data, dict):
         rssi_val = ble_verification_data.get('rssi')
-        beacon_id = (
+        beacon_id = str(
             ble_verification_data.get('beaconId')
             or ble_verification_data.get('bleBeaconId')
             or ble_verification_data.get('ble_beacon_id')
             or ''
-        )
+        ).strip()
         if rssi_val is not None and beacon_id:
             from algorithms.biometric.proximity_engine import (
                 verify_ble_proximity,
@@ -127,7 +127,7 @@ def verify_complete_work_order_gate(work_order, user, ble_verification_data: dic
                 rssi_int = -999
 
             beacon_matched = is_beacon_identifier_matched(beacon_id, asset=work_order.asset)
-            is_valid, dist_meters = verify_ble_proximity(rssi_int, max_radius_meters=50.0)
+            is_valid, dist_meters = verify_ble_proximity(rssi_int)
             if is_valid and beacon_matched:
                 # Ghi nhận bản ghi kiểm soát hiện diện Cổng 2
                 AttendanceLog.all_objects.create(
@@ -151,6 +151,6 @@ def verify_complete_work_order_gate(work_order, user, ble_verification_data: dic
         "success": False,
         "error": {
             "code": "PRESENCE_VERIFICATION_REQUIRED",
-            "message": "Vi phạm hiện trường: Bạn không có mặt tại vị trí máy móc (Không bắt được sóng ESP32). Vui lòng có mặt trực tiếp tại thiết bị để hoàn thành phiếu bảo dưỡng!"
+            "message": "Vi phạm hiện trường: Không nhận được tín hiệu ESP32 đạt ngưỡng xác thực (RSSI >= -92 dBm, ~15,09 m lý thuyết). Vui lòng có mặt gần thiết bị để hoàn thành phiếu bảo dưỡng!"
         }
     }, status=status.HTTP_403_FORBIDDEN)

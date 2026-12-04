@@ -1209,8 +1209,11 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                       int? presenceRssi;
                       String? presenceBeaconId;
                       if (_workOrder!.requireBleBeacon) {
+                        final targetUuid = (_workOrder!.bleBeaconUuid != null && _workOrder!.bleBeaconUuid!.isNotEmpty)
+                            ? _workOrder!.bleBeaconUuid!
+                            : BleBeaconService.universalBeaconUuid;
                         final scanResult = await BleBeaconService().scanForBeacon(
-                          targetUuid: _workOrder!.bleBeaconUuid,
+                          targetUuid: targetUuid,
                           timeout: const Duration(seconds: 3),
                         );
                         if (!scanResult.isWithinRange) {
@@ -1227,7 +1230,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                                   ],
                                 ),
                                 content: const Text(
-                                  'Bạn không có mặt tại thiết bị (không tìm thấy tín hiệu ESP32 hoặc khoảng cách > 50m).\n'
+                                  'Bạn không có mặt gần thiết bị (không tìm thấy tín hiệu ESP32 hoặc RSSI yếu hơn -92 dBm, ~15,09 m lý thuyết).\n'
                                   'Vui lòng lại gần máy móc để nghiệm thu!',
                                   style: TextStyle(fontSize: 14, height: 1.4),
                                 ),

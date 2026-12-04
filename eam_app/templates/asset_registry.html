@@ -706,12 +706,12 @@
           <div class="flex flex-col justify-center">
             <div class="flex items-center gap-1.5 mb-1.5">
               <label class="block text-sm font-bold text-neutral-700">Yêu cầu Beacon ESP32</label>
-              <i class="ph-fill ph-broadcast text-blue-500" title="Bắt buộc quét sóng ESP32 Universal BLE Beacon 50m khi điểm danh"></i>
+              <i class="ph-fill ph-broadcast text-blue-500" title="Bắt buộc quét sóng ESP32 BLE Beacon đạt ngưỡng RSSI >= -92 dBm (~15,09 m lý thuyết) khi điểm danh"></i>
             </div>
             <label class="relative inline-flex items-center cursor-pointer mt-1">
               <input type="checkbox" id="asset-require-ble-beacon" class="sr-only peer" checked onchange="onBeaconToggleChange(this.checked)">
               <div class="w-11 h-6 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              <span id="beacon-toggle-label" class="ml-2.5 text-xs font-semibold text-blue-600">BẬT (Bắt buộc sóng 50m)</span>
+              <span id="beacon-toggle-label" class="ml-2.5 text-xs font-semibold text-blue-600">BẬT (Bắt buộc sóng -92 dBm)</span>
             </label>
           </div>
           <div>
@@ -1104,8 +1104,8 @@
       if (beaconBadge) {
         if (data.require_ble_beacon) {
           beaconBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-sky-50 text-sky-700 border border-sky-200';
-          beaconBadge.innerHTML = '<i class="ph-fill ph-broadcast text-xs text-sky-600"></i> ESP32 Beacon 50m';
-          beaconBadge.title = 'Bắt buộc quét sóng ESP32 BLE Beacon <= 50m khi điểm danh/nghiệm thu';
+          beaconBadge.innerHTML = '<i class="ph-fill ph-broadcast text-xs text-sky-600"></i> ESP32 Beacon (-92 dBm)';
+          beaconBadge.title = 'Bắt buộc quét sóng ESP32 BLE Beacon đạt RSSI >= -92 dBm (~15,09 m lý thuyết) khi điểm danh/nghiệm thu';
         } else {
           beaconBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-neutral-100 text-neutral-600 border border-neutral-200';
           beaconBadge.innerHTML = '<i class="ph-bold ph-minus text-xs"></i> Miễn quét Beacon';
@@ -1218,7 +1218,7 @@
   function onBeaconToggleChange(checked) {
     const lbl = document.getElementById('beacon-toggle-label');
     if (lbl) {
-      lbl.innerText = checked ? 'BẬT (Bắt buộc sóng 50m)' : 'TẮT (Miễn quét Beacon)';
+      lbl.innerText = checked ? 'BẬT (Bắt buộc sóng -92 dBm)' : 'TẮT (Miễn quét Beacon)';
       lbl.className = checked ? 'ml-2.5 text-xs font-semibold text-blue-600' : 'ml-2.5 text-xs font-semibold text-neutral-500';
     }
   }
