@@ -1,3 +1,4 @@
+# Mở rộng cách gọi tại xưởng thành từ khóa kỹ thuật.
 """
 Slang & Onomatopoeia Query Expansion Engine (Rule 2).
 Transforms vernacular industrial terms and onomatopoeia into standardized technical keywords
@@ -9,6 +10,7 @@ from .constants import SLANG_TECHNICAL_DICTIONARY
 from .safety_config import ensure_safety_config_loaded
 
 
+# Mở rộng cách gọi tại xưởng thành từ khóa kỹ thuật.
 def expand_slang_query(prompt: str, asset_context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """
     Expands vernacular slang and onomatopoeic terms into technical equivalents.

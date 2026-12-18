@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về báo cáo và thống kê.
 from django.urls import path, re_path
 from analytics.views import (
     DashboardSummaryView,

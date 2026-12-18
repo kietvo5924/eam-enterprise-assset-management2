@@ -1,9 +1,11 @@
+# Cấu trúc bản ghi và quan hệ dữ liệu về bảo trì định kỳ.
 import uuid
 from django.db import models
 from core.models import BaseTenantModel
 from users.models import User
 from assets.models import Asset, SparePart
 
+# Quy định khi nào cần tạo công việc định kỳ.
 class PmPlan(BaseTenantModel):
     TRIGGER_CHOICES = (
         ('TIME', 'Time'),
@@ -53,6 +55,7 @@ class PmPlan(BaseTenantModel):
         db_table = 'pm_plans'
 
 
+# Một bước mẫu để đưa vào phiếu khi đến hạn.
 class PmPlanChecklistItem(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     pm_plan = models.ForeignKey(PmPlan, on_delete=models.CASCADE, related_name='checklists')
@@ -69,6 +72,7 @@ class PmPlanChecklistItem(BaseTenantModel):
         db_table = 'pm_plan_checklists'
 
 
+# Định mức phụ tùng dự kiến cho kế hoạch.
 class PmPlanMaterial(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     pm_plan = models.ForeignKey(PmPlan, on_delete=models.CASCADE, related_name='materials')
@@ -83,6 +87,7 @@ class PmPlanMaterial(BaseTenantModel):
         db_table = 'pm_plan_materials'
 
 
+# Liên kết kế hoạch với từng tài sản để theo dõi riêng mốc kích hoạt.
 class PmPlanAssignment(BaseTenantModel):
     STATUS_CHOICES = (
         ('ACTIVE', 'Active'),

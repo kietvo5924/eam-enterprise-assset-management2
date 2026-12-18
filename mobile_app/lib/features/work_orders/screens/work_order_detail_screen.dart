@@ -1,3 +1,5 @@
+// Thực hiện các bước, gửi minh chứng và cập nhật phiếu.
+import 'package:mobile_app/core/work_order_label.dart';
 import 'dart:io';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
@@ -17,12 +19,14 @@ class WorkOrderDetailScreen extends StatefulWidget {
   final String workOrderId;
   final String workOrderCode;
 
+  // Khởi tạo màn hình chi tiết phiếu.
   const WorkOrderDetailScreen({
     super.key,
     required this.workOrderId,
     required this.workOrderCode,
   });
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<WorkOrderDetailScreen> createState() => _WorkOrderDetailScreenState();
 }
@@ -38,6 +42,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
   final TextEditingController _vibrationController = TextEditingController();
   final TextEditingController _temperatureController = TextEditingController();
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   @override
   void dispose() {
     _vibrationController.dispose();
@@ -48,12 +53,14 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     super.dispose();
   }
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
     _fetchWorkOrderDetails();
   }
 
+  // Tải dữ liệu mới nhất của phiếu.
   Future<void> _fetchWorkOrderDetails() async {
     final wo = await _service.getWorkOrderById(widget.workOrderId);
     if (mounted) {
@@ -64,6 +71,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     }
   }
 
+  // Xử lý đánh dấu bước kiểm tra.
   Future<void> _handleChecklistToggle(
     WorkOrderChecklist item,
     bool isCompleted, [
@@ -101,6 +109,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     }
   }
 
+  // Xử lý xóa bước kiểm tra.
   Future<void> _handleDeleteChecklist(WorkOrderChecklist item) async {
     final bool isOverhaulMandatory = item.isMandatory &&
         (_workOrder?.maintenanceAction == 'CORE_REPLACEMENT' ||
@@ -108,7 +117,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     if (isOverhaulMandatory) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Không thể xóa mục checklist bắt buộc của quy trình đại tu cốt lõi!"),
+          content: Text("Không thể xóa bước kiểm tra bắt buộc của quy trình đại tu cốt lõi!"),
           backgroundColor: AppTheme.dangerColor,
           duration: Duration(seconds: 2),
         ),
@@ -128,7 +137,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Đã xóa mục checklist \"${item.itemName}\""),
+          content: Text("Đã xóa bước kiểm tra \"${item.itemName}\""),
           backgroundColor: AppTheme.successColor,
           duration: const Duration(seconds: 1),
         ),
@@ -136,6 +145,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     }
   }
 
+  // Chọn và gửi ảnh minh chứng.
   Future<void> _pickAndUploadImage() async {
     final picker = ImagePicker();
     final XFile? image = await picker.pickImage(
@@ -192,6 +202,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     }
   }
 
+  // Sửa ghi chú kết quả.
   Future<void> _editResolutionNotes() async {
     String? newNotes = _workOrder!.resolutionNotes;
     final result = await showDialog<bool>(
@@ -253,6 +264,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     }
   }
 
+  // Mở bảng thao tác dưới màn hình.
   void _showBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -331,7 +343,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                             ),
                             title: const Text('Tạm dừng công việc?'),
                             content: const Text(
-                              'Tiến độ và các bước kiểm tra đã làm sẽ được lưu lại. Trạng thái phiếu sẽ chuyển sang "Tạm dừng" (ON_HOLD).',
+                              'Tiến độ và các bước kiểm tra đã làm sẽ được lưu lại. Phiếu sẽ chuyển sang trạng thái "Tạm dừng".',
                             ),
                             actions: [
                               TextButton(
@@ -383,7 +395,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                     iconColor: AppTheme.warningColor,
                     iconBgColor: const Color(0xFFffedd5),
                     title: 'Báo cáo sự cố',
-                    subtitle: 'Tạo follow-up WO khẩn cấp',
+                    subtitle: 'Gửi báo cáo để quản lý xem xét',
                     onTap: () {
                       context.pop();
                       _showReportIncidentBottomSheet(context);
@@ -395,7 +407,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                       iconColor: AppTheme.neutral600,
                       iconBgColor: AppTheme.neutral100,
                       title: 'Yêu cầu phân công lại',
-                      subtitle: 'Gửi yêu cầu đến Supervisor',
+                      subtitle: 'Gửi yêu cầu đến quản đốc',
                       onTap: () {
                         context.pop();
                         _showRequestReassignmentBottomSheet(context);
@@ -422,6 +434,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     );
   }
 
+  // Tạo một lựa chọn trong bảng.
   Widget _buildBottomSheetAction({
     required IconData icon,
     required Color iconColor,
@@ -478,6 +491,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     );
   }
 
+  // Hiện cặp tên và giá trị.
   Widget _buildInfoRow(IconData icon, String label, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -521,6 +535,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     );
   }
 
+  // Mở biểu mẫu báo sự cố.
   void _showReportIncidentBottomSheet(BuildContext context) {
     String notes = '';
     String proposedAction = 'CORE_REPLACEMENT';
@@ -539,7 +554,8 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                 left: 20,
                 right: 20,
                 top: 20,
-                bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 20,
+                bottom: MediaQuery.viewInsetsOf(modalCtx).bottom +
+                    MediaQuery.paddingOf(modalCtx).bottom + 20,
               ),
               decoration: const BoxDecoration(
                 color: Colors.white,
@@ -604,7 +620,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                         border: Border.all(color: const Color(0xFFfde68a)),
                       ),
                       child: const Text(
-                        'Thông báo khẩn sẽ gửi đến Quản đốc/Quản lý để phê duyệt xuất vật tư và tạo Work Order Đại tu tiếp theo (Follow-up). Bạn vẫn hoàn tất phiếu kiểm tra hiện tại như bình thường.',
+                        'Thông báo khẩn sẽ gửi đến quản lý để phê duyệt xuất vật tư và tạo phiếu đại tu tiếp theo. Bạn vẫn hoàn tất phiếu kiểm tra hiện tại như bình thường.',
                         style: TextStyle(
                           color: Color(0xFF92400e),
                           fontSize: 12,
@@ -689,7 +705,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                         DropdownMenuItem(
                           value: 'URGENT',
                           child: Text(
-                            'Khẩn cấp (URGENT) - Nguy cơ dừng máy',
+                            'Khẩn cấp - Nguy cơ dừng máy',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -700,14 +716,14 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                         DropdownMenuItem(
                           value: 'HIGH',
                           child: Text(
-                            'Cao (HIGH) - Cần xử lý trong ca',
+                            'Cao - Cần xử lý trong ca',
                             style: TextStyle(fontSize: 13),
                           ),
                         ),
                         DropdownMenuItem(
                           value: 'MEDIUM',
                           child: Text(
-                            'Trung bình (MEDIUM)',
+                            'Trung bình',
                             style: TextStyle(fontSize: 13),
                           ),
                         ),
@@ -772,7 +788,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text(
-                                          'Đã gửi báo cáo sự cố thành công đến Quản đốc/Quản lý!',
+                                          'Đã gửi báo cáo sự cố thành công đến quản lý!',
                                         ),
                                         backgroundColor: AppTheme.successColor,
                                       ),
@@ -832,6 +848,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     );
   }
 
+  // Mở yêu cầu đổi người phụ trách.
   void _showRequestReassignmentBottomSheet(BuildContext context) {
     String selectedReason = 'NOT_QUALIFIED';
     String notes = '';
@@ -857,7 +874,8 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                 left: 20,
                 right: 20,
                 top: 20,
-                bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 20,
+                bottom: MediaQuery.viewInsetsOf(modalCtx).bottom +
+                    MediaQuery.paddingOf(modalCtx).bottom + 20,
               ),
               decoration: const BoxDecoration(
                 color: Colors.white,
@@ -895,7 +913,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                                 ),
                               ),
                               Text(
-                                'Chuyển giao phiếu bảo trì đến Quản đốc/Supervisor',
+                                'Đề nghị quản đốc bố trí người khác',
                                 style: TextStyle(
                                   color: AppTheme.neutral500,
                                   fontSize: 12,
@@ -922,7 +940,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                         border: Border.all(color: const Color(0xFFbae6fd)),
                       ),
                       child: const Text(
-                        'Phiếu bảo trì sẽ chuyển về trạng thái Tạm dừng (ON_HOLD). Thông báo sẽ lập tức chuyển đến Quản đốc/Supervisor để điều phối nhân sự phù hợp.',
+                        'Phiếu bảo trì sẽ chuyển về trạng thái Tạm dừng. Thông báo sẽ lập tức chuyển đến quản đốc để điều phối nhân sự phù hợp.',
                         style: TextStyle(
                           color: Color(0xFF0369a1),
                           fontSize: 12,
@@ -1020,7 +1038,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text(
-                                          'Đã gửi yêu cầu phân công lại thành công đến Quản đốc/Supervisor!',
+                                          'Đã gửi yêu cầu phân công lại thành công đến quản đốc!',
                                         ),
                                         backgroundColor: AppTheme.successColor,
                                       ),
@@ -1055,7 +1073,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                         label: Text(
                           isSubmitting
                               ? 'ĐANG GỬI YÊU CẦU...'
-                              : 'GỬI YÊU CẦU ĐẾN SUPERVISOR',
+                              : 'GỬI YÊU CẦU ĐẾN QUẢN ĐỐC',
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -1081,6 +1099,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
     );
   }
 
+  // Hiện các bước, minh chứng và thao tác theo trạng thái phiếu.
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -1144,6 +1163,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                     } else {
                       final missingMandatory =
                           _workOrder?.checklists.any((c) {
+                            // Điều kiện này tìm bước còn thiếu. Bước tùy chọn không chặn thao tác hoàn tất.
                             if (!c.isMandatory) return false;
                             if (!c.isCompleted) return true;
                             if (c.inputType == 'NUMBER') {
@@ -1222,12 +1242,15 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                               context: context,
                               builder: (ctx) => AlertDialog(
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                title: const Row(
-                                  children: [
-                                    Icon(PhosphorIconsRegular.warningCircle, color: AppTheme.dangerColor, size: 28),
-                                    SizedBox(width: 8),
-                                    Text('Cảnh Báo Hiện Diện'),
-                                  ],
+                                scrollable: true,
+                                icon: const Icon(
+                                  PhosphorIconsRegular.warningCircle,
+                                  color: AppTheme.dangerColor,
+                                  size: 28,
+                                ),
+                                title: const Text(
+                                  'Cảnh Báo Hiện Diện',
+                                  textAlign: TextAlign.center,
                                 ),
                                 content: const Text(
                                   'Bạn không có mặt gần thiết bị (không tìm thấy tín hiệu ESP32 hoặc RSSI yếu hơn -92 dBm, ~15,09 m lý thuyết).\n'
@@ -1317,25 +1340,6 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
           onPressed: () => context.pop(true),
         ),
         actions: [
-          IconButton(
-            tooltip: 'Hỏi Trợ lý AI về sự cố này',
-            icon: Icon(
-              PhosphorIconsFill.sparkle,
-              color: AppTheme.primaryColor,
-              size: 20,
-            ),
-            onPressed: () {
-              context.push('/assistant', extra: {
-                'assetContext': {
-                  'assetId': _workOrder?.assetId,
-                  'name': _workOrder?.assetName,
-                  'workOrderId': _workOrder?.id,
-                  'workOrderCode': _workOrder?.code,
-                  'title': _workOrder?.title,
-                },
-              });
-            },
-          ),
           if (_isUploading)
             Padding(
               padding: const EdgeInsets.only(right: 20),
@@ -1435,7 +1439,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              _workOrder!.priority!.toUpperCase(),
+                              workOrderLabel(_workOrder!.priority!).toUpperCase(),
                               style: const TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w900,
@@ -1644,7 +1648,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                 const Padding(
                   padding: EdgeInsets.only(bottom: 12.0),
                   child: Text(
-                    'Không có checklist nào',
+                    'Chưa có bước kiểm tra nào',
                     style: TextStyle(color: AppTheme.neutral400),
                   ),
                 ),
@@ -1945,21 +1949,21 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
                         DropdownMenuItem(
                           value: 'RUNNING',
                           child: Text(
-                            'Đang chạy ổn định (RUNNING)',
+                            'Đang chạy ổn định',
                             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                           ),
                         ),
                         DropdownMenuItem(
                           value: 'WARM_UP',
                           child: Text(
-                            'Đang chạy ấm máy / khởi động (WARM-UP)',
+                            'Đang khởi động',
                             style: TextStyle(fontSize: 13),
                           ),
                         ),
                         DropdownMenuItem(
                           value: 'IDLE',
                           child: Text(
-                            'Không tải / Nghỉ máy (IDLE)',
+                            'Không tải / Nghỉ máy',
                             style: TextStyle(fontSize: 13),
                           ),
                         ),
@@ -2257,6 +2261,7 @@ class _SlideToComplete extends StatefulWidget {
   final bool isAlreadyCompleted;
   final String actionType;
 
+  // Khởi tạo thanh vuốt xác nhận.
   const _SlideToComplete({
     super.key,
     required this.onCompleted,
@@ -2264,6 +2269,7 @@ class _SlideToComplete extends StatefulWidget {
     this.actionType = 'COMPLETE',
   });
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<_SlideToComplete> createState() => _SlideToCompleteState();
 }
@@ -2273,12 +2279,14 @@ class _SlideToCompleteState extends State<_SlideToComplete> {
   bool _isCompleted = false;
   bool _isLoading = false;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
     _isCompleted = widget.isAlreadyCompleted;
   }
 
+  // Hiển thị thanh vuốt xác nhận theo tiến độ kéo.
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(

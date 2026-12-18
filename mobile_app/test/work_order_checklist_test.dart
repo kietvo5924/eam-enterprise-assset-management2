@@ -1,6 +1,8 @@
+// Kiểm thử danh sách bước công việc.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/features/work_orders/models/work_order.dart';
 
+// Đăng ký các tình huống kiểm thử với Flutter.
 void main() {
   group('WorkOrderChecklist and Measurement Tests', () {
     test('TC-WO-CHK-01: Correctly parse WorkOrderChecklist with measurement fields', () {

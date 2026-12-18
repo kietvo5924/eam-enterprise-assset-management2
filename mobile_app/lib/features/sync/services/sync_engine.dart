@@ -1,3 +1,4 @@
+// Gửi lại các thao tác đã lưu khi có mạng.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -13,18 +14,22 @@ import '../../../core/network/network_service.dart';
 
 class SyncEngine {
   static final SyncEngine _instance = SyncEngine._internal();
+  // Khởi tạo tiến trình gửi dữ liệu chờ.
   factory SyncEngine() => _instance;
 
   final Dio _dio = DioClient().dio;
   bool _isSyncing = false;
 
+  // Khởi tạo đối tượng dùng nội bộ.
   SyncEngine._internal();
+  // Phản ứng khi thay đổi kết nối mạng.
   void _onNetworkChange() {
     if (NetworkService().isOnline) {
       triggerSync();
     }
   }
 
+  // Khởi tạo các thành phần cần thiết.
   void init() {
     NetworkService().addListener(_onNetworkChange);
     if (NetworkService().isOnline) {
@@ -32,10 +37,12 @@ class SyncEngine {
     }
   }
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   void dispose() {
     NetworkService().removeListener(_onNetworkChange);
   }
 
+  // Khởi động một lượt đồng bộ khi đủ điều kiện.
   Future<void> triggerSync() async {
     if (_isSyncing || !NetworkService().isOnline) return;
     _isSyncing = true;
@@ -52,6 +59,7 @@ class SyncEngine {
       
       final failedWoIds = <String>{};
       for (final task in pendingTasks) {
+        // Hàng đợi có thể còn việc của lần đăng nhập trước. Chỉ xử lý dữ liệu đúng doanh nghiệp.
         if (task.tenantId != tenantId) {
           // Tenant isolation: preserve offline tasks for other tenant, do NOT delete!
           continue;
@@ -65,6 +73,7 @@ class SyncEngine {
           woId = payload['woId'] as String?;
         } catch (_) {}
 
+        // Nếu bước trước thất bại, hoãn đổi trạng thái để phiếu không đi trước dữ liệu kiểm tra.
         if (woId != null && failedWoIds.contains(woId) && task.actionType == 'UPDATE_STATUS') {
           // Defer status completion until prior tasks for this WO succeed
           continue;
@@ -82,6 +91,7 @@ class SyncEngine {
     }
   }
 
+  // Đưa tác vụ lỗi vào diện gửi lại.
   Future<void> retryFailedTasks() async {
     final prefs = await SharedPreferences.getInstance();
     final tenantId = prefs.getString('tenantId') ?? '';
@@ -89,6 +99,7 @@ class SyncEngine {
     await triggerSync();
   }
 
+  // Gửi từng thao tác theo loại dữ liệu.
   Future<bool> _processTask(SyncQueueEntity task) async {
     try {
       if (task.retryCount >= 3) {
@@ -108,6 +119,7 @@ class SyncEngine {
       final idempotencyKey = task.idempotencyKey ?? '';
 
       final options = Options(headers: {
+        // Giữ nguyên mã của thao tác qua các lần gửi lại để máy chủ nhận biết yêu cầu trùng.
         if (idempotencyKey.isNotEmpty) 'Idempotency-Key': idempotencyKey,
       });
 
@@ -167,6 +179,7 @@ class SyncEngine {
     }
   }
 
+  // Đồng bộ việc xóa bước kiểm tra.
   Future<bool> _syncDeleteChecklist(Map<String, dynamic> payload, Options options) async {
     final String woId = payload['woId'];
     final String checklistId = payload['checklistId'];
@@ -177,6 +190,7 @@ class SyncEngine {
     return response.statusCode == 200 && response.data['success'] == true;
   }
 
+  // Xử lý lỗi khi gửi lại.
   Future<void> _handleFailure(SyncQueueEntity task) async {
     final newRetryCount = task.retryCount + 1;
     final newStatus = newRetryCount >= 3 ? 'FAILED' : 'PENDING';
@@ -185,12 +199,14 @@ class SyncEngine {
     );
   }
 
+  // Ghi trạng thái tác vụ vào máy.
   Future<void> _updateTaskStatus(SyncQueueEntity task, String status) async {
     await AppDatabase.instance.syncQueueDao.updateSyncTask(
       task.copyWith(status: status),
     );
   }
 
+  // Đồng bộ kết quả từng bước.
   Future<bool> _syncChecklist(Map<String, dynamic> payload, Options options) async {
     final String woId = payload['woId'];
     final data = <String, dynamic>{
@@ -211,6 +227,7 @@ class SyncEngine {
     return response.statusCode == 200 && response.data['success'] == true;
   }
 
+  // Chuyển ảnh minh chứng lên máy chủ.
   Future<bool> _syncPhoto(Map<String, dynamic> payload, Options options) async {
     final String woId = payload['woId'];
     final String filePath = payload['filePath'];
@@ -233,6 +250,7 @@ class SyncEngine {
     return response.statusCode == 200 && response.data['success'] == true;
   }
 
+  // Đồng bộ trạng thái phiếu.
   Future<bool> _syncStatus(Map<String, dynamic> payload, Options options) async {
     final String woId = payload['woId'];
     final data = <String, dynamic>{
@@ -262,6 +280,7 @@ class SyncEngine {
     return response.statusCode == 200 && response.data['success'] == true;
   }
 
+  // Đồng bộ ghi chú xử lý.
   Future<bool> _syncNotes(Map<String, dynamic> payload, Options options) async {
     final String woId = payload['woId'];
     final response = await _dio.put(

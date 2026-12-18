@@ -1,3 +1,4 @@
+# Các thao tác nghiệp vụ về thông báo.
 import logging
 from django.utils import timezone
 from django.db import models
@@ -15,11 +16,13 @@ class NotificationRouter:
     Collects and filters recipients based on organizational roles and active status.
     """
 
+    # Chỉ giữ tài khoản đang hoạt động.
     @staticmethod
     def filter_active_users(users_qs):
         """Ensure recipient accounts are active (Rule 3 & TC-EDGE-02)."""
         return [u for u in users_qs if getattr(u, 'status', 'ACTIVE') == 'ACTIVE' and getattr(u, 'is_active', True)]
 
+    # Tra quản lý bảo trì.
     @staticmethod
     def get_maintenance_managers(tenant_id):
         """Find Maintenance Managers and supervisors in tenant."""
@@ -34,6 +37,7 @@ class NotificationRouter:
         ).distinct()
         return NotificationRouter.filter_active_users(users)
 
+    # Tìm người phụ trách kho.
     @staticmethod
     def get_warehouse_keepers(tenant_id):
         """Find warehouse/inventory keepers in tenant."""
@@ -49,6 +53,7 @@ class NotificationRouter:
         ).distinct()
         return NotificationRouter.filter_active_users(users)
 
+    # Tìm quản trị viên và cán bộ tài chính của doanh nghiệp.
     @staticmethod
     def get_tenant_admins_and_finance(tenant_id):
         """Find Tenant Administrators and Finance Managers."""
@@ -64,6 +69,7 @@ class NotificationRouter:
         return NotificationRouter.filter_active_users(users)
 
 
+# Kiểm tra sự kiện trùng trước khi gửi.
 def check_and_apply_deduplication(tenant_id, event_type, entity_id, recipient_id, window_seconds=300):
     """
     Sliding-Window Deduplication (Rule 2).
@@ -79,6 +85,7 @@ def check_and_apply_deduplication(tenant_id, event_type, entity_id, recipient_id
     cache_key = f"notif_dedup:{tenant_id}:{event_type}:{clean_entity_str}:{recipient_id}"
     existing_notif_id = cache.get(cache_key)
 
+    # Nếu đã có thông báo cùng khóa, kiểm tra bản ghi còn tồn tại trước khi dùng lại.
     if existing_notif_id:
         try:
             existing = Notification.all_objects.filter(id=existing_notif_id).first()
@@ -93,6 +100,7 @@ def check_and_apply_deduplication(tenant_id, event_type, entity_id, recipient_id
     return cache_key, False
 
 
+# Tra người được ủy quyền khi người nhận vắng mặt.
 def check_ooo_delegation(recipient, tenant_id):
     """
     Check Out-of-Office delegation status (Rule 5 & TC-OOO-01).
@@ -116,6 +124,7 @@ def check_ooo_delegation(recipient, tenant_id):
     return None
 
 
+# Tạo thông báo cho người nhận.
 def send_notification(
     recipient,
     title,
@@ -207,6 +216,7 @@ def send_notification(
         return None
 
 
+# Chọn cách gửi tương ứng với sự kiện.
 def dispatch_event_notification(
     event_type,
     tenant,
@@ -316,6 +326,7 @@ def dispatch_event_notification(
 # 15 Standard Event Triggers (Specification Matrix Section 3)
 # -------------------------------------------------------------------------
 
+# Báo cho người vừa được giao phiếu.
 def notify_work_order_assigned(work_order, assignee=None, is_reassigned=False, sender=None):
     """Event 1: WO_ASSIGNED (Enriched with Spatial Location, Equipment & Floorplan Context)"""
     recipient = assignee or getattr(work_order, 'assigned_to', None)
@@ -408,6 +419,7 @@ def notify_work_order_assigned(work_order, assignee=None, is_reassigned=False, s
     return notifs[0] if notifs else None
 
 
+# Thông báo khi phiếu đổi trạng thái.
 def notify_work_order_status_changed(work_order, old_status, new_status, actor=None):
     """Event 2: WO_STATUS_CHANGED"""
     recipients = []
@@ -416,7 +428,7 @@ def notify_work_order_status_changed(work_order, old_status, new_status, actor=N
     if work_order.created_by and work_order.created_by not in recipients:
         recipients.append(work_order.created_by)
 
-    title = f"Cập nhật trạng thái WO: {work_order.title}"
+    title = f"Cập nhật trạng thái phiếu công việc: {work_order.title}"
     message = f"Phiếu công việc '{work_order.title}' đã chuyển trạng thái từ {old_status} sang {new_status}."
     link = f"/portal/work-orders/{work_order.id}/"
 
@@ -436,6 +448,7 @@ def notify_work_order_status_changed(work_order, old_status, new_status, actor=N
     )
 
 
+# Nhắc phiếu đã quá hạn.
 def notify_work_order_overdue(work_order):
     """Event 3: WO_OVERDUE"""
     recipients = []
@@ -445,7 +458,7 @@ def notify_work_order_overdue(work_order):
     recipients.extend([m for m in managers if m not in recipients])
 
     title = f"Phiếu công việc quá hạn: {work_order.title}"
-    message = f"Work Order '{work_order.title}' đã vượt quá thời hạn cam kết xử lý ({work_order.deadline})."
+    message = f"Phiếu công việc '{work_order.title}' đã vượt quá thời hạn cam kết xử lý ({work_order.deadline})."
     link = f"/portal/work-orders/{work_order.id}/"
 
     return dispatch_event_notification(
@@ -464,6 +477,7 @@ def notify_work_order_overdue(work_order):
     )
 
 
+# Thông báo có phiếu khẩn mới.
 def notify_work_order_emergency_created(work_order, creator=None):
     """Event 4: WO_EMERGENCY_CREATED"""
     recipients = NotificationRouter.get_maintenance_managers(work_order.tenant_id)
@@ -489,6 +503,7 @@ def notify_work_order_emergency_created(work_order, creator=None):
     )
 
 
+# Báo cấp phụ trách khi sự việc cần chuyển cấp.
 def notify_escalation_alert(notification, original_wo=None):
     """Event 5: WO_ESCALATED"""
     managers = NotificationRouter.get_maintenance_managers(notification.tenant_id)
@@ -511,6 +526,7 @@ def notify_escalation_alert(notification, original_wo=None):
     )
 
 
+# Báo cho người nhận việc được ủy quyền.
 def notify_task_delegated(work_order, original_assignee, delegated_user):
     """Event 6: TASK_DELEGATED (explicit trigger helper)"""
     title = f"Ủy quyền công việc: {work_order.title}"
@@ -533,6 +549,7 @@ def notify_task_delegated(work_order, original_assignee, delegated_user):
     )
 
 
+# Thông báo phiếu tạo từ lịch định kỳ.
 def notify_pm_work_order_generated(pm_plan, work_order, asset=None):
     """Event 7: PM_SCHEDULE_TRIGGERED (backward-compatible signature)"""
     recipients = []
@@ -565,6 +582,7 @@ def notify_pm_work_order_generated(pm_plan, work_order, asset=None):
     )
 
 
+# Nhắc trước hạn bảo trì.
 def notify_pm_upcoming_reminder(pm_plan, due_date):
     """Event 8: PM_UPCOMING_REMINDER"""
     recipients = []
@@ -592,6 +610,7 @@ def notify_pm_upcoming_reminder(pm_plan, due_date):
     )
 
 
+# Cảnh báo tồn kho phụ tùng thấp.
 def notify_spare_part_low_stock(spare_part, threshold=10):
     """Event 9: SPARE_PART_LOW_STOCK (upgraded with Redis sliding-window dedup)"""
     if spare_part.quantity_in_stock is None:
@@ -631,11 +650,12 @@ def notify_spare_part_low_stock(spare_part, threshold=10):
     return [n for n in dispatched if getattr(n, 'occurrence_count', 1) == 1]
 
 
+# Thông báo yêu cầu cấp phụ tùng.
 def notify_spare_part_requested(spare_part, work_order, quantity_requested, requester=None):
     """Event 10: SPARE_PART_REQUESTED"""
     keepers = NotificationRouter.get_warehouse_keepers(spare_part.tenant_id)
     title = f"Yêu cầu xuất kho vật tư: {spare_part.name}"
-    message = f"Kỹ thuật viên yêu cầu xuất {quantity_requested} {spare_part.name} cho phiếu WO '{work_order.title}'."
+    message = f"Kỹ thuật viên yêu cầu xuất {quantity_requested} {spare_part.name} cho phiếu '{work_order.title}'."
     link = f"/portal/inventory/requests/{work_order.id}/"
 
     return dispatch_event_notification(
@@ -654,6 +674,7 @@ def notify_spare_part_requested(spare_part, work_order, quantity_requested, requ
     )
 
 
+# Gửi cảnh báo số đo bất thường.
 def notify_sensor_anomaly(asset, anomaly_type, metric_value, threshold_value, severity='CRITICAL', work_order=None, suggested_technician=None, alert_id=None, days_remaining=None, slope=None):
     """Event 11: SENSOR_ANOMALY_DETECTED"""
     tenant = getattr(asset, 'tenant', None)
@@ -691,7 +712,7 @@ def notify_sensor_anomaly(asset, anomaly_type, metric_value, threshold_value, se
         else:
             message = (
                 f"Cảnh báo {anomaly_type} tại '{asset.name}': Giá trị đo {metric_value} (Ngưỡng: {threshold_value}). "
-                f"Bấm vào đây để mở biểu mẫu và tạo phiếu bảo trì WO với thông tin được điền sẵn{tech_note}."
+                f"Bấm vào đây để mở biểu mẫu và tạo phiếu bảo trì với thông tin được điền sẵn{tech_note}."
             )
             import urllib.parse
             params = {
@@ -731,6 +752,7 @@ def notify_sensor_anomaly(asset, anomaly_type, metric_value, threshold_value, se
     )
 
 
+# Báo thiết bị ngừng hoạt động.
 def notify_asset_status_down(asset, reason=None, reporter=None):
     """Event 12: ASSET_STATUS_DOWN"""
     managers = NotificationRouter.get_maintenance_managers(asset.tenant_id)
@@ -756,6 +778,7 @@ def notify_asset_status_down(asset, reason=None, reporter=None):
     )
 
 
+# Cảnh báo vượt ngân sách.
 def notify_budget_exceeded(tenant, department_name, current_spend, budget_limit):
     """Event 13: BUDGET_THRESHOLD_EXCEEDED"""
     admins = NotificationRouter.get_tenant_admins_and_finance(tenant.id)
@@ -778,6 +801,7 @@ def notify_budget_exceeded(tenant, department_name, current_spend, budget_limit)
     )
 
 
+# Báo người dùng đã nhận lời mời.
 def notify_user_invitation_accepted(new_user, invited_by=None):
     """Event 14: USER_INVITATION_ACCEPTED"""
     recipients = []
@@ -805,6 +829,7 @@ def notify_user_invitation_accepted(new_user, invited_by=None):
     )
 
 
+# Thông báo lịch bảo trì hệ thống.
 def notify_system_maintenance(title, message, scheduled_time=None):
     """Event 15: SYSTEM_MAINTENANCE_ALERT"""
     from core.models import Tenant
@@ -840,6 +865,7 @@ def notify_system_maintenance(title, message, scheduled_time=None):
     return dispatched
 
 
+# Thông báo ca trực vừa được phân.
 def notify_technician_shift_assigned(schedule, actor=None, is_update=False):
     """Event 16: SCHEDULE_ASSIGNED / SCHEDULE_UPDATED (Workforce Shift & Duty Zone Assignment)"""
     recipient = getattr(schedule, 'user', None)
@@ -947,6 +973,7 @@ def notify_technician_shift_assigned(schedule, actor=None, is_update=False):
     return notifs[0] if notifs else None
 
 
+# Báo phiếu bắt đầu thực hiện.
 def notify_work_order_started(work_order, technician=None, sender=None):
     """Event 17: WO_STARTED (Informs Supervisor & Creator when Tech begins execution and snaps coords)"""
     tenant = work_order.tenant
@@ -992,6 +1019,7 @@ def notify_work_order_started(work_order, technician=None, sender=None):
     )
 
 
+# Báo phiếu đã hoàn thành.
 def notify_work_order_completed(work_order, technician=None, sender=None):
     """Event 18: WO_COMPLETED (Informs Supervisor & Creator when WO is completed and Tech returns to Duty Zone)"""
     tenant = work_order.tenant
@@ -1039,6 +1067,7 @@ def notify_work_order_completed(work_order, technician=None, sender=None):
     )
 
 
+# Chuyển báo cáo sự cố đến người phụ trách.
 def notify_work_order_incident_reported(work_order, technician, incident_description, proposed_action='CORE_REPLACEMENT', priority='HIGH'):
     """
     Event: WO_INCIDENT_REPORTED (Field incident anomaly reported by technician requiring supervisor review & Follow-up Work Order)
@@ -1061,8 +1090,11 @@ def notify_work_order_incident_reported(work_order, technician, incident_descrip
     message = (
         f"Kỹ thuật viên {tech_name} báo cáo sự cố tại phiếu {work_order.code} ({work_order.title}): {incident_description}"
     )
-    encoded_note = urllib.parse.quote(f"[Báo cáo từ KTV {tech_name}]: {incident_description}")
-    link = f"/portal/work-orders/?create_followup=1&parent_id={work_order.id}&asset_id={work_order.asset_id}&maintenance_action={proposed_action}&priority={priority}&ref_code={work_order.code}&incident_note={encoded_note}"
+    # Keep the full report in message. URL-encoded Vietnamese can exceed link's 500 characters.
+    link = '/portal/work-orders/?' + urllib.parse.urlencode({
+        'create_followup': 1, 'parent_id': work_order.id, 'asset_id': work_order.asset_id,
+        'action': proposed_action, 'priority': priority,
+    })
 
     return dispatch_event_notification(
         event_type='WO_INCIDENT_REPORTED',
@@ -1080,6 +1112,7 @@ def notify_work_order_incident_reported(work_order, technician, incident_descrip
     )
 
 
+# Chuyển yêu cầu phân công lại cho người có quyền xử lý.
 def notify_work_order_reassignment_requested(work_order, technician, reason):
     """
     Event: WO_REASSIGNMENT_REQUESTED (Technician requests work order reassignment with reason)

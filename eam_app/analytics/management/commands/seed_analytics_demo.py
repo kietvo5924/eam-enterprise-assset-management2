@@ -1,3 +1,4 @@
+# Tạo dữ liệu mẫu cho báo cáo và thống kê.
 import uuid
 from decimal import Decimal
 from datetime import datetime, date, timedelta
@@ -17,6 +18,7 @@ from analytics.services import DashboardCacheService
 class Command(BaseCommand):
     help = 'Seeds rich, comprehensive test scenarios for Dashboard KPIs and Enterprise Reports'
 
+    # Khai báo tham số dòng lệnh.
     def add_arguments(self, parser):
         parser.add_argument(
             '--tenant-code',
@@ -25,6 +27,7 @@ class Command(BaseCommand):
             help='Tenant code to seed data into (default: VF_HP)'
         )
 
+    # Thực thi lệnh sau khi Django đã đọc các tham số đầu vào.
     def handle(self, *args, **options):
         tenant_code = options['tenant_code']
         self.stdout.write(f"Seeding Analytics and Reports demo data for tenant [{tenant_code}]...")

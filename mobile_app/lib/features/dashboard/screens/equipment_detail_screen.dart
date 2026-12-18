@@ -1,3 +1,4 @@
+// Hồ sơ và số đo của một máy.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -8,8 +9,10 @@ import '../../work_orders/services/work_order_service.dart';
 class EquipmentDetailScreen extends StatefulWidget {
   final Map<String, dynamic> equipment;
 
+  // Khởi tạo hồ sơ thiết bị.
   const EquipmentDetailScreen({super.key, required this.equipment});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<EquipmentDetailScreen> createState() => _EquipmentDetailScreenState();
 }
@@ -17,6 +20,7 @@ class EquipmentDetailScreen extends StatefulWidget {
 class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
   final WorkOrderService _workOrderService = WorkOrderService();
 
+  // Định dạng tiền tệ.
   String _formatCurrency(dynamic value) {
     if (value == null) return 'N/A';
     try {
@@ -28,6 +32,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
     }
   }
 
+  // Định dạng ngày hiển thị.
   String _formatDate(dynamic dateString) {
     if (dateString == null) return 'N/A';
     try {
@@ -38,6 +43,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
     }
   }
 
+  // Định dạng tỷ lệ vận hành.
   String _formatDutyCycle(dynamic ratio) {
     if (ratio == null) return 'Chạy liên tục 24/7 (3 ca) — Hệ số 1.0';
     final num = double.tryParse(ratio.toString()) ?? 1.0;
@@ -49,6 +55,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
     return 'Máy dự phòng / Chạy không thường xuyên — Hệ số 0.1';
   }
 
+  // Hiển thị thông số máy và lịch sử đo.
   @override
   Widget build(BuildContext context) {
     final status =
@@ -299,6 +306,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
     );
   }
 
+  // Mở hộp ghi chỉ số đo.
   void _showLogMeterDialog() {
     final valueController = TextEditingController();
     final unitController = TextEditingController(text: 'mm/s');
@@ -328,16 +336,16 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
                         border: OutlineInputBorder(),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'VIBRATION', child: Text('Độ rung RMS (VIBRATION)')),
-                        DropdownMenuItem(value: 'TEMPERATURE', child: Text('Nhiệt độ (TEMPERATURE)')),
-                        DropdownMenuItem(value: 'PRESSURE', child: Text('Áp suất (PRESSURE)')),
-                        DropdownMenuItem(value: 'CURRENT', child: Text('Dòng điện (CURRENT)')),
-                        DropdownMenuItem(value: 'VOLTAGE', child: Text('Điện áp (VOLTAGE)')),
-                        DropdownMenuItem(value: 'RPM', child: Text('Tốc độ vòng quay (RPM)')),
-                        DropdownMenuItem(value: 'FLOW_RATE', child: Text('Lưu lượng (FLOW_RATE)')),
+                        DropdownMenuItem(value: 'VIBRATION', child: Text('Độ rung RMS')),
+                        DropdownMenuItem(value: 'TEMPERATURE', child: Text('Nhiệt độ')),
+                        DropdownMenuItem(value: 'PRESSURE', child: Text('Áp suất')),
+                        DropdownMenuItem(value: 'CURRENT', child: Text('Dòng điện')),
+                        DropdownMenuItem(value: 'VOLTAGE', child: Text('Điện áp')),
+                        DropdownMenuItem(value: 'RPM', child: Text('Tốc độ vòng quay (vòng/phút)')),
+                        DropdownMenuItem(value: 'FLOW_RATE', child: Text('Lưu lượng')),
                         DropdownMenuItem(value: 'OIL_LEVEL', child: Text('Mức dầu bôi trơn (OIL_LEVEL)')),
                         DropdownMenuItem(value: 'RUN_HOURS', child: Text('Giờ vận hành (RUN_HOURS)')),
-                        DropdownMenuItem(value: 'NOISE', child: Text('Độ ồn (NOISE)')),
+                        DropdownMenuItem(value: 'NOISE', child: Text('Độ ồn')),
                         DropdownMenuItem(value: 'CUSTOM', child: Text('Khác... (Chỉ số tùy chỉnh)')),
                       ],
                       onChanged: (val) {
@@ -409,9 +417,9 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
                         border: OutlineInputBorder(),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'RUNNING', child: Text('Đang chạy ổn định (RUNNING)')),
-                        DropdownMenuItem(value: 'WARM_UP', child: Text('Đang khởi động (WARM-UP)')),
-                        DropdownMenuItem(value: 'IDLE', child: Text('Không tải / Nghỉ (IDLE)')),
+                        DropdownMenuItem(value: 'RUNNING', child: Text('Đang chạy ổn định')),
+                        DropdownMenuItem(value: 'WARM_UP', child: Text('Đang khởi động')),
+                        DropdownMenuItem(value: 'IDLE', child: Text('Không tải / Nghỉ')),
                       ],
                       onChanged: (val) {
                         setDialogState(() {
@@ -550,6 +558,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
     );
   }
 
+  // Dựng thẻ thông tin.
   Widget _buildInfoCard(List<Widget> rows) {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -579,6 +588,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
     );
   }
 
+  // Hiện cặp tên và giá trị.
   Widget _buildInfoRow(IconData icon, String label, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

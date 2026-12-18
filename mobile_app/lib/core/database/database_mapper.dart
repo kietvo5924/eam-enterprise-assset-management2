@@ -1,8 +1,10 @@
+// Chuyển đổi giữa dữ liệu cục bộ và mô hình ứng dụng.
 import 'dart:convert';
 import '../../features/work_orders/models/work_order.dart';
 import 'app_database.dart';
 
 class DatabaseMapper {
+  // Chuyển hàng SQLite thành phiếu cho giao diện.
   static WorkOrder fromWorkOrderEntity(WorkOrderEntity entity) {
     return WorkOrder(
       id: entity.id,
@@ -27,6 +29,7 @@ class DatabaseMapper {
     );
   }
 
+  // Đổi phiếu sang dữ liệu lưu trên máy.
   static WorkOrderEntity toWorkOrderEntity(WorkOrder wo, String tenantId) {
     return WorkOrderEntity(
       id: wo.id,
@@ -53,6 +56,7 @@ class DatabaseMapper {
     );
   }
 
+  // Khôi phục tài sản từ bản ghi cục bộ.
   static Map<String, dynamic> fromAssetEntity(AssetEntity entity) {
     if (entity.rawJson != null) {
       try {
@@ -70,6 +74,7 @@ class DatabaseMapper {
     };
   }
 
+  // Đóng gói tài sản để lưu cục bộ.
   static AssetEntity? toAssetEntity(Map<String, dynamic> jsonMap, String tenantId) {
     final id = jsonMap['id']?.toString() ?? '';
     if (id.isEmpty) return null; // Prevent Null ID Fallback Risk

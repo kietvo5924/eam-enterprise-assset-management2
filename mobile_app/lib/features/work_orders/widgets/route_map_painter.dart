@@ -1,3 +1,4 @@
+// Vẽ máy và đường di chuyển trên mặt bằng.
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../models/technician_route_model.dart';
@@ -15,6 +16,7 @@ class RouteMapPainter extends CustomPainter {
   static const double midHallY = 345.0;
   static const Offset stairPoint = Offset(530.0, midHallY);
 
+  // Khởi tạo bộ vẽ tuyến đường.
   RouteMapPainter({
     required this.routeData,
     required this.currentFloor,
@@ -25,6 +27,7 @@ class RouteMapPainter extends CustomPainter {
   });
 
   /// Chuyển đổi tọa độ trạm dừng sang tọa độ pixel trên canvas 1100x750
+  // Đổi vị trí điểm dừng sang tọa độ hiển thị.
   static Offset getStopCanvasOffset(RouteStop stop, int index) {
     if (stop.coords != null && stop.coords!.x > 0 && stop.coords!.y > 0) {
       double rawX = stop.coords!.x;
@@ -53,6 +56,7 @@ class RouteMapPainter extends CustomPainter {
     return defaultPositions[posIndex];
   }
 
+  // Vẽ các lớp theo tọa độ khung.
   @override
   void paint(Canvas canvas, Size size) {
     // 1. Nền CAD Grid sáng màu (#f8fafc) đồng bộ Light Theme
@@ -83,6 +87,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// 1. Vẽ lưới CAD và thước đo mét trên nền sáng
+  // Vẽ lưới tham chiếu.
   void _drawCadGrid(Canvas canvas, Size size) {
     final bgPaint = Paint()..color = const Color(0xFFF8FAFC);
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
@@ -140,6 +145,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// 2. Vẽ viền bao tòa nhà phân xưởng trên nền trắng sạch
+  // Vẽ đường bao nhà xưởng.
   void _drawBuildingEnvelope(Canvas canvas, Size size) {
     final buildingRect = RRect.fromRectAndRadius(
       const Rect.fromLTWH(60, 65, 980, 620),
@@ -203,6 +209,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// 3. Vẽ các phân khu chức năng (Child Zones) theo tầng với màu pastel nhẹ
+  // Vẽ các khu vực.
   void _drawZones(Canvas canvas, Size size) {
     if (currentFloor == 1) {
       // Hàng trên (Top Row)
@@ -221,6 +228,7 @@ class RouteMapPainter extends CustomPainter {
     }
   }
 
+  // Vẽ khung khu vực.
   void _drawZoneRect(Canvas canvas, Rect rect, String title, Color strokeColor, Color fillColor) {
     final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(6));
     canvas.drawRRect(rrect, Paint()..color = fillColor);
@@ -258,6 +266,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// 4. Vẽ trục hành lang chính vận chuyển (Central Aisle line tại midHallY = 345)
+  // Vẽ hành lang giữa xưởng.
   void _drawCentralAisle(Canvas canvas, Size size) {
     const startX = 75.0;
     const endX = 1025.0;
@@ -318,6 +327,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// 5. Vẽ footprint các máy móc thiết bị trong xưởng
+  // Vẽ máy trên sơ đồ.
   void _drawMachines(Canvas canvas, Size size) {
     final machinePositions = currentFloor == 1
         ? [
@@ -355,6 +365,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// 6. Vẽ đường đi trực giao Manhattan (Orthogonal Routing)
+  // Vẽ tuyến theo hai trục vuông góc.
   void _drawManhattanRoutes(Canvas canvas, Size size) {
     final stops = routeData.orderedStops;
     if (stops.length < 2) return;
@@ -382,6 +393,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// Vẽ đoạn đường trực giao P1 -> (P1.x, midHallY) -> (P2.x, midHallY) -> P2
+  // Vẽ một đoạn đi ngang hoặc dọc.
   void _drawOrthogonalSegment(Canvas canvas, Offset p1, Offset p2, Color color, bool isUrgent) {
     final path = Path();
     path.moveTo(p1.dx, p1.dy);
@@ -420,6 +432,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// Vẽ nét đứt chuyển động mô phỏng luồng di chuyển
+  // Vẽ nét đứt di chuyển theo tuyến.
   void _drawAnimatedPathDash(Canvas canvas, Path path) {
     final metrics = path.computeMetrics();
     final dashPaint = Paint()
@@ -447,6 +460,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// Vẽ mũi tên chỉ hướng dọc theo đoạn đường Manhattan
+  // Thể hiện hướng đi.
   void _drawDirectionArrow(Canvas canvas, Offset p1, Offset p2, Color color) {
     // Đặt mũi tên tại đoạn hành lang giữa (midHallY)
     if ((p1.dx - p2.dx).abs() > 30) {
@@ -456,6 +470,7 @@ class RouteMapPainter extends CustomPainter {
     }
   }
 
+  // Vẽ đầu mũi tên.
   void _drawArrowHead(Canvas canvas, Offset point, double angle, Color color) {
     canvas.save();
     canvas.translate(point.dx, point.dy);
@@ -482,6 +497,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// 7. Vẽ biểu tượng Cầu thang bộ và nhãn chặng chuyển tầng
+  // Đánh dấu vị trí cầu thang.
   void _drawStaircaseNode(Canvas canvas, Size size) {
     final stops = routeData.orderedStops;
     final transitions = <Map<String, dynamic>>[];
@@ -579,6 +595,7 @@ class RouteMapPainter extends CustomPainter {
   }
 
   /// 8. Vẽ các Pin trạm dừng (Stop Pins) thuộc tầng hiện tại
+  // Vẽ ghim các điểm dừng.
   void _drawStopPins(Canvas canvas, Size size) {
     final stops = routeData.orderedStops;
     final activeFloorStops = <Map<String, dynamic>>[];
@@ -703,6 +720,7 @@ class RouteMapPainter extends CustomPainter {
     }
   }
 
+  // Kiểm tra có cần vẽ lại khi dữ liệu đổi.
   @override
   bool shouldRepaint(covariant RouteMapPainter oldDelegate) {
     return oldDelegate.currentFloor != currentFloor ||

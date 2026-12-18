@@ -1,3 +1,4 @@
+# Tạo chuỗi số đo để ước tính thời gian sử dụng còn lại.
 """
 Industrial Dataset Pipeline & Sliding-Window 4-Feature Sequence Generator (Phase 11.5).
 Tích hợp mẫu suy thoái công nghiệp thực tế:
@@ -21,6 +22,7 @@ class DegradationFeaturePipeline:
     với ΔT_bearing = max(0.0, T_bearing - T_ambient)
     """
 
+    # Đưa chỉ số về thang đo dùng khi dự đoán.
     @staticmethod
     def normalize_feature(value: float, feature_name: str) -> float:
         """Min-Max Scaling về đoạn [0, 1] dựa trên giới hạn vật lý công nghiệp."""
@@ -32,6 +34,7 @@ class DegradationFeaturePipeline:
         scaled = (value - v_min) / (v_max - v_min)
         return float(np.clip(scaled, 0.0, 1.0))
 
+    # Đổi giá trị về đơn vị ban đầu.
     @staticmethod
     def denormalize_feature(scaled_value: float, feature_name: str) -> float:
         """Quy đổi ngược giá trị chuẩn hóa [0, 1] về thang đo vật lý công nghiệp."""
@@ -40,6 +43,7 @@ class DegradationFeaturePipeline:
         v_max = bounds['max']
         return float(scaled_value * (v_max - v_min) + v_min)
 
+    # Ghép bốn đặc trưng theo thứ tự mô hình nhận.
     @staticmethod
     def extract_4_feature_vector(
         vibration_rms: Optional[float],
@@ -75,6 +79,7 @@ class DegradationFeaturePipeline:
 
         return np.array([norm_vib, norm_delta_t, norm_press, norm_load], dtype=np.float32)
 
+    # Gom các lần đo liên tiếp thành cửa sổ thời gian.
     @classmethod
     def construct_sliding_window(
         cls,
@@ -141,6 +146,7 @@ class DegradationFeaturePipeline:
 
         return matrix
 
+    # Tạo nhãn tuổi thọ theo từng đoạn thời gian.
     @staticmethod
     def calculate_piecewise_linear_target(time_to_failure: float, max_clip: float = RUL_MAX_CLIP_DAYS) -> float:
         """
@@ -149,6 +155,7 @@ class DegradationFeaturePipeline:
         """
         return float(min(max_clip, max(0.0, time_to_failure)))
 
+    # Mô phỏng quá trình suy giảm để thử mô hình.
     @classmethod
     def generate_synthetic_femto_trajectory(
         cls,

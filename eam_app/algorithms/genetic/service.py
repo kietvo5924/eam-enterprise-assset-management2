@@ -1,3 +1,4 @@
+# Điều phối các bước xử lý về lập lịch nhiều ca.
 """
 Facade Orchestration Service for Task 11.2 Genetic Algorithm Optimization.
 Handles Job Lifecycle, Multi-Floorplan Scoping, Background Dispatch (Celery/Thread),
@@ -30,6 +31,7 @@ logger = logging.getLogger(__name__)
 VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
+# Đọc ngày nếu người dùng có cung cấp.
 def _parse_optional_date(val) -> Optional[dt_date]:
     if not val:
         return None
@@ -41,6 +43,7 @@ def _parse_optional_date(val) -> Optional[dt_date]:
         return None
 
 
+# Lọc quan hệ phụ thuộc khi lập lịch theo lô.
 def _filter_ga_batch_dependencies(work_orders: List[Any]):
     """
     Allows chained WOs (B depends on A) to be co-scheduled inside the same GA batch
@@ -105,6 +108,7 @@ class GASchedulingService:
     Facade Service managing asynchronous multi-day GA optimization and assignment application.
     """
 
+    # Khởi tạo lượt lập lịch và dữ liệu theo dõi.
     @classmethod
     def initiate_optimization(cls, tenant: Tenant, user,
                               floorplan_id: Optional[str] = None,
@@ -172,6 +176,7 @@ class GASchedulingService:
 
         return job
 
+    # Thực hiện lượt tính ngay trong tiến trình hiện tại.
     @classmethod
     def execute_job_sync(cls, job_id: str, population_size: Optional[int] = None,
                          planning_config: Optional[Dict[str, Any]] = None,
@@ -414,6 +419,7 @@ class GASchedulingService:
                     pass
 
                 # 5. Progress Callback
+                # Báo tiến độ sau khi đánh giá lịch.
                 def on_progress(gen, max_g, best_fit, history):
                     try:
                         job.current_generation = gen
@@ -475,6 +481,7 @@ class GASchedulingService:
                 except Exception:
                     pass
 
+    # Ghi phương án đã chọn vào các phiếu liên quan.
     @classmethod
     @transaction.atomic
     def apply_solution(cls, tenant: Tenant,
@@ -498,6 +505,7 @@ class GASchedulingService:
         wo_ids = [str(item['workOrderId']) for item in assignments_data]
         tech_ids = [str(item['technicianId']) for item in assignments_data]
 
+        # Khóa các phiếu khi áp dụng lịch vì giữa lúc tính và lúc duyệt có thể đã có người khác nhận việc.
         wo_qs = WorkOrder.objects.select_for_update(of=('self',)).select_related('asset__location', 'depends_on_wo').filter(tenant=tenant, id__in=wo_ids)
         wos = {str(wo.id): wo for wo in wo_qs}
 
@@ -618,6 +626,7 @@ class GASchedulingService:
                         if not t_code or req_qty <= 0:
                             continue
 
+                        # Giữ khóa khi kiểm tra dụng cụ để các lượt phân công không cùng sử dụng một tài nguyên.
                         tool_obj = Tool.objects.select_for_update().filter(tenant=tenant, code=t_code, is_active=True).first()
                         if tool_obj:
                             if tool_obj.available_quantity < req_qty:

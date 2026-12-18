@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về tài sản và vị trí.
 from django.urls import path, re_path
 from assets.views import (
     LocationListView, LocationDetailView, LocationFloorplanDetailView,

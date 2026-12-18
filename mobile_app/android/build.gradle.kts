@@ -1,3 +1,4 @@
+// Cấu hình quá trình tạo bản ứng dụng Android.
 allprojects {
     repositories {
         google()

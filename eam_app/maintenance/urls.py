@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về bảo trì định kỳ.
 from django.urls import path
 from maintenance.views import (
     PmPlanListView, PmPlanDetailView,

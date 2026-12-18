@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về phiếu công việc.
 from django.urls import path, re_path
 from workorders.views import (
     WorkOrderListView, WorkOrderDetailView,

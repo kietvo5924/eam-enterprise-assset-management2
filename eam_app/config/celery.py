@@ -1,3 +1,4 @@
+# Kết nối tác vụ nền với cấu hình Django.
 import os
 from celery import Celery
 from django.conf import settings
@@ -16,6 +17,7 @@ app.config_from_object('django.conf:settings', namespace='CELERY')
 # Load task modules from all registered Django apps.
 app.autodiscover_tasks()
 
+# Đăng ký lịch gọi các tác vụ nền.
 @app.on_after_configure.connect
 def setup_periodic_tasks(sender, **kwargs):
     from maintenance.tasks import evaluate_triggers
@@ -29,6 +31,7 @@ def setup_periodic_tasks(sender, **kwargs):
     except ImportError:
         pass
 
+# Kiểm tra khả năng nhận việc của Celery.
 @app.task(bind=True, ignore_result=True)
 def debug_task(self):
     print(f'Request: {self.request!r}')

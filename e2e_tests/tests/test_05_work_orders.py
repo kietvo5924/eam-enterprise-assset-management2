@@ -1,3 +1,4 @@
+# Kiểm thử thao tác trên trình duyệt.
 import re
 import pytest
 from playwright.sync_api import expect
@@ -7,6 +8,7 @@ from pages.assets_page import AssetsPage
 
 fake = Faker()
 
+# Chuẩn bị phiếu công việc.
 @pytest.fixture(scope="module")
 def wo_data():
     return {
@@ -16,6 +18,7 @@ def wo_data():
         "new_status": "IN_PROGRESS"
     }
 
+# Kiểm tra vòng đời của phiếu công việc.
 def test_work_order_crud_and_lifecycle(auth_page, base_url, wo_data):
     page = WorkOrdersPage(auth_page, base_url)
     page.go_to()

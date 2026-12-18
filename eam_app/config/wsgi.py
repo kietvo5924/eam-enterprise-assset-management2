@@ -1,3 +1,4 @@
+# Cung cấp ứng dụng Django cho máy chủ WSGI.
 """
 WSGI config for config project.
 

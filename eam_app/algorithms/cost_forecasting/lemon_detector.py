@@ -1,3 +1,4 @@
+# Tìm máy có chi phí bảo trì cao so với giá trị tài sản.
 """
 Kiểm định Phân bổ Chi phí Pareto (80/20 Test) & Nhận diện Thiết bị "Quả chanh" (Lemon Assets) (Task 11.6).
 Tích hợp chỉ số Tỷ lệ Sửa chữa trên Giá trị Thay thế (RRR Bad Actor >= 70%)
@@ -23,6 +24,7 @@ class LemonAssetDetector:
     Bộ kiểm toán Pareto phát hiện thiết bị "Quả chanh" (Lemon Assets / Bad Actors).
     """
 
+    # Tìm máy có chi phí bảo trì cao so với giá trị tài sản.
     @classmethod
     def audit_lemon_assets(
         cls,

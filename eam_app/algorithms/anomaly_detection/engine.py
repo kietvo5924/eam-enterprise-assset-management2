@@ -1,3 +1,4 @@
+# Phân tích số đo và cập nhật cảnh báo theo mức nghiêm trọng.
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
 from django.utils import timezone
@@ -30,6 +31,7 @@ class ConditionMonitoringEngine:
     - Quy Tắc 10: Giới hạn vật lý khả thi & phân luồng tài sản tĩnh
     """
 
+    # Kiểm tra lô số đo trước khi phân tích và cập nhật cảnh báo.
     @classmethod
     @transaction.atomic
     def process_readings(
@@ -230,6 +232,7 @@ class ConditionMonitoringEngine:
             "analysisSummary": analysis_summary
         }
 
+    # Kết hợp đánh giá từng chỉ số với xu hướng lịch sử của máy.
     @classmethod
     def _run_ai_analysis(
         cls,
@@ -292,6 +295,7 @@ class ConditionMonitoringEngine:
                     "message": z_res.get('message')
                 }
 
+            # Đầu vào cho phép so sánh này là vận tốc rung (mm/s). Gia tốc thô cần được xử lý trước.
             # 2. ISO 10816-3 (Quy Tắc 9, TC-ANOM-11)
             if metric == 'VIBRATION':
                 iso_status_info = evaluate_iso_10816('VIBRATION', val, asset=asset)

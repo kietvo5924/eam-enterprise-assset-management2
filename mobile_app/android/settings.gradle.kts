@@ -1,3 +1,4 @@
+// Khai báo các thành phần Gradle và đường dẫn bộ công cụ Flutter.
 pluginManagement {
     val flutterSdkPath =
         run {

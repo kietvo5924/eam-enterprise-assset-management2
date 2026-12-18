@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Automated Test Suite for Task 11.4 — Condition Monitoring & Inspection Anomaly Detection.
 Covers all 12 Acceptance Criteria & Edge Cases (TC-ANOM-01 through TC-ANOM-12).
@@ -34,6 +35,7 @@ User = get_user_model()
 
 
 class SensorAnomalyDetectionTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(name="Enterprise Factory Corp", tenant_code="T-EFC-01", enable_geofencing=False)

@@ -1,3 +1,4 @@
+# Tác vụ chạy nền phục vụ báo cáo và thống kê.
 import logging
 from datetime import timedelta
 from celery import shared_task
@@ -9,6 +10,7 @@ from analytics.export_engine import ExportEngineService, MinIOStorageService
 logger = logging.getLogger(__name__)
 
 
+# Chạy tác vụ tạo tệp báo cáo.
 @shared_task(name='analytics.tasks.generate_export_report', queue='reports_export')
 def generate_export_report(job_id: str):
     """
@@ -25,6 +27,7 @@ def generate_export_report(job_id: str):
     job.progress_percent = 10
     job.save(update_fields=['status', 'progress_percent', 'updated_at'])
 
+    # Cập nhật tiến độ tạo báo cáo.
     def update_progress(percent: int):
         job.progress_percent = percent
         job.save(update_fields=['progress_percent', 'updated_at'])
@@ -89,6 +92,7 @@ def generate_export_report(job_id: str):
         return {"status": "FAILED", "job_id": str(job.id), "error": str(e)}
 
 
+# Dọn các lượt xuất bị treo.
 @shared_task(name='analytics.tasks.cleanup_zombie_export_jobs', queue='periodic')
 def cleanup_zombie_export_jobs():
     """
@@ -108,6 +112,7 @@ def cleanup_zombie_export_jobs():
     return {"cleaned_count": count}
 
 
+# Xóa tệp báo cáo đã hết hạn.
 @shared_task(name='analytics.tasks.purge_expired_export_files', queue='periodic')
 def purge_expired_export_files():
     """

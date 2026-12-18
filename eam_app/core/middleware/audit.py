@@ -1,9 +1,12 @@
+# Ghi nhận hoặc tra cứu lịch sử thao tác.
 from core.audit_context import set_current_user_id, clear_current_user_id
 
 class AuditMiddleware:
+    # Khởi tạo AuditMiddleware từ get_response.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # Xử lý yêu cầu trước và sau khi gọi tầng tiếp theo.
     def __call__(self, request):
         user_id = 'system'
         

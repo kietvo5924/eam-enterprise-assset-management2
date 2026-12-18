@@ -1,3 +1,4 @@
+# Tích hợp trang quản trị Django cho thông báo.
 from django.contrib import admin
 from .models import Notification
 

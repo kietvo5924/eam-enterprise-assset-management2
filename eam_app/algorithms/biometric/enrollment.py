@@ -1,3 +1,4 @@
+# Đăng ký và lưu mẫu đối chiếu khuôn mặt.
 """
 Web Face Enrollment & Deep Feature Extraction Pipeline (Phase 11.7).
 Căn cứ Đề cương Đồ án Tốt nghiệp & Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.
@@ -31,6 +32,7 @@ _GCM_MAGIC = b'EAM_GCM1'
 _LEGACY_SIMULATED_MARKER = b'SIMULATED_FACE_IMAGE_BYTES'
 
 
+# Đọc vật liệu khóa ở dạng byte.
 def _get_secret_key_bytes() -> bytes:
     secret = getattr(settings, 'SECRET_KEY', None)
     if not secret or not str(secret).strip():
@@ -38,16 +40,19 @@ def _get_secret_key_bytes() -> bytes:
     return str(secret).encode('utf-8')
 
 
+# Hỗ trợ giải mã bản ghi cũ dùng CBC.
 def _get_legacy_cbc_key() -> bytes:
     """Dẫn xuất khóa tương thích ngược để giải mã các tệp snapshot AES-CBC cũ đã lưu."""
     return hashlib.sha256(_get_secret_key_bytes()).digest()
 
 
+# Chuẩn bị khóa cho định dạng GCM.
 def _get_gcm_key() -> bytes:
     """Dẫn xuất khóa riêng tách biệt miền (domain-separated) cho AES-256-GCM."""
     return hashlib.sha256(b'eam-biometric-aes-256-gcm-v1|' + _get_secret_key_bytes()).digest()
 
 
+# Nhận diện môi trường chạy kiểm thử tự động.
 def _is_automated_test_runtime() -> bool:
     return bool(('test' in sys.argv or 'pytest' in sys.modules) and getattr(settings, 'BIOMETRIC_ALLOW_TEST_EMBEDDINGS', True))
 
@@ -65,6 +70,7 @@ _FACE_CASCADE = None
 _EYE_CASCADE = None
 
 
+# Lấy bộ xử lý ảnh khuôn mặt.
 def _get_face_pipeline():
     global _SFACE_RECOGNIZER, _FACE_CASCADE, _EYE_CASCADE
     if _SFACE_RECOGNIZER is None and os.path.exists(_SFACE_PATH):
@@ -83,6 +89,7 @@ def _get_face_pipeline():
     return _SFACE_RECOGNIZER, _FACE_CASCADE, _EYE_CASCADE
 
 
+# Chuyển ảnh thành vectơ đặc trưng dùng để đối chiếu.
 def extract_face_embedding_from_image(image_bytes: bytes, user_id: str = None) -> list[float]:
     """
     Trích xuất vector 128 chiều từ ảnh chân dung khuôn mặt thực tế bằng mạng nơ-ron sâu (Deep Learning).
@@ -184,6 +191,7 @@ def extract_face_embedding_from_image(image_bytes: bytes, user_id: str = None) -
     return [round(float(v), 6) for v in feat]
 
 
+# Mã hóa dữ liệu trước khi lưu.
 def encrypt_aes_256(data: bytes, key: Optional[bytes] = None) -> bytes:
     """
     Mã hóa dữ liệu nhị phân với giải thuật AES-256-GCM có xác thực toàn vẹn (AEAD).
@@ -205,6 +213,7 @@ def encrypt_aes_256(data: bytes, key: Optional[bytes] = None) -> bytes:
     return _GCM_MAGIC + nonce + tag + ciphertext
 
 
+# Khôi phục dữ liệu đã mã hóa theo định dạng bản ghi.
 def decrypt_aes_256(encrypted_data: bytes, key: Optional[bytes] = None) -> bytes:
     """
     Giải mã dữ liệu sinh trắc học AES-256:
@@ -251,6 +260,7 @@ def decrypt_aes_256(encrypted_data: bytes, key: Optional[bytes] = None) -> bytes
         raise ValueError("Giải mã AES-256-CBC thất bại: padding hoặc khóa giải mã không hợp lệ.") from exc
 
 
+# Kiểm tra nội dung ảnh thay vì chỉ dựa vào đuôi tệp.
 def validate_real_image_bytes(image_bytes: bytes) -> bytes:
     """
     Xác thực dữ liệu nhị phân là tệp ảnh thật hợp lệ, chặn ảnh rỗng hoặc chuỗi ảnh giả.
@@ -272,6 +282,7 @@ def validate_real_image_bytes(image_bytes: bytes) -> bytes:
     return raw
 
 
+# Kiểm tra cấu trúc và giá trị của vectơ khuôn mặt.
 def validate_embedding_vector(embedding) -> list[float]:
     """
     Xác thực vector đặc trưng 128 chiều hợp lệ, không chứa NaN/Inf hoặc vector 0, và chuẩn hóa L2.
@@ -295,6 +306,7 @@ def validate_embedding_vector(embedding) -> list[float]:
     return normalize_l2_from_scratch(cleaned)
 
 
+# Giải mã ảnh lưu tại thời điểm xác thực.
 def decrypt_image_snapshot(snapshot_path: str) -> bytes:
     """Đọc và giải mã ảnh snapshot đã mã hóa. Ném ngoại lệ nếu tệp hỏng hoặc giải mã thất bại."""
     if not snapshot_path or not isinstance(snapshot_path, str):
@@ -314,6 +326,7 @@ def decrypt_image_snapshot(snapshot_path: str) -> bytes:
     return decrypted
 
 
+# Lưu ảnh đối chiếu để truy vết lần xác thực.
 def save_audit_snapshot(
     image_bytes: bytes,
     user_id: str,
@@ -339,6 +352,7 @@ def save_audit_snapshot(
     return f"/media/{rel_path}"
 
 
+# Đăng ký mẫu khuôn mặt gắn với tài khoản.
 def enroll_user_face(
     user,
     image_bytes: Optional[bytes] = None,

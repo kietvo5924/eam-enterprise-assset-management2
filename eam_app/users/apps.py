@@ -1,3 +1,4 @@
+# Đăng ký phân hệ tài khoản và phân quyền.
 from django.apps import AppConfig
 
 

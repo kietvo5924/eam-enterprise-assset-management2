@@ -1,3 +1,4 @@
+# Tạo dữ liệu mẫu cho dữ liệu dùng chung.
 import os
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -8,6 +9,7 @@ from core.models import Tenant
 class Command(BaseCommand):
     help = 'Seed core database with System Tenant, Super Admin, and Permissions'
 
+    # Thực thi lệnh sau khi Django đã đọc các tham số đầu vào.
     def handle(self, *args, **kwargs):
         self.stdout.write('Starting seed process...')
         

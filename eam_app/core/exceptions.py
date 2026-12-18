@@ -1,9 +1,11 @@
+# Chuyển ngoại lệ sang phản hồi thống nhất.
 from rest_framework.views import exception_handler
 from rest_framework.response import Response
 from rest_framework import status
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 
+# Chuyển ngoại lệ sang phản hồi thống nhất.
 def global_exception_handler(exc, context):
     # Call REST framework's default exception handler first
     response = exception_handler(exc, context)

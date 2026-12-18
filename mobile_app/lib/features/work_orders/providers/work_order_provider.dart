@@ -1,3 +1,4 @@
+// Trạng thái danh sách phiếu của người dùng.
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,31 +10,39 @@ class WorkOrderProvider extends ChangeNotifier {
   final WorkOrderService _service = WorkOrderService();
 
   List<WorkOrder> _homeWorkOrders = [];
+  // Lấy phiếu cho trang chính.
   List<WorkOrder> get homeWorkOrders => _homeWorkOrders;
 
   int _homeCompletedCount = 0;
+  // Đếm phiếu đã hoàn thành trên trang chính.
   int get homeCompletedCount => _homeCompletedCount;
 
   int _homeTotalCount = 0;
+  // Đếm tổng phiếu trên trang chính.
   int get homeTotalCount => _homeTotalCount;
 
   List<WorkOrder> _myWorkOrders = [];
+  // Lấy các phiếu được giao.
   List<WorkOrder> get myWorkOrders => _myWorkOrders;
 
   bool _isLoadingHome = false;
+  // Kiểm tra trang chính đang tải.
   bool get isLoadingHome => _isLoadingHome;
 
   bool _isLoadingList = false;
+  // Kiểm tra danh sách đang tải.
   bool get isLoadingList => _isLoadingList;
 
   StreamSubscription<List<WorkOrderEntity>>? _homeSub;
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   @override
   void dispose() {
     _homeSub?.cancel();
     super.dispose();
   }
 
+  // Nạp các phiếu trên trang chính.
   Future<void> fetchHomeWorkOrders() async {
     _isLoadingHome = true;
     // Removed notifyListeners() to prevent blocking UI during background sync
@@ -69,11 +78,14 @@ class WorkOrderProvider extends ChangeNotifier {
 
   int _currentPage = 0;
   bool _hasMore = true;
+  // Kiểm tra còn trang tiếp theo hay không.
   bool get hasMore => _hasMore;
 
   bool _isFetchingMore = false;
+  // Kiểm tra có lượt tải tiếp đang chạy.
   bool get isFetchingMore => _isFetchingMore;
 
+  // Nạp danh sách việc của tài khoản.
   Future<void> fetchMyWorkOrders({bool refresh = false}) async {
     if (refresh) {
       _currentPage = 0;

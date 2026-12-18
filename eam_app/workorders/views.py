@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu và trả kết quả về phiếu công việc.
 import logging
 from rest_framework import status
 from rest_framework.response import Response
@@ -32,6 +33,7 @@ from assets.views import success_response
 class WorkOrderListView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Đọc dữ liệu qua WorkOrderListView (truy vấn WorkOrder).
     def get(self, request):
         if not HasPermission('work_order:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -76,6 +78,7 @@ class WorkOrderListView(APIView):
             "last": is_last
         })
         
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderListView (truy vấn Asset, WorkOrder, WorkOrderChecklistItem).
     @transaction.atomic
     def post(self, request):
         if not HasPermission('work_order:create')().has_permission(request, self):
@@ -192,6 +195,7 @@ class WorkOrderListView(APIView):
         materials = data.get('materials', [])
         for pm in materials:
             part_id = pm.get('sparePartId')
+            # Khóa dòng phụ tùng trước khi thay đổi số tồn. Lọc theo doanh nghiệp của phiếu.
             part = SparePart.objects.select_for_update().filter(id=part_id, tenant_id=wo.tenant_id).first()
             if not part:
                 raise ValidationError(f"Phụ tùng/vật tư không tồn tại trong kho của tổ chức: {part_id}")
@@ -257,6 +261,7 @@ class WorkOrderListView(APIView):
 class WorkOrderDetailView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Đọc dữ liệu qua WorkOrderDetailView (truy vấn WorkOrder).
     def get(self, request, wo_id):
         if not HasPermission('work_order:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -268,6 +273,7 @@ class WorkOrderDetailView(APIView):
             
         return success_response(WorkOrderSerializer(wo).data)
         
+    # Cập nhật bản ghi qua WorkOrderDetailView (truy vấn WorkOrder, WorkOrderChecklistItem, SparePart).
     @transaction.atomic
     def put(self, request, wo_id):
         if not HasPermission('work_order:update')().has_permission(request, self):
@@ -374,6 +380,7 @@ class WorkOrderDetailView(APIView):
         
         return success_response(WorkOrderSerializer(wo).data)
         
+    # Xử lý yêu cầu xóa qua WorkOrderDetailView (truy vấn WorkOrder).
     @transaction.atomic
     def delete(self, request, wo_id):
         if not HasPermission('work_order:delete')().has_permission(request, self):
@@ -398,6 +405,7 @@ class WorkOrderDetailView(APIView):
 class WorkOrderAssignView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Cập nhật bản ghi qua WorkOrderAssignView (truy vấn WorkOrder, User).
     @transaction.atomic
     def put(self, request, wo_id):
         if not HasPermission('work_order:update')().has_permission(request, self):
@@ -448,6 +456,7 @@ class WorkOrderAssignView(APIView):
 class WorkOrderStatusView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Cập nhật bản ghi qua WorkOrderStatusView (truy vấn WorkOrder, LaborLog, TenantFinancialSetting).
     @transaction.atomic
     def put(self, request, wo_id):
         has_exec = HasPermission('work_order:execute')().has_permission(request, self)
@@ -505,6 +514,7 @@ class WorkOrderStatusView(APIView):
             else:
                 # Phase 11.7: Cổng 1 - Khóa 15 phút điểm danh sinh trắc học & định vị hiện trường khi BẮT ĐẦU
                 from algorithms.biometric.gatekeeper import verify_start_work_order_gate
+                # Kiểm tra bằng chứng điểm danh ở phía máy chủ trước khi chuyển sang đang thực hiện.
                 gate_resp = verify_start_work_order_gate(wo, request.user)
                 if gate_resp is not None:
                     return gate_resp
@@ -564,16 +574,19 @@ class WorkOrderStatusView(APIView):
                         'beaconId': data.get('bleBeaconId') or data.get('beaconId') or 'EAM-UNIVERSAL-BEACON'
                     }
 
+            # Đây là lần kiểm tra khi kết thúc. Việc đã bắt đầu phiếu không thay thế điều kiện này.
             comp_gate_resp = verify_complete_work_order_gate(wo, request.user, ble_check_data)
             if comp_gate_resp is not None:
                 return comp_gate_resp
 
+            # Tách giá trị cần xử lý.
             def _extract_val(d, *keys, default=None):
                 for k in keys:
                     if k in d and d[k] is not None:
                         return d[k]
                 return default
 
+            # Đọc số thập phân.
             def _extract_decimal(d, *keys):
                 for k in keys:
                     if k in d and d[k] is not None:
@@ -638,6 +651,7 @@ class WorkOrderStatusView(APIView):
 class WorkOrderReportIncidentView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderReportIncidentView (truy vấn WorkOrder).
     @transaction.atomic
     def post(self, request, wo_id):
         try:
@@ -664,6 +678,9 @@ class WorkOrderReportIncidentView(APIView):
             proposed_action=proposed_action,
             priority=priority
         )
+        if not notifs:
+            return Response({'success': False, 'error': 'Không gửi được thông báo đến quản lý.'},
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
         return success_response({
             'message': 'Đã gửi báo cáo phát sinh sự cố tới Quản đốc bảo trì thành công.',
@@ -674,6 +691,7 @@ class WorkOrderReportIncidentView(APIView):
 class WorkOrderRequestReassignmentView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderRequestReassignmentView (truy vấn WorkOrder).
     @transaction.atomic
     def post(self, request, wo_id):
         try:
@@ -722,6 +740,7 @@ class WorkOrderRequestReassignmentView(APIView):
 class WorkOrderChecklistView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderChecklistView (truy vấn WorkOrder).
     @transaction.atomic
     def post(self, request, wo_id):
         has_exec = HasPermission('work_order:execute')().has_permission(request, self)
@@ -865,6 +884,7 @@ class WorkOrderChecklistView(APIView):
 class WorkOrderChecklistDeleteView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Xử lý yêu cầu xóa qua WorkOrderChecklistDeleteView (truy vấn WorkOrder, WorkOrderChecklistItem).
     @transaction.atomic
     def delete(self, request, wo_id, checklist_id):
         has_exec = HasPermission('work_order:execute')().has_permission(request, self)
@@ -909,6 +929,7 @@ class WorkOrderChecklistDeleteView(APIView):
 class WorkOrderNoteUpdateView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Cập nhật bản ghi qua WorkOrderNoteUpdateView (truy vấn WorkOrder).
     @transaction.atomic
     def put(self, request, wo_id):
         has_exec = HasPermission('work_order:execute')().has_permission(request, self)
@@ -936,6 +957,7 @@ class WorkOrderNoteUpdateView(APIView):
 class WorkOrderAttachmentView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderAttachmentView (truy vấn WorkOrder, WorkOrderAttachment).
     @transaction.atomic
     def post(self, request, wo_id):
         has_exec = HasPermission('work_order:execute')().has_permission(request, self)
@@ -1061,6 +1083,7 @@ class WorkOrderAttachmentView(APIView):
 class WorkOrderAttachmentDeleteView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Xử lý yêu cầu xóa qua WorkOrderAttachmentDeleteView (truy vấn WorkOrder, WorkOrderAttachment).
     @transaction.atomic
     def delete(self, request, wo_id, attachment_id):
         has_exec = HasPermission('work_order:execute')().has_permission(request, self)
@@ -1089,6 +1112,7 @@ class WorkOrderAttachmentDeleteView(APIView):
 class WorkOrderKpiView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua WorkOrderKpiView (truy vấn WorkOrder).
     def get(self, request):
         if not HasPermission('work_order:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1117,6 +1141,7 @@ class MaintenanceCalendarView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua MaintenanceCalendarView (truy vấn WorkOrder, PmPlanAssignment).
     def get(self, request):
         if not HasPermission('work_order:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1268,6 +1293,7 @@ class WorkOrderAutoAssignPreviewView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderAutoAssignPreviewView.
     def post(self, request):
         if not HasPermission('work_order:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1303,6 +1329,7 @@ class WorkOrderAutoAssignApplyView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderAutoAssignApplyView.
     def post(self, request):
         if not HasPermission('work_order:update')().has_permission(request, self):
             self.permission_denied(request)
@@ -1355,6 +1382,7 @@ class WorkOrderGAAutoAssignInitiateView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderGAAutoAssignInitiateView.
     def post(self, request):
         if not HasPermission('work_order:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1414,6 +1442,7 @@ class WorkOrderGAAutoAssignProgressView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua WorkOrderGAAutoAssignProgressView (truy vấn GAOptimizationJob).
     def get(self, request, task_id):
         tenant = getattr(request.user, 'tenant', None)
         try:
@@ -1451,6 +1480,7 @@ class WorkOrderGAAutoAssignApplyView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderGAAutoAssignApplyView.
     def post(self, request):
         if not HasPermission('work_order:update')().has_permission(request, self):
             self.permission_denied(request)
@@ -1510,6 +1540,7 @@ class WorkOrderAlgorithmReadinessView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderAlgorithmReadinessView (truy vấn User, TechnicianProfile, TechnicianSchedule).
     def post(self, request):
         if not HasPermission('work_order:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1746,6 +1777,7 @@ class WorkOrderEvaluateAlertView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderEvaluateAlertView (truy vấn Asset, AssetAnomalyAlert).
     def post(self, request):
         if not (HasPermission('work_order:create')().has_permission(request, self) or
                 HasPermission('work_order:update')().has_permission(request, self) or
@@ -1781,6 +1813,7 @@ class WorkOrderEvaluateAlertView(APIView):
             if alert and not asset:
                 asset = alert.asset
 
+        # Đọc số thực và xử lý đầu vào thiếu.
         def _safe_float(val):
             if val is not None and str(val).strip() != '':
                 try:
@@ -1789,6 +1822,7 @@ class WorkOrderEvaluateAlertView(APIView):
                     return None
             return None
 
+        # Đọc số nguyên và xử lý đầu vào thiếu.
         def _safe_int(val):
             if val is not None and str(val).strip() != '':
                 try:
@@ -1817,6 +1851,7 @@ class WorkOrderHsmRollbackView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderHsmRollbackView (truy vấn WorkOrder).
     def post(self, request, wo_id):
         if not (HasPermission('work_order:reassign')().has_permission(request, self) or
                 HasPermission('work_order:update')().has_permission(request, self) or
@@ -1846,6 +1881,7 @@ class WorkOrderHsmRollbackView(APIView):
             data.get('temperatureReading') or data.get('temperature_reading')
         )
 
+        # Chuyển dữ liệu nhập thành số thực.
         def _parse_flt(val):
             if val is not None and str(val).strip() != '':
                 try:
@@ -1888,6 +1924,7 @@ class WorkOrderHsmHoldView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua WorkOrderHsmHoldView (truy vấn WorkOrder).
     def post(self, request, wo_id):
         if not (HasPermission('work_order:update')().has_permission(request, self) or
                 HasPermission('work_order:reassign')().has_permission(request, self) or

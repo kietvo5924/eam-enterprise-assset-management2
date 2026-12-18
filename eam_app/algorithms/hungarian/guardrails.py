@@ -1,3 +1,4 @@
+# Kiểm tra điều kiện áp dụng cho ghép kỹ thuật viên với vị trí trên phiếu.
 """
 Guardrails and Pre/Post-processing Engines for Task 11.1 Hungarian Assignment
 """
@@ -10,6 +11,7 @@ class WorkOrderSlot:
     Represents an assignable task slot in the cost matrix.
     Supports decomposition of Crew Tasks (Rule 6) into Lead and Assistant slots.
     """
+    # Khởi tạo WorkOrderSlot từ work_order, slot_role, min_skill_level.
     def __init__(self, work_order, slot_role='SOLO', min_skill_level=None):
         self.work_order = work_order
         self.slot_role = slot_role  # 'SOLO', 'LEAD', 'ASSISTANT'
@@ -35,6 +37,7 @@ class WorkOrderSlot:
         self.due_date = work_order.due_date
 
 
+# Kiểm tra những việc phải hoàn thành trước.
 def filter_task_dependencies(work_orders) -> Tuple[List[Any], List[Dict[str, Any]]]:
     """
     Rule 4: Task Dependency Filtering Guardrail
@@ -65,6 +68,7 @@ def filter_task_dependencies(work_orders) -> Tuple[List[Any], List[Dict[str, Any
     return eligible, blocked
 
 
+# Tách nhu cầu nhân sự của một phiếu thành từng vị trí để ghép một người với một vị trí.
 def decompose_crew_slots(work_orders) -> List[WorkOrderSlot]:
     """
     Rule 6: Multi-Technician Crew Slot Decomposition
@@ -89,6 +93,7 @@ def decompose_crew_slots(work_orders) -> List[WorkOrderSlot]:
     return slots
 
 
+# Xác định thứ tự khi nhiều người cùng điểm.
 def sort_technicians_tie_breaker(technicians_qs) -> List[Any]:
     """
     Rule 10: Deterministic Tie-Breaking
@@ -98,6 +103,7 @@ def sort_technicians_tie_breaker(technicians_qs) -> List[Any]:
     return list(technicians_qs.order_by('monthly_accumulated_hours', 'created_at', 'id'))
 
 
+# Tìm xung đột khi nhiều phiếu cần cùng dụng cụ.
 def detect_shared_tool_conflicts(assigned_slots: List[Tuple[Any, WorkOrderSlot]], tenant) -> List[Dict[str, Any]]:
     """
     Rule 5: Shared Tool Bottleneck Detection Guardrail

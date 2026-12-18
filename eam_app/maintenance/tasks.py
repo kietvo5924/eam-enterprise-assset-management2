@@ -1,3 +1,4 @@
+# Tác vụ chạy nền phục vụ bảo trì định kỳ.
 from celery import shared_task
 from django.utils import timezone
 from django.db import transaction
@@ -8,6 +9,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# Xét điều kiện đến hạn để quyết định tạo phiếu bảo trì.
 @shared_task
 def evaluate_triggers():
     active_assignments = PmPlanAssignment.objects.filter(status='ACTIVE')
@@ -73,9 +75,11 @@ def evaluate_triggers():
                     continue
                     
             with transaction.atomic():
+                # Khóa lượt phân công trong giao dịch để hai tác vụ không cùng sửa mốc đến hạn.
                 assignment = PmPlanAssignment.all_objects.select_for_update().filter(id=assignment.id, status='ACTIVE').first()
                 if not assignment:
                     continue
+                # Khi bật tùy chọn này, phiếu cùng nguồn chưa kết thúc sẽ chặn việc tạo thêm phiếu.
                 if pm_plan.suppress_if_pending:
                     has_pending = WorkOrder.objects.filter(
                         source_reference=source_reference

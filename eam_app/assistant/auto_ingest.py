@@ -1,3 +1,4 @@
+# Đồng bộ kinh nghiệm từ phiếu vào kho tra cứu.
 """
 Auto Ingestion Service & Background Periodic Worker for Tacit Work Order Knowledge.
 Continuously and automatically indexes COMPLETED Work Orders meeting quality criteria:
@@ -21,6 +22,7 @@ _loop_started = False
 _loop_lock = threading.Lock()
 
 
+# Đồng bộ kinh nghiệm sửa chữa từ phiếu sang kho tri thức.
 def sync_work_order_tacit_chunk(wo):
     """
     Synchronizes or purges tacit knowledge chunk for an individual WorkOrder instance.
@@ -69,6 +71,7 @@ def sync_work_order_tacit_chunk(wo):
         logger.error(f"[AutoIngest] Error syncing tacit chunk for WO {getattr(wo, 'code', '')}: {e}")
 
 
+# Đồng bộ tài liệu liên quan sau khi lưu phiếu.
 @receiver(post_save, sender='workorders.WorkOrder')
 def work_order_post_save_sync(sender, instance, **kwargs):
     if kwargs.get('raw'):
@@ -76,6 +79,7 @@ def work_order_post_save_sync(sender, instance, **kwargs):
     sync_work_order_tacit_chunk(instance)
 
 
+# Xử lý tài liệu liên quan khi xóa phiếu.
 @receiver(post_delete, sender='workorders.WorkOrder')
 def work_order_post_delete_sync(sender, instance, **kwargs):
     from assistant.models import DocumentChunk
@@ -85,6 +89,7 @@ def work_order_post_delete_sync(sender, instance, **kwargs):
         pass
 
 
+# Tập hợp kinh nghiệm từ các phiếu đã hoàn thành.
 def ingest_completed_workorders(tenant_id: Optional[str] = None) -> int:
     """
     Scans completed Work Orders and synchronizes tacit maintenance knowledge into PGVector.
@@ -154,6 +159,7 @@ def ingest_completed_workorders(tenant_id: Optional[str] = None) -> int:
         return 0
 
 
+# Chạy lần lượt các đợt cập nhật định kỳ.
 def _periodic_worker(interval_seconds: int = 60):
     """Infinite loop daemon worker scanning completed Work Orders."""
     time.sleep(5)  # Wait for Django server startup & imports to settle
@@ -166,6 +172,7 @@ def _periodic_worker(interval_seconds: int = 60):
         time.sleep(interval_seconds)
 
 
+# Khởi động vòng cập nhật kho tri thức.
 def start_auto_ingestion_loop(interval_seconds: int = 60):
     """Spawns the background infinite daemon loop thread exactly once."""
     global _loop_started

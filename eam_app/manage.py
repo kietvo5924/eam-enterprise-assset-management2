@@ -1,9 +1,11 @@
 #!/usr/bin/env python
+# Điểm vào để chạy các lệnh quản trị Django.
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
 
 
+# Chuyển các tham số dòng lệnh cho Django.
 def main():
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')

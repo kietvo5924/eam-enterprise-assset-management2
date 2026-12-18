@@ -1,8 +1,10 @@
+# Cấu trúc bản ghi và quan hệ dữ liệu về tài khoản và phân quyền.
 import uuid
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from core.models import BaseTenantModel, TenantManager
 
+# Một thao tác được phép trong hệ thống.
 class Permission(models.Model):
     id = models.CharField(max_length=100, primary_key=True)
     name = models.CharField(max_length=255)
@@ -11,9 +13,11 @@ class Permission(models.Model):
     class Meta:
         db_table = 'permissions'
 
+    # Tạo nhãn hiển thị từ name.
     def __str__(self):
         return self.name
 
+# Nhóm quyền có thể cấp cho nhiều tài khoản.
 class Role(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
@@ -27,10 +31,13 @@ class Role(BaseTenantModel):
         db_table = 'roles'
         unique_together = (('name', 'tenant'),)
 
+    # Tạo nhãn hiển thị từ name.
     def __str__(self):
         return self.name
 
+# Chia sẻ cách tạo tài khoản giữa các bộ quản lý.
 class UserManagerMixin:
+    # Tạo tài khoản thông thường.
     def create_user(self, username, email=None, password=None, **extra_fields):
         if not username:
             raise ValueError('The Username field must be set')
@@ -41,17 +48,21 @@ class UserManagerMixin:
         user.save(using=self._db)
         return user
 
+    # Tạo tài khoản quản trị hệ thống.
     def create_superuser(self, username, email=None, password=None, **extra_fields):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
         return self.create_user(username, email, password, **extra_fields)
 
+# Tra tài khoản trong phạm vi hiện tại.
 class UserManager(UserManagerMixin, BaseUserManager, TenantManager):
     pass
 
+# Tra tài khoản ngoài bộ lọc mặc định khi nghiệp vụ cho phép.
 class AllUserManager(UserManagerMixin, BaseUserManager):
     pass
 
+# Danh tính đăng nhập và vai trò được cấp.
 class User(AbstractBaseUser, BaseTenantModel):
     STATUS_CHOICES = (
         ('ACTIVE', 'Active'),
@@ -90,15 +101,19 @@ class User(AbstractBaseUser, BaseTenantModel):
         db_table = 'users'
         unique_together = (('username', 'tenant'), ('email', 'tenant'))
 
+    # Tạo nhãn hiển thị từ username.
     def __str__(self):
         return self.username
 
+    # Ghép họ tên đầy đủ.
     def get_full_name(self):
         return self.username
 
+    # Lấy tên ngắn để hiển thị.
     def get_short_name(self):
         return self.username
 
+# Mã mời người dùng tham gia hệ thống.
 class InviteToken(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(max_length=255)
@@ -111,6 +126,7 @@ class InviteToken(BaseTenantModel):
         db_table = 'invite_tokens'
 
 
+# Hồ sơ năng lực và tình trạng nhận việc của kỹ thuật viên.
 class TechnicianProfile(BaseTenantModel):
     AVAILABILITY_CHOICES = (
         ('AVAILABLE', 'Available'),
@@ -154,10 +170,12 @@ class TechnicianProfile(BaseTenantModel):
             models.Index(fields=['tenant', 'user']),
         ]
 
+    # Tạo nhãn hiển thị từ user, skill_level.
     def __str__(self):
         return f"Profile of {self.user.username} (Level {self.skill_level})"
 
 
+# Danh mục kỹ năng dùng để đối chiếu yêu cầu công việc.
 class WorkforceSkill(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     code = models.CharField(max_length=64)
@@ -176,10 +194,12 @@ class WorkforceSkill(BaseTenantModel):
             models.Index(fields=['tenant', 'category', 'is_active']),
         ]
 
+    # Tạo nhãn hiển thị từ name, code.
     def __str__(self):
         return f"{self.name} ({self.code})"
 
 
+# Loại chứng chỉ mà công việc có thể yêu cầu.
 class CertificationType(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     code = models.CharField(max_length=64)
@@ -198,10 +218,12 @@ class CertificationType(BaseTenantModel):
             models.Index(fields=['tenant', 'code']),
         ]
 
+    # Tạo nhãn hiển thị từ name, code.
     def __str__(self):
         return f"{self.name} ({self.code})"
 
 
+# Chứng chỉ gắn với người cụ thể và thời hạn hiệu lực.
 class UserCertification(BaseTenantModel):
     STATUS_CHOICES = (
         ('ACTIVE', 'Active / Còn hiệu lực'),
@@ -227,9 +249,11 @@ class UserCertification(BaseTenantModel):
             models.Index(fields=['tenant', 'expiry_date']),
         ]
 
+    # Tạo nhãn hiển thị từ user, certification_type, status.
     def __str__(self):
         return f"{self.user.username} - {self.certification_type.code} ({self.status})"
 
+    # Kiểm tra dữ liệu đầu vào.
     @property
     def is_valid(self):
         from django.utils import timezone
@@ -240,6 +264,7 @@ class UserCertification(BaseTenantModel):
         return True
 
 
+# Khung giờ mẫu dùng lại khi phân ca.
 class ShiftTemplate(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     code = models.CharField(max_length=64)
@@ -259,10 +284,12 @@ class ShiftTemplate(BaseTenantModel):
             models.Index(fields=['tenant', 'code']),
         ]
 
+    # Tạo nhãn hiển thị từ name, start_time, end_time.
     def __str__(self):
         return f"{self.name} ({self.start_time.strftime('%H:%M')} - {self.end_time.strftime('%H:%M')})"
 
 
+# Gắn lịch trực với từng kỹ thuật viên.
 class TechnicianSchedule(BaseTenantModel):
     STATUS_CHOICES = (
         ('ON_DUTY', 'On Duty / Đi ca'),
@@ -288,11 +315,13 @@ class TechnicianSchedule(BaseTenantModel):
             models.Index(fields=['tenant', 'user', 'work_date']),
         ]
 
+    # Chọn nhãn đại diện khi hiển thị bản ghi.
     def __str__(self):
         shift_name = self.shift_template.name if self.shift_template else self.status
         return f"{self.user.username} - {self.work_date}: {shift_name}"
 
 
+# Lưu thông tin đăng ký sinh trắc học phục vụ đối chiếu.
 class BiometricProfile(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.OneToOneField('users.User', on_delete=models.CASCADE, related_name='biometric_profile')
@@ -308,6 +337,7 @@ class BiometricProfile(BaseTenantModel):
             models.Index(fields=['tenant', 'user', 'is_active']),
         ]
 
+    # Tạo nhãn hiển thị từ user.
     def __str__(self):
         return f"BiometricProfile of {self.user.username}"
 

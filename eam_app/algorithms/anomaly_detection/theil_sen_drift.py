@@ -1,3 +1,4 @@
+# Ước lượng xu hướng từ trung vị độ dốc giữa các lần đo.
 from datetime import datetime, timedelta
 from typing import List, Tuple, Optional, Any
 import numpy as np
@@ -16,6 +17,7 @@ except ImportError:
     theilslopes = None
 
 
+# Lấy trung vị độ dốc giữa các cặp điểm nhằm giảm ảnh hưởng của số đo lệch.
 def _calculate_theil_sen_slope(x_days: np.ndarray, y_vals: np.ndarray) -> float:
     """Robust Theil-Sen slope calculation with Sklearn -> SciPy -> Pure NumPy fallback."""
     if HAS_SKLEARN and TheilSenRegressor is not None:
@@ -36,6 +38,7 @@ def _calculate_theil_sen_slope(x_days: np.ndarray, y_vals: np.ndarray) -> float:
         return float(np.median(slopes)) if slopes else 0.0
 
 
+# Ước tính mức thay đổi theo thời gian thực giữa các lần đo.
 def compute_theil_sen_drift(
     timestamps: List[Any],
     values: List[float],
@@ -124,6 +127,7 @@ def compute_theil_sen_drift(
         return round(slope, 4), None  # Không có xu hướng suy thoái đáng kể
 
 
+# Đối chiếu xu hướng với ngưỡng để nhận biết nguy cơ vượt mức.
 def evaluate_trend_drift(
     timestamps: List[Any],
     values: List[float],

@@ -1,3 +1,4 @@
+// Kiểm thử nghiệm thu.
 import 'dart:convert';
 import 'dart:io';
 import 'package:drift/drift.dart' as drift;
@@ -23,28 +24,38 @@ import 'package:mobile_app/features/work_orders/models/work_order.dart';
 
 class TestNetworkService extends ChangeNotifier implements NetworkService {
   final bool _online;
+  // Mô phỏng trạng thái mạng khi kiểm thử.
   TestNetworkService(this._online);
+  // Đọc trạng thái kết nối hiện tại.
   @override
   bool get isOnline => _online;
 }
 
 class TestUserProvider extends ChangeNotifier implements UserProvider {
   final String _tenantId;
+  // Mô phỏng hồ sơ đăng nhập.
   TestUserProvider(this._tenantId);
+  // Mã doanh nghiệp sở hữu dữ liệu.
   @override
   String get tenantId => _tenantId;
+  // Tên đăng nhập hiện tại.
   @override
   String get username => 'tech@test.com';
+  // Các vai trò của tài khoản.
   @override
   String get roles => 'TECHNICIAN';
+  // Tên rút gọn trên giao diện.
   @override
   String get shortName => 'tech';
+  // Xác định có hiển thị thao tác tạo phiếu hay không.
   @override
   bool get canCreateWorkOrder => false;
+  // Nạp hồ sơ của người đang đăng nhập.
   @override
   Future<void> loadUser() async {}
 }
 
+// Đăng ký các tình huống kiểm thử với Flutter.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -223,6 +234,7 @@ void main() {
       }
     });
 
+    // Mô phỏng gộp các thay đổi cùng bước.
     Future<void> simulateCoalesceChecklist(
       AppDatabase db, {
       required String tenantId,
@@ -997,6 +1009,7 @@ void main() {
         expect(routes, isNotEmpty);
 
         // Test logic sinh code của route builder trong AppRouter
+        // Xác định mã phiếu cần hiển thị.
         String resolveWorkOrderCode(String id, String? extra) {
           return extra ?? (id.length >= 4 ? 'WO-${id.substring(0, 4)}' : 'WO-$id');
         }

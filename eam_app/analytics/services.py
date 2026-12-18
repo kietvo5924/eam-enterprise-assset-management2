@@ -1,3 +1,4 @@
+# Các thao tác nghiệp vụ về báo cáo và thống kê.
 import logging
 import time
 from datetime import datetime, timedelta
@@ -19,6 +20,7 @@ CACHE_TTL = 300  # 5 minutes
 LOCK_TIMEOUT = 10  # 10 seconds mutex
 
 
+# Phân bổ phần dư khi làm tròn để tổng tỷ lệ vẫn đúng.
 def calculate_largest_remainder_percentages(counts: dict[str, int]) -> dict[str, float]:
     """
     Hamilton-Hare Largest Remainder Method (Rule 1 & TC-DASH-10).
@@ -49,6 +51,7 @@ def calculate_largest_remainder_percentages(counts: dict[str, int]) -> dict[str,
     return floored
 
 
+# Định dạng chênh lệch giữa hai kỳ.
 def _format_diff_val(val) -> str:
     if val is None:
         return "0"
@@ -61,6 +64,7 @@ def _format_diff_val(val) -> str:
         return str(val)
 
 
+# Tính biến động khi có thể thiếu số liệu kỳ gốc.
 def calculate_safe_delta(current_val: float, previous_val: float, is_percentage: bool = False, higher_is_better: bool = True, default_label: str = "so với tháng trước") -> dict:
     """
     Safe Delta Calculation Guardrail (Rule 9 & TC-DASH-16).
@@ -122,6 +126,7 @@ class AssetHealthService:
         'LOST', 'SOLD', 'RETIRED'
     ]
 
+    # Đánh giá tình trạng tài sản.
     @classmethod
     def calculate_health(cls, tenant) -> dict:
         qs = Asset.all_objects.filter(tenant=tenant, is_trackable=True)
@@ -179,6 +184,7 @@ class ReliabilityMetricsService:
 
     FAILURE_TYPES = ['CORRECTIVE', 'EMERGENCY', 'BREAKDOWN']
 
+    # Tổng hợp độ tin cậy của thiết bị.
     @classmethod
     def calculate_reliability(cls, tenant, total_active_assets: int, period_days: int = 30, start_date=None, end_date=None) -> dict:
         now = timezone.now()
@@ -276,6 +282,7 @@ class PMComplianceService:
     (Completed PMs on/before deadline / Total PMs due in 30 days) * 100%
     """
 
+    # Tính mức tuân thủ kế hoạch.
     @classmethod
     def calculate_compliance(cls, tenant, period_days: int = 30, start_date=None, end_date=None) -> dict:
         now = timezone.now()
@@ -326,6 +333,7 @@ class TrendAnalyticsService:
     Separates Created vs Completed series.
     """
 
+    # Tổng hợp biến động trong 30 ngày.
     @classmethod
     def get_30_day_trends(cls, tenant) -> dict:
         tz_name = getattr(tenant, 'timezone', None) or 'Asia/Ho_Chi_Minh'
@@ -413,6 +421,7 @@ class ActivityFeedService:
         'ASSET_STATUS_DOWN', 'ASSET_RESTORED', 'SPARE_PART_LOW_STOCK'
     ]
 
+    # Lấy các hoạt động mới nhất.
     @classmethod
     def get_recent_activities(cls, tenant, limit: int = 10) -> list[dict]:
         now = timezone.now()
@@ -434,6 +443,7 @@ class ActivityFeedService:
 
         return activities
 
+    # Đổi thời điểm ghi nhận thành khoảng thời gian đã qua.
     @classmethod
     def _format_relative_time(cls, dt, now):
         diff = now - dt
@@ -451,6 +461,7 @@ class ActivityFeedService:
             return "Hôm qua"
         return f"{days} ngày trước"
 
+    # Phân nhóm nhật ký và tạo nội dung hiển thị.
     @classmethod
     def _classify_and_format_log(cls, log, now) -> dict | None:
         action = getattr(log, 'action_type', '') or ''
@@ -518,6 +529,7 @@ class ActivityFeedService:
         # Ignore noise: user, role, permission, password, session
         return None
 
+    # Ghép hoạt động từ các nguồn dữ liệu.
     @classmethod
     def _synthesize_recent_activities(cls, tenant, now, limit: int) -> list[dict]:
         """Fallback: synthesize from actual work orders and asset changes if audit log is empty."""
@@ -554,22 +566,27 @@ class DashboardCacheService:
     Rule 10: Cache Stampede Mutex Guardrail & Graceful Fallback.
     """
 
+    # Tạo khóa lưu tạm số liệu tổng hợp.
     @classmethod
     def get_summary_cache_key(cls, tenant_id) -> str:
         return f"eam:dashboard:summary:{tenant_id}"
 
+    # Tạo khóa lưu tạm biểu đồ xu hướng.
     @classmethod
     def get_trends_cache_key(cls, tenant_id) -> str:
         return f"eam:dashboard:trends:{tenant_id}"
 
+    # Tạo khóa lưu tạm dòng hoạt động.
     @classmethod
     def get_activity_cache_key(cls, tenant_id) -> str:
         return f"eam:dashboard:activity:{tenant_id}"
 
+    # Tạo khóa điều phối các lần tính đồng thời.
     @classmethod
     def get_lock_key(cls, tenant_id) -> str:
         return f"eam:dashboard:lock:{tenant_id}"
 
+    # Hủy dữ liệu lưu tạm cần tính lại.
     @classmethod
     def invalidate_all(cls, tenant_id):
         """Invalidate all dashboard caches for a tenant on key operational events."""
@@ -582,6 +599,7 @@ class DashboardCacheService:
         except Exception as e:
             logger.warning(f"Failed to invalidate dashboard cache for {tenant_id}: {e}")
 
+    # Đọc số liệu tổng quan.
     @classmethod
     def get_summary(cls, tenant) -> dict:
         cache_key = cls.get_summary_cache_key(tenant.id)
@@ -629,6 +647,7 @@ class DashboardCacheService:
             # Fallback direct compute
             return cls._compute_summary(tenant)
 
+    # Tổng hợp các chỉ số từ dữ liệu gốc.
     @classmethod
     def _compute_summary(cls, tenant) -> dict:
         now = timezone.now()
@@ -775,6 +794,7 @@ class DashboardCacheService:
             }
         }
 
+    # Lấy chuỗi số liệu theo thời gian.
     @classmethod
     def get_trends(cls, tenant) -> dict:
         cache_key = cls.get_trends_cache_key(tenant.id)
@@ -792,6 +812,7 @@ class DashboardCacheService:
             logger.warning(f"Cache set error: {e}")
         return data
 
+    # Lấy dòng hoạt động cho bảng điều khiển.
     @classmethod
     def get_activity_feed(cls, tenant) -> list[dict]:
         cache_key = cls.get_activity_cache_key(tenant.id)

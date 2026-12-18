@@ -1,3 +1,4 @@
+# Chuyển kinh nghiệm xử lý phiếu thành nội dung có thể tra cứu.
 """
 Tacit Work Order Knowledge Ingestion & Structure-Aware Chunking (Rule 3, Rule 5, TC-RAG-05).
 Filters historical Work Orders to ingest high-value field maintenance experience:
@@ -17,6 +18,7 @@ JUNK_RESOLUTION_SNIPPETS = [
 ]
 
 
+# Chọn phiếu đủ thông tin làm tài liệu tham khảo.
 def is_valid_tacit_work_order(work_order) -> bool:
     """
     Validates whether a WorkOrder record meets quality standards for tacit knowledge ingestion.
@@ -56,6 +58,7 @@ def is_valid_tacit_work_order(work_order) -> bool:
     return True
 
 
+# Tìm vị trí sơ đồ được dẫn trong tài liệu.
 def extract_diagram_anchors(text: str) -> List[Dict[str, Any]]:
     """
     Scans text for figure/schematic/diagram anchors (e.g. '[Fig 2.4]', 'Hình 3.2', 'Sơ đồ mạch').
@@ -91,6 +94,7 @@ def extract_diagram_anchors(text: str) -> List[Dict[str, Any]]:
     return anchors
 
 
+# Chia tài liệu theo cấu trúc để giữ ngữ cảnh khi tra cứu.
 def structure_aware_chunk_text(
     content: str, 
     child_chunk_size: int = 300, 

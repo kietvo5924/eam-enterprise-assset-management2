@@ -1,3 +1,4 @@
+// Cấu hình quá trình tạo bản ứng dụng Android.
 plugins {
     id("com.android.application")
     id("kotlin-android")

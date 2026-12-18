@@ -1,3 +1,4 @@
+// Trao đổi câu hỏi và phản hồi với máy chủ.
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +9,7 @@ class AssistantService {
   final Dio _dio = DioClient().dio;
 
   /// Send prompt to AI Assistant backend
+  // Gửi nội dung hội thoại tới máy chủ.
   Future<Map<String, dynamic>> sendChatPrompt({
     required String prompt,
     Map<String, dynamic>? assetContext,
@@ -69,6 +71,7 @@ class AssistantService {
   }
 
   /// Send technician feedback (thumbs up / thumbs down)
+  // Gửi phản hồi về câu trả lời.
   Future<bool> sendFeedback({
     required String userQuery,
     required String generatedAnswer,
@@ -94,6 +97,7 @@ class AssistantService {
 
   /// Create actionable work order draft from conversation
   /// STRICT: Creates draft with status 'CREATED', NO inventory deduction
+  // Yêu cầu tạo bản nháp công việc.
   Future<Map<String, dynamic>?> createWorkOrderDraft({
     String? assetId,
     required String title,
@@ -129,6 +133,7 @@ class AssistantService {
   }
 
   /// Parse response data from backend into AssistantMessage
+  // Đổi phản hồi máy chủ thành tin nhắn.
   AssistantMessage parseResponseToMessage({
     required String messageId,
     required Map<String, dynamic> responseData,

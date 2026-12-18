@@ -1,3 +1,4 @@
+{# Giao diện thông báo khi không có quyền truy cập. #}
 {% extends 'base.html' %}
 
 {% block title %}403 - Quyền Truy Cập Bị Giới Hạn | EAM Enterprise{% endblock %}
@@ -43,7 +44,7 @@
 
         <div class="flex items-center justify-between pb-2 border-b border-neutral-200/60">
           <span class="text-neutral-500 font-medium flex items-center gap-1.5">
-            <i class="ph ph-identification-badge text-neutral-400 text-base"></i> Vai trò (Roles)
+            <i class="ph ph-identification-badge text-neutral-400 text-base"></i> Vai trò
           </span>
           <span class="font-semibold text-primary px-2 py-0.5 bg-primary-50 rounded-md border border-primary-200 text-xs">
             {{ user_role_names }}
@@ -70,7 +71,7 @@
       <div class="flex items-start gap-3 p-3.5 bg-blue-50/70 border border-blue-100 rounded-xl text-xs text-blue-800">
         <i class="ph ph-info text-blue-600 text-lg shrink-0 mt-0.5"></i>
         <p class="m-0 leading-relaxed font-normal">
-          Để đảm bảo tính toàn vẹn dữ liệu vận hành tài sản doanh nghiệp, chức năng này chỉ khả dụng cho người dùng được gán quyền thích hợp. Nếu bạn cần quyền này để xử lý công việc, vui lòng liên hệ <strong>Quản trị viên (Tenant Admin)</strong> để được hỗ trợ.
+          Để đảm bảo tính toàn vẹn dữ liệu vận hành tài sản doanh nghiệp, chức năng này chỉ khả dụng cho người dùng được gán quyền thích hợp. Nếu bạn cần quyền này để xử lý công việc, vui lòng liên hệ <strong>Quản trị viên của doanh nghiệp</strong> để được hỗ trợ.
         </p>
       </div>
 

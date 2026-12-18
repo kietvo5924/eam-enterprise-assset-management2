@@ -1,9 +1,11 @@
+# Tác vụ chạy nền phục vụ phiếu công việc.
 from celery import shared_task
 import logging
 
 logger = logging.getLogger(__name__)
 
 
+# Chạy lập lịch nhiều ca trong tác vụ nền.
 @shared_task(bind=True, name='workorders.run_ga_optimization_task', queue='optimization')
 def run_ga_optimization_task(self, job_id: str, population_size: int = None, planning_config: dict = None):
     """

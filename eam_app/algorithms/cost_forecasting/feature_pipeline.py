@@ -1,3 +1,4 @@
+# Chuẩn bị dữ liệu lịch sử cho dự báo chi phí.
 """
 Feature Engineering Pipeline cho Dự báo Chi phí & Ngân sách Bảo trì (Task 11.6).
 Trích xuất 16 đặc trưng chuỗi thời gian đa biến, bóc tách nợ kỹ thuật tồn đọng,
@@ -25,6 +26,7 @@ from algorithms.cost_forecasting.constants import (
 )
 
 
+# Tính chi phí vật tư thực dùng sau khi trừ phần hoàn kho.
 def get_actual_consumption_net_cost(
     tenant,
     start_date: datetime.date,
@@ -211,6 +213,7 @@ def get_actual_consumption_net_cost(
     return total_net.quantize(Decimal('0.01'))
 
 
+# Tách chi phí vật tư sửa chữa khỏi bảo trì định kỳ.
 def get_cm_consumption_net_cost(tenant, start_date: datetime.date, end_date: datetime.date, cost_center: Optional[str] = None) -> Decimal:
     """Chi phí tiêu hao thực tế CHỈ tính các phiếu sửa chữa/sự cố (CM: CORRECTIVE, EMERGENCY, BREAKDOWN)."""
     return get_actual_consumption_net_cost(
@@ -222,6 +225,7 @@ def get_cm_consumption_net_cost(tenant, start_date: datetime.date, end_date: dat
     )
 
 
+# Tính chi phí vật tư thực dùng cho bảo trì định kỳ.
 def get_pm_consumption_net_cost(tenant, start_date: datetime.date, end_date: datetime.date, cost_center: Optional[str] = None) -> Decimal:
     """Chi phí tiêu hao thực tế CHỈ tính các phiếu bảo trì định kỳ/dự đoán (PM: PREVENTIVE, PREDICTIVE_PM)."""
     return get_actual_consumption_net_cost(
@@ -233,6 +237,7 @@ def get_pm_consumption_net_cost(tenant, start_date: datetime.date, end_date: dat
     )
 
 
+# Đếm ngày làm việc trong kỳ.
 def count_working_days(year: int, month: int) -> int:
     """Tính số ngày làm việc thực tế trong tháng (loại trừ Thứ 7 và Chủ nhật)."""
     _, num_days = calendar.monthrange(year, month)
@@ -249,6 +254,7 @@ class CostFeaturePipeline:
     Pipeline trích xuất 16 đặc trưng chuỗi thời gian đa biến phục vụ mô hình QRF.
     """
 
+    # Tổng hợp chi phí lịch sử theo tháng.
     @classmethod
     def get_monthly_historical_costs(
         cls,
@@ -293,6 +299,7 @@ class CostFeaturePipeline:
 
         return results
 
+    # Tạo các biến đầu vào cho mô hình dự báo.
     @classmethod
     def extract_features(
         cls,
@@ -542,6 +549,7 @@ class CostFeaturePipeline:
             "historical_costs": monthly_costs
         }
 
+    # Ghép đầu vào với chi phí thực tế của các kỳ đã qua.
     @classmethod
     def build_historical_training_dataset(
         cls,
@@ -625,6 +633,7 @@ class CostFeaturePipeline:
 
         return X_arr, y_arr, metadata
 
+    # Tạo dữ liệu mô phỏng để thử mô hình.
     @classmethod
     def generate_synthetic_training_data(
         cls,

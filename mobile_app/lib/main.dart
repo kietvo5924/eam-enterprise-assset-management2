@@ -1,3 +1,4 @@
+// Khởi động ứng dụng và nhận thông báo nền.
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
@@ -12,6 +13,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'features/sync/services/sync_engine.dart';
 
+// Xử lý thông báo khi ứng dụng chạy nền.
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
@@ -20,6 +22,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint("Handling background FCM message: ${message.messageId} - ${message.notification?.title}");
 }
 
+// Khởi động ứng dụng Flutter.
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SyncEngine().init();
@@ -45,8 +48,10 @@ void main() async {
 }
 
 class MyApp extends StatelessWidget {
+  // Khởi tạo giao diện gốc.
   const MyApp({super.key});
 
+  // Thiết lập giao diện gốc và điều hướng của ứng dụng.
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(

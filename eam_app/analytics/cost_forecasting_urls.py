@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về báo cáo và thống kê.
 """
 URLs cho Phân hệ Quản lý & Dự báo Chi phí Bảo trì (Task 11.6).
 """

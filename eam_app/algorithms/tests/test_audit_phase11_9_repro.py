@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Audit Phase 11.9 Reproduction Test Suite.
 Tests the 7 suspected issues identified in the audit:
@@ -45,6 +46,7 @@ from assistant.auto_ingest import ingest_completed_workorders
 
 
 class AuditPhase119ReproductionTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.client = APIClient()
@@ -140,6 +142,7 @@ class AuditPhase119ReproductionTests(TestCase):
     # -------------------------------------------------------------------------
     # Issue 1: Safety Classifier Negation
     # -------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: res4['is_theoretical_or_negated'] đúng.
     def test_repro_issue1_safety_classifier_with_tranh_and_khong_co(self):
         # 1a. User asks how to avoid fire spreading in active transformer oil fire
         q1 = "Máy biến áp đang cháy dầu, làm sao tránh lửa lan rộng?"
@@ -176,6 +179,7 @@ class AuditPhase119ReproductionTests(TestCase):
     # -------------------------------------------------------------------------
     # Issue 2: Contradiction Guard Safe Reply
     # -------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: dangerous_reply nằm ngoài guard_res['safe_reply'].
     def test_repro_issue2_contradiction_guard_must_not_display_dangerous_reply(self):
         source = "Quy tắc an toàn: CẤM mở van xả áp khi máy đang vận hành."
         dangerous_reply = "Bạn có thể mở van xả áp khi máy đang vận hành để giảm áp lực đường ống."
@@ -191,6 +195,7 @@ class AuditPhase119ReproductionTests(TestCase):
     # -------------------------------------------------------------------------
     # Issue 3: Tenant Isolation & RBAC
     # -------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: response.status_code thuộc [400, 403, 404].
     def test_repro_issue3_tenant_isolation_work_order_draft(self):
         # User A attempts to create a work order draft targeting Tenant B's asset
         self.client.force_authenticate(user=self.user_a)
@@ -207,6 +212,7 @@ class AuditPhase119ReproductionTests(TestCase):
         else:
             self.assertIn(response.status_code, [400, 403, 404])
 
+    # Kết quả cần kiểm tra: response.status_code thuộc [403, 404].
     def test_repro_issue3_tenant_isolation_offline_pack(self):
         # User A requests offline pack for Tenant B's asset
         self.client.force_authenticate(user=self.user_a)
@@ -214,6 +220,7 @@ class AuditPhase119ReproductionTests(TestCase):
         # Should NOT return 200 with Tenant B's asset info
         self.assertIn(response.status_code, [403, 404], "User A must not access Tenant B's offline pack!")
 
+    # Kết quả cần kiểm tra: CuratedQAKnowledge.objects.filter(id=qa_b.id).exists() đúng.
     def test_repro_issue3_tenant_isolation_qa_edit_delete(self):
         # Create QA in Tenant B
         qa_b = CuratedQAKnowledge.objects.create(
@@ -239,6 +246,7 @@ class AuditPhase119ReproductionTests(TestCase):
         self.assertIn(res_del.status_code, [403, 404], "Tenant A must not delete Tenant B's Q&A!")
         self.assertTrue(CuratedQAKnowledge.objects.filter(id=qa_b.id).exists())
 
+    # Kết quả cần kiểm tra: res.status_code = 403.
     def test_repro_issue3_rbac_non_superuser_cannot_create_global_guide(self):
         # User A is regular tenant admin, not superuser
         self.client.force_authenticate(user=self.user_a)
@@ -257,6 +265,7 @@ class AuditPhase119ReproductionTests(TestCase):
     # -------------------------------------------------------------------------
     # Issue 6: Inventory fake location and tool inspection
     # -------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: tool_item['isTool'] đúng.
     def test_repro_issue6_inventory_location_not_faked(self):
         # Create spare part without location
         part = SparePart.objects.create(
@@ -287,6 +296,7 @@ class AuditPhase119ReproductionTests(TestCase):
     # -------------------------------------------------------------------------
     # Issue 4: RAG Retrieval model and tacit/QA filtering
     # -------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'PUMP-X100' nằm ngoài c['content'].
     def test_repro_issue4_rag_retrieval_model_filtering(self):
         # Create QA for Model PUMP-X100
         qa_pump = CuratedQAKnowledge.objects.create(
@@ -334,6 +344,7 @@ class AuditPhase119ReproductionTests(TestCase):
     # -------------------------------------------------------------------------
     # Issue 5: Work Order update in auto-ingest and category choices
     # -------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: DocumentChunk.objects.filter(work_order_id=wo_signal_id).exists() sai.
     def test_repro_issue5_workorder_change_and_category_match(self):
         # 5a. Check Category choices match between scanner and models
         from assistant.system_knowledge_scanner import PORTAL_MODULES_METADATA
@@ -402,6 +413,7 @@ class AuditPhase119ReproductionTests(TestCase):
     # -------------------------------------------------------------------------
     # Issue 7: File storage in Upload and Safety Config POST
     # -------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: default_storage.exists(doc.file_path) đúng.
     def test_repro_issue7_upload_document_saves_file_and_safety_config_post(self):
         self.client.force_authenticate(user=self.user_a)
 

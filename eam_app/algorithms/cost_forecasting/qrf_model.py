@@ -1,3 +1,4 @@
+# Dự báo chi phí theo phân vị và đối chiếu kỳ trước.
 """
 Mô hình Rừng Hồi Quy Phân Vị (Quantile Regression Forests - QRF) (Task 11.6).
 Dự báo đồng thời 3 phân vị P10 (kịch bản tốt), P50 (trung vị cơ sở) và P90 (rủi ro xấu nhất)
@@ -44,6 +45,7 @@ class QuantileRegressionForestEngine:
     mà không cần dùng thủ thuật max() nhân tạo.
     """
 
+    # Khởi tạo QuantileRegressionForestEngine từ n_estimators, max_depth, min_samples_split.
     def __init__(
         self,
         n_estimators: int = QRF_N_ESTIMATORS,
@@ -68,6 +70,7 @@ class QuantileRegressionForestEngine:
         self.y_train_ = None
         self.train_leaves_ = None
 
+    # Huấn luyện mô hình trên các mẫu đầu vào.
     def fit(self, X: np.ndarray, y: np.ndarray) -> "QuantileRegressionForestEngine":
         """
         Huấn luyện mô hình với biến đổi Log-Transform: y_log = ln(1 + y),
@@ -85,6 +88,7 @@ class QuantileRegressionForestEngine:
         self.is_fitted = True
         return self
 
+    # Ước tính nhiều mức chi phí theo phân vị thay vì một giá trị duy nhất.
     def predict_quantiles(
         self,
         X_test: np.ndarray,
@@ -138,6 +142,7 @@ class QuantileRegressionForestEngine:
             "p90": p90
         }
 
+    # Dùng kỳ đã biết kết quả để đo sai số dự báo.
     def evaluate_backtest_performance(
         self,
         X_val: np.ndarray,
@@ -204,6 +209,7 @@ class QuantileRegressionForestEngine:
             "improvementOverBaselinePercent": sma_improvement_pct
         }
 
+    # Xác định yếu tố đóng góp nhiều vào dự báo.
     def get_top_cost_drivers(self, top_n: int = 5) -> List[Dict[str, Any]]:
         """
         Trích xuất top đặc trưng ảnh hưởng mạnh nhất theo Gini Feature Importance.

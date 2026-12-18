@@ -1,3 +1,4 @@
+# Định dạng và kiểm tra dữ liệu trao đổi về phiếu công việc.
 from decimal import Decimal
 from rest_framework import serializers
 from workorders.models import (
@@ -12,6 +13,7 @@ class NullableUUIDField(serializers.UUIDField):
     UUIDField treats empty string or whitespace-only string as None.
     Prevents HTML form selects sending "" for optional UUID from causing validation errors.
     """
+    # Chuyển dữ liệu gửi lên sang kiểu dùng trong hệ thống.
     def to_internal_value(self, data):
         if data == '' or data is None or (isinstance(data, str) and not data.strip()):
             return None
@@ -250,6 +252,7 @@ class WorkOrderChecklistItemRequestSerializer(serializers.Serializer):
     is_mandatory = serializers.BooleanField(required=False, allow_null=True)
     stage = serializers.CharField(max_length=32, required=False, allow_blank=True, allow_null=True)
 
+    # Kiểm tra tính hợp lệ giữa các trường dữ liệu.
     def validate(self, attrs):
         item_id = attrs.get('id') or attrs.get('itemId')
         if item_id:
@@ -286,6 +289,7 @@ class WorkOrderNoteUpdateRequestSerializer(serializers.Serializer):
     resolutionNotes = serializers.CharField(required=False, allow_blank=True)
     notes = serializers.CharField(required=False, allow_blank=True)
 
+    # Kiểm tra tính hợp lệ giữa các trường dữ liệu.
     def validate(self, attrs):
         if not attrs.get('resolutionNotes') and not attrs.get('notes'):
             raise serializers.ValidationError("resolutionNotes or notes is required")

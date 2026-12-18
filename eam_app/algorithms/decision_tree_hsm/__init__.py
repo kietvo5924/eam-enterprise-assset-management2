@@ -1,3 +1,4 @@
+# Khởi tạo gói phân loại can thiệp và tiến độ đại tu.
 from .constants import (
     SEVERITY_NORMAL,
     SEVERITY_CRITICAL,

@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về cấu hình hệ thống.
 """
 URL configuration for config project.
 

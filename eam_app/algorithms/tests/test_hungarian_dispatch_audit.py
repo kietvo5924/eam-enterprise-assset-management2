@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Comprehensive Audit Test Suite for Upgraded Hungarian Dispatch (1-1 Instant Dispatch).
 Covers all 10 business cases in Section 7.1:
@@ -35,6 +36,7 @@ User = get_user_model()
 
 
 class HungarianDispatchAuditTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant_a = Tenant.objects.create(name="Audit Plant A", tenant_code="AUDIT_A")
@@ -76,9 +78,11 @@ class HungarianDispatchAuditTests(TestCase):
         )
         self.now = timezone.now()
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Tạo người nhận việc với các điều kiện cần kiểm tra.
     def _make_tech(self, uname, tenant=None, zone="ZONE_1", skills=None, skill_level=4,
                    certs=None, hours_left=8.0, monthly_hours=10.0):
         t = tenant or self.tenant_a
@@ -97,6 +101,7 @@ class HungarianDispatchAuditTests(TestCase):
         )
         return u, p
 
+    # Dựng phiếu theo điều kiện kiểm thử.
     def _make_wo(self, title, tenant=None, status_val="CREATED", assignee=None,
                  dur_mins=60, deadline_hours=24, skill="MECHANICAL", min_lvl=1,
                  cert=None, priority="HIGH", dep=None):
@@ -112,6 +117,7 @@ class HungarianDispatchAuditTests(TestCase):
             depends_on_wo=dep
         )
 
+    # Kết quả cần kiểm tra: preview_only_heavy['unassignedCount'] = 1.
     def test_01_available_tech_with_heavy_backlog_causing_sla_breach_rejected(self):
         """Case 1: AVAILABLE tech with 2 ASSIGNED WOs (1 due in 1h taking 3h) cannot absorb an urgent WO."""
         u_heavy, _ = self._make_tech("tech_heavy_sla")
@@ -131,6 +137,7 @@ class HungarianDispatchAuditTests(TestCase):
         self.assertEqual(preview_only_heavy["assignmentsCount"], 0)
         self.assertEqual(preview_only_heavy["unassignedCount"], 1)
 
+    # Kết quả cần kiểm tra: preview['assignments'][0]['technicianId'] = str(u_free.id).
     def test_02_in_progress_backlog_duration_and_sla_protection(self):
         """Case 2: Tech holding IN_PROGRESS work prioritizes waiting gap and prevents new SLA delay."""
         u_busy_avail, _ = self._make_tech("tech_in_prog_dirty")
@@ -144,6 +151,7 @@ class HungarianDispatchAuditTests(TestCase):
         preview = HungarianAssignmentService.preview(self.tenant_a, [wo_urgent.id], current_time=self.now)
         self.assertEqual(preview["assignments"][0]["technicianId"], str(u_free.id))
 
+    # Kết quả cần kiểm tra: preview['costMatrix'][0][0] ≥ BIG_M / 2.0.
     def test_03_overdue_existing_wo_blocks_further_dispatch(self):
         """Case 3: Tech holding already overdue ASSIGNED work order is disqualified via Big-M."""
         u_overdue, _ = self._make_tech("tech_overdue_old")
@@ -155,6 +163,7 @@ class HungarianDispatchAuditTests(TestCase):
         self.assertEqual(preview["unassignedCount"], 1)
         self.assertGreaterEqual(preview["costMatrix"][0][0], BIG_M / 2.0)
 
+    # Kết quả cần kiểm tra: cost_4h > cost_20m + 20.0.
     def test_04_duration_weighted_backlog_4h_vs_20m(self):
         """Case 4: Two techs both holding 1 ASSIGNED WO (4h vs 20m) — 20m tech has much lower cost & wins."""
         u_4h, _ = self._make_tech("tech_4h", monthly_hours=10.0)
@@ -172,6 +181,7 @@ class HungarianDispatchAuditTests(TestCase):
         cost_20m = preview["costMatrix"][names.index("tech_20m")][0]
         self.assertGreater(cost_4h, cost_20m + 20.0)
 
+    # Kết quả cần kiểm tra: str(u_leave.id) nằm ngoài tech_ids_in_pool.
     def test_05_off_and_leave_schedule_exclusion_local_date(self):
         """Case 5: Technician scheduled OFF or LEAVE on local VN date is excluded cleanly."""
         local_today = timezone.localtime(self.now).date()
@@ -190,6 +200,7 @@ class HungarianDispatchAuditTests(TestCase):
         self.assertNotIn(str(u_off.id), tech_ids_in_pool)
         self.assertNotIn(str(u_leave.id), tech_ids_in_pool)
 
+    # Kết quả cần kiểm tra: preview['costMatrix'][0][0] ≥ BIG_M / 2.0.
     def test_06_shift_remaining_capacity_with_backlog(self):
         """Case 6: Backlog + new WO exceeding remaining shift + 2h overtime limit triggers Big-M exclusion."""
         u_short, _ = self._make_tech("tech_short_shift", hours_left=1.0)
@@ -202,6 +213,7 @@ class HungarianDispatchAuditTests(TestCase):
         self.assertEqual(preview["unassignedCount"], 1)
         self.assertGreaterEqual(preview["costMatrix"][0][0], BIG_M / 2.0)
 
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_07_expired_user_certification_blocked_in_preview_and_apply(self):
         """Case 7: Missing or expired UserCertification produces Big-M and raises ValidationError on apply."""
         cert_type = CertificationType.objects.create(tenant=self.tenant_a, code="HIGH_VOLT", name="High Voltage")
@@ -224,6 +236,7 @@ class HungarianDispatchAuditTests(TestCase):
                 current_time=self.now
             )
 
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_08_apply_revalidates_overload_and_schedule_concurrency(self):
         """Case 8: Concurrent ASSIGNED backlog added after preview is caught and blocked at apply()."""
         u1, _ = self._make_tech("tech_race", hours_left=4.0)
@@ -245,6 +258,7 @@ class HungarianDispatchAuditTests(TestCase):
         wo_emerg.refresh_from_db()
         self.assertEqual(wo_emerg.status, "CREATED")
 
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_09_multi_tenant_isolation(self):
         """Case 9: Tenant B's WOs and technicians never cross into Tenant A preview or apply."""
         u_a, _ = self._make_tech("tech_t_a")
@@ -261,6 +275,7 @@ class HungarianDispatchAuditTests(TestCase):
                 current_time=self.now
             )
 
+    # Kết quả cần kiểm tra: preview['costMatrix'][0][0] ≥ BIG_M / 2.0.
     def test_10_ended_day_shift_does_not_roll_to_tomorrow(self):
         """Case 10: Already-ended daytime shift template today does NOT pretend shift ends tomorrow."""
         from zoneinfo import ZoneInfo

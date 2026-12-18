@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Comprehensive Audit Test Suite for Multi-Day / Multi-Shift Genetic Algorithm (Section 7.2).
 Covers all 15 scenarios:
@@ -41,6 +42,7 @@ VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
 class GeneticMultiDayAuditTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(name="GA MultiDay Plant", tenant_code="GA_MULTI")
@@ -92,9 +94,11 @@ class GeneticMultiDayAuditTests(TestCase):
         self.base_morning = now_local.replace(hour=8, minute=0, second=0, microsecond=0)
         self.today = self.base_morning.date()
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Tạo người nhận việc với các điều kiện cần kiểm tra.
     def _make_tech(self, uname, availability="AVAILABLE", is_on_duty=True,
                    skills=None, level=4, certs=None, tenant=None):
         t = tenant or self.tenant
@@ -111,6 +115,7 @@ class GeneticMultiDayAuditTests(TestCase):
         )
         return u, p
 
+    # Dựng phiếu theo điều kiện kiểm thử.
     def _make_wo(self, title, status="CREATED", assignee=None, dur=60,
                  dl_days=3, dl_hours=0, prio="MEDIUM", skill="MECHANICAL",
                  cert=None, tools=None, dep=None, tenant=None):
@@ -125,6 +130,7 @@ class GeneticMultiDayAuditTests(TestCase):
             required_tools=tools if tools is not None else [], depends_on_wo=dep
         )
 
+    # Kết quả cần kiểm tra: tasks_out[0]['workDate'] = expected_date.
     def test_01_and_04_multi_day_horizon_respects_off_and_leave_days(self):
         """Cases 1 & 4: GA spans multiple days and skips OFF/LEAVE dates."""
         u1, _ = self._make_tech("tech_multi_1")
@@ -147,6 +153,7 @@ class GeneticMultiDayAuditTests(TestCase):
         expected_date = (self.today + timedelta(days=2)).isoformat()
         self.assertEqual(tasks_out[0]["workDate"], expected_date)
 
+    # Kết quả cần kiểm tra: sol['schedules'][0]['overloadMinutes'] = 0.
     def test_02_unbroken_task_rolls_to_next_day_shift(self):
         """Case 2: Task needing 3h cannot fit in 1h remaining today and rolls cleanly to Day 2."""
         u1, _ = self._make_tech("tech_roll")
@@ -169,6 +176,7 @@ class GeneticMultiDayAuditTests(TestCase):
         self.assertEqual(t_out["workDate"], (self.today + timedelta(days=1)).isoformat())
         self.assertEqual(sol["schedules"][0]["overloadMinutes"], 0)
 
+    # Kết quả cần kiểm tra: len(gtech.rest_warnings) >= 1 đúng.
     def test_03_overnight_shift_and_inter_shift_rest_gap(self):
         """Case 3: Night shift (22-06) followed by Morning shift (06-14) skipped for <8h rest; Afternoon (14-22) allowed."""
         u1, prof1 = self._make_tech("tech_rest")
@@ -187,6 +195,7 @@ class GeneticMultiDayAuditTests(TestCase):
         self.assertIn("SH_AFT", codes)
         self.assertTrue(len(gtech.rest_warnings) >= 1)
 
+    # Kết quả cần kiểm tra: wo_new.status = 'ASSIGNED'.
     def test_05_06_08_09_committed_obligations_busy_and_on_hold_preserved(self):
         """Cases 5, 6, 8, 9: BUSY tech holding IN_PROGRESS + ASSIGNED + ON_HOLD keeps committed work intact across horizon."""
         u1, _ = self._make_tech("tech_busy_horizon", availability="BUSY")
@@ -234,6 +243,7 @@ class GeneticMultiDayAuditTests(TestCase):
         self.assertEqual(wo_kept_assigned.status, "ASSIGNED")
         self.assertEqual(wo_new.status, "ASSIGNED")
 
+    # Kết quả cần kiểm tra: tool.available_quantity = 1.
     def test_07_allow_reassign_assigned_opt_in(self):
         """Case 7: Explicitly opting into allow_reassign_assigned rebalances load cleanly without duplicating tool reservations."""
         tool = Tool.objects.create(tenant=self.tenant, code="LASER_GA", name="Laser GA", available_quantity=2, is_active=True)
@@ -270,6 +280,7 @@ class GeneticMultiDayAuditTests(TestCase):
         tool.refresh_from_db()
         self.assertEqual(tool.available_quantity, 1)  # Reservation not double-deducted!
 
+    # Kết quả cần kiểm tra: ind_overlap.schedules[0]['orderedTasks'][0].get('hasToolConflict') đúng.
     def test_10_11_tool_contention_and_utilization_balance(self):
         """Cases 10 & 11: Tool stock=1 conflict across simultaneous techs triggers penalty & flag."""
         u1, p1 = self._make_tech("tech_t_c1")
@@ -293,6 +304,7 @@ class GeneticMultiDayAuditTests(TestCase):
         self.assertGreater(ind_overlap.penalties["tool"], 0.0)
         self.assertTrue(ind_overlap.schedules[0]["orderedTasks"][0].get("hasToolConflict"))
 
+    # Kết quả cần kiểm tra: ordered[0]['isLate'] sai.
     def test_13_deadline_prioritization_and_sla_tagging(self):
         """Case 13: Imminent deadline WO is scheduled earlier in timeline than distant WO."""
         u1, _ = self._make_tech("tech_edf")
@@ -311,6 +323,7 @@ class GeneticMultiDayAuditTests(TestCase):
         self.assertEqual(ordered[0]["taskId"], str(wo_soon.id))
         self.assertFalse(ordered[0]["isLate"])
 
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_12_expired_tool_instance_rejected_on_ga_apply(self):
         """Case 12: apply_solution rejects Tool with only EXPIRED calibrated ToolInstance."""
         u1, _ = self._make_tech("tech_tool_exp")
@@ -330,6 +343,7 @@ class GeneticMultiDayAuditTests(TestCase):
                 current_user=self.planner
             )
 
+    # Kết quả cần kiểm tra: sol2['backlogCount'] = 2.
     def test_14_depends_on_wo_coscheduled_and_ordered_after_parent(self):
         """Case 14: Co-scheduled B depending on A runs strictly after A finishes; or B goes to Backlog if A cannot be scheduled."""
         u1, _ = self._make_tech("tech_dep", certs=["CERT_A"])
@@ -366,6 +380,7 @@ class GeneticMultiDayAuditTests(TestCase):
         sol2 = job2.pareto_solutions[0]
         self.assertEqual(sol2["backlogCount"], 2)
 
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_15_multi_tenant_and_apply_guards(self):
         """Case 15: Multi-tenant isolation + apply_solution rejects IN_PROGRESS overwrite and OFF workDate."""
         u1, _ = self._make_tech("tech_guard")

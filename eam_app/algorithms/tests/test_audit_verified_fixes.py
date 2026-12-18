@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Bộ kiểm thử hồi quy toàn diện cho đợt Deep Audit & Verified Fix (Phase 11.4 - 11.6 & Core Systems).
 Kiểm tra 15 hạng mục xác minh và sửa lỗi:
@@ -38,6 +39,7 @@ from analytics.views import check_report_permission, is_admin_or_manager
 
 
 class DeepAuditVerifiedFixesTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         self.tenant = Tenant.objects.create(name="Deep Audit Tenant", tenant_code="TENANT_AUDIT")
         from core.tenant_context import set_current_tenant
@@ -82,6 +84,7 @@ class DeepAuditVerifiedFixesTests(TestCase):
         self.tech_user.roles.add(self.role_tech)
         self.finance_user.roles.add(self.role_finance)
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         from core.tenant_context import clear_current_tenant
         clear_current_tenant()
@@ -1181,6 +1184,7 @@ class DeepAuditVerifiedFixesTests(TestCase):
     # ------------------------------------------------------------------
     # Test 23: Resume blocked when another WO is ASSIGNED or IN_PROGRESS (Issue 1 Hotfix)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_23_resume_when_another_wo_is_assigned_or_in_progress(self):
         from algorithms.hungarian.service import HungarianAssignmentService
         from algorithms.decision_tree_hsm.engine import DecisionTreeChecklistEngine
@@ -1267,6 +1271,7 @@ class DeepAuditVerifiedFixesTests(TestCase):
     # ------------------------------------------------------------------
     # Test 24: Raw current_value is strictly NOT used as Z-score (Issue 2 Hotfix)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: '0.00' thuộc res3['decision_path_explanation'].
     def test_24_raw_current_value_not_used_as_z_score(self):
         from assets.models import AssetAnomalyAlert
         from algorithms.decision_tree_hsm.engine import DecisionTreeChecklistEngine, SEVERITY_NORMAL, ACTION_GENERAL
@@ -1321,6 +1326,7 @@ class DeepAuditVerifiedFixesTests(TestCase):
     # ------------------------------------------------------------------
     # Test 25: Recurrence calculation strictly counts root failure orders (Issue 3 Hotfix)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: '7 lần/90 ngày' nằm ngoài res['decision_path_explanation'].
     def test_25_recurrence_calculation_strictly_failure_orders(self):
         from algorithms.decision_tree_hsm.engine import DecisionTreeChecklistEngine
 

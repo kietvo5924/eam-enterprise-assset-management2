@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu liên quan đến tệp.
 import os
 import uuid
 from django.conf import settings
@@ -8,6 +9,7 @@ from minio import Minio
 from users.permissions import HasPermission
 
 class FileUploadView(APIView):
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua FileUploadView.
     def post(self, request):
         if not HasPermission('tenant:update')().has_permission(request, self):
             self.permission_denied(request)

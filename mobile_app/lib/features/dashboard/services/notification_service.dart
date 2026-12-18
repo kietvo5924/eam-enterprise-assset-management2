@@ -1,3 +1,4 @@
+// Đồng bộ thông báo và đăng ký nhận tin.
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
@@ -10,6 +11,7 @@ class NotificationService {
   final Dio _dio = DioClient().dio;
 
   /// Fetch paginated notifications with optional filter tabs ('all', 'unread', 'actionable')
+  // Yêu cầu danh sách thông báo.
   Future<Map<String, dynamic>> getNotifications({
     String tab = 'all',
     int page = 0,
@@ -68,6 +70,7 @@ class NotificationService {
   }
 
   /// Get real-time unread count
+  // Đọc số mục chưa xem.
   Future<int> getUnreadCount() async {
     try {
       final response = await _dio.get('/api/v1/notifications/unread-count/');
@@ -80,6 +83,7 @@ class NotificationService {
   }
 
   /// Mark single notification as read
+  // Đánh dấu một mục đã đọc.
   Future<bool> markAsRead(String id) async {
     try {
       final response = await _dio.post('/api/v1/notifications/$id/read/');
@@ -90,6 +94,7 @@ class NotificationService {
   }
 
   /// Mark all notifications as read
+  // Đánh dấu mọi mục đã đọc.
   Future<bool> markAllAsRead() async {
     try {
       final response = await _dio.post('/api/v1/notifications/read-all/');
@@ -100,6 +105,7 @@ class NotificationService {
   }
 
   /// Resolve actionable notification
+  // Gửi quyết định lên máy chủ.
   Future<bool> resolveAction(String id) async {
     try {
       final response = await _dio.post('/api/v1/notifications/$id/resolve-action/');
@@ -110,6 +116,7 @@ class NotificationService {
   }
 
   /// Initialize FCM listeners and request permissions
+  // Khởi tạo nhận thông báo đẩy.
   Future<void> initFCM({
     void Function(RemoteMessage)? onMessageReceived,
     void Function(RemoteMessage)? onNotificationOpened,
@@ -163,6 +170,7 @@ class NotificationService {
     }
   }
 
+  // Xác định nền tảng điện thoại.
   String _resolveDeviceType() {
     if (kIsWeb) return 'WEB';
     try {
@@ -173,6 +181,7 @@ class NotificationService {
   }
 
   /// Helper to send device token to backend
+  // Đồng bộ mã nhận tin của máy.
   Future<bool> _syncDeviceToken(String token) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -190,6 +199,7 @@ class NotificationService {
   }
 
   /// Register device push token to backend for push notifications
+  // Đăng ký thiết bị nhận thông báo.
   Future<bool> registerDeviceToken() async {
     String? deviceToken;
 

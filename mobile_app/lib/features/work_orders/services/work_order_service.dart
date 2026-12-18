@@ -1,3 +1,4 @@
+// Trao đổi phiếu công việc với máy chủ và bộ nhớ cục bộ.
 import 'package:path/path.dart' as p;
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +21,7 @@ class WorkOrderService {
   bool _isSyncingAssets = false;
   bool _isSyncingWos = false;
 
+  // Nhận diện lỗi khó khắc phục bằng cách gửi lại cùng dữ liệu.
   bool _isDeterministicError(dynamic e) {
     if (e is DioException) {
       return e.response?.statusCode == 400 ||
@@ -29,6 +31,7 @@ class WorkOrderService {
     return false;
   }
 
+  // Làm mới danh sách máy trong nền.
   Future<void> syncAssetsInBackground() async {
     if (_isSyncingAssets) return;
     _isSyncingAssets = true;
@@ -80,6 +83,7 @@ class WorkOrderService {
     }
   }
 
+  // Lấy danh sách thiết bị.
   Future<List<Map<String, dynamic>>> getAssets() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -103,6 +107,7 @@ class WorkOrderService {
     return [];
   }
 
+  // Tra máy theo mã vừa quét.
   Future<Map<String, dynamic>?> getAssetByQrCode(String qrCode) async {
     if (qrCode.trim().isEmpty) return null;
     try {
@@ -164,6 +169,7 @@ class WorkOrderService {
     return null;
   }
 
+  // Tạo phiếu từ điện thoại.
   Future<bool> createWorkOrder(Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('/api/v1/work-orders', data: data);
@@ -173,6 +179,7 @@ class WorkOrderService {
     }
   }
 
+  // Làm mới phiếu trong nền.
   Future<void> syncWorkOrdersInBackground() async {
     if (_isSyncingWos) return;
     _isSyncingWos = true;
@@ -280,6 +287,7 @@ class WorkOrderService {
     }
   }
 
+  // Đọc các phiếu của người dùng.
   Future<Map<String, dynamic>> getMyWorkOrders({
     int page = 0,
     int size = 20,
@@ -344,6 +352,7 @@ class WorkOrderService {
   }
 
   // Hàm dành riêng cho Mobile (Lọc theo user và bỏ qua CANCELED/COMPLETED)
+  // Lấy phiếu cho trang chính của điện thoại.
   Future<List<WorkOrder>> getMobileHomeWorkOrders() async {
     try {
       syncWorkOrdersInBackground();
@@ -363,6 +372,7 @@ class WorkOrderService {
     }
   }
 
+  // Tìm phiếu đã lưu theo mã.
   Future<WorkOrder?> getWorkOrderById(String id) async {
     try {
       // Priority 1: If there are pending sync tasks for this WO, the local DB has the latest un-synced state.
@@ -418,6 +428,7 @@ class WorkOrderService {
     }
   }
 
+  // Ghi thay đổi phiếu vào máy.
   Future<void> _updateLocalWorkOrder(String woId) async {
     try {
       final wo = await getWorkOrderById(woId);
@@ -436,6 +447,7 @@ class WorkOrderService {
     }
   }
 
+  // Cập nhật một bước kiểm tra.
   Future<bool> updateChecklist(
     String woId,
     String itemName,
@@ -452,6 +464,7 @@ class WorkOrderService {
       final tenantId = prefs.getString('tenantId') ?? '';
       bool apiSuccess = false;
 
+      // Có mạng mới thử gửi ngay. Nếu không gửi được, cần phân biệt lỗi dữ liệu với mất kết nối.
       if (NetworkService().isOnline) {
         try {
           final payload = <String, dynamic>{
@@ -590,6 +603,7 @@ class WorkOrderService {
     }
   }
 
+  // Gửi tệp đính kèm phiếu.
   Future<bool> uploadAttachment(String woId, String filePath) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -688,6 +702,7 @@ class WorkOrderService {
     }
   }
 
+  // Chuyển trạng thái phiếu.
   Future<bool> updateStatus(
     String woId,
     String status, {
@@ -827,6 +842,7 @@ class WorkOrderService {
     }
   }
 
+  // Gửi yêu cầu phân công lại.
   Future<bool> requestReassignment(String woId, {required String reason}) async {
     try {
       if (NetworkService().isOnline) {
@@ -846,6 +862,7 @@ class WorkOrderService {
     }
   }
 
+  // Lưu ghi chú xử lý.
   Future<bool> updateNotes(String woId, String notes) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -925,6 +942,7 @@ class WorkOrderService {
     }
   }
 
+  // Xóa bước khỏi phiếu.
   Future<bool> deleteChecklist(String woId, String checklistId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -980,6 +998,7 @@ class WorkOrderService {
     }
   }
 
+  // Ghi chỉ số đo của thiết bị.
   Future<bool> logMeterReading(
     String assetId,
     Map<String, dynamic> data,
@@ -999,6 +1018,7 @@ class WorkOrderService {
     }
   }
 
+  // Gửi báo cáo sự cố.
   Future<bool> reportIncident(
     String woId, {
     required String description,
@@ -1024,6 +1044,7 @@ class WorkOrderService {
     }
   }
 
+  // Ghi nhận có mặt tại hiện trường.
   Future<Map<String, dynamic>?> checkIn({
     required String workOrderId,
     String? faceImageBase64,
@@ -1056,6 +1077,7 @@ class WorkOrderService {
       rethrow;
     }
   }
+  // Kiểm tra hiện diện trước khi tiếp tục.
   Future<Map<String, dynamic>?> verifyPresence({
     required String workOrderId,
     int? rssi,

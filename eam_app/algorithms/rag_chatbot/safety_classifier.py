@@ -1,3 +1,4 @@
+# Phân loại tình huống nguy hiểm để chọn luồng trả lời.
 """
 Context-Aware Life-Safety Classifier (Rule 1, Rule 6).
 Distinguishes between:
@@ -39,6 +40,7 @@ EXTENDED_THEORETICAL = list(THEORETICAL_KEYWORDS) + [
 ]
 
 
+# Phân loại tình huống nguy hiểm để chọn luồng trả lời.
 def classify_safety_context(prompt: str) -> Dict[str, Any]:
     """
     Classifies the user query for life-safety emergencies.

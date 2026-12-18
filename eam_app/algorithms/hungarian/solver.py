@@ -1,3 +1,4 @@
+# Tìm phương án cho bài toán ghép kỹ thuật viên với vị trí trên phiếu.
 """
 Kuhn-Munkres (Hungarian) Solver Integration with SciPy
 """
@@ -7,6 +8,7 @@ from typing import List, Tuple, Dict, Any
 from .constants import BIG_M
 
 
+# Tìm cách ghép có tổng điểm thấp nhất trên toàn bộ ma trận.
 def solve_kuhn_munkres(raw_cost_matrix: List[List[float]],
                        num_real_techs: int,
                        num_real_slots: int) -> Tuple[List[Tuple[int, int]], float, List[List[float]]]:
@@ -37,6 +39,7 @@ def solve_kuhn_munkres(raw_cost_matrix: List[List[float]],
     # Any padded technician row (i >= n) or padded slot column (j >= m) has cost = 0.0 (already initialized to 0)
 
     # Solve via Kuhn-Munkres
+    # Mỗi hàng và cột chỉ được chọn một lần. SciPy tối thiểu hóa tổng điểm của cả phương án.
     row_ind, col_ind = linear_sum_assignment(cost_matrix)
 
     valid_pairs = []
@@ -48,6 +51,7 @@ def solve_kuhn_munkres(raw_cost_matrix: List[List[float]],
             cost_val = float(raw_cost_matrix[r][c])
             valid_pairs.append((int(r), int(c)))
             # If cost is not Big-M penalty, add to total optimal cost
+            # Cặp thật đã vào valid_pairs. Điều kiện ở đây chỉ loại điểm phạt khỏi tổng, chưa loại cặp khỏi kết quả.
             if cost_val < (BIG_M / 2.0):
                 total_cost += cost_val
 

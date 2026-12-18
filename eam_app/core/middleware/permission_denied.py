@@ -1,3 +1,4 @@
+# Chuyển lỗi phát sinh sang phản hồi thích hợp.
 import re
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
@@ -11,6 +12,7 @@ class PermissionDeniedMiddleware(MiddlewareMixin):
     - A JSON response for API or AJAX fetch requests.
     Works seamlessly in both DEBUG=True and production environments.
     """
+    # Chuyển lỗi phát sinh sang phản hồi thích hợp.
     def process_exception(self, request, exception):
         if not isinstance(exception, PermissionDenied):
             return None

@@ -1,3 +1,4 @@
+# Đăng ký phân hệ báo cáo và thống kê.
 from django.apps import AppConfig
 
 

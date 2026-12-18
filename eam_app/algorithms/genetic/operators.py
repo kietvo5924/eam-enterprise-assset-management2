@@ -1,3 +1,4 @@
+# Khởi tạo, chọn lọc và biến đổi các phương án lịch.
 """
 Adaptive Genetic Operators: Tournament Selection, Uniform Crossover,
 Adaptive Cataclysmic Mutation, Heuristic Seeding, and Multi-Floorplan Repair Operator.
@@ -13,6 +14,7 @@ from .constants import (
 from algorithms.hungarian.cost_matrix import is_certification_satisfied, is_skill_satisfied
 
 
+# Kiểm tra kỹ thuật viên có đủ điều kiện nhận việc.
 def _is_tech_qualified_for_task(task, tech, catalog=None) -> bool:
     """Checks hard eligibility: available shift capacity, cert, skill, min level, floorplan."""
     if getattr(tech, 'has_explicit_schedule_context', False) and (getattr(tech, 'total_horizon_minutes', 0) or 0) <= 0:
@@ -39,6 +41,7 @@ def _is_tech_qualified_for_task(task, tech, catalog=None) -> bool:
     return True
 
 
+# Sửa những vị trí phân công không hợp lệ sau khi thay đổi lịch.
 def repair_individual_constraints(individual: GAIndividual,
                                   tasks: List[Any],
                                   technicians: List[Any],
@@ -78,6 +81,7 @@ def repair_individual_constraints(individual: GAIndividual,
     return individual
 
 
+# Tạo lịch ban đầu bằng cách chọn phương án phù hợp ở từng bước.
 def generate_greedy_seed(tasks: List[Any], technicians: List[Any], catalog=None) -> GAIndividual:
     """
     Rule 6: Generates a high-quality heuristic seed using Greedy Multi-Shift Workload Balancing.
@@ -95,6 +99,7 @@ def generate_greedy_seed(tasks: List[Any], technicians: List[Any], catalog=None)
 
     task_ids_in_batch = {t.id for t in tasks}
 
+    # Xác định thứ tự ưu tiên khi xét việc.
     def _task_sort_key(idx: int):
         tsk = tasks[idx]
         has_intra_dep = 1 if (getattr(tsk, 'depends_on_wo_id', None) in task_ids_in_batch) else 0
@@ -134,6 +139,7 @@ def generate_greedy_seed(tasks: List[Any], technicians: List[Any], catalog=None)
     return repair_individual_constraints(ind, tasks, technicians, catalog=catalog)
 
 
+# Tạo tập lịch ban đầu gồm cả lịch dựng theo quy tắc và lịch ngẫu nhiên.
 def initialize_population(pop_size: int,
                           tasks: List[Any],
                           technicians: List[Any],
@@ -172,12 +178,14 @@ def initialize_population(pop_size: int,
     return population
 
 
+# Chọn lịch tốt trong một nhóm ứng viên để tạo thế hệ sau.
 def tournament_select(population: List[GAIndividual], k: int = TOURNAMENT_SIZE) -> GAIndividual:
     """Tournament Selection: Samples k candidates and returns the one with highest fitness."""
     candidates = random.sample(population, min(k, len(population)))
     return max(candidates, key=lambda ind: ind.fitness)
 
 
+# Kết hợp lựa chọn từ hai lịch cha mẹ theo từng vị trí.
 def uniform_crossover(parent1: GAIndividual, parent2: GAIndividual,
                       crossover_rate: float = DEFAULT_CROSSOVER_RATE) -> Tuple[GAIndividual, GAIndividual]:
     """Uniform Crossover with probability Pc."""
@@ -197,6 +205,7 @@ def uniform_crossover(parent1: GAIndividual, parent2: GAIndividual,
     return GAIndividual(child1_genes), GAIndividual(child2_genes)
 
 
+# Thử thay đổi một số vị trí để tìm lịch khác.
 def mutate(individual: GAIndividual,
            mutation_rate: float,
            num_techs: int,

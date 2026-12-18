@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 import uuid
 from django.test import TestCase
 from django.utils import timezone
@@ -12,6 +13,7 @@ from algorithms.anomaly_detection.engine import ConditionMonitoringEngine
 
 
 class AIGovernanceTogglesTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         # 1. Tạo Tenant kiểm thử
         self.tenant = Tenant.objects.create(

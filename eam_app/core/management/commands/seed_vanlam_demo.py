@@ -1,3 +1,4 @@
+# Tạo dữ liệu mẫu cho dữ liệu dùng chung.
 import os
 import uuid
 from decimal import Decimal
@@ -45,6 +46,7 @@ VANLAM_DEMO_PASSWORD = os.getenv("VANLAM_DEMO_PASSWORD", "Admin@123456")
 class Command(BaseCommand):
     help = "Seed comprehensive, fully functional master data for Van Lam Demo Tenant (VANLAM_DEMO_2026)"
 
+    # Khai báo tham số dòng lệnh.
     def add_arguments(self, parser):
         parser.add_argument(
             '--force',
@@ -57,10 +59,12 @@ class Command(BaseCommand):
             help='Run silently with minimal stdout'
         )
 
+    # Thực thi lệnh sau khi Django đã đọc các tham số đầu vào.
     def handle(self, *args, **options):
         force = options.get('force', False)
         silent = options.get('silent', False)
 
+        # Ghi sự kiện để đối chiếu.
         def log(msg, style_func=None):
             if not silent:
                 if style_func:

@@ -1,7 +1,9 @@
+# Cấu trúc bản ghi và quan hệ dữ liệu về tài sản và vị trí.
 from django.db import models
 from core.models import BaseTenantModel
 import uuid
 
+# Một cấp trong cây vị trí, dùng để xác định nơi đặt máy.
 class Location(BaseTenantModel):
     ZONE_TYPE_CHOICES = (
         ('FLOORPLAN', 'Mặt bằng tổng thể'),
@@ -44,14 +46,17 @@ class Location(BaseTenantModel):
     created_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', db_column='created_by', db_constraint=False)
     updated_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', db_column='updated_by', db_constraint=False)
     
+    # Lấy số tầng của vị trí.
     @property
     def floor_number(self):
         return self.floor_level
 
+    # Lấy số tầng của vị trí.
     @floor_number.setter
     def floor_number(self, value):
         self.floor_level = value
 
+    # Tra khu vực cấp trên.
     def get_parent_location(self):
         """Trả về thực thể Location cha một cách an toàn."""
         if not self.parent_id:
@@ -66,9 +71,11 @@ class Location(BaseTenantModel):
             models.Index(fields=['tenant', 'location_type']),
         ]
 
+    # Tạo nhãn hiển thị từ name, code.
     def __str__(self):
         return f"{self.name} ({self.code})" if self.code else self.name
 
+# Nhóm các tài sản cùng loại.
 class AssetCategory(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
@@ -83,9 +90,11 @@ class AssetCategory(BaseTenantModel):
         db_table = 'asset_categories'
         unique_together = (('name', 'tenant'),)
 
+    # Tạo nhãn hiển thị từ name.
     def __str__(self):
         return self.name
 
+# Mẫu quy định các cấp khi tổ chức cây tài sản.
 class HierarchyTemplate(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
@@ -101,9 +110,11 @@ class HierarchyTemplate(BaseTenantModel):
         db_table = 'hierarchy_templates'
         unique_together = (('name', 'tenant'),)
 
+    # Tạo nhãn hiển thị từ name.
     def __str__(self):
         return self.name
 
+# Danh mục và tồn kho của một phụ tùng.
 class SparePart(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
@@ -120,9 +131,11 @@ class SparePart(BaseTenantModel):
     class Meta:
         db_table = 'spare_parts'
 
+    # Tạo nhãn hiển thị từ name.
     def __str__(self):
         return self.name
 
+# Hồ sơ máy liên kết vị trí với lịch sử đo và bảo trì.
 class Asset(BaseTenantModel):
     STATUS_CHOICES = (
         ('OPERATIONAL', 'Operational'),
@@ -216,14 +229,17 @@ class Asset(BaseTenantModel):
     created_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', db_column='created_by', db_constraint=False)
     updated_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', db_column='updated_by', db_constraint=False)
 
+    # Lấy số tầng của vị trí.
     @property
     def floor_number(self):
         return self.floor_level
 
+    # Lấy số tầng của vị trí.
     @floor_number.setter
     def floor_number(self, value):
         self.floor_level = value
 
+    # Xác định giá mua dùng để tính toán.
     @property
     def effective_purchase_cost(self):
         if self.purchase_cost is not None:
@@ -237,9 +253,11 @@ class Asset(BaseTenantModel):
             models.Index(fields=['tenant', 'is_trackable', 'status']),
         ]
 
+    # Tạo nhãn hiển thị từ name.
     def __str__(self):
         return self.name
 
+    # Ghi thay đổi của bản ghi.
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         if self.tenant_id:
@@ -249,6 +267,7 @@ class Asset(BaseTenantModel):
             except Exception:
                 pass
 
+# Một giá trị của một chỉ số tại thời điểm đo.
 class MeterReading(BaseTenantModel):
     MACHINE_STATE_CHOICES = (
         ('RUNNING', 'Running'),
@@ -300,26 +319,32 @@ class MeterReading(BaseTenantModel):
             models.Index(fields=['tenant', 'asset', 'measurement_phase']),
         ]
 
+    # Tạo nhãn hiển thị từ asset, metric_code, reading_value, unit.
     def __str__(self):
         return f"{self.asset.name} - {self.metric_code}: {self.reading_value} {self.unit or ''}"
 
+    # Đọc giá trị đo.
     @property
     def value(self):
         return float(self.reading_value) if self.reading_value is not None else 0.0
 
+    # Đọc giá trị đo.
     @value.setter
     def value(self, val):
         self.reading_value = val
 
+    # Lấy thời điểm ghi số đo.
     @property
     def recorded_at(self):
         return self.reading_date
 
+    # Lấy thời điểm ghi số đo.
     @recorded_at.setter
     def recorded_at(self, val):
         self.reading_date = val
 
 
+# Theo dõi bất thường từ khi phát hiện đến khi xử lý.
 class AssetAnomalyAlert(BaseTenantModel):
     STATUS_CHOICES = (
         ('OPEN', 'Open'),
@@ -366,9 +391,11 @@ class AssetAnomalyAlert(BaseTenantModel):
             models.Index(fields=['tenant', 'status']),
         ]
 
+    # Tạo nhãn hiển thị từ asset, metric_code, severity, status.
     def __str__(self):
         return f"Alert {self.asset.name} - {self.metric_code} ({self.severity} / {self.status})"
 
+# Dấu vết biến động kho để đối chiếu số lượng và nguồn xuất nhập.
 class StockTransaction(BaseTenantModel):
     TRANSACTION_TYPE_CHOICES = (
         ('ISSUE', 'Issue / Xuất kho'),
@@ -396,10 +423,12 @@ class StockTransaction(BaseTenantModel):
             models.Index(fields=['tenant', 'work_order']),
         ]
 
+    # Tạo nhãn hiển thị từ transaction_type, spare_part, quantity.
     def __str__(self):
         return f"{self.transaction_type} - {self.spare_part.name} - Qty: {self.quantity}"
 
 
+# Loại dụng cụ dùng chung cho nhiều thiết bị vật lý.
 class Tool(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     code = models.CharField(max_length=64)
@@ -417,10 +446,12 @@ class Tool(BaseTenantModel):
             models.Index(fields=['tenant', 'code']),
         ]
 
+    # Tạo nhãn hiển thị từ name, code, available_quantity.
     def __str__(self):
         return f"{self.name} ({self.code}) - Avail: {self.available_quantity}"
 
 
+# Một dụng cụ cụ thể có thể cấp phát và theo dõi hiệu chuẩn.
 class ToolInstance(BaseTenantModel):
     INSPECTION_CHOICES = (
         ('PASSED', 'Đạt chuẩn'),
@@ -454,9 +485,11 @@ class ToolInstance(BaseTenantModel):
             models.Index(fields=['tenant', 'calibration_due_date']),
         ]
 
+    # Tạo nhãn hiển thị từ tool, serial_number, status.
     def __str__(self):
         return f"{self.tool.name} - SN: {self.serial_number} ({self.status})"
 
+    # Kiểm tra hiệu lực hiệu chuẩn dụng cụ.
     @property
     def is_calibration_valid(self):
         from django.utils import timezone
@@ -467,6 +500,7 @@ class ToolInstance(BaseTenantModel):
         return True
 
 
+# Khoảng thời gian giữ dụng cụ cho công việc.
 class ToolReservation(BaseTenantModel):
     STATUS_CHOICES = (
         ('RESERVED', 'Reserved / Đã giữ chỗ'),
@@ -494,10 +528,12 @@ class ToolReservation(BaseTenantModel):
             models.Index(fields=['tenant', 'tool', 'status']),
         ]
 
+    # Tạo nhãn hiển thị từ tool, reserved_quantity, work_order_id, status.
     def __str__(self):
         return f"Reservation of {self.tool.code} (x{self.reserved_quantity}) for WO-{str(self.work_order_id)[:8]} [{self.status}]"
 
 
+# Kết quả ước tính tuổi thọ tại một lần dự báo.
 class AssetRulPrediction(BaseTenantModel):
     TRIGGER_SOURCE_CHOICES = (
         ('MANUAL', 'Manual User Trigger / Kích hoạt thủ công'),
@@ -540,6 +576,7 @@ class AssetRulPrediction(BaseTenantModel):
             models.Index(fields=['tenant', 'risk_level']),
         ]
 
+    # Tạo nhãn hiển thị từ asset, predicted_rul_op_days, risk_level, created_at.
     def __str__(self):
         return f"{self.asset.name} RUL: {self.predicted_rul_op_days}d ({self.risk_level}) [{self.created_at}]"
 

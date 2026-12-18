@@ -1,3 +1,4 @@
+# Kiểm thử báo cáo và thống kê.
 import os
 import uuid
 import tempfile
@@ -35,6 +36,7 @@ from analytics.tasks import (
 )
 
 
+# Kiểm tra dữ liệu khởi tạo.
 @pytest.fixture
 def test_setup(db):
     tenant = Tenant.objects.create(name="Phân Xưởng Thép Việt Nam", tenant_code="VN_STEEL")

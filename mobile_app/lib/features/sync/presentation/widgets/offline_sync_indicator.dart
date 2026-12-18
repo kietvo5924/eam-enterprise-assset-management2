@@ -1,3 +1,4 @@
+// Hiển thị trạng thái gửi dữ liệu ngoại tuyến.
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/network/network_service.dart';
@@ -6,8 +7,10 @@ import '../../../../core/providers/user_provider.dart';
 import '../../services/sync_engine.dart';
 
 class OfflineSyncIndicator extends StatelessWidget {
+  // Khởi tạo chỉ báo đồng bộ.
   const OfflineSyncIndicator({super.key});
 
+  // Hiện trạng thái kết nối và các thao tác đang chờ.
   @override
   Widget build(BuildContext context) {
     final networkService = context.watch<NetworkService>();
@@ -67,6 +70,7 @@ class OfflineSyncIndicator extends StatelessWidget {
     );
   }
 
+  // Hiện tình trạng đồng bộ.
   Widget _buildBanner({
     required Color bgColor,
     required String text,

@@ -1,3 +1,4 @@
+# Kiểm thử thao tác trên trình duyệt.
 import pytest
 from playwright.sync_api import expect
 from faker import Faker
@@ -6,6 +7,7 @@ from pages.roles_page import RolesPage
 
 fake = Faker()
 
+# Chuẩn bị dữ liệu quản trị.
 @pytest.fixture(scope="module")
 def admin_data():
     return {
@@ -16,6 +18,7 @@ def admin_data():
         "fallback_role": "SUPER_ADMIN" # We will use the system super admin as fallback for deletion testing
     }
 
+# Kiểm tra thiết lập doanh nghiệp.
 def test_tenant_settings(auth_page, base_url, admin_data):
     settings_page = SettingsPage(auth_page, base_url)
     settings_page.go_to()
@@ -45,6 +48,7 @@ def test_tenant_settings(auth_page, base_url, admin_data):
     expect(auth_page.locator('#input-timezone')).to_have_value("Asia/Ho_Chi_Minh")
     expect(auth_page.locator('#input-logoUrl')).to_have_value(logo_url)
 
+# Kiểm tra thêm, sửa và xóa vai trò.
 def test_roles_crud(auth_page, base_url, admin_data):
     roles_page = RolesPage(auth_page, base_url)
     roles_page.go_to()

@@ -1,3 +1,4 @@
+# Tạo dữ liệu minh họa phân công tức thời.
 """
 Seed and Comprehensive Test Suite for Task 11.1 Hungarian Assignment Optimization,
 Factory Floorplan Studio, Non-Coordinate Zone Matching, and Event-Based Indoor Positioning.
@@ -38,6 +39,7 @@ CLR_CYAN = "\033[96m"
 CLR_BOLD = "\033[1m"
 
 
+# Tạo dữ liệu ban đầu cho doanh nghiệp.
 def seed_tenant_data(tenant):
     """
     Seeds comprehensive master data, technicians, schedules, locations,
@@ -524,6 +526,7 @@ def seed_tenant_data(tenant):
     }
 
 
+# Chạy các kiểm tra đối chiếu dữ liệu.
 def run_comprehensive_verification_suite(tenant_data):
     """
     Executes an in-depth, rigorous test suite verifying:
@@ -798,6 +801,7 @@ def run_comprehensive_verification_suite(tenant_data):
     return all_passed
 
 
+# Chuyển các tham số dòng lệnh cho Django.
 def main():
     print(f"{CLR_BOLD}STARTING DEMONSTRATION SEED & RIGOROUS TEST EXECUTION{CLR_RESET}")
 

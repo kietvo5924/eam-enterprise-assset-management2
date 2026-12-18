@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Automated Test Suite for Task 11.3 - Technician Routing Optimization (TSP).
 Covers all 13 Acceptance Criteria & Edge Cases (TC-TSP-01 through TC-TSP-13).
@@ -31,6 +32,7 @@ User = get_user_model()
 
 
 class TSPRoutingTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         # Tenant A (TSP enabled)
@@ -168,9 +170,11 @@ class TSPRoutingTestCase(TestCase):
             tenant=self.tenant_c
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Chuẩn bị phiếu thử nghiệm.
     def _create_wo(
         self,
         title,
@@ -740,6 +744,7 @@ class TSPRoutingTestCase(TestCase):
         self.assertIn(t['direction'], ['UP', 'DOWN'])
         self.assertIn('Chuyển sang Tầng', t['actionLabel'])
 
+    # Kết quả cần kiểm tra: pickup_idx < wo_idx.
     def test_precedence_constraint_pickup_before_work_order(self):
         """
         Verify that tool and spare part pickup stops MUST precede the work order that consumes them,

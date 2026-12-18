@@ -1,16 +1,20 @@
+# Gắn điều kiện phân quyền vào hàm xử lý.
 # pyrefly: ignore [missing-import]
 from django.core.exceptions import PermissionDenied
 # pyrefly: ignore [missing-import]
 from django.http import JsonResponse
 from functools import wraps
 
+# Yêu cầu quyền tương ứng trước khi xử lý.
 def permission_required(perm):
     """
     Decorator for views that checks whether a user has a particular permission.
     `perm` can be a single string or an iterable of strings (in which case ANY permission is sufficient).
     Returns a JsonResponse for AJAX requests, otherwise raises PermissionDenied.
     """
+    # Gắn bước kiểm tra vào hàm xử lý.
     def decorator(view_func):
+        # Kiểm tra điều kiện trước khi chuyển yêu cầu vào hàm gốc.
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
             is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', '') or request.content_type == 'application/json'

@@ -1,3 +1,4 @@
+{# Giao diện báo cáo. #}
 {% extends "base.html" %}
 
 {% block title %}Báo Cáo & Thống Kê Doanh Nghiệp — Enterprise Asset Management{% endblock %}
@@ -257,7 +258,7 @@
             <input type="radio" name="exportFormat" value="XLSX" checked class="hidden">
             <i class="ph-fill ph-file-xls text-emerald-600 text-2xl mb-1"></i>
             <span class="font-bold text-xs text-slate-800">Excel (.xlsx)</span>
-            <span class="text-[9px] text-slate-500">Streaming</span>
+            <span class="text-[9px] text-slate-500">Truyền dữ liệu trực tiếp</span>
           </label>
           <label class="format-choice border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center cursor-pointer hover:border-primary transition-all">
             <input type="radio" name="exportFormat" value="PDF" class="hidden">
@@ -376,11 +377,13 @@
     });
   });
 
+  // Hiển thị số tiền bằng đồng.
   function formatVnd(val) {
     if (val === null || val === undefined) return '0 đ';
     return new Intl.NumberFormat('vi-VN').format(Math.round(val)) + ' đ';
   }
 
+  // Chuyển thẻ đang xem.
   function switchTab(tabKey) {
     currentTab = tabKey;
     document.querySelectorAll('.report-tab').forEach(tab => {
@@ -425,6 +428,7 @@
     loadReportPreview();
   }
 
+  // Đổi cách xem báo cáo.
   function setViewMode(mode) {
     currentViewMode = mode;
     const btnCharts = document.getElementById('btnViewCharts');
@@ -450,6 +454,7 @@
     }
   }
 
+  // Chọn khoảng ngày có sẵn.
   function setDatePreset(preset, evt) {
     const now = new Date();
     let dateFrom, dateTo;
@@ -485,10 +490,12 @@
     applyFilters();
   }
 
+  // Áp dụng các điều kiện lọc.
   function applyFilters() {
     loadReportPreview();
   }
 
+  // Tải bản xem trước báo cáo.
   async function loadReportPreview() {
     const dateFrom = document.getElementById('filterDateFrom').value;
     const dateTo = document.getElementById('filterDateTo').value;
@@ -554,6 +561,7 @@
     }
   }
 
+  // Vẽ các chỉ số tổng hợp.
   function renderKpis(data) {
     const kpiBox = document.getElementById('kpiContainer');
     const summary = data.summary || {};
@@ -624,7 +632,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Vật Tư Hoàn Trả Kho</p>
           <h3 class="text-2xl font-black text-emerald-600">${formatVnd(summary.surplusReturnedTotal)}</h3>
-          <p class="text-[10px] text-slate-500 mt-1">Đã khấu trừ vào Work Order</p>
+          <p class="text-[10px] text-slate-500 mt-1">Đã khấu trừ vào phiếu công việc</p>
         </div>
       `;
     } else { // COST_SUMMARY
@@ -653,6 +661,7 @@
     }
   }
 
+  // Mã hóa ký tự đặc biệt trước khi ghép HTML.
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -663,6 +672,7 @@
       .replace(/'/g, '&#39;');
   }
 
+  // Dựng các dòng trong bảng.
   function renderTable(data) {
     const thead = document.getElementById('reportTableHead');
     const tbody = document.getElementById('reportTableBody');
@@ -850,6 +860,7 @@
     }
   }
 
+  // Dựng biểu đồ của báo cáo.
   function renderCharts() {
     if (!lastPreviewData) return;
     const chartSeries = lastPreviewData.chartSeries || [];
@@ -864,7 +875,7 @@
         c2: 'Cơ Cấu Khấu Hao vs Giá Trị Sổ Sách'
       },
       'MAINTENANCE_PERFORMANCE': {
-        c1: 'Thống Kê Tuân Thủ Kế Hoạch PM',
+        c1: 'Thống Kê Tuân Thủ Kế hoạch bảo trì',
         c2: 'Hiệu Quả Nhân Công & Giờ Sửa Chữa MTTR'
       },
       'SPARE_PARTS': {
@@ -925,7 +936,7 @@
     } else if (currentTab === 'MAINTENANCE_PERFORMANCE') {
       distHtml += `
         <div class="p-3 bg-white border border-slate-200 rounded-xl shadow-xs">
-          <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Tuân thủ PM (10%)</p>
+          <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Bảo trì đúng hạn (10%)</p>
           <p class="text-base font-black text-emerald-600 mt-1">${summary.pmComplianceRate || 100}%</p>
         </div>
         <div class="p-3 bg-white border border-slate-200 rounded-xl shadow-xs">
@@ -960,6 +971,7 @@
     container2.innerHTML = distHtml;
   }
 
+  // Áp dụng điều kiện tìm kiếm.
   function handleSearch(e) {
     if (e.key === 'Enter') {
       applyFilters();
@@ -967,6 +979,7 @@
   }
 
   // Export Modal Management
+  // Mở tùy chọn xuất tệp.
   function openExportModal() {
     const titles = {
       'ASSET_VALUATION': 'Báo Cáo Khấu Hao & Định Giá Tài Sản (VAS 03)',
@@ -978,10 +991,12 @@
     document.getElementById('exportModal').classList.remove('hidden');
   }
 
+  // Đóng tùy chọn xuất tệp.
   function closeExportModal() {
     document.getElementById('exportModal').classList.add('hidden');
   }
 
+  // Tạo tác vụ xuất báo cáo.
   async function submitExportJob() {
     const format = document.querySelector('input[name="exportFormat"]:checked')?.value || 'XLSX';
     const dateFrom = document.getElementById('filterDateFrom').value;
@@ -1028,6 +1043,7 @@
     }
   }
 
+  // Theo dõi tiến độ theo chu kỳ.
   function startPollingJob(jobId) {
     activePollingJobId = jobId;
     const drawer = document.getElementById('floatingJobDrawer');
@@ -1043,6 +1059,7 @@
     pollInterval = setInterval(() => checkJobStatus(jobId), 1500);
   }
 
+  // Đọc trạng thái tác vụ từ máy chủ.
   async function checkJobStatus(jobId) {
     try {
       const res = await fetch(`/api/v1/reports/export-jobs/${jobId}/`);
@@ -1079,6 +1096,7 @@
     }
   }
 
+  // Ẩn bảng tiến độ.
   function dismissJobDrawer() {
     const drawer = document.getElementById('floatingJobDrawer');
     drawer.classList.add('translate-y-32', 'opacity-0', 'pointer-events-none');
@@ -1086,6 +1104,7 @@
   }
 
   // History Modal
+  // Mở lịch sử xuất tệp.
   async function openHistoryModal() {
     document.getElementById('historyModal').classList.remove('hidden');
     const container = document.getElementById('historyListContainer');
@@ -1141,15 +1160,18 @@
     }
   }
 
+  // Tải tệp từ lượt xuất trước.
   function downloadExistingJob(jobId, filename) {
     const fn = filename ? `/${encodeURIComponent(filename)}` : '';
     window.location.href = `/api/v1/reports/export-jobs/${jobId}/download${fn}`;
   }
 
+  // Đóng lịch sử xuất tệp.
   function closeHistoryModal() {
     document.getElementById('historyModal').classList.add('hidden');
   }
 
+  // Đọc giá trị cookie theo tên.
   function getCookie(name) {
     let cookieValue = null;
     if (document.cookie && document.cookie !== '') {
@@ -1165,6 +1187,7 @@
     return cookieValue;
   }
 
+  // Đọc mã xác thực yêu cầu của Django.
   function getCsrfToken() {
     const input = document.querySelector('[name=csrfmiddlewaretoken]');
     if (input && input.value) return input.value;

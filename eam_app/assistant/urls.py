@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về trợ lý kỹ thuật.
 from django.urls import path
 from . import views
 

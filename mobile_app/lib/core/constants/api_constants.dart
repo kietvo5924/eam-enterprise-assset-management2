@@ -1,3 +1,4 @@
+// Địa chỉ dịch vụ và tệp đính kèm.
 class ApiConstants {
   // Django Backend Server URL:
   // - Máy ảo Android Emulator: 'http://10.0.2.2:8000' (Chuẩn kết nối Emulator)
@@ -9,6 +10,7 @@ class ApiConstants {
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 15);
 
+  // Chuẩn hóa địa chỉ ảnh minh chứng để điện thoại tải được.
   static String resolveAttachmentUrl(String rawUrl) {
     if (rawUrl.isEmpty) return '';
     final apiUri = Uri.parse(baseUrl);

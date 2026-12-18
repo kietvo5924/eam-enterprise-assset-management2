@@ -1,6 +1,7 @@
+{# Giao diện phân loại tài sản và sơ đồ mặt bằng. #}
 {% extends "base.html" %}
 
-{% block title %}Cấu Hình Phân Loại & Phân Cấp - EAM System{% endblock %}
+{% block title %}Cấu Hình Phân Loại & Phân Cấp - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Quản Trị Tài Sản / Cấu Hình Phân Loại{% endblock %}
 
 {% block content %}
@@ -793,11 +794,11 @@
     <!-- Pagination UI (Shared) -->
     <div class="p-4 border-t border-neutral-100 flex items-center justify-between bg-white shrink-0 rounded-b-3xl">
       <div class="text-sm text-neutral-500 font-medium" id="page-info">
-        Page 1 of 1
+        Trang 1/1
       </div>
       <div class="flex gap-2">
-        <button id="btn-prev" onclick="changePage(-1)" class="px-4 py-2 border border-neutral-200 rounded-lg text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Previous</button>
-        <button id="btn-next" onclick="changePage(1)" class="px-4 py-2 border border-neutral-200 rounded-lg text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Next</button>
+        <button id="btn-prev" onclick="changePage(-1)" class="px-4 py-2 border border-neutral-200 rounded-lg text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Trước</button>
+        <button id="btn-next" onclick="changePage(1)" class="px-4 py-2 border border-neutral-200 rounded-lg text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Sau</button>
       </div>
     </div>
   </div>
@@ -808,7 +809,7 @@
   <div class="bg-white rounded-[24px] shadow-2xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col fancy-modal">
     <div class="px-5 sm:px-6 py-4 border-b border-neutral-100 flex justify-between items-center bg-white shrink-0">
       <div class="flex items-center gap-3">
-        <h3 class="text-xl font-black text-neutral-900 m-0" id="unified-modal-title">New Item</h3>
+        <h3 class="text-xl font-black text-neutral-900 m-0" id="unified-modal-title">Mục mới</h3>
       </div>
       <button type="button" onclick="closeModal()" class="text-neutral-400 hover:text-neutral-600 transition-colors">
         <i class="ph ph-x text-xl font-bold"></i>
@@ -821,13 +822,13 @@
           <div id="unified-msg" class="hidden p-3 rounded-lg text-sm font-medium mb-4"></div>
           
           <div>
-            <label class="block text-sm font-extrabold text-neutral-700 uppercase mb-1.5">Name <span class="text-danger">*</span></label>
-            <input type="text" id="item-name" required placeholder="Name..." class="w-full h-12 px-4 bg-white border border-neutral-200 rounded-xl text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium" />
+            <label class="block text-sm font-extrabold text-neutral-700 uppercase mb-1.5">Tên <span class="text-danger">*</span></label>
+            <input type="text" id="item-name" required placeholder="Tên…" class="w-full h-12 px-4 bg-white border border-neutral-200 rounded-xl text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium" />
           </div>
 
           <div id="template-path-section" class="hidden">
             <div class="mb-2">
-                <span class="font-extrabold text-neutral-700 text-sm uppercase">Cấu trúc phân nhánh (Path Structure)</span>
+                <span class="font-extrabold text-neutral-700 text-sm uppercase">Cấu trúc phân nhánh</span>
                 <p class="text-xs text-neutral-500 mt-1 mb-0">Thêm các cấp bậc từ cao xuống thấp (Ví dụ: Nhà máy &gt; Khu vực / Phòng &gt; Máy móc)</p>
             </div>
             <div id="path-tags-container" class="space-y-2">
@@ -839,7 +840,7 @@
           </div>
 
           <div id="location-parent-section" class="hidden">
-            <label class="block text-sm font-extrabold text-neutral-700 uppercase mb-1.5">Vị trí cấp trên (Parent Location)</label>
+            <label class="block text-sm font-extrabold text-neutral-700 uppercase mb-1.5">Vị trí cấp trên</label>
             <select id="item-parent" class="w-full h-12 px-4 bg-white border border-neutral-200 rounded-xl text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none">
                 <option value="">-- Cấp cao nhất (Top-level) --</option>
                 <!-- Injected via JS -->
@@ -889,7 +890,7 @@
             <!-- Mẫu Hình dạng & Kích thước tạo hình mặt bằng -->
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-extrabold text-neutral-700 uppercase mb-1">Mẫu Hình Dạng (Shape Preset)</label>
+                <label class="block text-xs font-extrabold text-neutral-700 uppercase mb-1">Mẫu Hình Dạng</label>
                 <select id="loc-shape-preset" class="w-full h-11 px-3 bg-white border border-neutral-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
                   <option value="RECTANGLE">Hình chữ nhật chuẩn (4 góc)</option>
                   <option value="L_SHAPE">Hình chữ L công nghiệp (6 góc)</option>
@@ -1202,6 +1203,7 @@
         });
     });
 
+    // Sắp xếp các dòng theo cột được chọn.
     function sortTable(tableId, colIdx) {
         const table = document.getElementById(tableId);
         const tbody = table.querySelector("tbody");
@@ -1226,6 +1228,7 @@
         window.history.replaceState({}, '', `${window.location.pathname}?${urlParams}`);
     }
 
+    // Điền danh sách mặt bằng vào bộ chọn.
     function populateStudioFloorplanSelect() {
         const select = document.getElementById('studio-floorplan-select');
         if (!select) return;
@@ -1241,6 +1244,7 @@
         });
     }
 
+    // Đổi mặt bằng đang chỉnh sửa.
     function switchStudioFloorplan(fpId) {
         if (!fpId) return;
 
@@ -1303,6 +1307,7 @@
         showStudioToast(`Đã chuyển sang mặt bằng: ${fp ? fp.name : 'Mặt Bằng'}`);
     }
 
+    // Mở biểu mẫu tạo mặt bằng.
     function openCreateFloorplanModal() {
         const modal = document.getElementById('modal-create-floorplan');
         if (modal) modal.classList.remove('hidden');
@@ -1312,11 +1317,13 @@
         if (form) form.reset();
     }
 
+    // Đóng biểu mẫu tạo mặt bằng.
     function closeCreateFloorplanModal() {
         const modal = document.getElementById('modal-create-floorplan');
         if (modal) modal.classList.add('hidden');
     }
 
+    // Gửi thông số mặt bằng mới.
     function submitCreateFloorplan(e) {
         e.preventDefault();
         const name = document.getElementById('fp-name').value.trim();
@@ -1381,6 +1388,7 @@
         });
     }
 
+    // Chọn thao tác tạo mới theo ngữ cảnh.
     function handleGlobalCreate() {
         if (activeTab === 'locations') {
             openCreateFloorplanModal();
@@ -1389,7 +1397,9 @@
         }
     }
 
+    // Dựng cây vị trí từ các cấp cha con.
     function renderLocationsTree() {
+        // Định dạng đường dẫn phân cấp.
         const formatLtree = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
         const map = new Map();
         const roots = [];
@@ -1419,6 +1429,7 @@
         });
 
         let html = '';
+        // Vẽ một nút trên cây.
         function renderNode(node, depth=0) {
             const isFloorplan = node.zone_type === 'FLOORPLAN';
             const indent = isFloorplan ? 0 : (depth > 0 ? depth * 28 : 28);
@@ -1556,6 +1567,7 @@
         if(activeTab === 'locations') filterItems();
     }
 
+    // Chuyển thẻ đang xem.
     function switchTab(tab) {
         activeTab = tab;
         currentPage = 1;
@@ -1585,6 +1597,7 @@
         filterItems();
     }
 
+    // Lọc các mục theo điều kiện đang chọn.
     function filterItems() {
         const query = document.getElementById('search-input').value.toLowerCase();
         const allRows = Array.from(document.querySelectorAll(`.list-${activeTab}`));
@@ -1626,9 +1639,9 @@
         const paged = filtered.slice(startIdx, endIdx);
         paged.forEach(row => row.style.display = '');
         
-        document.getElementById('items-count').innerText = `${filtered.length} Items Found`;
+        document.getElementById('items-count').innerText = `${filtered.length} mục`;
         
-        document.getElementById('page-info').innerText = `Page ${currentPage} of ${totalPages} (${filtered.length} items)`;
+        document.getElementById('page-info').innerText = `Trang ${currentPage}/${totalPages} (${filtered.length} mục)`;
         document.getElementById('btn-prev').disabled = currentPage === 1;
         document.getElementById('btn-next').disabled = currentPage === totalPages;
         
@@ -1640,11 +1653,13 @@
         }
     }
     
+    // Chuyển trang danh sách.
     function changePage(delta) {
         currentPage += delta;
         filterItems();
     }
     
+    // Bật hoặc ẩn menu bộ lọc.
     function toggleFilterDropdown(event, id) {
         event.stopPropagation();
         const dropdown = document.getElementById(id);
@@ -1670,6 +1685,7 @@
     });
 
     let pathTags = [];
+    // Hiện từng cấp trong đường dẫn.
     function renderPathTags() {
         const c = document.getElementById('path-tags-container');
         c.innerHTML = '';
@@ -1688,11 +1704,13 @@
         });
     }
 
+    // Thêm cấp vào đường dẫn.
     function addPathTag(val) {
         pathTags.push(val);
         renderPathTags();
     }
 
+    // Bỏ cấp khỏi đường dẫn.
     function removePathTag(idx) {
         if(pathTags.length > 1) {
             pathTags.splice(idx, 1);
@@ -1700,10 +1718,12 @@
         }
     }
 
+    // Sửa một cấp của đường dẫn.
     function updatePathTag(idx, val) {
         pathTags[idx] = val;
     }
 
+    // Liệt kê các vị trí có thể chọn làm cấp cha.
     function populateParentSelect(currentId) {
         const select = document.getElementById('item-parent');
         select.innerHTML = '<option value="">-- Chọn Mặt Bằng Cơ Sở Trực Thuộc * --</option>';
@@ -1715,6 +1735,7 @@
         });
     }
 
+    // Mở hộp thoại thao tác.
     function openModal(tab = activeTab, id='', name='', desc='', extra='', isActive='True', code='', zoneType='PRODUCTION', floorLevel='1', centerX='25.0', centerY='20.0', floorplanImage='') {
         document.getElementById('unified-modal').classList.remove('hidden');
         document.getElementById('item-id').value = id;
@@ -1787,6 +1808,7 @@
         document.getElementById('unified-msg').classList.add('hidden');
     }
 
+    // Đóng hộp thoại thao tác.
     function closeModal() {
         document.getElementById('unified-modal').classList.add('hidden');
         document.getElementById('unified-form').reset();
@@ -1807,6 +1829,7 @@
 
         if (activeTab === 'templates') {
             const inputs = document.querySelectorAll('.path-tag-input');
+            // Định dạng đường dẫn phân cấp.
             const formatLtree = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
             const p = Array.from(inputs).map(inp => formatLtree(inp.value)).filter(t => t.length > 0).join('.');
             data.path = p;
@@ -1882,6 +1905,7 @@
         });
     });
 
+    // Đổi trạng thái hoạt động.
     function toggleStatus(tab, id, name, desc, extra, isActive) {
         const action = isActive ? 'khóa' : 'mở khóa';
         if(confirm(`Bạn có chắc chắn muốn ${action} mục này?`)) {
@@ -1927,6 +1951,7 @@
     // VISUAL FLOORPLAN STUDIO CORE FUNCTIONS
     // ==========================================
 
+    // Chuyển cách hiển thị vị trí.
     function switchLocationViewMode(mode) {
         locationsViewMode = mode;
         localStorage.setItem('locationsViewMode', mode);
@@ -1989,6 +2014,7 @@
     let CANVAS_WIDTH_PX = FACTORY_WIDTH_METERS * 10.0;
     let CANVAS_HEIGHT_PX = FACTORY_HEIGHT_METERS * 10.0;
 
+    // Cập nhật kích thước nhà xưởng.
     function updateFactoryDimensions(newW, newH) {
         if (newW !== null && newW !== undefined) {
             const w = parseFloat(newW);
@@ -2052,6 +2078,7 @@
     // POLYGON GEOMETRY ENGINE (CHỮ L, CHỮ U, CHỮ T, ĐA GIÁC BẤT KỲ)
     // =========================================================================
 
+    // Tìm hình chữ nhật bao quanh đa giác.
     function getPolygonBoundingBox(points) {
         if (!points || points.length === 0) return { minX: 0, maxX: 10, minY: 0, maxY: 10, w: 10, h: 10, cx: 5, cy: 5 };
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -2071,6 +2098,7 @@
         };
     }
 
+    // Tạo các đỉnh hình chữ nhật.
     function generateRectPoints(cx, cy, w, h) {
         const hw = w / 2;
         const hh = h / 2;
@@ -2089,6 +2117,7 @@
     let buildingPolygonPoints = null;
     let currentBuildingPreset = 'rect';
 
+    // Cập nhật ô kích thước tòa nhà.
     function updateStudioBuildingDimUI() {
         const dimText = document.getElementById('studio-building-dim-text');
         const shapeBadge = document.getElementById('studio-building-shape-badge');
@@ -2103,6 +2132,7 @@
         }
     }
 
+    // Lấy các đỉnh biên tòa nhà.
     function getBuildingPoints() {
         if (Array.isArray(buildingPolygonPoints) && buildingPolygonPoints.length >= 3) {
             return buildingPolygonPoints;
@@ -2115,6 +2145,7 @@
         ];
     }
 
+    // Ghi lại các đỉnh biên tòa nhà.
     function setBuildingPoints(newPts, recordDirty = true) {
         if (!Array.isArray(newPts) || newPts.length < 3) return;
         buildingPolygonPoints = newPts;
@@ -2146,6 +2177,7 @@
         }
     }
 
+    // Vẽ đường bao công trình.
     function renderStudioBuilding() {
         const clipPoly = document.getElementById('svg-building-clip-poly');
         const outerWall = document.getElementById('svg-building-outer-wall');
@@ -2228,6 +2260,7 @@
         handlesGroup.innerHTML = edgeElements + vertexElements;
     }
 
+    // Chèn đỉnh vào cạnh tòa nhà.
     function handleBuildingInsertVertex(edgeIdx) {
         currentBuildingPreset = 'custom';
         const pts = [...getBuildingPoints()];
@@ -2243,6 +2276,7 @@
         showStudioToast(`Đã thêm 1 góc tường mới vào tòa nhà (${newPt.x}m, ${newPt.y}m)`);
     }
 
+    // Bỏ đỉnh khỏi đường bao.
     function handleBuildingDeleteVertex(vertexIdx) {
         const pts = [...getBuildingPoints()];
         if (pts.length <= 3) {
@@ -2255,6 +2289,7 @@
         showStudioToast('Đã xóa 1 góc tường tòa nhà');
     }
 
+    // Bắt đầu kéo đỉnh tòa nhà.
     function handleBuildingVertexMouseDown(e, vertexIdx) {
         if (e.button !== 0 || studioTool === 'pan' || isSpacePressed) return;
         e.preventDefault();
@@ -2275,6 +2310,7 @@
         const tooltip = document.getElementById('studio-drag-tooltip');
         const tooltipText = document.getElementById('studio-drag-tooltip-text');
 
+        // Cập nhật theo vị trí chuột.
         function onMouseMove(ev) {
             ev.preventDefault();
             const dxPx = (ev.clientX - startMouseX) / studioZoom;
@@ -2321,6 +2357,7 @@
             }
         }
 
+        // Kết thúc thao tác kéo.
         function onMouseUp() {
             document.body.style.userSelect = '';
             window.removeEventListener('mousemove', onMouseMove);
@@ -2337,6 +2374,7 @@
         window.addEventListener('mouseup', onMouseUp);
     }
 
+    // Áp dụng mẫu hình tòa nhà.
     function applyBuildingShapePreset(shapeType) {
         currentBuildingPreset = shapeType;
         const W = FACTORY_WIDTH_METERS;
@@ -2398,6 +2436,7 @@
         showStudioToast(`Đã áp dụng tạo hình tòa nhà lớn nhất: ${nameMap[shapeType] || shapeType}`);
     }
 
+    // Xoay đường bao tòa nhà.
     function rotateBuildingShape() {
         const pts = getBuildingPoints();
         const W = FACTORY_WIDTH_METERS;
@@ -2417,6 +2456,7 @@
         showStudioToast(`Đã xoay hướng tòa nhà 90° (${newW}m × ${newH}m)`);
     }
 
+    // Căn tòa nhà theo góc vuông.
     function snapBuildingTo90Degrees() {
         const pts = [...getBuildingPoints()];
         const n = pts.length;
@@ -2440,6 +2480,7 @@
         showStudioToast('Đã nắn các góc tường tòa nhà vuông vắn 90°');
     }
 
+    // Lấy kích thước khu vực.
     function getZoneDimensions(loc) {
         if (!loc) return { w: 36.0, h: 26.0 };
         if (loc.polygon_points && Array.isArray(loc.polygon_points) && loc.polygon_points.length >= 3) {
@@ -2454,6 +2495,7 @@
         return { w: 36.0, h: 26.0 };
     }
 
+    // Lấy các đỉnh khu vực.
     function getZonePoints(loc) {
         if (!loc) return generateRectPoints(25, 20, 36, 26);
         if (loc.polygon_points && Array.isArray(loc.polygon_points) && loc.polygon_points.length >= 3) {
@@ -2481,6 +2523,7 @@
         return rectPts;
     }
 
+    // Cập nhật các đỉnh khu vực.
     function setZonePoints(loc, points, recordDirty = true) {
         if (!loc || !Array.isArray(points) || points.length < 3) return;
         loc.polygon_points = points;
@@ -2503,6 +2546,7 @@
         }
     }
 
+    // Tính diện tích từ các đỉnh đa giác.
     function getPolygonArea(points) {
         if (!points || points.length < 3) return 0;
         let area = 0;
@@ -2515,6 +2559,7 @@
         return Math.abs(area / 2);
     }
 
+    // Kiểm tra điểm có nằm trong đa giác.
     function isPointInPolygon(pt, points) {
         if (!points || points.length < 3) return false;
         let x = pt.x, y = pt.y;
@@ -2529,13 +2574,16 @@
         return inside;
     }
 
+    // Kiểm tra giao nhau giữa hai đoạn thẳng.
     function doLineSegmentsIntersect(p1, p2, p3, p4) {
+        // Xác định chiều quay qua ba điểm.
         function ccw(A, B, C) {
             return (C.y - A.y) * (B.x - A.x) > (B.y - A.y) * (C.x - A.x);
         }
         return (ccw(p1, p3, p4) !== ccw(p2, p3, p4)) && (ccw(p1, p2, p3) !== ccw(p1, p2, p4));
     }
 
+    // Phát hiện giao nhau giữa hai đa giác.
     function doPolygonsIntersect(ptsA, ptsB) {
         if (!ptsA || !ptsB || ptsA.length < 3 || ptsB.length < 3) return false;
         const nA = ptsA.length;
@@ -2554,6 +2602,7 @@
         return false;
     }
 
+    // Tra tên hình dạng khu vực.
     function getZoneShapeName(pts) {
         if (!pts || pts.length === 4) return 'Chữ nhật';
         if (pts.length === 6) return 'Chữ L';
@@ -2561,6 +2610,7 @@
         return `Đa giác (${pts.length} góc)`;
     }
 
+    // Tạo danh sách đỉnh theo mẫu.
     function generateShapePoints(shapeType, cx, cy, w, h, orientation = 0) {
         const minX = Math.round((cx - w / 2) * 10) / 10;
         const maxX = Math.round((cx + w / 2) * 10) / 10;
@@ -2674,6 +2724,7 @@
         return generateRectPoints(cx, cy, w, h);
     }
 
+    // Đổi khu vực theo hình mẫu.
     function applyZoneShapePreset(zoneId, shapeType, orientation = 0) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -2689,6 +2740,7 @@
     }
 
     let zoneOrientations = {};
+    // Xoay khu vực.
     function rotateZoneShape(zoneId) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -2716,6 +2768,7 @@
         showStudioToast(`Đã xoay hình dạng khu vực 90°`);
     }
 
+    // Căn góc khu vực theo góc vuông.
     function snapZoneTo90Degrees(zoneId) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -2741,6 +2794,7 @@
         showStudioToast('Đã căn chỉnh các cạnh về góc vuông 90°!');
     }
 
+    // Chèn đỉnh vào cạnh được chọn.
     function handleInsertVertex(zoneId, edgeIndex) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -2762,6 +2816,7 @@
         showStudioToast(`Đã thêm điểm góc mới tại (${midX.toFixed(1)}m, ${midY.toFixed(1)}m). Hãy kéo điểm này trên sơ đồ để tạo hình!`);
     }
 
+    // Xóa đỉnh đang chọn.
     function handleDeleteVertex(zoneId, vertexIndex) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -2777,6 +2832,7 @@
         showStudioToast(`Đã xoá điểm góc. Khu vực hiện có ${points.length} góc.`);
     }
 
+    // Bắt đầu kéo một đỉnh.
     function handleVertexMouseDown(e, zoneId, vertexIndex) {
         if (e.button !== 0 || studioTool === 'pan' || isSpacePressed) return;
         e.preventDefault();
@@ -2793,6 +2849,7 @@
         const tooltip = document.getElementById('studio-drag-tooltip');
         const tooltipText = document.getElementById('studio-drag-tooltip-text');
 
+        // Cập nhật theo vị trí chuột.
         function onMouseMove(ev) {
             ev.preventDefault();
             const coords = screenToMeters(ev.clientX, ev.clientY, true);
@@ -2832,6 +2889,7 @@
             }
         }
 
+        // Kết thúc thao tác kéo.
         function onMouseUp(ev) {
             document.body.style.userSelect = '';
             window.removeEventListener('mousemove', onMouseMove);
@@ -2848,6 +2906,7 @@
         window.addEventListener('mouseup', onMouseUp);
     }
 
+    // Lấy kích thước tài sản.
     function getAssetDimensions(ast) {
         if (!ast) return { w: 6.0, h: 4.0 };
         let w = parseFloat(ast.width_m);
@@ -2857,11 +2916,13 @@
     }
 
     // Smart Alignment Guidelines (Draw.io Smart Guides)
+    // Xóa đường căn chỉnh tạm thời.
     function clearAlignmentGuides() {
         const g = document.getElementById('studio-alignment-guides');
         if (g) g.innerHTML = '';
     }
 
+    // Tìm đường căn theo các vật thể lân cận.
     function computeAlignmentGuides(dragType, currentId, currX, currY, currW, currH) {
         const g = document.getElementById('studio-alignment-guides');
         if (!g) return { snapX: currX, snapY: currY };
@@ -3047,6 +3108,7 @@
     }
 
     // Căn chỉnh & Hít từ tính mép khu vực khi thay đổi kích thước (Resize Smart Alignment)
+    // Căn cạnh khu vực khi đổi kích thước.
     function computeZoneResizeAlignment(locId, dir, curMinX, curMaxX, curMinY, curMaxY) {
         const g = document.getElementById('studio-alignment-guides');
         const SNAP_THRESH = 0.8;
@@ -3182,6 +3244,7 @@
     // Helper: kiểm tra tài sản đã được định vị toạ độ trên sơ đồ mặt bằng chưa
     // Mọi tài sản từ Asset Register bắt buộc đã có khu vực / vị trí (location_id). 
     // Trạng thái hiển thị trên sơ đồ căn cứ vào việc đã có toạ độ (X > 0 hoặc Y > 0).
+    // Kiểm tra máy đã đặt lên sơ đồ chưa.
     function isAssetPlaced(a) {
         if (!a) return false;
         const cx = parseFloat(a.coords_x);
@@ -3190,6 +3253,7 @@
     }
 
     // Helper: kiểm tra khu vực đã được định vị toạ độ trên sơ đồ mặt bằng chưa
+    // Kiểm tra khu vực đã được đặt chưa.
     function isZonePlaced(loc) {
         if (!loc) return false;
         if (loc.center_x === null || loc.center_x === undefined) return false;
@@ -3200,6 +3264,7 @@
     }
 
     // Helper: Tìm ID mặt bằng gốc của một khu vực (xử lý quan hệ phân cấp cha con, ltree dot-path)
+    // Tra mặt bằng chứa khu vực.
     function getZoneFloorplanId(loc) {
         if (!loc) return '';
         if (loc.zone_type === 'FLOORPLAN') return String(loc.id);
@@ -3251,6 +3316,7 @@
     //    đó là quan hệ Phân cấp Cha - Con hoàn toàn hợp lệ -> KHÔNG BÁO ĐỎ (return false).
     // 3. Chỉ khi 2 khu vực ngang hàng bị đè lấn một phần lên nhau (cắt lấn viền tường nửa trong nửa ngoài),
     //    mới tính là xung đột mặt bằng và báo đỏ (return true).
+    // Kiểm tra hai khu vực có đè lên nhau.
     function checkTwoZonesOverlap(locA, locB) {
         if (!locA || !locB || String(locA.id) === String(locB.id)) return false;
         if (!isZonePlaced(locA) || !isZonePlaced(locB)) return false;
@@ -3326,6 +3392,7 @@
         return true;
     }
 
+    // Liệt kê các khu vực chồng lấn.
     function getOverlappingZones(floorLocations) {
         const overlaps = new Set();
         const placed = (floorLocations || []).filter(isZonePlaced);
@@ -3344,6 +3411,7 @@
     }
 
     // Helper: Tính toán toàn bộ các cặp khu vực bị đè lấn nhau (trả về Map: zoneId -> [Tên các khu vực bị đè])
+    // Rà soát các cặp khu vực chồng lấn.
     function computeAllZoneOverlaps(filterFloorplanId = null) {
         const overlapMap = new Map();
         const placed = (locationsData || []).filter(l => l.zone_type !== 'FLOORPLAN' && l.is_active && isZonePlaced(l));
@@ -3384,6 +3452,7 @@
         return overlapMap;
     }
 
+    // Tính khoảng cách ngắn nhất từ điểm đến đoạn.
     function distancePointToSegment(px, py, x1, y1, x2, y2) {
         const dx = x2 - x1;
         const dy = y2 - y1;
@@ -3394,6 +3463,7 @@
         return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
     }
 
+    // Tìm khoảng cách đến cạnh gần nhất.
     function distancePointToPolygonBoundary(pt, poly) {
         if (!poly || poly.length < 2) return Infinity;
         let minDist = Infinity;
@@ -3408,6 +3478,7 @@
     }
 
     // Kiểm tra khu vực có bị tràn ra ngoài hoặc đè/cắt lên viền tòa nhà lớn nhất hay không
+    // Kiểm tra khu vực có vượt khỏi biên nhà.
     function checkZoneViolatesBuildingBoundary(loc, buildingPts) {
         if (!isZonePlaced(loc)) return false;
         const bPts = buildingPts || getBuildingPoints();
@@ -3461,6 +3532,7 @@
         return false;
     }
 
+    // Liệt kê khu vực vượt đường bao.
     function getBuildingBoundaryViolatingZones(floorLocations) {
         const violating = new Set();
         const placed = (floorLocations || []).filter(isZonePlaced);
@@ -3474,6 +3546,7 @@
     }
 
     // Helper: Tìm khu vực cha bao bọc trực tiếp (enclosing zone) trên cùng tầng
+    // Tìm vùng cha bao quanh khu vực.
     function findEnclosingParentZone(targetLoc, candidateZones) {
         if (!isZonePlaced(targetLoc)) return null;
 
@@ -3511,7 +3584,9 @@
     }
 
     // Tự động đồng bộ quan hệ phân cấp không gian giữa sơ đồ và Cây/Bảng
+    // Cập nhật quan hệ cha con theo vị trí.
     function syncZoneSpatialHierarchy(floor = currentFloor) {
+        // Định dạng đường dẫn phân cấp.
         const formatLtree = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
         const curFpId = currentFloorplanId ? String(currentFloorplanId) : (floorplansData.length > 0 ? String(floorplansData[0].id) : '');
         const placedOnFloor = locationsData.filter(l => (parseInt(l.floor_level) || 1) === floor && l.is_active && isZonePlaced(l) && isLocationInCurrentFloorplan(l));
@@ -3569,6 +3644,7 @@
     }
 
     // Tool Switcher (Select V vs Pan H)
+    // Chọn công cụ chỉnh sơ đồ.
     function setStudioTool(tool) {
         studioTool = tool;
         const btnSelect = document.getElementById('btn-tool-select');
@@ -3596,6 +3672,7 @@
     // DYNAMIC FLOOR MANAGEMENT (Item 6 - Multi-Floor Enterprise Architecture)
     // =========================================================================
 
+    // Khởi tạo danh sách tầng.
     function initAvailableFloors() {
         const floorsSet = new Set([1, 2, 3]);
         if (Array.isArray(locationsData)) {
@@ -3624,6 +3701,7 @@
         renderFloorSelectOptions();
     }
 
+    // Tạo các lựa chọn tầng.
     function renderFloorSelectOptions() {
         const select = document.getElementById('studio-floor-select');
         if (!select) return;
@@ -3638,6 +3716,7 @@
         select.value = String(currentFloor);
     }
 
+    // Cập nhật sơ đồ khi đổi tầng.
     function onStudioFloorChange(floorVal) {
         if (floorVal === '__add__') {
             promptAddNewStudioFloor();
@@ -3649,6 +3728,7 @@
         showStudioToast(`Đã chuyển sang hiển thị Tầng ${currentFloor}`);
     }
 
+    // Hỏi thông tin tầng mới.
     function promptAddNewStudioFloor() {
         const defaultNext = availableFloors.length > 0 ? (Math.max(...availableFloors) + 1) : 4;
         const input = prompt(`Nhập số tầng muốn thêm cho doanh nghiệp (ví dụ: ${defaultNext}):`, String(defaultNext));
@@ -3682,6 +3762,7 @@
     // ASSET LAYER TOGGLE (Item 5 - Hiện tài sản / Tắt tài sản)
     // =========================================================================
 
+    // Ẩn hoặc hiện lớp máy.
     function toggleStudioMachineLayer() {
         showMachineLayer = !showMachineLayer;
         const nodesLayer = document.getElementById('studio-nodes-layer');
@@ -3706,6 +3787,7 @@
         }
     }
 
+    // Điều chỉnh độ mờ ảnh nền.
     function changeStudioBgOpacity(val) {
         bgOpacity = Math.max(0, Math.min(100, parseInt(val) || 50)) / 100.0;
         const text = document.getElementById('studio-bg-opacity-text');
@@ -3714,11 +3796,13 @@
         if (img) img.setAttribute('opacity', bgOpacity);
     }
 
+    // Đổi chế độ tự căn.
     function onStudioSnapChange(val) {
         snapGrid = parseFloat(val) || 0;
         showStudioToast(snapGrid > 0 ? `Đã bật căn dính lưới: ${snapGrid}m` : 'Đã tắt căn dính lưới');
     }
 
+    // Ẩn hoặc hiện lưới căn chỉnh.
     function toggleStudioGrid() {
         gridVisible = !gridVisible;
         const minor = document.getElementById('svg-grid-minor-layer');
@@ -3735,6 +3819,7 @@
         showStudioToast(gridVisible ? 'Đã bật lưới toạ độ' : 'Đã ẩn lưới toạ độ');
     }
 
+    // Chuyển chế độ toàn màn hình.
     function toggleStudioFullscreen() {
         const studioEl = document.getElementById('locations-view-studio');
         if (!studioEl) return;
@@ -3761,6 +3846,7 @@
     // TRANSFORM & PAN-ZOOM MATH (DRAW.IO CORE INTERACTION)
     // =========================================================================
 
+    // Áp dụng độ phóng và độ dịch của khung vẽ.
     function applyCanvasTransform(immediate = false) {
         const world = document.getElementById('studio-canvas-world');
         if (world) {
@@ -3783,6 +3869,7 @@
         }
     }
 
+    // Đổi tỷ lệ xem sơ đồ.
     function adjustStudioZoom(delta) {
         const stage = document.getElementById('studio-canvas-stage');
         const stageRect = stage ? stage.getBoundingClientRect() : { width: 900, height: 600 };
@@ -3800,6 +3887,7 @@
         applyCanvasTransform(true);
     }
 
+    // Đưa tỷ lệ xem về mặc định.
     function resetStudioZoom() {
         const stage = document.getElementById('studio-canvas-stage');
         if (!stage) return;
@@ -3819,6 +3907,7 @@
     }
 
     // Nút 2: Căn góc nhìn camera quay trở lại chính giữa mặt bằng khi lỡ kéo ra xa
+    // Căn mặt bằng vào giữa.
     function centerStudioFloorplan() {
         const stage = document.getElementById('studio-canvas-stage');
         if (!stage) return;
@@ -3839,6 +3928,7 @@
     }
 
     // Helper: Định vị camera căn giữa góc nhìn vào một điểm toạ độ (mét)
+    // Đưa một điểm vào giữa khung.
     function focusCanvasOnPoint(mx, my) {
         if (isNaN(mx) || isNaN(my)) return;
         const stage = document.getElementById('studio-canvas-stage');
@@ -3853,18 +3943,21 @@
     }
 
     // Helper: Căn giữa camera góc nhìn vào khu vực
+    // Di chuyển khung tới khu vực.
     function focusCanvasOnZone(loc) {
         if (!loc || !isZonePlaced(loc)) return;
         focusCanvasOnPoint(parseFloat(loc.center_x), parseFloat(loc.center_y));
     }
 
     // Helper: Căn giữa camera góc nhìn vào tài sản máy móc
+    // Đưa máy cần tìm vào tầm nhìn.
     function focusCanvasOnAsset(ast) {
         if (!ast || !isAssetPlaced(ast)) return;
         focusCanvasOnPoint(parseFloat(ast.coords_x), parseFloat(ast.coords_y));
     }
 
     // Helper: Tạo hiệu ứng nhấp nháy phát sáng định vị phần tử khi focus
+    // Làm nổi đối tượng đang xem.
     function highlightCanvasElement(elementId) {
         const el = document.getElementById(elementId);
         if (!el) return;
@@ -3874,6 +3967,7 @@
         }, 1400);
     }
 
+    // Đổi mét thực tế sang điểm ảnh.
     function metersToCanvasPx(x, y) {
         return {
             px: (x / FACTORY_WIDTH_METERS) * CANVAS_WIDTH_PX,
@@ -3881,6 +3975,7 @@
         };
     }
 
+    // Quy đổi tọa độ bản vẽ về mét.
     function canvasPxToMeters(px, py, applySnap = true) {
         let mx = (px / CANVAS_WIDTH_PX) * FACTORY_WIDTH_METERS;
         let my = (py / CANVAS_HEIGHT_PX) * FACTORY_HEIGHT_METERS;
@@ -3896,6 +3991,7 @@
         return { mx, my };
     }
 
+    // Quy đổi tọa độ màn hình sang mét thực tế.
     function screenToMeters(clientX, clientY, applySnap = true) {
         const world = document.getElementById('studio-canvas-world');
         if (!world) return { mx: 0, my: 0 };
@@ -3907,6 +4003,7 @@
         return canvasPxToMeters(canvasX, canvasY, applySnap);
     }
 
+    // Vẽ thước đo theo tỷ lệ.
     function renderStudioRulers() {
         const rulerTop = document.getElementById('studio-ruler-top');
         const rulerLeft = document.getElementById('studio-ruler-left');
@@ -3948,6 +4045,7 @@
     let isStudioLeftSidebarOpen = true;
     let isStudioRightSidebarOpen = true;
 
+    // Thu hoặc mở cột trái.
     function toggleStudioLeftSidebar(forceState = null) {
         isStudioLeftSidebarOpen = (forceState !== null) ? forceState : !isStudioLeftSidebarOpen;
         const sidebar = document.getElementById('studio-left-sidebar');
@@ -3984,6 +4082,7 @@
         } catch (_) {}
     }
 
+    // Thu hoặc mở bảng thuộc tính.
     function toggleStudioRightSidebar(forceState = null) {
         isStudioRightSidebarOpen = (forceState !== null) ? forceState : !isStudioRightSidebarOpen;
         const inspector = document.getElementById('studio-inspector');
@@ -4020,6 +4119,7 @@
         } catch (_) {}
     }
 
+    // Gắn thao tác chuột cho vùng vẽ.
     function initStudioCanvasEvents() {
         if (isCanvasInitialized) return;
         const stage = document.getElementById('studio-canvas-stage');
@@ -4213,6 +4313,7 @@
 
     let studioZoneSidebarFilter = 'all'; // 'all', 'current', or floor number
 
+    // Chọn bộ lọc khu vực ở thanh bên.
     function setStudioZoneSidebarFilter(fVal) {
         studioZoneSidebarFilter = fVal;
         const floorLocations = getStudioFloorLocations();
@@ -4220,6 +4321,7 @@
         renderStudioZonesSidebar(floorLocations, searchInput ? searchInput.value : '');
     }
 
+    // Đổi thẻ của thanh bên.
     function switchStudioSidebarTab(tab) {
         const tabs = ['zones', 'spaces'];
         tabs.forEach(t => {
@@ -4235,6 +4337,7 @@
         });
     }
 
+    // Lọc các mục có thể kéo vào sơ đồ.
     function filterStudioPalette(query) {
         const q = (query || '').toLowerCase().trim();
         const floorLocations = getStudioFloorLocations();
@@ -4242,6 +4345,7 @@
         renderStudioSpaces(q);
     }
 
+    // Đọc chế độ hiển thị theo mật độ.
     function getZoneDensityMode(zoneId) {
         try {
             const modes = JSON.parse(localStorage.getItem('studio_zone_density_modes') || '{}');
@@ -4250,6 +4354,7 @@
         return 'auto'; // 'auto' resolves to 'cluster' if assets > 12, else 'grid'
     }
 
+    // Chọn cách hiển thị khi có nhiều máy.
     function resolveZoneDensityMode(loc, assetCount) {
         const mode = getZoneDensityMode(loc.id);
         if (mode === 'cluster') return 'cluster';
@@ -4257,6 +4362,7 @@
         return (assetCount > 12) ? 'cluster' : 'grid';
     }
 
+    // Đặt mức hiển thị chi tiết của khu vực.
     function setZoneDensityMode(zoneId, mode) {
         try {
             const modes = JSON.parse(localStorage.getItem('studio_zone_density_modes') || '{}');
@@ -4273,6 +4379,7 @@
     }
 
     // Helper: Kiểm tra tài sản có thuộc mặt bằng hiện tại hay không
+    // Kiểm tra máy thuộc mặt bằng hiện tại.
     function isAssetInCurrentFloorplan(a) {
         if (!a) return false;
         if (!currentFloorplanId) return true;
@@ -4294,6 +4401,7 @@
     }
 
     // Helper: Lấy toàn bộ tài sản thuộc khu vực (trực tiếp, khu vực con, mã khu vực, hoặc toạ độ lọt lòng)
+    // Lấy danh sách máy của một vùng.
     function getAssetsForZone(loc) {
         if (!loc) return [];
         const zoneId = String(loc.id);
@@ -4344,6 +4452,7 @@
     }
 
     // Tự động phân bổ toạ độ các tài sản thuộc khu vực này ngay ngắn bên trong ranh giới khu vực
+    // Tự sắp vị trí máy trong khu vực.
     function autoLayoutZoneAssets(loc, forceRelayout = false, shouldMarkDirty = false) {
         if (!loc || !isZonePlaced(loc)) return;
         const zoneId = String(loc.id);
@@ -4505,6 +4614,7 @@
         }
     }
 
+    // Đổi tầng hiển thị.
     function switchStudioFloor(floorNum) {
         const f = parseInt(floorNum) || 1;
         if (!availableFloors.includes(f)) {
@@ -4614,6 +4724,7 @@
         }
     ];
 
+    // Vẽ các không gian.
     function renderStudioSpaces(searchQuery = '') {
         const container = document.getElementById('studio-spaces-list');
         if (!container) return;
@@ -4641,6 +4752,7 @@
         `).join('');
     }
 
+    // Bắt đầu kéo không gian.
     function handleSpaceDragStart(ev, spaceType, spaceName) {
         ev.dataTransfer.setData('application/json', JSON.stringify({ type: 'space', spaceType: spaceType, spaceName: spaceName }));
         ev.dataTransfer.setData('text/plain', spaceType);
@@ -4650,6 +4762,7 @@
         if (hud) hud.innerText = `Đang kéo: ${spaceName} - Thả vào sơ đồ để bố trí`;
     }
 
+    // Bắt đầu kéo khu vực.
     function handleZoneDragStart(ev, zoneId) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         ev.dataTransfer.setData('application/json', JSON.stringify({ type: 'zone', id: zoneId, name: loc ? loc.name : '' }));
@@ -4660,6 +4773,7 @@
         if (hud) hud.innerText = `Đang kéo: ${loc ? loc.name : 'Khu vực'} - Thả vào sơ đồ để bố trí toạ độ`;
     }
 
+    // Đặt nhanh khu vực lên sơ đồ.
     function quickPlaceZoneOnStudio(zoneId) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -4692,6 +4806,7 @@
         showStudioToast(`Đã đưa khu vực "${loc.name}" lên sơ đồ Tầng ${currentFloor} cùng các tài sản trực thuộc.`);
     }
 
+    // Kiểm tra vị trí thuộc mặt bằng hiện tại.
     function isLocationInCurrentFloorplan(l) {
         if (!l || l.zone_type === 'FLOORPLAN') return false;
         if (!currentFloorplanId) {
@@ -4705,6 +4820,7 @@
         return getZoneFloorplanId(l) === curFpId;
     }
 
+    // Lọc các vị trí thuộc tầng đang xem.
     function getStudioFloorLocations() {
         return locationsData.filter(l => {
             if (l.zone_type === 'FLOORPLAN') return false;
@@ -4715,6 +4831,7 @@
         });
     }
 
+    // Vẽ danh sách khu vực bên cạnh sơ đồ.
     function renderStudioZonesSidebar(floorLocations, searchQuery = '') {
         const container = document.getElementById('studio-zones-list');
         if (!container) return;
@@ -4846,6 +4963,7 @@
     // CANVAS RENDERING (ZONES, MACHINE NODES, SPATIAL LAYERS)
     // =========================================================================
 
+    // Điều chỉnh khung để chứa nội dung.
     function ensureCanvasEncompassesContent() {
         // Đồng bộ kích thước canvas thế giới & SVG blueprint với kích thước mặt bằng cố định đã cấu hình
         // Không tự ý mở rộng ranh giới mặt bằng khi kéo khu vực gần sát mép
@@ -4867,6 +4985,7 @@
         }
     }
 
+    // Vẽ lại toàn bộ mặt bằng.
     function renderStudio() {
         initAvailableFloors();
         ensureCanvasEncompassesContent();
@@ -4916,6 +5035,7 @@
         updateMinimap();
     }
 
+    // Vẽ hình mẫu bằng SVG.
     function renderStudioSvgPreset() {
         const svgContent = document.getElementById('studio-preset-svg-content');
         const underlayImage = document.getElementById('studio-svg-underlay-image');
@@ -5109,6 +5229,7 @@
         'ELEVATOR': { border: 'border-indigo-500/70', bg: 'bg-indigo-950/20', badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40', text: 'text-indigo-300' },
     };
 
+    // Vẽ lớp khu vực.
     function renderStudioZonesLayer(floorLocations) {
         const layer = document.getElementById('studio-zones-layer');
         if (!layer) return;
@@ -5317,6 +5438,7 @@
         `;
     }
 
+    // Vẽ một tài sản theo tọa độ.
     function renderSingleAssetNode(a, statusIcons, isMicro, totalInZone, zoneDims) {
         let dims = getAssetDimensions(a);
         let wMeters = dims.w;
@@ -5389,6 +5511,7 @@
         `;
     }
 
+    // Vẽ các đối tượng của sơ đồ.
     function renderStudioNodesLayer(floorLocations) {
         const layer = document.getElementById('studio-nodes-layer');
         if (!layer) return;
@@ -5504,6 +5627,7 @@
         layer.innerHTML = nodesHtml;
     }
 
+    // Vẽ lớp ghim vị trí.
     function renderStudioPinsLayer() {
         const layer = document.getElementById('studio-pins-layer');
         if (layer) layer.innerHTML = '';
@@ -5513,6 +5637,7 @@
     // IN-PLACE 2D DRAGGING & DROPPING (DRAW.IO CORE INTERACTION)
     // =========================================================================
 
+    // Bắt đầu chọn hoặc kéo khu vực.
     function handleZoneMouseDown(e, zoneId) {
         if (e.button !== 0 || studioTool === 'pan' || isSpacePressed) return;
         if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.zone-resize-handle')) {
@@ -5546,6 +5671,7 @@
         const tooltip = document.getElementById('studio-drag-tooltip');
         const tooltipText = document.getElementById('studio-drag-tooltip-text');
 
+        // Cập nhật theo vị trí chuột.
         function onMouseMove(ev) {
             ev.preventDefault();
             const dxPx = (ev.clientX - startMouseX) / studioZoom;
@@ -5636,6 +5762,7 @@
             }
         }
 
+        // Kết thúc thao tác kéo.
         function onMouseUp(ev) {
             document.body.style.userSelect = '';
             window.removeEventListener('mousemove', onMouseMove);
@@ -5700,6 +5827,7 @@
     }
 
     // Kéo phóng to / thu nhỏ trực quan phân xưởng trên canvas (Draw.io Zone Resize)
+    // Bắt đầu đổi kích thước vùng.
     function handleZoneResizeMouseDown(e, zoneId, dir) {
         if (e.button !== 0 || studioTool === 'pan' || isSpacePressed) return;
         e.preventDefault();
@@ -5739,6 +5867,7 @@
         const tooltip = document.getElementById('studio-drag-tooltip');
         const tooltipText = document.getElementById('studio-drag-tooltip-text');
 
+        // Cập nhật theo vị trí chuột.
         function onMouseMove(ev) {
             ev.preventDefault();
             const dxPx = (ev.clientX - startMouseX) / studioZoom;
@@ -5804,6 +5933,7 @@
             }
         }
 
+        // Kết thúc thao tác kéo.
         function onMouseUp(ev) {
             document.body.style.userSelect = '';
             window.removeEventListener('mousemove', onMouseMove);
@@ -5833,6 +5963,7 @@
     }
 
     // Kéo phóng to / thu nhỏ trực quan tài sản trên canvas (Draw.io Asset Resize)
+    // Bắt đầu đổi kích thước máy.
     function handleAssetResizeMouseDown(e, assetId, dir) {
         if (e.button !== 0 || studioTool === 'pan' || isSpacePressed) return;
         e.preventDefault();
@@ -5865,6 +5996,7 @@
         const tooltip = document.getElementById('studio-drag-tooltip');
         const tooltipText = document.getElementById('studio-drag-tooltip-text');
 
+        // Cập nhật theo vị trí chuột.
         function onMouseMove(ev) {
             ev.preventDefault();
             const dxPx = (ev.clientX - startMouseX) / studioZoom;
@@ -5912,6 +6044,7 @@
             }
         }
 
+        // Kết thúc thao tác kéo.
         function onMouseUp(ev) {
             document.body.style.userSelect = '';
             window.removeEventListener('mousemove', onMouseMove);
@@ -5941,6 +6074,7 @@
         window.addEventListener('mouseup', onMouseUp);
     }
 
+    // Bắt đầu thao tác trên nút sơ đồ.
     function handleNodeMouseDown(e, assetId) {
         if (e.button !== 0 || studioTool === 'pan' || isSpacePressed) return;
         if (e.target.closest('button') || e.target.closest('.asset-resize-handle')) return;
@@ -5973,6 +6107,7 @@
         const tooltip = document.getElementById('studio-drag-tooltip');
         const tooltipText = document.getElementById('studio-drag-tooltip-text');
 
+        // Cập nhật theo vị trí chuột.
         function onMouseMove(ev) {
             ev.preventDefault();
 
@@ -6033,6 +6168,7 @@
             }
         }
 
+        // Kết thúc thao tác kéo.
         function onMouseUp(ev) {
             document.body.style.userSelect = '';
             window.removeEventListener('mousemove', onMouseMove);
@@ -6124,6 +6260,7 @@
     }
 
     // Di chuyển thành phần không gian trực quan mượt mà (Item 2)
+    // Bắt đầu kéo đối tượng không gian.
     function handleSpatialMouseDown(e, spatialId) {
         if (e.button !== 0 || studioTool === 'pan' || isSpacePressed) return;
         if (e.target.closest('.spatial-delete-btn') || e.target.closest('.spatial-handle')) return;
@@ -6152,6 +6289,7 @@
         const tooltip = document.getElementById('studio-drag-tooltip');
         const tooltipText = document.getElementById('studio-drag-tooltip-text');
 
+        // Cập nhật theo vị trí chuột.
         function onMouseMove(ev) {
             ev.preventDefault();
             const dxPx = (ev.clientX - startMouseX) / studioZoom;
@@ -6191,6 +6329,7 @@
             }
         }
 
+        // Kết thúc thao tác kéo.
         function onMouseUp(ev) {
             document.body.style.userSelect = '';
             window.removeEventListener('mousemove', onMouseMove);
@@ -6219,6 +6358,7 @@
     }
 
     // Kéo phóng to / thu nhỏ trực tiếp thành phần không gian trên SVG (Draw.io Spatial Resize)
+    // Bắt đầu co giãn đối tượng không gian.
     function handleSpatialResizeMouseDown(e, spatialId, dir) {
         if (e.button !== 0 || studioTool === 'pan' || isSpacePressed) return;
         e.preventDefault();
@@ -6250,6 +6390,7 @@
         const tooltip = document.getElementById('studio-drag-tooltip');
         const tooltipText = document.getElementById('studio-drag-tooltip-text');
 
+        // Cập nhật theo vị trí chuột.
         function onMouseMove(ev) {
             ev.preventDefault();
             const dxPx = (ev.clientX - startMouseX) / studioZoom;
@@ -6296,6 +6437,7 @@
             }
         }
 
+        // Kết thúc thao tác kéo.
         function onMouseUp(ev) {
             document.body.style.userSelect = '';
             window.removeEventListener('mousemove', onMouseMove);
@@ -6313,6 +6455,7 @@
         window.addEventListener('mouseup', onMouseUp);
     }
 
+    // Tìm vùng chứa điểm thả.
     function findZoneContainingPoint(mx, my) {
         const floorLocations = getStudioFloorLocations().filter(isZonePlaced);
 
@@ -6336,6 +6479,7 @@
     // DRAG FROM SIDEBAR TO CANVAS (DRAW.IO STENCIL DROP)
     // =========================================================================
 
+    // Ghi nhận tài sản bắt đầu được kéo.
     function handleAssetDragStart(ev, assetId) {
         ev.dataTransfer.setData('application/json', JSON.stringify({ type: 'asset', id: assetId }));
         ev.dataTransfer.setData('text/plain', assetId);
@@ -6345,6 +6489,7 @@
         if (hud) hud.innerText = 'Đang kéo máy: thả vào bất kỳ toạ độ nào trên mặt bằng';
     }
 
+    // Xử lý khi kéo qua khung vẽ.
     function handleCanvasDragOver(ev) {
         ev.preventDefault();
         ev.dataTransfer.dropEffect = 'copy';
@@ -6362,15 +6507,18 @@
         }
     }
 
+    // Dọn dấu hiệu kéo khi rời khung.
     function handleCanvasDragLeave(ev) {
         const tooltip = document.getElementById('studio-drag-tooltip');
         if (tooltip) tooltip.classList.add('hidden');
     }
 
+    // Đặt máy tại điểm thả.
     function handleAssetDrop(ev) {
         return handleCanvasDrop(ev);
     }
 
+    // Xử lý đối tượng vừa thả lên khung.
     function handleCanvasDrop(ev) {
         ev.preventDefault();
         const tooltip = document.getElementById('studio-drag-tooltip');
@@ -6518,6 +6666,7 @@
     // SELECTION & FORMAT PROPERTY INSPECTOR
     // =========================================================================
 
+    // Chọn đối tượng không gian.
     function selectStudioSpatial(spatialId, focusCamera = true) {
         const sp = studioSpatialElements.find(s => String(s.id) === String(spatialId));
         let floorChanged = false;
@@ -6563,6 +6712,7 @@
         }
     }
 
+    // Chọn máy trên sơ đồ.
     function selectStudioAsset(assetId, focusCamera = true) {
         const ast = assetsData.find(a => String(a.id) === String(assetId));
         let floorChanged = false;
@@ -6613,6 +6763,7 @@
         }
     }
 
+    // Chọn khu vực cần chỉnh.
     function selectStudioZone(zoneId, focusCamera = true) {
         if (String(selectedZoneId) !== String(zoneId)) {
             currentZoneFilterStatus = 'ALL';
@@ -6669,6 +6820,7 @@
         }
     }
 
+    // Bỏ chọn đối tượng.
     function clearStudioSelection() {
         selectedZoneId = null;
         selectedAssetId = null;
@@ -6684,6 +6836,7 @@
         renderStudioZonesSidebar(floorLocs);
     }
 
+    // Hiển thị thuộc tính đối tượng đang chọn.
     function renderInspector() {
         const paneCanvas = document.getElementById('inspector-canvas');
         const paneZone = document.getElementById('inspector-zone');
@@ -6717,6 +6870,7 @@
     }
 
     // Inspector thành phần không gian (Item 2: Xóa sửa kéo to nhỏ dài ngắn)
+    // Hiện thuộc tính không gian.
     function renderSpatialInspector(spatialId, container) {
         const el = studioSpatialElements.find(s => String(s.id) === String(spatialId));
         if (!el) {
@@ -6835,6 +6989,7 @@
         `;
     }
 
+    // Sửa thuộc tính không gian.
     function updateSpatialProperty(spatialId, prop, val) {
         const el = studioSpatialElements.find(s => String(s.id) === String(spatialId));
         if (!el) return;
@@ -6854,6 +7009,7 @@
         renderInspector();
     }
 
+    // Đổi kích thước không gian.
     function resizeSpatial(spatialId, dW, dH) {
         const el = studioSpatialElements.find(s => String(s.id) === String(spatialId));
         if (!el) return;
@@ -6865,6 +7021,7 @@
         showStudioToast(`Đã chỉnh kích thước "${el.name}": ${el.width}m × ${el.height}m`);
     }
 
+    // Xoay đối tượng không gian.
     function rotateSpatial(spatialId) {
         const el = studioSpatialElements.find(s => String(s.id) === String(spatialId));
         if (!el) return;
@@ -6877,6 +7034,7 @@
         showStudioToast(`Đã xoay hướng "${el.name}": ${el.width}m × ${el.height}m`);
     }
 
+    // Xóa đối tượng khỏi bản vẽ.
     function deleteStudioSpatial(spatialId) {
         const el = studioSpatialElements.find(s => String(s.id) === String(spatialId));
         const name = el ? el.name : 'cấu trúc';
@@ -6893,6 +7051,7 @@
         showStudioToast(`Đã xóa "${name}" khỏi mặt bằng. Bấm "Lưu Sơ Đồ" để lưu.`);
     }
 
+    // Tăng giảm kích thước xưởng.
     function adjustFactoryDimensions(dw, dh) {
         const newW = Math.max(20, Math.min(2000, Math.round(FACTORY_WIDTH_METERS + dw)));
         const newH = Math.max(20, Math.min(2000, Math.round(FACTORY_HEIGHT_METERS + dh)));
@@ -6900,6 +7059,7 @@
         markStudioDirty('factory_dim', 'global', { width: newW, height: newH });
     }
 
+    // Đặt chiều dài hoặc chiều rộng xưởng.
     function setFactoryDimension(type, val) {
         const v = parseFloat(val);
         if (isNaN(v) || v < 20 || v > 2000) return;
@@ -6913,17 +7073,20 @@
 
     let canvasInspectorSelectedZoneId = null;
 
+    // Đổi khu vực từ bảng thuộc tính.
     function changeCanvasInspectorZone(zoneId) {
         canvasInspectorSelectedZoneId = zoneId;
         const paneCanvas = document.getElementById('inspector-canvas');
         if (paneCanvas) renderCanvasInspector(paneCanvas);
     }
 
+    // Áp dụng mẫu hình từ bảng thuộc tính.
     function applyZoneShapeFromCanvasInspector(zoneId, shapeType) {
         canvasInspectorSelectedZoneId = zoneId;
         applyZoneShapePreset(zoneId, shapeType);
     }
 
+    // Hiện thông số khung vẽ.
     function renderCanvasInspector(container) {
         const floorLocations = getStudioFloorLocations();
         const assignedAssets = assetsData.filter(a => isAssetPlaced(a) && (parseInt(a.floor_level) || 1) === currentFloor);
@@ -7023,7 +7186,7 @@
 
                 <!-- Chọn nhanh mẫu hình dạng tòa nhà: Chữ nhật, Chữ L, Chữ U, Chữ T -->
                 <div class="space-y-1.5 pt-1">
-                    <span class="text-[10px] text-slate-400 uppercase tracking-wider font-bold block">Mẫu định hình tòa nhà 1-click:</span>
+                    <span class="text-[10px] text-slate-400 uppercase tracking-wider font-bold block">Chọn hình dạng tòa nhà:</span>
                     <div class="grid grid-cols-4 gap-1 text-[11px] font-bold">
                         <button type="button" onclick="applyBuildingShapePreset('rect')" class="p-2 bg-slate-900 border ${currentBuildingPreset === 'rect' ? 'border-sky-400 text-sky-300 bg-sky-950/70 ring-1 ring-sky-400/50' : 'border-slate-700 text-slate-300 hover:border-slate-500 hover:text-white'} rounded-none transition flex flex-col items-center gap-1.5" title="Hình chữ nhật truyền thống (4 góc)">
                             <svg width="22" height="18" viewBox="0 0 24 20" fill="none" class="shrink-0">
@@ -7074,7 +7237,7 @@
                         <li>Kéo các chốt vuông màu trắng trên viền tường bao ngoài để uốn hình tòa nhà.</li>
                         <li>Bấm nút <span class="font-bold text-white bg-sky-700 px-1 py-0.2 rounded-none">(+)</span> trên đoạn tường để thêm góc tường mới.</li>
                         <li>Nhấp đúp chuột vào chốt góc để xoá góc tường đó.</li>
-                        <li>Đường lưới Grid Draw.io sẽ tự động cắt gọn bên trong ranh giới tường.</li>
+                        <li>Đường lưới Draw.io sẽ tự động cắt gọn bên trong ranh giới tường.</li>
                     </ul>
                 </div>
             </div>
@@ -7113,6 +7276,7 @@
     let currentZoneFilterStatus = 'ALL';
     let currentZoneSearchQuery = '';
 
+    // Đặt bộ lọc trạng thái trong khu vực.
     function setZoneInspectorStatusFilter(zoneId, status) {
         currentZoneFilterStatus = status;
         const paneZone = document.getElementById('inspector-zone');
@@ -7121,6 +7285,7 @@
         }
     }
 
+    // Lọc máy trong bảng thuộc tính.
     function filterZoneInspectorAssets(zoneId, query) {
         currentZoneSearchQuery = query;
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
@@ -7129,6 +7294,7 @@
         if (listEl) listEl.innerHTML = renderZoneInspectorAssetListHtml(assigned, loc);
     }
 
+    // Tạo danh sách máy để hiển thị.
     function renderZoneInspectorAssetListHtml(assigned, loc) {
         const statusDots = {
             'OPERATIONAL': 'bg-emerald-400',
@@ -7180,7 +7346,7 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 flex-shrink-0 text-right">
-                        ${activeWo ? `<span class="px-1 py-0.2 bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-bold animate-pulse">WO</span>` : ''}
+                        ${activeWo ? `<span class="px-1 py-0.2 bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-bold animate-pulse">Phiếu</span>` : ''}
                         <span class="font-mono text-[10px] ${hasCoords ? 'text-sky-400' : 'text-slate-500'}">
                             ${hasCoords ? `(${a.coords_x}m, ${a.coords_y}m)` : 'Trong cụm'}
                         </span>
@@ -7190,6 +7356,7 @@
         }).join('');
     }
 
+    // Đưa danh sách máy trong vùng vào tầm nhìn.
     function focusZoneAssetInventory() {
         setTimeout(() => {
             const el = document.getElementById('zone-asset-search-input');
@@ -7200,6 +7367,7 @@
         }, 150);
     }
 
+    // Hiện thông tin khu vực.
     function renderZoneInspector(zoneId, container) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -7491,6 +7659,7 @@
         `;
     }
 
+    // Chuyển khu vực sang tầng khác.
     function updateZoneFloor(zoneId, newFloorVal) {
         if (newFloorVal === '__add__') {
             const defaultNext = availableFloors.length > 0 ? (Math.max(...availableFloors) + 1) : 4;
@@ -7555,6 +7724,7 @@
         showStudioToast(`Đã chuyển khu vực "${loc.name}" (${assignedToZone.length} tài sản) sang Tầng ${targetFloor}`);
     }
 
+    // Đổi kích thước khu vực.
     function updateZoneSize(zoneId, w, h) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -7579,6 +7749,7 @@
     }
 
     // Gỡ khu vực khỏi sơ đồ: Xoá toạ độ X, Y của khu vực và tất cả tài sản trực thuộc, bảo toàn dữ liệu trong hệ thống
+    // Xóa khu vực đang chỉnh.
     function deleteStudioZone(zoneId) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -7653,6 +7824,7 @@
         });
     }
 
+    // Hiện thông số máy.
     function renderAssetInspector(assetId, container) {
         const ast = assetsData.find(a => String(a.id) === String(assetId));
         if (!ast) return;
@@ -7759,6 +7931,7 @@
         `;
     }
 
+    // Nhóm lựa chọn khu vực.
     function renderZoneSelectOptionsGrouped(currentLocId) {
         const activeLocs = locationsData.filter(l => l.is_active && l.zone_type !== 'FLOORPLAN' && isLocationInCurrentFloorplan(l));
         const floorsMap = {};
@@ -7783,6 +7956,7 @@
         }).join('');
     }
 
+    // Cập nhật kích thước máy.
     function updateAssetSize(assetId, w, h) {
         const ast = assetsData.find(a => String(a.id) === String(assetId));
         if (!ast) return;
@@ -7804,6 +7978,7 @@
         showStudioToast(`Đã đổi kích thước tài sản "${ast.name}": ${newW}m × ${newH}m`);
     }
 
+    // Ghi tọa độ mới của máy.
     function updateSelectedAssetCoords(newX, newY) {
         if (!selectedAssetId) return;
         const ast = assetsData.find(a => String(a.id) === String(selectedAssetId));
@@ -7830,6 +8005,7 @@
         renderInspector();
     }
 
+    // Đổi khu vực của máy.
     function updateSelectedAssetZone(newLocId) {
         if (!selectedAssetId || !newLocId) return;
         const ast = assetsData.find(a => String(a.id) === String(selectedAssetId));
@@ -7878,6 +8054,7 @@
         }
     }
 
+    // Cập nhật tâm khu vực.
     function updateZoneCenter(zoneId, newCx, newCy) {
         const loc = locationsData.find(l => String(l.id) === String(zoneId));
         if (!loc) return;
@@ -7928,10 +8105,12 @@
         renderInspector();
     }
 
+    // Gỡ liên kết máy với vị trí.
     function unassignStudioAsset(assetId) {
         showStudioToast("Theo quy định của hệ thống, mọi tài sản bắt buộc phải thuộc về một khu vực cụ thể được gán tại Danh mục tài sản (Asset Register). Bạn không thể gỡ tài sản khỏi khu vực.", true);
     }
 
+    // Xóa máy khỏi sơ đồ.
     function deleteStudioAsset(assetId) {
         showStudioToast("Không thể xóa tài sản trên sơ đồ. Vui lòng truy cập trang Quản lý Danh mục tài sản (Asset Register) để quản lý hoặc xóa tài sản.", true);
     }
@@ -7940,6 +8119,7 @@
     // MINIMAP PREVIEW (DRAW.IO MINI-RADAR)
     // =========================================================================
 
+    // Đồng bộ bản đồ thu nhỏ.
     function updateMinimap() {
         const canvas = document.getElementById('studio-minimap-canvas');
         const box = document.getElementById('studio-minimap-viewport-box');
@@ -8003,6 +8183,7 @@
 
     let savedStudioBaseline = new Map();
 
+    // Chụp trạng thái ban đầu để đối chiếu.
     function captureStudioBaseline() {
         savedStudioBaseline.clear();
 
@@ -8064,6 +8245,7 @@
 
     let lastSavedStudioSnapshot = null;
 
+    // Giữ lại trạng thái lần lưu gần nhất.
     function captureLastSavedStudioSnapshot() {
         try {
             lastSavedStudioSnapshot = {
@@ -8084,6 +8266,7 @@
     }
 
     // Nút 1: Quay về lúc lưu gần nhất (Huỷ thay đổi chưa lưu)
+    // Quay lại trạng thái đã lưu.
     function revertStudioChanges() {
         if (!lastSavedStudioSnapshot) {
             showStudioToast('Chưa có dữ liệu bản lưu để khôi phục.');
@@ -8138,6 +8321,7 @@
         showStudioToast('Đã quay về trạng thái lưu gần nhất!');
     }
 
+    // Phát hiện đối tượng đã thay đổi.
     function isEntityDirty(type, id, fullData) {
         const key = `${type}_${id}`;
         const baseline = savedStudioBaseline.get(key);
@@ -8149,6 +8333,7 @@
 
         if (fullData.is_deleted) return true;
 
+        // So sánh số khi đối chiếu tọa độ.
         const eqNum = (a, b) => {
             if ((a === null || a === undefined) && (b === null || b === undefined)) return true;
             if (a === null || a === undefined || b === null || b === undefined) return false;
@@ -8199,6 +8384,7 @@
         return true;
     }
 
+    // Ghi nhận sơ đồ có thay đổi chưa lưu.
     function markStudioDirty(type, id, data) {
         if (savedStudioBaseline.size === 0) {
             captureStudioBaseline();
@@ -8314,6 +8500,7 @@
         updateDirtyBadge();
     }
 
+    // Cập nhật dấu hiệu chưa lưu.
     function updateDirtyBadge() {
         const badge = document.getElementById('studio-dirty-badge');
         const count = document.getElementById('studio-dirty-count');
@@ -8330,7 +8517,9 @@
         }
     }
 
+    // Gửi các thay đổi của sơ đồ.
     function saveStudioChanges() {
+        // Chỉ gửi các đối tượng khác với lần lưu gần nhất để tránh ghi lại cả sơ đồ.
         if (dirtyChanges.size === 0) {
             showStudioToast('Tất cả toạ độ đã được lưu đồng bộ.');
             return;
@@ -8425,6 +8614,7 @@
         });
     }
 
+    // Hiện kết quả thao tác trên sơ đồ.
     function showStudioToast(msg, isError = false, actionBtn = null) {
         const hud = document.getElementById('studio-hud-status');
         if (hud) {

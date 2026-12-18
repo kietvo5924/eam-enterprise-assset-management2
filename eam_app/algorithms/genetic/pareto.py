@@ -1,3 +1,4 @@
+# Chọn phương án đại diện theo các nhóm trọng số.
 """
 Pareto Front Strategy Alternatives & Managerial Strategy Synthesis for Task 11.2 GA.
 Implements Rule 9: Synthesizes Top 3 Multi-Objective Strategy Alternatives
@@ -8,6 +9,7 @@ from .constants import WEIGHTS_BALANCED, WEIGHTS_SKILL_FOCUSED, WEIGHTS_MIN_TRAV
 from .fitness import evaluate_individual_fitness
 
 
+# Kiểm tra có phương án khác tốt hơn ở ít nhất một tiêu chí và không kém ở các tiêu chí còn lại.
 def is_pareto_dominated(candidate, baseline) -> bool:
     """Returns True if candidate is strictly dominated by baseline across all 3 objectives."""
     c_skill = getattr(candidate, 'skill_score', 0.0)
@@ -22,6 +24,7 @@ def is_pareto_dominated(candidate, baseline) -> bool:
     return dominated_or_equal and strictly_better
 
 
+# Chuyển lịch đã chọn thành dữ liệu cho giao diện so sánh.
 def format_solution_response(strategy_code: str, label: str,
                              individual,
                              technicians: List[Any],
@@ -90,6 +93,7 @@ def format_solution_response(strategy_code: str, label: str,
     }
 
 
+# Chọn các lịch đại diện cho từng cách đặt trọng số ở vòng cuối.
 def extract_pareto_front_solutions(population,
                                   tasks: List[Any],
                                   technicians: List[Any],

@@ -1,3 +1,5 @@
+// Biểu mẫu tạo phiếu tại hiện trường.
+import 'package:mobile_app/core/work_order_label.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -5,8 +7,10 @@ import '../../../core/theme/app_theme.dart';
 import '../services/work_order_service.dart';
 
 class CreateWorkOrderScreen extends StatefulWidget {
+  // Khởi tạo màn hình tạo phiếu.
   const CreateWorkOrderScreen({super.key});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<CreateWorkOrderScreen> createState() => _CreateWorkOrderScreenState();
 }
@@ -29,6 +33,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
   final List<String> _priorities = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
   final List<Map<String, dynamic>> _checklists = [];
 
+  // Thêm các bước theo mẫu.
   void _addChecklistPreset(String name, String type, String expected, bool mandatory) {
     setState(() {
       _checklists.add({
@@ -40,6 +45,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     });
   }
 
+  // Mở hộp thêm bước.
   void _showAddChecklistModal() {
     String name = '';
     String type = 'PASS_FAIL';
@@ -74,7 +80,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                         border: OutlineInputBorder(),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'PASS_FAIL', child: Text('Đạt / Không đạt (Checklist)')),
+                        DropdownMenuItem(value: 'PASS_FAIL', child: Text('Đạt / Không đạt')),
                         DropdownMenuItem(value: 'NUMBER', child: Text('Đo số liệu (Cảm biến/Thước đo)')),
                         DropdownMenuItem(value: 'TEXT', child: Text('Ghi chú văn bản')),
                       ],
@@ -133,12 +139,14 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     );
   }
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
     _fetchAssets();
   }
 
+  // Tải các máy để chọn.
   Future<void> _fetchAssets() async {
     final assets = await _service.getAssets();
     if (mounted) {
@@ -151,6 +159,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     }
   }
 
+  // Gửi nội dung biểu mẫu.
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
     _formKey.currentState!.save();
@@ -195,6 +204,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     }
   }
 
+  // Chọn thời hạn xử lý.
   Future<void> _pickDeadline() async {
     final pickedDate = await showDatePicker(
       context: context,
@@ -248,6 +258,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     }
   }
 
+  // Hiện các tài sản có thể chọn.
   Future<void> _showAssetPicker() async {
     String searchQuery = '';
     
@@ -363,6 +374,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     );
   }
 
+  // Ghép các trường nhập và bước kiểm tra trên phiếu mới.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -430,7 +442,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                     items: _priorities.map((String value) {
                       return DropdownMenuItem<String>(
                         value: value,
-                        child: Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(workOrderLabel(value), style: const TextStyle(fontWeight: FontWeight.bold)),
                       );
                     }).toList(),
                     onChanged: (newValue) {
@@ -464,7 +476,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
                     decoration: InputDecoration(
                       icon: Icon(PhosphorIconsFill.wrench, color: AppTheme.primaryColor),
                       border: InputBorder.none,
-                      labelText: 'Cấp độ can thiệp bảo trì',
+                      labelText: 'Mức độ bảo trì',
                       labelStyle: const TextStyle(color: AppTheme.neutral500),
                     ),
                     items: const [
@@ -771,6 +783,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     );
   }
 
+  // Tạo tiêu đề nhóm.
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -783,6 +796,7 @@ class _CreateWorkOrderScreenState extends State<CreateWorkOrderScreen> {
     );
   }
 
+  // Tạo ô nhập liệu.
   Widget _buildTextField({
     required String label,
     required String hint,

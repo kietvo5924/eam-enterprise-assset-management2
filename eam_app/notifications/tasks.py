@@ -1,3 +1,4 @@
+# Tác vụ chạy nền phục vụ thông báo.
 import os
 import logging
 from celery import shared_task
@@ -12,6 +13,7 @@ User = get_user_model()
 # Global Firebase initialization helper
 _firebase_initialized = False
 
+# Lấy ứng dụng Firebase dùng để đẩy thông báo.
 def get_firebase_app():
     global _firebase_initialized
     if _firebase_initialized:
@@ -39,6 +41,7 @@ def get_firebase_app():
         return False
 
 
+# Gửi thông báo trong tác vụ nền.
 @shared_task(name="notifications.async_send_notification")
 def async_send_notification(recipient_id, tenant_id, title, message, link=None):
     """
@@ -55,6 +58,7 @@ def async_send_notification(recipient_id, tenant_id, title, message, link=None):
         return False
 
 
+# Phân phối thông báo qua các kênh đã chọn.
 @shared_task(
     bind=True,
     max_retries=3,
@@ -173,6 +177,7 @@ def async_dispatch_notification_channels(self, notification_id):
     return True
 
 
+# Rà soát định kỳ các trường hợp cần chuyển cấp.
 @shared_task(name="notifications.periodic_escalation_scan")
 def periodic_escalation_scan():
     """

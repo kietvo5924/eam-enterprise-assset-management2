@@ -1,3 +1,4 @@
+// Tra cứu danh sách phiếu.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -8,8 +9,10 @@ import '../providers/work_order_provider.dart';
 import '../models/work_order.dart';
 
 class WorkOrderListScreen extends StatefulWidget {
+  // Khởi tạo danh sách phiếu.
   const WorkOrderListScreen({super.key});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<WorkOrderListScreen> createState() => _WorkOrderListScreenState();
 }
@@ -28,6 +31,7 @@ class _WorkOrderListScreenState extends State<WorkOrderListScreen> {
 
   final ScrollController _scrollController = ScrollController();
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
@@ -37,12 +41,14 @@ class _WorkOrderListScreenState extends State<WorkOrderListScreen> {
     });
   }
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
   }
 
+  // Xử lý khi cuộn danh sách.
   void _onScroll() {
     if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
       final provider = context.read<WorkOrderProvider>();
@@ -52,6 +58,7 @@ class _WorkOrderListScreenState extends State<WorkOrderListScreen> {
     }
   }
 
+  // Lọc phiếu theo lựa chọn hiện tại.
   List<WorkOrder> _getFilteredWorkOrders(List<WorkOrder> workOrders) {
     return workOrders.where((wo) {
       final matchesSearch = wo.title.toLowerCase().contains(_searchQuery.toLowerCase()) || 
@@ -62,6 +69,7 @@ class _WorkOrderListScreenState extends State<WorkOrderListScreen> {
     }).toList();
   }
 
+  // Hiện các phiếu phù hợp với bộ lọc đang chọn.
   @override
   Widget build(BuildContext context) {
     final userProvider = context.watch<UserProvider>();
@@ -211,6 +219,7 @@ class _WorkOrderListScreenState extends State<WorkOrderListScreen> {
     );
   }
 
+  // Hiển thị thông tin tóm tắt phiếu.
   Widget _buildWOCard({
     required BuildContext context,
     required String status,

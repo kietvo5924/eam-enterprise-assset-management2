@@ -1,3 +1,4 @@
+// Hiển thị mức độ khớp tài liệu.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/assistant_message.dart';
@@ -5,11 +6,13 @@ import '../models/assistant_message.dart';
 class SemanticRelevanceBadge extends StatelessWidget {
   final SemanticRelevance relevance;
 
+  // Khởi tạo nhãn mức khớp.
   const SemanticRelevanceBadge({
     super.key,
     required this.relevance,
   });
 
+  // Biểu diễn mức độ khớp bằng nhãn trên màn hình.
   @override
   Widget build(BuildContext context) {
     final percent = (relevance.score * 100).clamp(0, 100).round();

@@ -1,3 +1,4 @@
+# Định dạng và kiểm tra dữ liệu trao đổi về dữ liệu dùng chung.
 from rest_framework import serializers
 from core.models import Tenant
 from users.models import User

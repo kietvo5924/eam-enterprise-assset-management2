@@ -1,3 +1,4 @@
+// Trạng thái hội thoại và thiết bị đang hỏi.
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../models/assistant_message.dart';
@@ -9,14 +10,19 @@ class AssistantProvider extends ChangeNotifier {
   bool _isGenerating = false;
   Map<String, dynamic>? _currentAssetContext;
 
+  // Lấy lịch sử trò chuyện.
   List<AssistantMessage> get messages => List.unmodifiable(_messages);
+  // Cho biết trợ lý có đang xử lý câu hỏi.
   bool get isGenerating => _isGenerating;
+  // Đọc máy đang được hỏi.
   Map<String, dynamic>? get currentAssetContext => _currentAssetContext;
 
+  // Khởi tạo trạng thái hội thoại.
   AssistantProvider() {
     _initWelcomeMessage();
   }
 
+  // Chuẩn bị lời chào đầu tiên.
   void _initWelcomeMessage() {
     _messages.clear();
     _messages.add(
@@ -24,13 +30,13 @@ class AssistantProvider extends ChangeNotifier {
         id: const Uuid().v4(),
         sender: MessageSender.assistant,
         content:
-            'Xin chào Kỹ thuật viên! Tôi là Trợ lý Kỹ thuật AI EAM hỗ trợ hiện trường.\n\n'
+            'Xin chào Kỹ thuật viên! Tôi là Trợ lý kỹ thuật AI EAM hỗ trợ hiện trường.\n\n'
             'Tôi có thể đồng hành cùng bạn:\n'
             '• Chẩn đoán sự cố theo tiếng lóng & từ tượng thanh (lạch cạch, phù tụ, xì khói)\n'
-            '• Tra cứu sổ tay hướng dẫn chuẩn của hãng (OEM Manual) & mẹo thực tế xưởng\n'
+            '• Tra cứu sổ tay hướng dẫn chuẩn của hãng & mẹo thực tế xưởng\n'
             '• Kích hoạt giao thức an toàn sinh mạng khẩn cấp (Điện giật, Khí gas, E-Stop)\n'
             '• Kiểm tra tức thời tồn kho phụ tùng thay thế & vị trí kệ chứa\n'
-            '• Khởi tạo 1-chạm bản thảo Phiếu bảo trì (Work Order Draft)\n\n'
+            '• Khởi tạo 1-chạm bản thảo Phiếu bảo trì\n\n'
             'Hãy nhập câu hỏi bên dưới hoặc chọn gợi ý nhanh!',
         timestamp: DateTime.now(),
         semanticRelevance: const SemanticRelevance(
@@ -42,21 +48,25 @@ class AssistantProvider extends ChangeNotifier {
     );
   }
 
+  // Gắn thông tin máy vào câu hỏi tiếp theo.
   void setAssetContext(Map<String, dynamic>? context) {
     _currentAssetContext = context;
     notifyListeners();
   }
 
+  // Bỏ ngữ cảnh máy đã chọn.
   void clearAssetContext() {
     _currentAssetContext = null;
     notifyListeners();
   }
 
+  // Xóa lịch sử đang hiển thị.
   void clearConversation() {
     _initWelcomeMessage();
     notifyListeners();
   }
 
+  // Lấy các câu hỏi gợi ý.
   List<String> get quickSuggestions {
     if (_currentAssetContext != null) {
       final model = _currentAssetContext!['model'] ?? _currentAssetContext!['name'] ?? 'thiết bị';
@@ -76,6 +86,7 @@ class AssistantProvider extends ChangeNotifier {
     ];
   }
 
+  // Gửi câu hỏi và cập nhật hội thoại.
   Future<void> sendPrompt(String promptText) async {
     final trimmed = promptText.trim();
     if (trimmed.isEmpty || _isGenerating) return;
@@ -155,6 +166,7 @@ class AssistantProvider extends ChangeNotifier {
   }
 
   /// Create Work Order Draft from conversation
+  // Tạo phiếu từ dữ liệu nháp.
   Future<Map<String, dynamic>?> createWorkOrderFromDraft(
     AssistantMessage message,
   ) async {
@@ -192,6 +204,7 @@ class AssistantProvider extends ChangeNotifier {
   }
 
   /// Send feedback vote
+  // Chuyển đánh giá của người dùng.
   Future<bool> submitFeedback(
     AssistantMessage message,
     String voteType, {

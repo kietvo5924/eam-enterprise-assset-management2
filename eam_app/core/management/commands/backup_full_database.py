@@ -1,3 +1,4 @@
+# Sao lưu toàn bộ cơ sở dữ liệu.
 import os
 import sys
 import subprocess
@@ -14,6 +15,7 @@ EXPECTED_DB_NAME = "eam_db"
 class Command(BaseCommand):
     help = "Create a full PostgreSQL database dump of eam_db for disaster recovery (Option B backup)"
 
+    # Khai báo tham số dòng lệnh.
     def add_arguments(self, parser):
         parser.add_argument(
             '--output-dir',
@@ -28,6 +30,7 @@ class Command(BaseCommand):
             help='Custom filename for the full dump'
         )
 
+    # Thực thi lệnh sau khi Django đã đọc các tham số đầu vào.
     def handle(self, *args, **options):
         output_dir = options.get('output_dir')
         custom_filename = options.get('filename')

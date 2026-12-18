@@ -1,12 +1,18 @@
+// Màn hình đăng nhập.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/providers/user_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
+  // Khởi tạo màn hình đăng nhập.
   const LoginScreen({super.key});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -17,11 +23,13 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _isLoading = false;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
   }
 
+  // Tiếp nhận dữ liệu từ biểu mẫu đăng nhập.
   Future<void> _handleLogin() async {
     setState(() {
       _isLoading = true;
@@ -33,25 +41,23 @@ class _LoginScreenState extends State<LoginScreen> {
       _passwordController.text.trim(),
     );
 
-    setState(() {
-      _isLoading = false;
-    });
-
-    if (errorMessage == null && mounted) {
-      context.go('/');
+    if (!mounted) return;
+    if (errorMessage == null) {
+      await context.read<UserProvider>().loadUser();
+      if (mounted) context.go('/');
     } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMessage!),
-            backgroundColor: AppTheme.dangerColor,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: AppTheme.dangerColor,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   @override
   void dispose() {
     _usernameController.dispose();
@@ -59,6 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  // Dựng biểu mẫu đăng nhập và phản hồi khi gửi.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

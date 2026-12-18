@@ -1,3 +1,4 @@
+// Sơ đồ nhà xưởng và vị trí máy.
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,7 @@ class FloorplanViewerScreen extends StatefulWidget {
   final double? dutyZoneCoordsX;
   final double? dutyZoneCoordsY;
 
+  // Khởi tạo màn hình mặt bằng.
   const FloorplanViewerScreen({
     super.key,
     required this.locationId,
@@ -29,6 +31,7 @@ class FloorplanViewerScreen extends StatefulWidget {
     this.dutyZoneCoordsY,
   });
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<FloorplanViewerScreen> createState() => _FloorplanViewerScreenState();
 }
@@ -50,6 +53,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
   Size? _viewportSize;
   bool _hasAutoFitted = false;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
@@ -67,6 +71,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
     _fetchFloorplanData();
   }
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   @override
   void dispose() {
     _dashAnimController.dispose();
@@ -76,6 +81,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
   }
 
   /// Ánh xạ tọa độ mét (0-220m, 0-130m) sang tọa độ pixel 1100x750 đồng bộ với RouteMapPainter
+  // Quy đổi mét sang tọa độ bản vẽ.
   static Offset mapMetersToCanvas(double rawX, double rawY) {
     double safeX = rawX;
     double safeY = rawY;
@@ -91,6 +97,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
     return Offset(safeX.clamp(120.0, 980.0), safeY.clamp(115.0, 620.0));
   }
 
+  // Tải dữ liệu mặt bằng.
   Future<void> _fetchFloorplanData() async {
     final cacheKey = 'floorplan_cache_${widget.locationId}';
     try {
@@ -129,6 +136,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
     }
   }
 
+  // Đọc bản lưu nếu có.
   Future<void> _tryLoadFromCache(String cacheKey, {String? fallbackMsg}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -161,6 +169,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
     }
   }
 
+  // Đặt lại độ phóng.
   void _resetZoom() {
     if (_viewportSize != null) {
       _fitMapToScreen(_viewportSize!.width, _viewportSize!.height);
@@ -169,6 +178,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
     }
   }
 
+  // Căn mặt bằng vừa màn hình.
   void _fitMapToScreen(double vw, double vh) {
     if (vw <= 0 || vh <= 0) return;
     final scaleX = (vw - 32) / canvasWidth;
@@ -182,12 +192,14 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
       ..setTranslationRaw(dx, dy, 0.0);
   }
 
+  // Thay đổi tỷ lệ xem.
   void _adjustZoom(double factor) {
     final current = _transformController.value.clone();
     current.scaleByDouble(factor, factor, 1.0, 1.0);
     _transformController.value = current;
   }
 
+  // Mở thông tin thiết bị.
   void _showEquipmentDetails(Map<String, dynamic> eq) {
     showModalBottomSheet(
       context: context,
@@ -363,6 +375,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
     );
   }
 
+  // Hiển thị thuộc tính máy.
   Widget _buildInfoItem(String label, String value, IconData icon) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,6 +398,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
     );
   }
 
+  // Ghép bản vẽ nhà xưởng với các nút điều khiển.
   @override
   Widget build(BuildContext context) {
     final String title = widget.locationName ?? _floorplanData?['name'] ?? 'Sơ đồ Vị trí Máy';
@@ -747,6 +761,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
     );
   }
 
+  // Vẽ ký hiệu chú giải.
   Widget _buildLegendDot(Color color, String label) {
     return Row(
       children: [
@@ -758,6 +773,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
   }
 
   /// Pin điểm xuất phát (Kho CKD hoặc trạm của KTV) - Căn giữa tinh gọn
+  // Đánh dấu điểm khởi hành.
   Widget _buildStartDepotPin(Offset offset) {
     return Positioned(
       left: offset.dx - 35,
@@ -795,6 +811,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
   }
 
   /// Marker nổi bật đặc biệt cho máy cần xử lý của Work Order (Kích thước nhỏ gọn, chính xác)
+  // Làm nổi máy cần đến.
   Widget _buildTargetMachineMarker(Offset offset, Map<String, dynamic>? eq) {
     return Positioned(
       left: offset.dx - 45,
@@ -847,6 +864,7 @@ class _FloorplanViewerScreenState extends State<FloorplanViewerScreen>
     );
   }
 
+  // Đặt ghim thiết bị.
   Widget _buildEquipmentPin(Map<String, dynamic> eq) {
     final double rawX = (eq['coordsX'] as num?)?.toDouble() ?? 0.0;
     final double rawY = (eq['coordsY'] as num?)?.toDouble() ?? 0.0;
@@ -930,6 +948,7 @@ class _FactoryFloorplanPainter extends CustomPainter {
 
   static const double midHallY = 345.0;
 
+  // Khởi tạo bộ vẽ mặt bằng.
   _FactoryFloorplanPainter({
     this.startOffset,
     this.targetOffset,
@@ -939,6 +958,7 @@ class _FactoryFloorplanPainter extends CustomPainter {
     this.floorLevel = 1,
   });
 
+  // Vẽ các lớp theo tọa độ khung.
   @override
   void paint(Canvas canvas, Size size) {
     // 1. Lưới CAD tối màu
@@ -962,6 +982,7 @@ class _FactoryFloorplanPainter extends CustomPainter {
     }
   }
 
+  // Vẽ lưới tham chiếu.
   void _drawCadGrid(Canvas canvas, Size size) {
     final bgPaint = Paint()..color = const Color(0xFF0f172a);
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
@@ -1004,6 +1025,7 @@ class _FactoryFloorplanPainter extends CustomPainter {
     }
   }
 
+  // Vẽ đường bao nhà xưởng.
   void _drawBuildingEnvelope(Canvas canvas, Size size) {
     final rect = RRect.fromRectAndRadius(
       const Rect.fromLTWH(60, 65, 980, 620),
@@ -1052,6 +1074,7 @@ class _FactoryFloorplanPainter extends CustomPainter {
     titlePainter.paint(canvas, Offset(550 - titlePainter.width / 2, 35 - titlePainter.height / 2));
   }
 
+  // Vẽ các khu vực.
   void _drawZones(Canvas canvas, Size size) {
     final zones = [
       {'name': 'PHÂN XƯỞNG DẬP (STAMPING)', 'rect': const Rect.fromLTWH(80, 85, 280, 240), 'color': const Color(0xFF38bdf8)},
@@ -1089,6 +1112,7 @@ class _FactoryFloorplanPainter extends CustomPainter {
     }
   }
 
+  // Vẽ hành lang giữa xưởng.
   void _drawCentralAisle(Canvas canvas, Size size) {
     const aisleRect = Rect.fromLTWH(75, midHallY - 10, 950, 20);
     final fill = Paint()
@@ -1119,6 +1143,7 @@ class _FactoryFloorplanPainter extends CustomPainter {
     tp.paint(canvas, Offset(550 - tp.width / 2, midHallY - tp.height / 2));
   }
 
+  // Đánh dấu vị trí cầu thang.
   void _drawStaircaseNode(Canvas canvas, Size size) {
     const stair = Offset(530.0, midHallY);
     final bgPaint = Paint()..color = const Color(0xFF7c3aed)..style = PaintingStyle.fill;
@@ -1126,6 +1151,7 @@ class _FactoryFloorplanPainter extends CustomPainter {
   }
 
   /// 6. Vẽ đường đi trực giao Manhattan nổi bật tới máy (Orthogonal Manhattan Path)
+  // Tô đậm tuyến đang xem.
   void _drawHighlightedRoute(Canvas canvas, Offset start, Offset target) {
     final path = Path();
     path.moveTo(start.dx, start.dy);
@@ -1187,6 +1213,7 @@ class _FactoryFloorplanPainter extends CustomPainter {
     canvas.drawPath(arrowPath, arrowPaint);
   }
 
+  // Kiểm tra có cần vẽ lại khi dữ liệu đổi.
   @override
   bool shouldRepaint(covariant _FactoryFloorplanPainter oldDelegate) {
     return oldDelegate.animProgress != animProgress ||

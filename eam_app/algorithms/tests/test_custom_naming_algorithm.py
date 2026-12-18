@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Unit and Integration Test Suite: Custom Enterprise Naming in Hungarian Algorithm
 Verifies that custom skills, certifications, and categories named according to
@@ -26,6 +27,7 @@ from algorithms.hungarian.cost_matrix import (
 
 
 class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         # Build a representative tenant competency catalog with enterprise-custom naming
         self.tenant_catalog = {
@@ -67,6 +69,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 1. TEXT TOKEN NORMALIZATION
     # ---------------------------------------------------------
+    # Kiểm tra chuẩn hóa chuỗi so khớp.
     def test_01_token_normalization(self):
         """Token normalization handles whitespace, casing, hyphens, and accents."""
         self.assertEqual(normalize_text_token("  Robot - ABB "), "ROBOT_ABB")
@@ -77,6 +80,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 2. EXACT CODE MATCHING
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: is_skill_satisfied('  ROBOT-ABB-6700  ', tech_skills, self.tenant_catalog) đúng.
     def test_02_exact_custom_code_matching(self):
         """Technician holding custom code ROBOT_ABB_6700 matches required skill ROBOT_ABB_6700."""
         tech_skills = ['ROBOT_ABB_6700']
@@ -87,12 +91,14 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 3. CODE VS HUMAN NAME BIDIRECTIONAL MATCHING
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: is_skill_satisfied(required_name, tech_skills, self.tenant_catalog) đúng.
     def test_03_wo_uses_custom_name_tech_holds_code(self):
         """WO specifies human-readable enterprise name, technician holds code."""
         tech_skills = ['ROBOT_ABB_6700']
         required_name = "Kỹ thuật viên Robot ABB IRB6700"
         self.assertTrue(is_skill_satisfied(required_name, tech_skills, self.tenant_catalog))
 
+    # Kết quả cần kiểm tra: is_skill_satisfied(required_code, tech_skills, self.tenant_catalog) đúng.
     def test_04_wo_uses_code_tech_holds_custom_name(self):
         """WO specifies enterprise code, technician profile stores human-readable name."""
         tech_skills = ['Kỹ thuật viên Robot ABB IRB6700']
@@ -119,6 +125,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 5. GENERAL MAINTENANCE RESILIENCE
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: is_skill_satisfied(None, tech_skills, self.tenant_catalog) đúng.
     def test_07_general_work_order_acceptance(self):
         """Specialized technicians are not locked out of general maintenance work orders."""
         tech_skills = ['ROBOT_ABB_6700']  # Doesn't have literal 'GENERAL'
@@ -131,6 +138,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 6. HARD CONSTRAINT SAFETY: SKILL MISMATCH REJECTION
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: is_skill_satisfied('Thợ hàn áp lực ống 6G', tech_skills, self.tenant_catalog) sai.
     def test_08_skill_mismatch_strictly_rejected(self):
         """Technician holding ROBOT skill CANNOT satisfy specialized 6G welding skill."""
         tech_skills = ['ROBOT_ABB_6700']
@@ -140,6 +148,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 7. CUSTOM CERTIFICATION RESOLUTION
     # ---------------------------------------------------------
+    # Kiểm tra đối chiếu chứng chỉ theo mã hoặc tên.
     def test_09_custom_certification_code_and_name_equivalence(self):
         """Certification matches both by custom code and enterprise name."""
         tech_certs = ['CERT_PCCC_CO_SO']
@@ -156,6 +165,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 8. EXPIRED CERTIFICATION STRICT EXCLUSION (SAFETY GUARDRAIL)
     # ---------------------------------------------------------
+    # Kiểm tra loại chứng chỉ hết hạn dù còn trong bộ nhớ tạm.
     def test_10_expired_certification_fails_even_if_in_cached_list(self):
         """If UserCertification is expired, technician is REJECTED even if cached in list."""
         # Tech has cert code in legacy list, but user_valid_certs marks it expired
@@ -171,6 +181,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 9. EVALUATE PAIR COST INTEGRATION & BIG-M VERIFICATION
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: 'VI PHẠM RÀNG BUỘC CỨNG' nằm ngoài explanation.
     def test_11_evaluate_pair_cost_qualified_technician(self):
         """Qualified technician with custom skill receives normal finite cost."""
         tech = MagicMock()
@@ -209,6 +220,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
         self.assertFalse(breakdown['isHardViolation'])
         self.assertNotIn("VI PHẠM RÀNG BUỘC CỨNG", explanation)
 
+    # Kết quả cần kiểm tra: "Thiếu chuyên môn 'HAN_AP_LUC_6G'" thuộc breakdown['violationReason'].
     def test_12_evaluate_pair_cost_unqualified_technician_big_m(self):
         """Unqualified technician receives BIG_M penalty (>= 10,000,000)."""
         tech = MagicMock()
@@ -250,6 +262,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 10. MULTI-TENANT ISOLATION
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: is_skill_satisfied('SKILL_T2_SOLAR', tech_skills, catalog_tenant_2) sai.
     def test_13_multi_tenant_catalog_isolation(self):
         """Tenant 1's custom skills cannot be recognized in Tenant 2's catalog."""
         catalog_tenant_2 = {
@@ -279,6 +292,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 11. UNICODE NFC VS NFD DECOMPOSED DIACRITICS
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: nfc_text ≠ nfd_text.
     def test_14_unicode_nfc_and_nfd_accents_match(self):
         """Decomposed NFD Unicode (e.g. from MacOS or certain keyboards) matches precomposed NFC."""
         import unicodedata
@@ -292,6 +306,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 12. REVOKED CERTIFICATION EXCLUSION
     # ---------------------------------------------------------
+    # Kiểm tra loại chứng chỉ đã thu hồi.
     def test_15_revoked_certification_strict_exclusion(self):
         """Technician whose certification is marked revoked/expired is blocked."""
         catalog_with_revoked = dict(self.tenant_catalog)
@@ -312,6 +327,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 13. REAL-WORLD LOCATION: ENTERPRISE WITHOUT SPATIAL MAP
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: calculate_distance_score(0.0, 0.0, 1, 0.0, 0.0, 1) = 0.0.
     def test_16_no_location_enterprise_zero_distance(self):
         """Enterprises without floor coordinates calculate 0.0 distance without crashing or false penalties."""
         # Both unconfigured (None)
@@ -326,6 +342,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 14. REAL-WORLD ZONES: VIETNAMESE ACCENT & FORMAT TOLERANCE
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: calculate_zone_penalty(None, None) = 0.0.
     def test_17_zone_penalty_vietnamese_accent_and_format_tolerance(self):
         """Technician and work order zone names match regardless of Vietnamese accents, casing, or hyphens."""
         # 'Xưởng 1' matches 'XUONG_1' -> 0 penalty
@@ -349,6 +366,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 16. REAL-WORLD ZONES: CONTROLLED & CLEANROOM STERILE AREAS
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: calculate_zone_penalty('Phòng Sạch', 'Phòng sạch') = 0.0.
     def test_19_controlled_cleanroom_zone_penalty(self):
         """Entering sterile cleanrooms or bio-hazard areas incurs 40.0 gowning/decontamination penalty."""
         self.assertEqual(calculate_zone_penalty("Xưởng Cơ Khí", "Phòng Sạch Vi Sinh"), 40.0)
@@ -360,6 +378,7 @@ class TestCustomEnterpriseNamingInHungarian(unittest.TestCase):
     # ---------------------------------------------------------
     # 17. REAL-WORLD ZONES: DEDICATED WORKSHOPS (CROSS-ZONE TRANSIT)
     # ---------------------------------------------------------
+    # Kết quả cần kiểm tra: calculate_zone_penalty('ZONE_A', 'ZONE_B') = 15.0.
     def test_20_different_workshops_penalty(self):
         """Technician assigned to Workshop A dispatching to Workshop B incurs standard 15.0 transit penalty."""
         self.assertEqual(calculate_zone_penalty("Xưởng Cơ Khí", "Xưởng Đúc"), 15.0)

@@ -1,3 +1,4 @@
+// Xác nhận vị trí và danh tính kỹ thuật viên.
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
@@ -12,11 +13,13 @@ import '../services/work_order_service.dart';
 class FieldAttendanceScreen extends StatefulWidget {
   final WorkOrder workOrder;
 
+  // Khởi tạo màn hình xác nhận hiện diện.
   const FieldAttendanceScreen({
     super.key,
     required this.workOrder,
   });
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<FieldAttendanceScreen> createState() => _FieldAttendanceScreenState();
 }
@@ -42,6 +45,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
   late AnimationController _radarController;
   late AnimationController _scanLineController;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
@@ -63,7 +67,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
         rssi: 0,
         distanceMeters: 0.0,
         isWithinRange: true,
-        message: 'Thiết bị không gắn Beacon (Bàn ghế/Nội thất). Tự động miễn trừ quét sóng BLE.',
+        message: 'Thiết bị không gắn bộ phát tín hiệu (Bàn ghế/Nội thất). Tự động miễn trừ quét sóng BLE.',
       );
       _currentStep = 2; // Jump directly to face scan
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -74,6 +78,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     }
   }
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -83,6 +88,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     super.dispose();
   }
 
+  // Giải phóng thiết bị chụp ảnh.
   Future<void> _disposeCamera() async {
     final c = _cameraController;
     _cameraController = null;
@@ -94,6 +100,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     }
   }
 
+  // Xử lý khi ứng dụng chuyển nền hoặc mở lại.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
@@ -112,6 +119,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     }
   }
 
+  // Quét tín hiệu thiết bị ở gần.
   Future<void> _startBleScan() async {
     setState(() {
       _isScanningBle = true;
@@ -132,6 +140,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     }
   }
 
+  // Mở camera trước.
   Future<void> _initFrontCamera() async {
     if (_cameraController != null) return;
     setState(() {
@@ -181,7 +190,9 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     }
   }
 
+  // Bắt đầu nhận diện trên luồng hình ảnh.
   Future<void> _startLiveFaceScan() async {
+    // Các khung hình đến liên tiếp. Không mở lượt đối chiếu khác khi lượt trước chưa kết thúc.
     if (_isScanningFace || _isProcessingBiometric || _isFacePassed) return;
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
       await _initFrontCamera();
@@ -262,6 +273,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     }
   }
 
+  // Hiện tiến độ đối chiếu vị trí và khuôn mặt.
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -406,6 +418,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     );
   }
 
+  // Hiện chỉ báo từng bước.
   Widget _buildStepBubble(int step, String title, bool isActive, bool isDone) {
     Color bg = AppTheme.neutral200;
     Color fg = AppTheme.neutral600;
@@ -445,6 +458,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     );
   }
 
+  // Hiện tiến độ quét Bluetooth.
   Widget _buildBleStepContent() {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -459,7 +473,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
       child: Column(
         children: [
           const Text(
-            'Bước 1: Quét Sóng ESP32 Micro-Geofencing',
+            'Bước 1: Kiểm tra tín hiệu ESP32',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.neutral900),
             textAlign: TextAlign.center,
           ),
@@ -531,7 +545,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
               children: [
                 SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                 SizedBox(width: 10),
-                Text('Đang dò sóng ESP32 Beacon...', style: TextStyle(fontSize: 13, color: AppTheme.neutral600)),
+                Text('Đang tìm tín hiệu ESP32...', style: TextStyle(fontSize: 13, color: AppTheme.neutral600)),
               ],
             )
           else if (_bleResult != null)
@@ -689,6 +703,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
     );
   }
 
+  // Hiện bước đối chiếu khuôn mặt.
   Widget _buildFaceStepContent() {
     Color frameBorderColor;
     List<BoxShadow> frameShadow;

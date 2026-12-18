@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu dự báo chi phí theo kỳ.
 """
 REST API Views cho Phân hệ Quản lý & Dự báo Chi phí Bảo trì (Task 11.6).
 Bảo vệ phân quyền chặt chẽ theo Role/Permission, xác thực dữ liệu đầu vào và cô lập đa doanh nghiệp (Multi-tenant).
@@ -15,6 +16,7 @@ from algorithms.cost_forecasting import CostForecastingService
 from algorithms.cost_forecasting.constants import normalize_rate_coefficient
 
 
+# Kiểm tra quyền xem dự báo.
 def has_cost_forecasting_read_permission(user) -> bool:
     """
     Quy định quyền truy cập xem dự báo, báo cáo xu hướng chi phí và danh sách Lemon Asset.
@@ -50,6 +52,7 @@ def has_cost_forecasting_read_permission(user) -> bool:
     return False
 
 
+# Kiểm tra quyền thay đổi dự báo.
 def has_cost_forecasting_write_permission(user) -> bool:
     """
     Quy định quyền thay đổi cấu hình tài chính, đơn giá giờ công, tỷ lệ lạm phát,
@@ -81,6 +84,7 @@ def has_cost_forecasting_write_permission(user) -> bool:
     return False
 
 
+# Đối chiếu kỳ báo cáo và đơn vị chịu chi phí.
 def validate_period_and_cost_center(tenant, period=None, cost_center=None):
     """Xác thực định dạng kỳ dự báo và phân xưởng thuộc Tenant hợp lệ."""
     if period:
@@ -96,6 +100,7 @@ def validate_period_and_cost_center(tenant, period=None, cost_center=None):
     return None
 
 
+# Đọc giá trị số từ biểu mẫu.
 def parse_numeric_input(raw_val):
     """Chuyển đổi an toàn chuỗi tiền tệ sang Decimal, validate không âm."""
     if raw_val is None or raw_val == '':
@@ -113,6 +118,7 @@ def parse_numeric_input(raw_val):
 class CurrentForecastView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua CurrentForecastView (truy vấn Asset).
     def get(self, request):
         if not has_cost_forecasting_read_permission(request.user):
             return Response({'success': False, 'error': 'Quyền truy cập dự báo tài chính bị từ chối.'}, status=status.HTTP_403_FORBIDDEN)
@@ -204,6 +210,7 @@ class CurrentForecastView(APIView):
 class RunForecastView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua RunForecastView (truy vấn TenantFinancialSetting).
     def post(self, request):
         if not has_cost_forecasting_write_permission(request.user):
             return Response({'success': False, 'error': 'Quyền thực thi dự báo tài chính bị từ chối.'}, status=status.HTTP_403_FORBIDDEN)
@@ -285,6 +292,7 @@ class RunForecastView(APIView):
 class LemonAssetsView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua LemonAssetsView.
     def get(self, request):
         if not has_cost_forecasting_read_permission(request.user):
             return Response({'success': False, 'error': 'Quyền truy cập bị từ chối.'}, status=status.HTTP_403_FORBIDDEN)
@@ -305,6 +313,7 @@ class LemonAssetsView(APIView):
 class HistoricalTrendsView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua HistoricalTrendsView.
     def get(self, request):
         if not has_cost_forecasting_read_permission(request.user):
             return Response({'success': False, 'error': 'Quyền truy cập bị từ chối.'}, status=status.HTTP_403_FORBIDDEN)
@@ -339,6 +348,7 @@ class HistoricalTrendsView(APIView):
 class CostForecastingReadinessView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua CostForecastingReadinessView.
     def get(self, request):
         if not has_cost_forecasting_read_permission(request.user):
             return Response({'success': False, 'error': 'Quyền truy cập bị từ chối.'}, status=status.HTTP_403_FORBIDDEN)
@@ -354,6 +364,7 @@ class CostForecastingReadinessView(APIView):
 class FinancialSettingsView(APIView):
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua FinancialSettingsView.
     def get(self, request):
         if not has_cost_forecasting_read_permission(request.user):
             return Response({'success': False, 'error': 'Quyền truy cập bị từ chối.'}, status=status.HTTP_403_FORBIDDEN)
@@ -372,6 +383,7 @@ class FinancialSettingsView(APIView):
         settings_data = CostForecastingService.get_financial_settings(tenant, period=period, cost_center=cost_center)
         return Response({'success': True, 'data': settings_data})
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua FinancialSettingsView (truy vấn TenantFinancialSetting).
     def post(self, request):
         if not has_cost_forecasting_write_permission(request.user):
             return Response({'success': False, 'error': 'Chỉ vai trò có thẩm quyền tài chính mới được phép thay đổi cấu hình hoặc hạn mức ngân sách.'}, status=status.HTTP_403_FORBIDDEN)

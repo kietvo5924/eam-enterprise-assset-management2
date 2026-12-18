@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Test Suite for Phase 11.7: Smart Field Biometric Attendance & Micro-Geofencing.
 Implements Acceptance Verification Matrix TC-BIO-01 to TC-BIO-14:
@@ -57,6 +58,7 @@ from algorithms.biometric.gatekeeper import (
 
 
 class BiometricGeofencingTestSuite(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         import uuid
         self._tmp_media_dir = tempfile.TemporaryDirectory()
@@ -179,6 +181,7 @@ class BiometricGeofencingTestSuite(TestCase):
             tenant=self.tenant,
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
         self._media_override.disable()
@@ -996,6 +999,7 @@ class BiometricGeofencingTestSuite(TestCase):
 class AUD03BiometricSecurityAndVANLAMIoTTests(TestCase):
     """Kiểm thử chuyên sâu AUD-03 (sinh trắc học & AES-256-GCM) và định tuyến IoT sang VANLAM."""
 
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         import tempfile
         clear_current_tenant()
@@ -1035,6 +1039,7 @@ class AUD03BiometricSecurityAndVANLAMIoTTests(TestCase):
 
         self.client = APIClient()
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
         if hasattr(self, '_media_override'):

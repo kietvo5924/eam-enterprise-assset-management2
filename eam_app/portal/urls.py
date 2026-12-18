@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về cổng quản lý.
 from django.urls import path, re_path
 from . import views
 

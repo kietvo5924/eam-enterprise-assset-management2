@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu và trả kết quả về báo cáo và thống kê.
 import logging
 from datetime import datetime, timedelta
 from django.utils import timezone
@@ -25,6 +26,7 @@ from analytics.tasks import generate_export_report
 logger = logging.getLogger(__name__)
 
 
+# Đóng gói phản hồi thành công.
 def success_response(data=None, message="Success", http_status=status.HTTP_200_OK):
     return Response({
         "success": True,
@@ -33,6 +35,7 @@ def success_response(data=None, message="Success", http_status=status.HTTP_200_O
     }, status=http_status)
 
 
+# Chuẩn hóa phản hồi khi có lỗi.
 def error_response(code: str, message: str, http_status=status.HTTP_400_BAD_REQUEST):
     return Response({
         "success": False,
@@ -43,6 +46,7 @@ def error_response(code: str, message: str, http_status=status.HTTP_400_BAD_REQU
     }, status=http_status)
 
 
+# Kiểm tra vai trò quản trị hoặc quản lý.
 def is_admin_or_manager(user) -> bool:
     """Helper to check if user has admin or manager level privileges."""
     if not user or not user.is_authenticated:
@@ -66,6 +70,7 @@ def is_admin_or_manager(user) -> bool:
     return False
 
 
+# Đối chiếu quyền truy cập báo cáo.
 def check_report_permission(user, report_type: str) -> bool:
     """
     Enforces Section 5 RBAC rules per scenarios/phase_10_3_reports_export_engine.md:
@@ -111,6 +116,7 @@ class DashboardSummaryView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua DashboardSummaryView.
     def get(self, request):
         tenant = getattr(request.user, 'tenant', None)
         if not tenant:
@@ -124,6 +130,7 @@ class DashboardTrendsView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua DashboardTrendsView.
     def get(self, request):
         tenant = getattr(request.user, 'tenant', None)
         if not tenant:
@@ -137,6 +144,7 @@ class DashboardActivityFeedView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua DashboardActivityFeedView.
     def get(self, request):
         tenant = getattr(request.user, 'tenant', None)
         if not tenant:
@@ -158,6 +166,7 @@ class ReportPreviewView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua ReportPreviewView (truy vấn Location).
     def post(self, request):
         tenant = getattr(request.user, 'tenant', None)
         if not tenant:
@@ -242,6 +251,7 @@ class ReportExportView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua ReportExportView (truy vấn Location, ExportJob).
     def post(self, request):
         tenant = getattr(request.user, 'tenant', None)
         if not tenant:
@@ -303,6 +313,7 @@ class ReportExportView(APIView):
         # Dispatch execution: Celery worker if active, or background thread fallback
         import threading
 
+        # Chạy xuất báo cáo trên luồng riêng.
         def run_thread_export():
             try:
                 generate_export_report(str(job.id))
@@ -343,6 +354,7 @@ class ReportExportJobDetailView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua ReportExportJobDetailView (truy vấn ExportJob).
     def get(self, request, id):
         tenant = getattr(request.user, 'tenant', None)
         if not tenant:
@@ -413,6 +425,7 @@ class ReportExportJobDownloadView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua ReportExportJobDownloadView (truy vấn ExportJob).
     def get(self, request, id, filename=None):
         tenant = getattr(request.user, 'tenant', None)
         if not tenant:
@@ -503,6 +516,7 @@ class ReportExportJobHistoryView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua ReportExportJobHistoryView (truy vấn ExportJob).
     def get(self, request):
         tenant = getattr(request.user, 'tenant', None)
         if not tenant:

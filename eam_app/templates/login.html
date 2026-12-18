@@ -1,3 +1,4 @@
+{# Giao diện đăng nhập. #}
 {% extends "base.html" %}
 
 {% block title %}Đăng Nhập - Hệ Thống EAM{% endblock %}
@@ -129,6 +130,7 @@
 </div>
 
 <script>
+  // Ẩn hoặc hiện mật khẩu.
   function togglePassword() {
     const pwd = document.getElementById('password');
     const icon = document.getElementById('toggle-icon');
@@ -141,6 +143,7 @@
     }
   }
 
+  // Đóng cửa sổ lấy lại mật khẩu.
   function closeForgotModal() {
       document.getElementById('forgot-password-modal').classList.add('hidden');
       document.getElementById('forgot-email-form').classList.remove('hidden');

@@ -1,3 +1,4 @@
+// Cấu trúc điểm dừng và lịch trình.
 import 'package:material_ui/material_ui.dart';
 
 /// Tọa độ 2D của trạm dừng trên sơ đồ mặt bằng
@@ -5,11 +6,13 @@ class RouteCoordinate {
   final double x;
   final double y;
 
+  // Khởi tạo tọa độ trên lộ trình.
   const RouteCoordinate({
     required this.x,
     required this.y,
   });
 
+  // Đọc dữ liệu JSON để tạo RouteCoordinate.
   factory RouteCoordinate.fromJson(Map<String, dynamic> json) {
     return RouteCoordinate(
       x: (json['x'] as num?)?.toDouble() ?? 0.0,
@@ -17,6 +20,7 @@ class RouteCoordinate {
     );
   }
 
+  // Đóng gói dữ liệu thành JSON.
   Map<String, dynamic> toJson() => {
     'x': x,
     'y': y,
@@ -28,11 +32,13 @@ class TimeWindow {
   final String? start;
   final String? end;
 
+  // Lưu khoảng thời gian cho phép.
   const TimeWindow({
     this.start,
     this.end,
   });
 
+  // Đọc dữ liệu JSON để tạo TimeWindow.
   factory TimeWindow.fromJson(Map<String, dynamic> json) {
     return TimeWindow(
       start: json['start'] as String?,
@@ -40,11 +46,13 @@ class TimeWindow {
     );
   }
 
+  // Đóng gói dữ liệu thành JSON.
   Map<String, dynamic> toJson() => {
     'start': start,
     'end': end,
   };
 
+  // Tạo chuỗi thời gian để hiển thị.
   String get displayString {
     if (start != null && end != null) {
       return '$start - $end';
@@ -61,6 +69,7 @@ class FloorTransition {
   final String transitionType;
   final String actionLabel;
 
+  // Mô tả chặng chuyển tầng.
   const FloorTransition({
     required this.fromFloor,
     required this.toFloor,
@@ -69,6 +78,7 @@ class FloorTransition {
     required this.actionLabel,
   });
 
+  // Đọc dữ liệu JSON để tạo FloorTransition.
   factory FloorTransition.fromJson(Map<String, dynamic> json) {
     return FloorTransition(
       fromFloor: (json['fromFloor'] as num?)?.toInt() ?? 1,
@@ -79,6 +89,7 @@ class FloorTransition {
     );
   }
 
+  // Đóng gói dữ liệu thành JSON.
   Map<String, dynamic> toJson() => {
     'fromFloor': fromFloor,
     'toFloor': toFloor,
@@ -111,6 +122,7 @@ class RouteStop {
   final TimeWindow? timeWindow;
   final FloorTransition? floorTransition;
 
+  // Khởi tạo một điểm dừng.
   const RouteStop({
     required this.step,
     required this.type,
@@ -134,6 +146,7 @@ class RouteStop {
     this.floorTransition,
   });
 
+  // Đọc dữ liệu JSON để tạo RouteStop.
   factory RouteStop.fromJson(Map<String, dynamic> json) {
     RouteCoordinate? parsedCoords;
     if (json['coords'] != null && json['coords'] is Map<String, dynamic>) {
@@ -174,6 +187,7 @@ class RouteStop {
     );
   }
 
+  // Đóng gói dữ liệu thành JSON.
   Map<String, dynamic> toJson() => {
     'step': step,
     'type': type,
@@ -197,13 +211,20 @@ class RouteStop {
     'floorTransition': floorTransition?.toJson(),
   };
 
+  // Nhận diện việc khẩn cấp.
   bool get isUrgent => priority == 'URGENT' || priority == 'EMERGENCY';
+  // Kiểm tra đây có phải điểm tập kết.
   bool get isDepot => type == 'DEPOT';
+  // Nhận diện vị trí hiện tại.
   bool get isCurrentLocation => type == 'CURRENT_LOCATION';
+  // Nhận diện điểm kho.
   bool get isWarehouse => type == 'WAREHOUSE';
+  // Nhận diện điểm lấy dụng cụ.
   bool get isToolPickup => action == 'PICKUP_TOOLS' || name.toLowerCase().contains('dụng cụ');
+  // Nhận diện điểm thực hiện phiếu.
   bool get isWorkOrder => type == 'WORK_ORDER';
 
+  // Chọn màu ghim trên sơ đồ.
   Color get pinColor {
     if (isUrgent) return const Color(0xFFef4444); // Đỏ khẩn cấp
     if (isToolPickup) return const Color(0xFF8b5cf6); // Tím lấy dụng cụ
@@ -212,6 +233,7 @@ class RouteStop {
     return const Color(0xFFf59e0b); // Vàng/Hổ phách công việc thường
   }
 
+  // Lấy nhãn loại điểm dừng.
   String get typeLabel {
     if (isDepot) return 'Kho xuất phát';
     if (isCurrentLocation) return 'Vị trí hiện tại';
@@ -240,6 +262,7 @@ class TechnicianRouteData {
   final String? lastKnownTime;
   final String? lastKnownWorkOrder;
 
+  // Gom dữ liệu lộ trình của một kỹ thuật viên.
   const TechnicianRouteData({
     required this.totalEstimatedMinutes,
     required this.totalDistanceMeters,
@@ -259,6 +282,7 @@ class TechnicianRouteData {
     this.lastKnownWorkOrder,
   });
 
+  // Đọc dữ liệu JSON để tạo TechnicianRouteData.
   factory TechnicianRouteData.fromJson(Map<String, dynamic> json) {
     final stopsList = <RouteStop>[];
     if (json['orderedStops'] != null && json['orderedStops'] is List) {
@@ -289,6 +313,7 @@ class TechnicianRouteData {
     );
   }
 
+  // Đóng gói dữ liệu thành JSON.
   Map<String, dynamic> toJson() => {
     'totalEstimatedMinutes': totalEstimatedMinutes,
     'totalDistanceMeters': totalDistanceMeters,
@@ -308,6 +333,7 @@ class TechnicianRouteData {
     'lastKnownWorkOrder': lastKnownWorkOrder,
   };
 
+  // Sao chép dữ liệu và thay các trường được chỉ định.
   TechnicianRouteData copyWith({
     DateTime? cachedAt,
     bool? isAdaptiveStart,

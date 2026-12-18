@@ -1,3 +1,4 @@
+{# Giao diện kho tri thức kỹ thuật. #}
 {% extends "base.html" %}
 {% load static %}
 
@@ -307,7 +308,7 @@
           <div>
             <h2 class="text-base font-bold text-neutral-900 flex items-center gap-2">
               <i class="ph-fill ph-warning-octagon text-rose-500 text-lg"></i>
-              <span>Giao Thức Rào Chắn An Toàn Sinh Mạng (Life-Safety Hazards)</span>
+              <span>Giao Thức Rào Chắn An Toàn Sinh Mạng</span>
             </h2>
             <p class="text-xs text-neutral-500">Các tình huống khẩn cấp tuyệt đối ngắt quy trình RAG thông thường để hiển thị giao thức an toàn tức thì.</p>
           </div>
@@ -339,7 +340,7 @@
           <div>
             <h2 class="text-base font-bold text-neutral-900 flex items-center gap-2">
               <i class="ph-fill ph-translate text-primary text-lg"></i>
-              <span>Từ Điển Tiếng Lóng & Từ Tượng Thanh Bảo Trì (Slang Dictionary)</span>
+              <span>Từ Điển Tiếng Lóng & Từ Tượng Thanh Bảo Trì</span>
             </h2>
             <p class="text-xs text-neutral-500">Ánh xạ ngôn ngữ hiện trường của kỹ thuật viên sang thuật ngữ kỹ thuật tiếng Anh để đối chiếu tài liệu hãng.</p>
           </div>
@@ -358,7 +359,7 @@
             <thead class="bg-neutral-50 text-[11px] font-bold text-neutral-500 uppercase tracking-wider border-b border-neutral-200">
               <tr>
                 <th class="px-4 py-2.5 w-60">Tiếng Lóng / Từ Tượng Thanh</th>
-                <th class="px-4 py-2.5">Ánh Xạ Thuật Ngữ Kỹ Thuật (Domain Expansion)</th>
+                <th class="px-4 py-2.5">Ánh Xạ Thuật Ngữ Kỹ Thuật</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-neutral-200">
@@ -403,12 +404,12 @@
       <div id="modal-equip-fields" class="space-y-3">
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-bold text-neutral-700">Model Thiết Bị</label>
+            <label class="block text-xs font-bold text-neutral-700">Dòng thiết bị</label>
             <span class="text-[10px] text-neutral-400">Chọn từ danh mục hoặc tự nhập</span>
           </div>
           <div class="flex gap-2">
             <select id="modal-qa-model-select" onchange="syncModelSelection('modal-qa-model-select', 'modal-qa-model')" class="w-1/2 text-xs p-2 rounded-lg border border-neutral-300 bg-white focus:ring-1 focus:ring-primary cursor-pointer">
-              <option value="">-- Chọn Model có sẵn --</option>
+              <option value="">-- Chọn dòng máy có sẵn --</option>
               {% for m in available_models %}
                 <option value="{{ m }}">{{ m }}</option>
               {% endfor %}
@@ -507,11 +508,11 @@
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-bold text-neutral-700">Model áp dụng</label>
+            <label class="block text-xs font-bold text-neutral-700">Dòng máy áp dụng</label>
           </div>
           <div class="flex gap-1.5">
             <select id="modal-doc-model-select" onchange="syncModelSelection('modal-doc-model-select', 'modal-doc-model')" class="w-1/2 text-xs p-2 rounded-lg border border-neutral-300 bg-white focus:ring-1 focus:ring-primary cursor-pointer">
-              <option value="">-- Chọn Model --</option>
+              <option value="">-- Chọn dòng máy --</option>
               {% for m in available_models %}
                 <option value="{{ m }}">{{ m }}</option>
               {% endfor %}
@@ -571,6 +572,7 @@
 
 <script>
 // Tab Switching
+// Chuyển thẻ đang xem.
 function switchTab(tabName) {
   const tabs = ['qa', 'queue', 'docs', 'safety'];
   tabs.forEach(t => {
@@ -588,6 +590,7 @@ function switchTab(tabName) {
   });
 }
 
+// Gửi cách gọi tại xưởng để bổ sung từ điển.
 async function submitCustomSlang(e) {
   e.preventDefault();
   const term = document.getElementById('new-slang-term').value.trim();
@@ -634,23 +637,29 @@ async function submitCustomSlang(e) {
 }
 
 // Modal open/close
+// Mở biểu mẫu hỏi đáp.
 function openAddQAModal() {
   document.getElementById('add-qa-modal').classList.remove('hidden');
 }
+// Đóng biểu mẫu hỏi đáp.
 function closeAddQAModal() {
   document.getElementById('add-qa-modal').classList.add('hidden');
 }
+// Mở cửa sổ tải tài liệu.
 function openUploadDocModal() {
   document.getElementById('upload-doc-modal').classList.remove('hidden');
 }
+// Đóng cửa sổ tải tài liệu.
 function closeUploadDocModal() {
   document.getElementById('upload-doc-modal').classList.add('hidden');
 }
+// Đóng chi tiết tài liệu.
 function closeDocDetailModal() {
   document.getElementById('view-doc-detail-modal').classList.add('hidden');
 }
 
 // Model dropdown synchronizer
+// Đồng bộ lựa chọn mô hình.
 function syncModelSelection(selectId, inputId) {
   const sel = document.getElementById(selectId);
   const inp = document.getElementById(inputId);
@@ -662,6 +671,7 @@ function syncModelSelection(selectId, inputId) {
   }
 }
 
+// Điều chỉnh các trường nhập theo lựa chọn.
 function toggleModalFields() {
   const cat = document.getElementById('modal-qa-category').value;
   const equipFields = document.getElementById('modal-equip-fields');
@@ -673,6 +683,7 @@ function toggleModalFields() {
 }
 
 // File Selection Handler
+// Nhận tệp tài liệu.
 function handleDocFileSelected(input) {
   if (input.files && input.files[0]) {
     const file = input.files[0];
@@ -707,6 +718,7 @@ function handleDocFileSelected(input) {
     // If text file, preview content
     if (ext === 'txt' || ext === 'md') {
       const reader = new FileReader();
+      // Xử lý sau khi đọc xong dữ liệu.
       reader.onload = function(e) {
         document.getElementById('modal-doc-content').value = e.target.result;
       };
@@ -715,6 +727,7 @@ function handleDocFileSelected(input) {
   }
 }
 
+// Bỏ tệp đã chọn.
 function clearDocFileSelection() {
   const fileInput = document.getElementById('modal-doc-file');
   fileInput.value = '';
@@ -722,6 +735,7 @@ function clearDocFileSelection() {
   document.getElementById('doc-file-active-state').classList.add('hidden');
 }
 
+// Đổi kích thước tệp sang đơn vị dễ đọc.
 function formatFileSize(bytes) {
   if (bytes === 0) return '0 Bytes';
   const k = 1024;
@@ -731,6 +745,7 @@ function formatFileSize(bytes) {
 }
 
 // Upload Document with File / Text
+// Gửi tài liệu lên máy chủ.
 async function uploadDocument() {
   const title = document.getElementById('modal-doc-title').value.trim();
   const category = document.getElementById('modal-doc-category').value;
@@ -784,6 +799,7 @@ async function uploadDocument() {
 }
 
 // View Document Details Modal
+// Mở nội dung tài liệu.
 async function viewDocDetail(docId) {
   const modal = document.getElementById('view-doc-detail-modal');
   const titleElem = document.getElementById('detail-doc-title');
@@ -812,7 +828,7 @@ async function viewDocDetail(docId) {
 
     const doc = resData.data;
     titleElem.innerText = doc.title;
-    metaElem.innerText = `Phân loại: ${doc.categoryDisplay} • Model: ${doc.applicableModel} • Năm: ${doc.applicableYearStart}-${doc.applicableYearEnd} • Ngày tạo: ${doc.createdAt}`;
+    metaElem.innerText = `Phân loại: ${doc.categoryDisplay} • Dòng máy: ${doc.applicableModel} • Năm: ${doc.applicableYearStart}-${doc.applicableYearEnd} • Ngày tạo: ${doc.createdAt}`;
     countElem.innerText = `${doc.chunksCount} đoạn phân đoạn vector (Chunks)`;
 
     if (doc.chunks && doc.chunks.length > 0) {
@@ -850,7 +866,7 @@ async function viewDocDetail(docId) {
       });
       bodyElem.innerHTML = chunksHtml;
     } else {
-      bodyElem.innerHTML = `<div class="p-8 text-center text-neutral-400 text-xs">Tài liệu này chưa có đoạn vector chunks nào.</div>`;
+      bodyElem.innerHTML = `<div class="p-8 text-center text-neutral-400 text-xs">Tài liệu này chưa có đoạn tài liệu đã lập chỉ mục nào.</div>`;
     }
 
   } catch (err) {
@@ -859,6 +875,7 @@ async function viewDocDetail(docId) {
 }
 
 // Save Curated Q&A
+// Lưu cặp hỏi đáp đã kiểm duyệt.
 async function saveCuratedQA() {
   const category = document.getElementById('modal-qa-category').value;
   const isSystemGuide = category === 'SYSTEM_FEATURE_GUIDE';
@@ -902,6 +919,7 @@ async function saveCuratedQA() {
 }
 
 // Delete QA
+// Xóa cặp hỏi đáp.
 async function deleteQA(id) {
   if (!confirm('Bạn có chắc chắn muốn xóa câu hỏi tri thức này?')) return;
   try {
@@ -921,6 +939,7 @@ async function deleteQA(id) {
 }
 
 // Approve Curation Queue
+// Phê duyệt nội dung đang chờ.
 async function approveQueueItem(id) {
   const curatedText = document.getElementById(`curated-text-${id}`).value.trim();
   if (!curatedText) {
@@ -948,8 +967,9 @@ async function approveQueueItem(id) {
 }
 
 // Reindex Work Orders
+// Yêu cầu tạo lại chỉ mục tra cứu.
 async function triggerReindex() {
-  if (!confirm('Kích hoạt quét toàn bộ phiếu Work Order hoàn thành để nạp tri thức ngầm vào PGVector?')) return;
+  if (!confirm('Kích hoạt quét toàn bộ phiếu công việc hoàn thành để nạp tri thức ngầm vào PGVector?')) return;
   try {
     const res = await fetch('/api/v1/assistant/admin/reindex/', {
       method: 'POST',
@@ -968,6 +988,7 @@ async function triggerReindex() {
 }
 
 // CSRF & Utilities
+// Đọc mã xác thực yêu cầu của Django.
 function getCsrfToken() {
   const cookieValue = document.cookie
     .split('; ')
@@ -976,6 +997,7 @@ function getCsrfToken() {
   return cookieValue || '';
 }
 
+// Mã hóa ký tự đặc biệt trước khi ghép HTML.
 function escapeHtml(str) {
   return (str || '').replace(/[&<>"']/g, function(m) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
@@ -991,6 +1013,7 @@ let qaSearchQuery = '';
 let docsCurrentPage = 1;
 let docsPageSize = 8;
 
+// Vẽ thanh phân trang hỏi đáp.
 function renderQAPagination() {
   const rows = Array.from(document.querySelectorAll('.qa-row'));
   const filteredRows = rows.filter(r => {
@@ -1062,11 +1085,13 @@ function renderQAPagination() {
   controlsElem.innerHTML = btnsHtml;
 }
 
+// Đổi trang hỏi đáp.
 function changeQAPage(page) {
   qaCurrentPage = page;
   renderQAPagination();
 }
 
+// Lọc câu hỏi theo nhóm.
 function filterQACategory(cat) {
   qaCurrentFilterCat = cat;
   qaCurrentPage = 1;
@@ -1087,6 +1112,7 @@ function filterQACategory(cat) {
   renderQAPagination();
 }
 
+// Lọc các dòng hỏi đáp.
 function filterQATable() {
   qaSearchQuery = document.getElementById('qa-search-input').value.toLowerCase().trim();
   qaCurrentPage = 1;
@@ -1094,6 +1120,7 @@ function filterQATable() {
 }
 
 // Docs Table Pagination
+// Dựng phân trang tài liệu.
 function renderDocsPagination() {
   const rows = Array.from(document.querySelectorAll('.docs-row'));
   const total = rows.length;
@@ -1146,6 +1173,7 @@ function renderDocsPagination() {
   controlsElem.innerHTML = btnsHtml;
 }
 
+// Đổi trang tài liệu.
 function changeDocsPage(page) {
   docsCurrentPage = page;
   renderDocsPagination();

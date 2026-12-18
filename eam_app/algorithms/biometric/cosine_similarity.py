@@ -1,3 +1,4 @@
+# So sánh hướng của hai vectơ khuôn mặt.
 """
 Cosine Similarity & L2-Norm Linear Algebra Matcher (100% From-Scratch).
 Căn cứ Đề cương Đồ án Tốt nghiệp & Đặc tả Kỹ thuật Phase 11.7.
@@ -27,6 +28,7 @@ DEFAULT_INDETERMINATE_THRESHOLD = 0.50     # 0.50 <= Sim < 0.55: Chưa rõ nét 
 DEFAULT_REJECTION_THRESHOLD = 0.50         # Sim < 0.50: Từ chối khuôn mặt (Rejected)
 
 
+# Tính độ dài vectơ từ tổng bình phương các thành phần.
 def calculate_l2_norm_from_scratch(vec: list[float]) -> float:
     """
     Tính chuẩn Euclid (L2-norm) của một vector toán học từ đầu:
@@ -52,6 +54,7 @@ def calculate_l2_norm_from_scratch(vec: list[float]) -> float:
 l2_norm_from_scratch = calculate_l2_norm_from_scratch
 
 
+# Cộng tích từng cặp thành phần cùng vị trí.
 def dot_product_from_scratch(vec_u: list[float], vec_v: list[float]) -> float:
     """
     Tích vô hướng hai vector từ đầu:
@@ -72,6 +75,7 @@ def dot_product_from_scratch(vec_u: list[float], vec_v: list[float]) -> float:
     return dot if math.isfinite(dot) else 0.0
 
 
+# Đưa vectơ về độ dài đơn vị để so sánh hướng.
 def normalize_l2_from_scratch(vec: list[float]) -> list[float]:
     """
     Chuẩn hóa vector về mặt cầu đơn vị siêu không gian R^N:
@@ -94,6 +98,7 @@ def normalize_l2_from_scratch(vec: list[float]) -> list[float]:
     return res
 
 
+# Đo mức trùng hướng của hai vectơ đặc trưng.
 def calculate_cosine_similarity_from_scratch(
     vec_u: list[float],
     vec_v: list[float],
@@ -141,6 +146,7 @@ def calculate_cosine_similarity_from_scratch(
     return round(float(similarity), 4)
 
 
+# Đối chiếu điểm tương đồng với ngưỡng xác thực khuôn mặt.
 def verify_face_cosine_similarity(
     live_vec: list[float],
     profile_vec: list[float],

@@ -1,3 +1,4 @@
+// Hiển thị từng lượt hỏi đáp.
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -15,11 +16,13 @@ import 'diagram_anchor_card.dart';
 class ChatBubble extends StatelessWidget {
   final AssistantMessage message;
 
+  // Khởi tạo khung một tin nhắn.
   const ChatBubble({
     super.key,
     required this.message,
   });
 
+  // Chọn kiểu hiển thị theo người gửi tin nhắn.
   @override
   Widget build(BuildContext context) {
     final isUser = message.sender == MessageSender.user;
@@ -31,6 +34,7 @@ class ChatBubble extends StatelessWidget {
     }
   }
 
+  // Hiện câu hỏi của người dùng.
   Widget _buildUserBubble(BuildContext context) {
     final timeStr = DateFormat('HH:mm').format(message.timestamp);
 
@@ -86,6 +90,7 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
+  // Hiện nội dung trả lời.
   Widget _buildAssistantBubble(BuildContext context) {
     final timeStr = DateFormat('HH:mm').format(message.timestamp);
 
@@ -199,6 +204,7 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
+  // Hiện trạng thái chờ.
   Widget _buildLoadingBubble() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -253,6 +259,7 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
+  // Liệt kê tài liệu trích dẫn.
   Widget _buildCitedSources(List<CitedSource> sources) {
     return Container(
       margin: const EdgeInsets.only(top: 8),
@@ -270,7 +277,7 @@ class ChatBubble extends StatelessWidget {
               Icon(PhosphorIconsRegular.fileText, size: 12, color: AppTheme.neutral500),
               SizedBox(width: 4),
               Text(
-                'TÀI LIỆU TRÍCH DẪN (PROVENANCE):',
+                'TÀI LIỆU TRÍCH DẪN:',
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.bold,
@@ -295,6 +302,7 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
+  // Dựng các nút đánh giá.
   Widget _buildFeedbackRow(BuildContext context) {
     final voted = message.feedbackVote;
 
@@ -346,6 +354,7 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
+  // Hỏi lý do đánh giá chưa tốt.
   void _showDownvoteDialog(BuildContext context) {
     final textController = TextEditingController();
 

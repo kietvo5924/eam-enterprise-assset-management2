@@ -1,3 +1,4 @@
+# Tổng hợp số liệu báo cáo tài sản và vật tư.
 import logging
 from datetime import datetime, date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
@@ -12,6 +13,7 @@ from workorders.models import WorkOrder, WorkOrderMaterial, LaborLog
 
 logger = logging.getLogger(__name__)
 
+# Làm tròn đến đơn vị đồng.
 def round_vnd(val: Decimal | float | int) -> Decimal:
     """
     Rounds monetary amounts in VNĐ using ROUND_HALF_UP without decimals.
@@ -23,6 +25,7 @@ def round_vnd(val: Decimal | float | int) -> Decimal:
     return val.quantize(Decimal('1'), rounding=ROUND_HALF_UP)
 
 
+# Đọc ngày và xử lý giá trị không hợp lệ.
 def parse_date_safe(val: Any) -> Optional[date]:
     """
     Safely parses input to a datetime.date object.
@@ -69,6 +72,7 @@ class AssetValuationEngine:
     and RRR >= 70% Capitalization Audit.
     """
 
+    # Tập hợp dữ liệu định giá máy.
     @classmethod
     def get_asset_valuation_data(
         cls,
@@ -229,6 +233,7 @@ class MaintenancePerformanceEngine:
     and PM Compliance Rate adhering to the 10% tolerance rule & overlap suppression.
     """
 
+    # Tổng hợp hiệu suất bảo trì.
     @classmethod
     def get_performance_data(
         cls,
@@ -366,6 +371,7 @@ class SparePartsValuationEngine:
     Negative Inventory Interim Costing & Price Variance Adjustment.
     """
 
+    # Tổng hợp số liệu phụ tùng.
     @classmethod
     def get_spare_parts_data(
         cls,
@@ -444,6 +450,7 @@ class SparePartsValuationEngine:
             "transactions": transaction_rows
         }
 
+    # Ghi nhận xuất âm và chênh lệch cần đối soát.
     @classmethod
     def record_negative_issue_and_variance(
         cls,
@@ -484,6 +491,7 @@ class SparePartsValuationEngine:
 
         return tx
 
+    # Đối chiếu chênh lệch khi nhận hàng.
     @classmethod
     def apply_grn_receipt_and_reconcile_variance(
         cls,
@@ -567,6 +575,7 @@ class SparePartsValuationEngine:
 
         return variances_created
 
+    # Ghi nhận phần vật tư dư trả kho.
     @classmethod
     def record_surplus_return(
         cls,
@@ -609,6 +618,7 @@ class CostSummaryEngine:
     Engine for Cross-Period Accrual Accounting (Rule 3) and Temporal Cost Center Slicing (Rule 6).
     """
 
+    # Tổng hợp chi phí theo phạm vi báo cáo.
     @classmethod
     def get_cost_summary_data(
         cls,

@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về thông báo.
 from django.urls import re_path
 from notifications.views import (
     NotificationListView,

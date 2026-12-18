@@ -1,3 +1,4 @@
+// Quản lý phiên trên điện thoại.
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -7,6 +8,7 @@ class AuthService {
   final Dio _dio = DioClient().dio;
   final _secureStorage = const FlutterSecureStorage();
 
+  // Gửi thông tin đăng nhập.
   Future<String?> login(String username, String password) async {
     try {
       final response = await _dio.post('/api/v1/auth/login', data: {
@@ -56,6 +58,7 @@ class AuthService {
       return 'Lỗi không xác định: $e';
     }
   }
+  // Gửi yêu cầu đổi mật khẩu.
   Future<String?> changePassword(String oldPassword, String newPassword) async {
     try {
       final response = await _dio.post('/api/v1/auth/change-password', data: {
@@ -82,6 +85,7 @@ class AuthService {
     }
   }
 
+  // Kết thúc phiên người dùng.
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('isLoggedIn');

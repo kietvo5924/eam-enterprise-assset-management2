@@ -1,3 +1,4 @@
+# Khởi tạo gói tra cứu tài liệu kỹ thuật.
 """
 Task 11.9: Intelligent AI Assistant / Chatbot (RAG & Sentence-Transformers).
 Self-contained research algorithms package.

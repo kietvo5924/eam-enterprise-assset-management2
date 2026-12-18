@@ -1,3 +1,4 @@
+# Định dạng và kiểm tra dữ liệu trao đổi về bảo trì định kỳ.
 from rest_framework import serializers
 from maintenance.models import PmPlan, PmPlanChecklistItem, PmPlanMaterial, PmPlanAssignment
 from assets.serializers import AssetSerializer, SparePartSerializer

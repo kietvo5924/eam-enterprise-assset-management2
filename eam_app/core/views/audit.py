@@ -1,3 +1,4 @@
+# Ghi nhận hoặc tra cứu lịch sử thao tác.
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -8,6 +9,7 @@ from django.core.paginator import Paginator
 from core.models import AuditLog
 from users.permissions import HasPermission
 
+# Đóng gói phản hồi thành công.
 def success_response(data=None, message="Success"):
     return Response({
         "success": True,
@@ -18,6 +20,7 @@ def success_response(data=None, message="Success"):
 class AuditLogListView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Đọc dữ liệu qua AuditLogListView (truy vấn AuditLog, User).
     def get(self, request):
         if not HasPermission('audit_logs:read')().has_permission(request, self):
             self.permission_denied(request)

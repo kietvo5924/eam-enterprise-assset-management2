@@ -1,3 +1,4 @@
+# Đối chiếu câu phủ định trong tài liệu để tránh đảo nghĩa điều cấm khi tóm tắt.
 """
 Contradiction Guard & Negation Safety Verifier (Rule 1, Rule 8).
 Detects if LLM summary inverts or drops essential negative safety prohibitions
@@ -11,6 +12,7 @@ from typing import Dict, Any, List
 from .constants import FORBIDDEN_NEGATION_TERMS
 
 
+# Đối chiếu câu phủ định trong tài liệu để tránh đảo nghĩa điều cấm khi tóm tắt.
 def check_negation_contradiction(generated_reply: str, source_content: str) -> Dict[str, Any]:
     """
     Checks whether safety-critical negative prohibitions in source_content

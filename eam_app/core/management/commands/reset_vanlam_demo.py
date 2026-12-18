@@ -1,3 +1,4 @@
+# Đưa dữ liệu Vân Lâm về mốc trình diễn.
 import os
 import sys
 import json
@@ -47,6 +48,7 @@ EXPECTED_TENANT_ID = uuid.UUID("ba11a3d0-2026-4000-8000-000000000001")
 class Command(BaseCommand):
     help = "Safely reset or restore Van Lam Demo Tenant (VANLAM_DEMO_2026) without affecting any other tenant"
 
+    # Khai báo tham số dòng lệnh.
     def add_arguments(self, parser):
         parser.add_argument(
             '--restore-baseline',
@@ -75,6 +77,7 @@ class Command(BaseCommand):
             help='Bypass interactive confirmation prompt'
         )
 
+    # Thực thi lệnh sau khi Django đã đọc các tham số đầu vào.
     def handle(self, *args, **options):
         restore_baseline = options.get('restore_baseline', False)
         reseed = options.get('reseed', False)
@@ -151,6 +154,7 @@ class Command(BaseCommand):
             self._reseed_baseline(tenant)
             return
 
+    # Dọn dữ liệu hỏi đáp.
     def _clean_qa_data(self, tenant):
         """Purges only records prefixed with QA_VANLAM_ belonging to this tenant."""
         self.stdout.write("-> Purging QA/Test records for Vân Lam...")
@@ -221,6 +225,7 @@ class Command(BaseCommand):
             f"[OK] Cleaned QA data: {wo_count} WOs, {pm_count} PM Plans, {part_count} Parts, {tool_count} Tools, {asset_count} Assets, {user_count} Users deleted."
         ))
 
+    # Dọn dữ liệu theo phạm vi doanh nghiệp.
     def _safe_purge_tenant_data(self, tenant):
         """Safely deletes strictly tenant-scoped child data in reverse dependency order."""
         self.stdout.write("-> Safely deleting existing Vân Lam tenant entities...")
@@ -298,6 +303,7 @@ class Command(BaseCommand):
         self.stdout.write(f"-> Total purged entities: {total_deleted}")
         return counts
 
+    # Khôi phục dữ liệu từ bản chuẩn.
     def _restore_from_baseline(self, tenant, baseline_file):
         """Restores all entities from baseline dump file."""
         # Locate baseline dump file
@@ -367,6 +373,7 @@ class Command(BaseCommand):
         ))
         self.stdout.write("=" * 70)
 
+    # Tạo lại dữ liệu chuẩn.
     def _reseed_baseline(self, tenant):
         """Wipes tenant and runs clean seeder."""
         from django.core.management import call_command

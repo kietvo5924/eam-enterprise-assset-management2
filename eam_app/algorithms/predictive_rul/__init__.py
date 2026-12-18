@@ -1,3 +1,4 @@
+# Khởi tạo gói dự báo tuổi thọ còn lại.
 """
 Package algorithms.predictive_rul (Phase 11.5).
 Deep Learning Predictive Maintenance (LSTM for Remaining Useful Life - RUL).

@@ -1,3 +1,4 @@
+# Điều kiện xác nhận hiện diện ở đầu và cuối công việc.
 """
 Gatekeeper Security Interlock (Cổng Gác 15 Phút & Khóa Hiện Trường Cổng 2).
 Căn cứ Đề cương Đồ án Tốt nghiệp & Đặc tả Kỹ thuật Phase 11.7.
@@ -19,6 +20,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 
+# Kiểm tra điều kiện hiện diện khi bắt đầu phiếu.
 def verify_start_work_order_gate(work_order, user) -> Response | None:
     """
     Cổng 1: Bắt buộc kiểm tra sự tồn tại của bản ghi điểm danh sinh trắc học
@@ -57,6 +59,7 @@ def verify_start_work_order_gate(work_order, user) -> Response | None:
 
     # Nếu tài sản yêu cầu Beacon mà không có sóng ESP32 hợp lệ
     asset_requires_beacon = getattr(work_order.asset, 'require_ble_beacon', True)
+    # Yêu cầu xác nhận vị trí phụ thuộc cả cấu hình doanh nghiệp và loại tài sản.
     if tenant_geofencing_enabled and asset_requires_beacon:
         if not valid_log.is_location_verified:
             return Response({
@@ -70,6 +73,7 @@ def verify_start_work_order_gate(work_order, user) -> Response | None:
     return None
 
 
+# Kiểm tra lại điều kiện hiện diện khi hoàn tất phiếu.
 def verify_complete_work_order_gate(work_order, user, ble_verification_data: dict = None) -> Response | None:
     """
     Cổng 2: Kiểm tra sự hiện diện thực tế của thợ tại máy trước khi hoàn thành nghiệm thu.
@@ -128,6 +132,7 @@ def verify_complete_work_order_gate(work_order, user, ble_verification_data: dic
 
             beacon_matched = is_beacon_identifier_matched(beacon_id, asset=work_order.asset)
             is_valid, dist_meters = verify_ble_proximity(rssi_int)
+            # Sóng mạnh chỉ thể hiện ở gần. Mã phát còn phải khớp với máy được giao.
             if is_valid and beacon_matched:
                 # Ghi nhận bản ghi kiểm soát hiện diện Cổng 2
                 AttendanceLog.all_objects.create(

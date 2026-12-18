@@ -1,3 +1,4 @@
+# Kiểm thử báo cáo và thống kê.
 import uuid
 from decimal import Decimal
 from datetime import datetime, timedelta
@@ -33,6 +34,7 @@ class DashboardAnalyticsTestCase(TestCase):
     Covers all 17 Acceptance Criteria and Edge Cases (TC-DASH-01 through TC-DASH-17).
     """
 
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         # Tenant Alpha (VN timezone)
@@ -71,9 +73,11 @@ class DashboardAnalyticsTestCase(TestCase):
         DashboardCacheService.invalidate_all(self.tenant_a.id)
         DashboardCacheService.invalidate_all(self.tenant_b.id)
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Kết quả cần kiểm tra: item['completed'] = 0.
     def test_tc_dash_01_empty_state_tenant(self):
         """
         TC-DASH-01: Empty State Tenant.
@@ -118,6 +122,7 @@ class DashboardAnalyticsTestCase(TestCase):
             self.assertEqual(item["created"], 0)
             self.assertEqual(item["completed"], 0)
 
+    # Kết quả cần kiểm tra: data['kpis']['plantAvailability']['value'] = '100.0%'.
     def test_tc_dash_02_zero_failure_safe(self):
         """
         TC-DASH-02: Zero-Division Safe When 100% Failure-Free.
@@ -156,6 +161,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(rel["mtbfDisplay"], "100% Khả dụng (0 Sự cố)")
         self.assertEqual(data["kpis"]["plantAvailability"]["value"], "100.0%")
 
+    # Kết quả cần kiểm tra: health['maintenance']['count'] = 0.
     def test_tc_dash_03_asset_lifecycle_filtering(self):
         """
         TC-DASH-03: Asset Lifecycle Filtering.
@@ -216,6 +222,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(health["down"]["count"], 2)
         self.assertEqual(health["maintenance"]["count"], 0)
 
+    # Kết quả cần kiểm tra: total_completed = 3.
     def test_tc_dash_04_zero_filling_time_series(self):
         """
         TC-DASH-04: Zero-filling Time-Series for Inactive Days.
@@ -261,6 +268,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(total_created, 3)
         self.assertEqual(total_completed, 3)
 
+    # Kết quả cần kiểm tra: data['kpis']['totalAssets']['value'] = 1.
     def test_tc_dash_05_graceful_cache_fallback(self):
         """
         TC-DASH-05: Graceful Cache Fallback When Cache Service Fails.
@@ -284,6 +292,7 @@ class DashboardAnalyticsTestCase(TestCase):
                 data = response.json()["data"]
                 self.assertEqual(data["kpis"]["totalAssets"]["value"], 1)
 
+    # Kết quả cần kiểm tra: res2.json()['data']['assetHealth']['down']['count'] = 1.
     def test_tc_dash_06_event_invalidation_signals(self):
         """
         TC-DASH-06: Event-based Cache Invalidation.
@@ -312,6 +321,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(res2.status_code, 200)
         self.assertEqual(res2.json()["data"]["assetHealth"]["down"]["count"], 1)
 
+    # Kết quả cần kiểm tra: res_b['kpis']['totalAssets']['value'] = 2.
     def test_tc_dash_07_multi_tenant_isolation(self):
         """
         TC-DASH-07: Multi-Tenant Data Isolation.
@@ -352,6 +362,7 @@ class DashboardAnalyticsTestCase(TestCase):
         res_b = self.client_b.get('/api/v1/dashboard/summary/').json()["data"]
         self.assertEqual(res_b["kpis"]["totalAssets"]["value"], 2)
 
+    # Kết quả cần kiểm tra: rel['mtbfHours'] = 718.0.
     def test_tc_dash_08_pm_exclusion_from_mtbf(self):
         """
         TC-DASH-08: PM Exclusion From Failure Denominator.
@@ -400,6 +411,7 @@ class DashboardAnalyticsTestCase(TestCase):
         # MTBF hours = (1 active asset * 30 days * 24h - 2h downtime) / 1 failure = 718.0 hours
         self.assertEqual(rel["mtbfHours"], 718.0)
 
+    # Kết quả cần kiểm tra: day_completed_entry['completed'] = 1.
     def test_tc_dash_09_cross_period_completion(self):
         """
         TC-DASH-09: Cross-Period Completion Separation.
@@ -445,6 +457,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(day_completed_entry["created"], 0)
         self.assertEqual(day_completed_entry["completed"], 1)
 
+    # Kết quả cần kiểm tra: result['down'] = 33.3.
     def test_tc_dash_10_hamilton_hare_rounding(self):
         """
         TC-DASH-10: Hamilton-Hare Largest Remainder 100.0% Rounding.
@@ -461,6 +474,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(result['maintenance'], 33.3)
         self.assertEqual(result['down'], 33.3)
 
+    # Kết quả cần kiểm tra: 'ASSET_STATUS_DOWN' thuộc event_types.
     def test_tc_dash_11_activity_feed_noise_filter(self):
         """
         TC-DASH-11: Activity Feed Whitelist Noise Filter.
@@ -512,6 +526,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertIn("ASSET_STATUS_DOWN", event_types)
         self.assertNotIn("PASSWORD_CHANGE", event_types)
 
+    # Kết quả cần kiểm tra: jul_31['completed'] = 0.
     def test_tc_dash_12_timezone_midnight_boundary(self):
         """
         TC-DASH-12: Timezone Midnight Boundary.
@@ -554,6 +569,7 @@ class DashboardAnalyticsTestCase(TestCase):
             if jul_31:
                 self.assertEqual(jul_31["completed"], 0)
 
+    # Kết quả cần kiểm tra: rel['mttrDisplay'] = 'N/A'.
     def test_tc_dash_13_ongoing_unresolved_downtime(self):
         """
         TC-DASH-13: Ongoing Unresolved Downtime Isolation.
@@ -588,6 +604,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertIsNone(rel["mttrHours"])
         self.assertEqual(rel["mttrDisplay"], "N/A")
 
+    # Kết quả cần kiểm tra: rel['mttrHours'] = 2.0.
     def test_tc_dash_14_anomalous_duration_filter(self):
         """
         TC-DASH-14: Anomalous Duration / Outlier Filter.
@@ -645,6 +662,7 @@ class DashboardAnalyticsTestCase(TestCase):
         # MTTR should only average the 2.0h ticket, ignoring 2160h and -2h
         self.assertEqual(rel["mttrHours"], 2.0)
 
+    # Kết quả cần kiểm tra: res2['kpis']['totalAssets']['value'] = 1.
     def test_tc_dash_15_cache_stampede_mutex_guardrail(self):
         """
         TC-DASH-15: Cache Stampede Mutex Guardrail.
@@ -684,6 +702,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(delta_zero["delta"], "0")
         self.assertEqual(delta_zero["deltaType"], "neutral")
 
+    # Kết quả cần kiểm tra: kpis['activeWorkOrders']['value'] = 7.
     def test_tc_dash_17_drill_down_consistency(self):
         """
         TC-DASH-17: Drill-Down Click-Through Link Consistency.
@@ -718,6 +737,7 @@ class DashboardAnalyticsTestCase(TestCase):
             "/portal/work-orders/?status=CREATED,ASSIGNED,IN_PROGRESS"
         )
 
+    # Kết quả cần kiểm tra: res4['deltaLabel'] = 'Kỳ đầu / Mới'.
     def test_tc_dash_18_decimal_inputs_safe_delta(self):
         """
         TC-DASH-18: Decimal Inputs in Safe Delta.
@@ -743,6 +763,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(res4["delta"], "+10")
         self.assertEqual(res4["deltaLabel"], "Kỳ đầu / Mới")
 
+    # Kết quả cần kiểm tra: round(sum(res_large.values()), 1) = 100.0.
     def test_tc_dash_19_hamilton_hare_stress_and_edge_cases(self):
         """
         TC-DASH-19: Hamilton-Hare Rounding Stress & Multi-Bucket Edge Cases.
@@ -769,6 +790,7 @@ class DashboardAnalyticsTestCase(TestCase):
         res_large = calculate_largest_remainder_percentages(large_counts)
         self.assertEqual(round(sum(res_large.values()), 1), 100.0)
 
+    # Kết quả cần kiểm tra: data['kpis']['plantAvailability']['value'] = '80.0%'.
     def test_tc_dash_20_ongoing_failures_availability_accuracy(self):
         """
         TC-DASH-20: Plant Availability When Failures Exist But None Completed Yet.
@@ -812,6 +834,7 @@ class DashboardAnalyticsTestCase(TestCase):
         # Availability must reflect ongoing downtime (8/10 = 80.0%)
         self.assertEqual(data["kpis"]["plantAvailability"]["value"], "80.0%")
 
+    # Kết quả cần kiểm tra: res['rate'] = 66.7.
     def test_tc_dash_21_pm_compliance_tolerance_and_deadlines(self):
         """
         TC-DASH-21: PM Compliance Tolerance & Deadlines.
@@ -867,6 +890,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(res["completedOnTime"], 2)
         self.assertEqual(res["rate"], 66.7)
 
+    # Kết quả cần kiểm tra: rel['mttrDisplay'] = '1.5 giờ'.
     def test_tc_dash_22_duration_minutes_without_actual_start_time(self):
         """
         TC-DASH-22: Duration Minutes Without Actual Start Time.
@@ -897,6 +921,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertEqual(rel["mttrHours"], 1.5)
         self.assertEqual(rel["mttrDisplay"], "1.5 giờ")
 
+    # Kết quả cần kiểm tra: str(wo.id) thuộc acts[0]['link'].
     def test_tc_dash_23_activity_feed_fallback_synthesis(self):
         """
         TC-DASH-23: Activity Feed Fallback Synthesis From Actual WorkOrders.
@@ -928,6 +953,7 @@ class DashboardAnalyticsTestCase(TestCase):
         self.assertIn("Hoàn tất", acts[0]["title"])
         self.assertIn(str(wo.id), acts[0]["link"])
 
+    # Kết quả cần kiểm tra: sum_b['kpis']['totalAssets']['value'] = 8.
     def test_tc_dash_24_multi_tenant_cache_and_metric_isolation(self):
         """
         TC-DASH-24: Multi-Tenant Complete Cache and Metric Isolation.

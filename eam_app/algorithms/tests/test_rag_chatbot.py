@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Comprehensive Acceptance Test Suite for Task 11.9:
 Intelligent AI Assistant / Chatbot (RAG & Sentence-Transformers).
@@ -52,6 +53,7 @@ class RagChatbotComprehensiveTests(TestCase):
     Test suite verifying all 15 acceptance criteria: TC-RAG-01 to TC-RAG-15.
     """
 
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
 
@@ -163,6 +165,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-01: Phân loại an toàn khẩn cấp & chống báo động giả
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: '15 PHÚT' thuộc res6['instruction'].
     def test_tc_rag_01_life_safety_classifier_and_false_alarm_suppression(self):
         # Case 1: Active Electrical Fire Emergency -> Cut power + Strictly Forbid Water
         q1 = "Cháy dầu máy biến áp đang bốc khói khẩn cấp"
@@ -215,6 +218,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-02: Mở rộng câu hỏi tiếng lóng & từ tượng thanh (Query Expansion)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'PUMP-X100' thuộc exp_text.
     def test_tc_rag_02_slang_and_onomatopoeia_query_expansion(self):
         query = "Bơm kêu lạch cạch, tụ phù"
         expanded = expand_slang_query(query, asset_context={'model': 'PUMP-X100'})
@@ -231,6 +235,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-03: Bảo tồn neo bản vẽ sơ đồ kỹ thuật (Diagram Anchors)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: any(('imageUrl' in a for a in anchors)) đúng.
     def test_tc_rag_03_diagram_and_schematic_anchor_preservation(self):
         sample_doc = (
             "## Quy trình tháo mặt bích\n"
@@ -248,6 +253,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-04: Truy xuất Cha-Con chống mất bước SOP (Parent-Child Retrieval)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'Bước 20:' thuộc retrieved_parent.
     def test_tc_rag_04_parent_child_sop_retrieval_no_truncation(self):
         # 20-step complete SOP
         full_20_steps = "\n".join([f"Bước {i}: Thao tác kiểm tra an toàn và bảo dưỡng phần {i}." for i in range(1, 21)])
@@ -285,6 +291,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-05: Truy xuất song luồng mẹo thực tế đã kiểm duyệt (Dual-Stream Ingestion)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'MẸO THỰC TẾ' thuộc reply.
     def test_tc_rag_05_dual_stream_curated_tacit_work_order_ingestion(self):
         # 1. Qualified completed Work Order
         wo_valid = WorkOrder.objects.create(
@@ -365,6 +372,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-06: Lọc cứng siêu dữ liệu theo năm sản xuất (Granular Model/Year Filter)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'PUMP-X100 Service Manual (Rev 2015)' nằm ngoài titles_2023.
     def test_tc_rag_06_granular_model_and_year_range_filtering(self):
         # Doc 1: PUMP-X100 (2015 generation, rubber seal)
         doc_2015 = TechnicalDocument.objects.create(
@@ -421,6 +429,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-07: Tra cứu tồn kho phụ tùng & dụng cụ (Live Inventory Interlock)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: self.part_seal.quantity_in_stock = initial_stock.
     def test_tc_rag_07_live_inventory_and_tool_interlock(self):
         text_with_parts = "Quy trình yêu cầu thay thế phớt cơ khí SKF-2210 và kiểm tra ron SEAL-RUBBER-100."
         initial_stock = self.part_seal.quantity_in_stock
@@ -441,6 +450,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-08: Chống đảo ngược từ phủ định an toàn (Contradiction Guard)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'CẤM mở van xả áp' thuộc res_bad['safe_reply'].
     def test_tc_rag_08_negation_contradiction_guard(self):
         source = "CẤM mở van xả áp khi máy đang vận hành."
 
@@ -459,6 +469,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-09: Gói dự phòng ngoại tuyến FTS5 có phiên bản (Offline Package)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'emergencyShutdownSteps' thuộc data.
     def test_tc_rag_09_offline_pre_fetch_package_with_checksum(self):
         self.client.force_authenticate(user=self.tech_user)
         url = f"/api/v1/assistant/offline-pack/{self.asset_pump_2015.id}/"
@@ -479,6 +490,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-10: Vòng lặp thẩm định Kỹ sư trưởng (Chief Engineer Curation Loop)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: qa.gold_answer = gold_text.
     def test_tc_rag_10_chief_engineer_curation_queue_and_approval(self):
         # Step 1: Technician downvotes an answer
         self.client.force_authenticate(user=self.tech_user)
@@ -523,6 +535,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-11: Nút 1-chạm tạo bản thảo Work Order (Chat-to-WorkOrder, status=CREATED)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: self.part_seal.quantity_in_stock = initial_stock.
     def test_tc_rag_11_chat_to_work_order_draft_created_status_no_stock_deduction(self):
         self.client.force_authenticate(user=self.tech_user)
         draft_url = "/api/v1/assistant/create-work-order-draft/"
@@ -554,6 +567,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-12: Phân tầng độ tương đồng ngữ nghĩa (<0.65 & 0.65-0.75 & >=0.75)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: t3['warning'] không có giá trị.
     def test_tc_rag_12_semantic_relevance_tiers_and_safe_fallback(self):
         # Tier 1: Sim < 0.65 -> Low confidence, Safe Fallback
         t1 = classify_similarity_tier(0.52)
@@ -576,6 +590,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-13: Trợ lý hướng dẫn tính năng phần mềm EAM (Global Cross-Tenant Guide)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'CREATED' thuộc res_b['data']['reply'].
     def test_tc_rag_13_global_system_software_guide_cross_tenant(self):
         # Create global system guide with tenant_id = NULL and is_system_guide = TRUE
         doc_guide = TechnicalDocument.objects.create(
@@ -624,6 +639,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-14: Quản trị viên Settings thêm Q&A trong Admin Hub
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: '0.05mm' thuộc chat_res['data']['reply'].
     def test_tc_rag_14_admin_hub_qa_creation_and_immediate_retrieval(self):
         self.client.force_authenticate(user=self.admin_user)
         qa_url = "/api/v1/assistant/admin/qa/"
@@ -651,6 +667,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # TC-RAG-15: Nút FAB nổi tự động nhận biết ngữ cảnh trang (assetContext)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'PUMP-X100' thuộc res['data']['reply'].
     def test_tc_rag_15_fab_context_aware_binding(self):
         # Create OEM manual for PUMP-X100
         doc = TechnicalDocument.objects.create(
@@ -688,6 +705,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # Additional Verification: Admin Q&A List API & DocumentChunk Cleanup on Delete
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: CuratedQAKnowledge.all_objects.filter(id=qa_id).exists() sai.
     def test_admin_qa_list_api_and_cleanup_on_delete(self):
         self.client.force_authenticate(user=self.admin_user)
 
@@ -732,6 +750,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # Additional Verification: Web Portal Admin Hub View (/admin/rag-knowledge/)
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'emergency_hazards' thuộc resp.context.
     def test_portal_rag_knowledge_admin_hub_view(self):
         self.client.force_login(self.admin_user)
         portal_url = "/admin/rag-knowledge/"
@@ -746,6 +765,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # Additional Verification: Upload Document & Reindex APIs
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: re_resp.json()['ingestedCount'] ≥ 1.
     def test_admin_upload_document_and_reindex_apis(self):
         self.client.force_authenticate(user=self.admin_user)
 
@@ -780,6 +800,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # Additional Verification: Action Chip System Feature Query with Asset Context
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: res['data']['isSystemGuide'] đúng.
     def test_quick_action_chip_system_guide_on_asset_page(self):
         # Even with assetContext provided, "Nút trên trang này dùng để làm gì?" routes to system guide
         res = process_rag_query(
@@ -797,6 +818,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # Additional Verification: Specific Transformer Fire Inquiry & Theoretical Suppression
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: res2['is_theoretical_or_negated'] đúng.
     def test_life_safety_specific_transformer_queries(self):
         # Query from spec Section 3, Rule 1: "Làm sao dập lửa dầu biến áp?"
         q1 = "Làm sao dập lửa dầu biến áp?"
@@ -814,6 +836,7 @@ class RagChatbotComprehensiveTests(TestCase):
     # --------------------------------------------------------------------------
     # Additional Verification: Tacit Work Order Requires completed_at
     # --------------------------------------------------------------------------
+    # Kết quả cần kiểm tra: is_valid_tacit_work_order(wo_no_completed_at) sai.
     def test_tacit_work_order_requires_completed_at(self):
         wo_no_completed_at = WorkOrder.objects.create(
             tenant=self.tenant_a,

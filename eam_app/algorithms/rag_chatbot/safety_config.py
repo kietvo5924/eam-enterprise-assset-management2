@@ -1,3 +1,4 @@
+# Quản lý quy tắc an toàn và cách gọi tại xưởng.
 """
 Multi-worker persistent safety configuration module.
 Synchronizes custom slang technical dictionary and emergency hazard overrides
@@ -19,6 +20,7 @@ CONFIG_STORAGE_PATH = "config/assistant_safety_config.json"
 _last_loaded_mtime = None
 
 
+# Kiểm tra cấu trúc quy tắc cảnh báo.
 def validate_hazard_payload(custom_hazards: Any) -> Tuple[bool, Optional[str], Dict[str, Dict[str, Any]]]:
     """
     Validates that each emergency hazard conforms to the required schema expected by Safety Classifier:
@@ -65,6 +67,7 @@ def validate_hazard_payload(custom_hazards: Any) -> Tuple[bool, Optional[str], D
     return True, None, cleaned
 
 
+# Kiểm tra dữ liệu từ đồng nghĩa tại xưởng.
 def validate_slang_payload(custom_slang: Any) -> Tuple[bool, Optional[str], Dict[str, str]]:
     """
     Validates slang technical dictionary entries (non-empty string key and value).
@@ -79,6 +82,7 @@ def validate_slang_payload(custom_slang: Any) -> Tuple[bool, Optional[str], Dict
     return True, None, cleaned
 
 
+# Đọc cấu hình an toàn đã lưu.
 def load_persisted_safety_config(force: bool = False) -> bool:
     """
     Loads persisted custom slang and emergency hazard overrides from storage into memory.
@@ -121,11 +125,13 @@ def load_persisted_safety_config(force: bool = False) -> bool:
         return False
 
 
+# Nạp quy tắc trước lần sử dụng đầu tiên.
 def ensure_safety_config_loaded() -> None:
     """Lightweight check to ensure memory contains latest configuration from shared storage."""
     load_persisted_safety_config(force=False)
 
 
+# Lưu cấu hình kiểm tra an toàn.
 def save_persisted_safety_config(custom_slang: Optional[Dict[str, str]] = None, custom_hazards: Optional[Dict[str, Any]] = None) -> None:
     """
     Saves updated custom slang and emergency hazards to persistent storage and updates memory.

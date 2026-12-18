@@ -1,3 +1,5 @@
+// Xem xét phiếu nháp do trợ lý gợi ý.
+import 'package:mobile_app/core/work_order_label.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -9,11 +11,13 @@ import '../providers/assistant_provider.dart';
 class WorkOrderDraftCard extends StatefulWidget {
   final AssistantMessage message;
 
+  // Khởi tạo thẻ phiếu nháp.
   const WorkOrderDraftCard({
     super.key,
     required this.message,
   });
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<WorkOrderDraftCard> createState() => _WorkOrderDraftCardState();
 }
@@ -21,6 +25,7 @@ class WorkOrderDraftCard extends StatefulWidget {
 class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
   bool _isCreating = false;
 
+  // Xử lý xác nhận tạo phiếu.
   Future<void> _handleCreateWorkOrder() async {
     if (_isCreating || widget.message.createdWorkOrderId != null) return;
     setState(() => _isCreating = true);
@@ -33,7 +38,7 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
       final code = result['code'] ?? 'WO-DRAFT';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Đã tạo bản thảo Phiếu Bảo Trì ($code) ở trạng thái CREATED.'),
+          content: Text('Đã tạo bản thảo Phiếu Bảo Trì ($code) ở trạng thái mới tạo.'),
           backgroundColor: AppTheme.successColor,
           duration: const Duration(seconds: 4),
         ),
@@ -48,6 +53,7 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
     }
   }
 
+  // Hiện các trường của phiếu nháp trước khi xác nhận.
   @override
   Widget build(BuildContext context) {
     final draft = widget.message.actionableWorkOrderDraft;
@@ -93,7 +99,7 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'ĐỀ XUẤT PHIẾU BẢO TRÌ (WORK ORDER DRAFT)',
+                    'ĐỀ XUẤT PHIẾU BẢO TRÌ',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -143,8 +149,8 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
                   spacing: 6,
                   runSpacing: 4,
                   children: [
-                    _buildMetaTag('TRẠNG THÁI: CREATED', const Color(0xFF0284C7), const Color(0xFFE0F2FE)),
-                    _buildMetaTag('ƯU TIÊN: ${draft.priority}', AppTheme.dangerColor, const Color(0xFFFEE2E2)),
+                    _buildMetaTag('TRẠNG THÁI: MỚI TẠO', const Color(0xFF0284C7), const Color(0xFFE0F2FE)),
+                    _buildMetaTag('ƯU TIÊN: ${workOrderLabel(draft.priority)}', AppTheme.dangerColor, const Color(0xFFFEE2E2)),
                     _buildMetaTag('MÃ LỖI: ${draft.faultCode}', AppTheme.neutral600, const Color(0xFFF1F5F9)),
                   ],
                 ),
@@ -164,7 +170,7 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
                       SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Bản thảo chỉ lưu nháp (CREATED), không tự ý phát hành và không trừ vật tư kho.',
+                          'Bản thảo chỉ lưu nháp, không tự ý phát hành và không trừ vật tư kho.',
                           style: TextStyle(fontSize: 10, color: Color(0xFF15803D), fontWeight: FontWeight.w500),
                         ),
                       ),
@@ -251,6 +257,7 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
     );
   }
 
+  // Dựng nhãn thông tin bổ sung.
   Widget _buildMetaTag(String label, Color textColor, Color bgColor) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),

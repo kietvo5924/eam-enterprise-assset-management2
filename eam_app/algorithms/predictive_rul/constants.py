@@ -1,3 +1,4 @@
+# Các tham số và giới hạn dùng trong dự báo tuổi thọ còn lại.
 """
 Constants and Hyperparameters for Deep Learning LSTM RUL Predictive Maintenance (Phase 11.5).
 """

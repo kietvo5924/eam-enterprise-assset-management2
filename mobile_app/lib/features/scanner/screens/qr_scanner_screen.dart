@@ -1,3 +1,4 @@
+// Quét mã để nhận diện tài sản.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -7,8 +8,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../work_orders/services/work_order_service.dart';
 
 class QRScannerScreen extends StatefulWidget {
+  // Khởi tạo màn hình quét mã.
   const QRScannerScreen({super.key});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<QRScannerScreen> createState() => _QRScannerScreenState();
 }
@@ -23,12 +26,14 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   bool _isLoading = false;
   final WorkOrderService _workOrderService = WorkOrderService();
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   @override
   void dispose() {
     controller.dispose();
     super.dispose();
   }
 
+  // Xử lý mã vừa nhận diện.
   void _onDetect(BarcodeCapture capture) async {
     if (!_isScanning || _isLoading) return;
 
@@ -94,6 +99,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     }
   }
 
+  // Đặt vùng quét mã trên khung hình camera.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -275,6 +281,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     );
   }
 
+  // Dựng nút bật đèn.
   Widget _buildFlashButton({
     required IconData icon,
     required String label,
@@ -321,8 +328,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 class QRScannerOverlay extends StatelessWidget {
   final Color overlayColour;
 
+  // Khởi tạo lớp phủ vùng quét.
   const QRScannerOverlay({super.key, required this.overlayColour});
 
+  // Vẽ lớp phủ hướng dẫn căn mã vào khung.
   @override
   Widget build(BuildContext context) {
     double scanArea =
@@ -369,8 +378,10 @@ class QRScannerOverlay extends StatelessWidget {
 class BorderPainter extends CustomPainter {
   final double scanArea;
 
+  // Khởi tạo bộ vẽ đường viền.
   BorderPainter({required this.scanArea});
 
+  // Vẽ các lớp theo tọa độ khung.
   @override
   void paint(Canvas canvas, Size size) {
     final width = size.width;
@@ -465,6 +476,7 @@ class BorderPainter extends CustomPainter {
     );
   }
 
+  // Kiểm tra có cần vẽ lại khi dữ liệu đổi.
   @override
   bool shouldRepaint(CustomPainter oldDelegate) => false;
 }

@@ -1,9 +1,11 @@
+# Cấu trúc bản ghi và quan hệ dữ liệu về báo cáo và thống kê.
 import uuid
 from decimal import Decimal
 from django.db import models
 from core.models import BaseTenantModel
 from users.models import User
 
+# Theo dõi từ lúc nhận yêu cầu xuất báo cáo đến khi có tệp tải về.
 class ExportJob(BaseTenantModel):
     REPORT_TYPE_CHOICES = (
         ('ASSET_VALUATION', 'Asset Valuation & Depreciation'),
@@ -49,10 +51,12 @@ class ExportJob(BaseTenantModel):
             models.Index(fields=['tenant', 'user', 'status']),
         ]
 
+    # Tạo nhãn hiển thị từ report_type, file_format, status, id.
     def __str__(self):
         return f"{self.report_type} - {self.file_format} - {self.status} ({self.id})"
 
 
+# Kết quả ước tính ngân sách theo kỳ.
 class BudgetForecast(BaseTenantModel):
     """
     Task 11.6: Lưu trữ kết quả dự báo ngân sách bảo trì lai ghép (Deterministic PM + QRF CM).
@@ -102,10 +106,12 @@ class BudgetForecast(BaseTenantModel):
             models.Index(fields=['tenant', 'cost_center_snapshot', '-created_at']),
         ]
 
+    # Tạo nhãn hiển thị từ forecast_period, total_forecast_median, budget_status.
     def __str__(self):
         return f"BudgetForecast {self.forecast_period} ({self.total_forecast_median} VND - {self.budget_status})"
 
 
+# Các giả định tài chính riêng của doanh nghiệp.
 class TenantFinancialSetting(BaseTenantModel):
     """
     Task 11.6: Cấu hình chính sách tài chính, lương thợ và tỷ lệ dự phòng cấp Tenant.
@@ -140,10 +146,12 @@ class TenantFinancialSetting(BaseTenantModel):
             )
         ]
 
+    # Tạo nhãn hiển thị từ tenant, default_labor_hourly_rate.
     def __str__(self):
         return f"FinancialSetting [{self.tenant.name}] Rate: {self.default_labor_hourly_rate} VND/h"
 
 
+# Ngân sách đã được duyệt để đối chiếu với dự báo.
 class PeriodApprovedBudget(BaseTenantModel):
     """
     Task 11.6: Hạn mức ngân sách thực tế do Ban Giám đốc / Kế toán trưởng phê duyệt cho từng kỳ và phân xưởng.
@@ -177,6 +185,7 @@ class PeriodApprovedBudget(BaseTenantModel):
             )
         ]
 
+    # Tạo nhãn hiển thị từ period, cost_center, approved_budget.
     def __str__(self):
         return f"ApprovedBudget {self.period} [{self.cost_center or 'Macro'}]: {self.approved_budget} VND"
 

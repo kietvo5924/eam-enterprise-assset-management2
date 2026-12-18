@@ -1,3 +1,4 @@
+# Kiểm tra biểu mẫu liên hệ trước khi chuyển thư.
 """
 Service helpers for public landing page contact requests sent to the System Super Admin.
 
@@ -46,6 +47,7 @@ _LOCAL_RATE_STORE: Dict[str, Tuple[int, float]] = {}
 class ContactValidationError(Exception):
     """Raised when visitor contact form data fails validation or anti-spam checks."""
 
+    # Khởi tạo ContactValidationError từ message, status_code.
     def __init__(self, message: str, status_code: int = 400):
         super().__init__(message)
         self.message = message
@@ -60,11 +62,13 @@ class ContactDeliveryError(Exception):
     """Raised when SMTP delivery fails."""
 
 
+# Phát hiện ký tự có thể tách dòng tiêu đề thư.
 def _contains_header_injection(value: str) -> bool:
     """Return True if value contains CR, LF, or NUL bytes used in header injection."""
     return any(ch in value for ch in ('\r', '\n', '\x00'))
 
 
+# Kiểm tra địa chỉ thư có thể dùng để nhận tin.
 def _is_valid_deliverable_email(email: str) -> bool:
     """Validate email syntax and reject internal .local placeholder addresses."""
     if not email or _contains_header_injection(email) or len(email) > MAX_EMAIL_LEN:
@@ -79,6 +83,7 @@ def _is_valid_deliverable_email(email: str) -> bool:
     return True
 
 
+# Xác định địa chỉ nhận liên hệ của quản trị hệ thống.
 def resolve_system_super_admin_email() -> str:
     """
     Resolve the deliverable email of the System Tenant Super Admin.
@@ -119,6 +124,7 @@ def resolve_system_super_admin_email() -> str:
     )
 
 
+# Kiểm tra cấu hình gửi thư.
 def ensure_smtp_configured() -> str:
     """
     Verify email backend and sender address are configured before sending.
@@ -149,6 +155,7 @@ def ensure_smtp_configured() -> str:
     return from_email
 
 
+# Chuẩn hóa nội dung về một dòng.
 def _clean_single_line(raw_value: Any, field_label: str, min_len: int, max_len: int, required: bool = True) -> str:
     """Strip and validate a single-line input field against header injection and length bounds."""
     if raw_value is None:
@@ -171,6 +178,7 @@ def _clean_single_line(raw_value: Any, field_label: str, min_len: int, max_len: 
     return cleaned
 
 
+# Kiểm tra các trường của biểu mẫu liên hệ.
 def validate_contact_payload(data: Dict[str, Any]) -> Dict[str, str]:
     """
     Validate and sanitize contact form fields submitted from the landing page.
@@ -244,6 +252,7 @@ def validate_contact_payload(data: Dict[str, Any]) -> Dict[str, str]:
     }
 
 
+# Xác định địa chỉ mạng của bên gửi.
 def get_client_ip(request) -> str:
     """Extract client IP address for rate limiting."""
     forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
@@ -252,6 +261,7 @@ def get_client_ip(request) -> str:
     return request.META.get('REMOTE_ADDR', 'unknown') or 'unknown'
 
 
+# Kiểm tra và tăng bộ đếm gửi liên hệ.
 def check_and_increment_contact_rate_limit(client_ip: str) -> Tuple[bool, int]:
     """
     Enforce IP-based rate limiting for the public contact endpoint.
@@ -289,6 +299,7 @@ def check_and_increment_contact_rate_limit(client_ip: str) -> Tuple[bool, int]:
             return True, max(0, RATE_LIMIT_MAX_REQUESTS - new_count)
 
 
+# Gửi nội dung liên hệ đến quản trị hệ thống.
 def send_super_admin_contact_email(cleaned_data: Dict[str, str]) -> str:
     """
     Send the validated visitor contact request to the System Super Admin.

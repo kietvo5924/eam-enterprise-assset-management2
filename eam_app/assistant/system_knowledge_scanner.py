@@ -1,3 +1,4 @@
+# Lập chỉ mục hướng dẫn thao tác trong ứng dụng.
 """
 System Knowledge Scanner & Indexer for EAM Portal.
 Scans source code templates, navigation structures, and portal capabilities
@@ -1383,6 +1384,7 @@ PORTAL_MODULES_METADATA = [
 ]
 
 
+# Tạo hướng dẫn theo phân hệ.
 def generate_module_guide_markdown(mod: Dict[str, Any]) -> str:
     """Formats module metadata into a beautiful, structured Markdown guide section."""
     lines = [
@@ -1404,6 +1406,7 @@ def generate_module_guide_markdown(mod: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# Soạn hướng dẫn cho từng thao tác.
 def generate_action_guide_markdown(mod: Dict[str, Any], act: Dict[str, Any]) -> str:
     """Formats detailed action button metadata into a structured, crystal-clear guide section."""
     lines = [
@@ -1429,6 +1432,7 @@ def generate_action_guide_markdown(mod: Dict[str, Any], act: Dict[str, Any]) -> 
     return "\n".join(lines)
 
 
+# Tạo cụm từ nhận diện thao tác trên giao diện.
 def generate_dynamic_action_triggers(act: Dict[str, Any], mod: Dict[str, Any]) -> List[str]:
     """
     Dynamically generates a comprehensive, diverse set of trigger phrases for an action button.
@@ -1571,6 +1575,7 @@ def generate_dynamic_action_triggers(act: Dict[str, Any], mod: Dict[str, Any]) -
     return sorted(list(triggers))
 
 
+# Quét và lập chỉ mục tài liệu hướng dẫn.
 def scan_and_index_system_knowledge() -> Dict[str, Any]:
     """
     Executes automated codebase scan of portal modules, generates clean Parent-Child chunks,
@@ -1599,6 +1604,7 @@ def scan_and_index_system_knowledge() -> Dict[str, Any]:
     seen_qa_patterns = set()
 
     # Helper to add unique chunk
+    # Bổ sung một đoạn vào kho tra cứu.
     def add_chunk(section_title: str, content: str, parent_content: str, page_number: int):
         clean_content = content.strip().lower()
         if not clean_content:
@@ -1613,6 +1619,7 @@ def scan_and_index_system_knowledge() -> Dict[str, Any]:
                 "page_number": page_number
             })
 
+    # Ghi một cặp câu hỏi và câu trả lời.
     def add_qa(pattern: str, answer: str):
         clean_pat = pattern.strip()
         if not clean_pat:

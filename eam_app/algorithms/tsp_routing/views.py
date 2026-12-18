@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu và trả kết quả về sắp xếp lộ trình.
 """
 REST API Views for Task 11.3 Technician Routing Optimization (TSP).
 """
@@ -20,6 +21,7 @@ from .serializers import (
 from .service import TSPRoutingService
 
 
+# Đọc giờ khởi hành từ yêu cầu.
 def parse_start_time_str(time_str: str) -> float:
     """Parses 'HH:MM' string to minutes from midnight."""
     if not time_str:
@@ -33,6 +35,7 @@ def parse_start_time_str(time_str: str) -> float:
         return 480.0
 
 
+# Xác định doanh nghiệp áp dụng cho yêu cầu.
 def resolve_tenant(request):
     """Safely resolves active tenant from request or user."""
     if hasattr(request, 'tenant') and request.tenant:
@@ -50,6 +53,7 @@ class OptimizeRouteView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua OptimizeRouteView (truy vấn User, WorkOrder, Location).
     def post(self, request):
         serializer = OptimizeRouteRequestSerializer(data=request.data)
         if not serializer.is_valid():
@@ -149,6 +153,7 @@ class ReRouteMidShiftView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua ReRouteMidShiftView (truy vấn User, WorkOrder, Location).
     def post(self, request):
         serializer = ReRouteMidShiftRequestSerializer(data=request.data)
         if not serializer.is_valid():
@@ -247,6 +252,7 @@ class MyDailyRouteView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua MyDailyRouteView (truy vấn WorkOrder, Location).
     def get(self, request):
         tenant = resolve_tenant(request)
         technician = request.user
@@ -324,6 +330,7 @@ class ScanToRelocateView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua ScanToRelocateView.
     def post(self, request):
         serializer = ScanToRelocateRequestSerializer(data=request.data)
         if not serializer.is_valid():

@@ -1,3 +1,4 @@
+// Dữ liệu phiếu, các bước thực hiện và minh chứng.
 import 'package:material_ui/material_ui.dart';
 
 class WorkOrder {
@@ -35,6 +36,7 @@ class WorkOrder {
   final List<WorkOrderChecklist> checklists;
   final List<WorkOrderAttachment> attachments;
 
+  // Khởi tạo thông tin phiếu công việc.
   WorkOrder({
     required this.id,
     required this.title,
@@ -67,12 +69,14 @@ class WorkOrder {
     this.attachments = const [],
   });
 
+  // Kiểm tra tài sản thuộc nhóm máy móc.
   bool get isMachinery {
     // Chỉ dựa hoàn toàn vào đúng phân loại bản chất tài sản (asset_type)
     if (assetType == null || assetType!.trim().isEmpty) return true;
     return assetType!.toUpperCase() != 'STATIC';
   }
 
+  // Chọn nhãn và màu trạng thái.
   Map<String, dynamic> getStatusUI() {
     switch (status) {
       case 'IN_PROGRESS':
@@ -129,6 +133,7 @@ class WorkOrder {
     }
   }
 
+  // Định dạng thời gian phiếu.
   String getFormattedTime() {
     if (deadline == null) return 'Không có hạn';
     final localTime = deadline!.toLocal();
@@ -139,6 +144,7 @@ class WorkOrder {
     return '$h:$min - $d/$m';
   }
 
+  // Đổi mã can thiệp thành tên hiển thị.
   String getMaintenanceActionLabel() {
     switch (maintenanceAction) {
       case 'MICRO_MAINTENANCE':
@@ -150,6 +156,7 @@ class WorkOrder {
     }
   }
 
+  // Đọc dữ liệu JSON để tạo WorkOrder.
   factory WorkOrder.fromJson(Map<String, dynamic> json) {
     final String rawId = (json['id'] ?? '').toString();
     final String defaultCode = rawId.length >= 8 ? 'WO-${rawId.substring(0, 8).toUpperCase()}' : 'WO';
@@ -217,6 +224,7 @@ class WorkOrderChecklist {
   final bool isMandatory;
   final String? stage;
 
+  // Khởi tạo bước kiểm tra.
   WorkOrderChecklist({
     required this.id,
     required this.itemName,
@@ -228,6 +236,7 @@ class WorkOrderChecklist {
     this.stage,
   });
 
+  // Đọc dữ liệu JSON để tạo WorkOrderChecklist.
   factory WorkOrderChecklist.fromJson(Map<String, dynamic> json) {
     return WorkOrderChecklist(
       id: json['id'] ?? '',
@@ -241,6 +250,7 @@ class WorkOrderChecklist {
     );
   }
 
+  // Đóng gói dữ liệu thành JSON.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -261,6 +271,7 @@ class WorkOrderAttachment {
   final String fileName;
   final bool isLocal;
 
+  // Khởi tạo tệp đính kèm phiếu.
   WorkOrderAttachment({
     required this.id,
     required this.fileUrl,
@@ -268,6 +279,7 @@ class WorkOrderAttachment {
     this.isLocal = false,
   });
 
+  // Đọc dữ liệu JSON để tạo WorkOrderAttachment.
   factory WorkOrderAttachment.fromJson(Map<String, dynamic> json) {
     return WorkOrderAttachment(
       id: json['id'] ?? '',
@@ -277,6 +289,7 @@ class WorkOrderAttachment {
     );
   }
 
+  // Đóng gói dữ liệu thành JSON.
   Map<String, dynamic> toJson() {
     return {
       'id': id,

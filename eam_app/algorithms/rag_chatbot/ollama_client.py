@@ -1,3 +1,4 @@
+# Gọi Ollama để tổng hợp nội dung trả lời.
 """
 Handwritten Local Ollama HTTP Client & Deterministic Fallback Synthesizer (Rule 1, Rule 10).
 TUYỆT ĐỐI KHÔNG dùng LangChain, LlamaIndex hay Flowise.
@@ -25,10 +26,12 @@ class OllamaClient:
     """
     Pure Python handwritten HTTP client for local Ollama server.
     """
+    # Khởi tạo OllamaClient từ base_url, default_model.
     def __init__(self, base_url: str = OLLAMA_BASE_URL, default_model: str = OLLAMA_DEFAULT_MODEL):
         self.base_url = base_url.rstrip('/')
         self.default_model = default_model
 
+    # Kiểm tra dịch vụ sinh câu trả lời có sẵn sàng.
     def is_available(self) -> bool:
         """Checks if local Ollama daemon is responsive."""
         try:
@@ -37,6 +40,7 @@ class OllamaClient:
         except Exception:
             return False
 
+    # Yêu cầu mô hình tổng hợp câu trả lời.
     def generate(
         self, 
         prompt: str, 
@@ -90,6 +94,7 @@ class OllamaClient:
         }
 
 
+# Dựng câu trả lời dự phòng từ dữ liệu đã có.
 def synthesize_fallback_response(prompt: str, system_prompt: Optional[str] = None) -> str:
     """
     Deterministic rule-based synthesizer when Ollama is offline.

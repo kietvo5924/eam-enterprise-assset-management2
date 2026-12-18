@@ -1,3 +1,4 @@
+# Khởi tạo gói lập lịch nhiều ca.
 """
 Genetic Algorithm Package for Multi-Objective Task Assignment & Workload Scheduling.
 Task 11.2 - EAM Enterprise Asset Management.

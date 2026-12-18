@@ -1,3 +1,4 @@
+# So sánh số đo mới với lịch sử gần nhất, dùng ngưỡng tĩnh nếu thiếu mẫu.
 import numpy as np
 from typing import List, Optional, Dict, Any
 
@@ -15,6 +16,7 @@ OEM_STATIC_LIMITS = {
 }
 
 
+# So sánh số đo mới với lịch sử gần nhất, dùng ngưỡng tĩnh nếu thiếu mẫu.
 def detect_z_score_anomaly(
     historical_readings: List[Any],
     current_reading_value: float,
@@ -69,6 +71,7 @@ def detect_z_score_anomaly(
     # Quy Tắc 6: Frozen Sensor Detection (TC-ANOM-06)
     # Lấy 6 mẫu gần nhất + mẫu hiện tại = 7 mẫu đo liên tiếp
     recent_values_for_freeze = valid_historical_values[-6:] + [float(current_reading_value)]
+    # Một chuỗi gần như đứng yên có thể do cảm biến bị treo, cần kiểm tra trước khi đánh giá độ lệch.
     if len(recent_values_for_freeze) >= 7:
         val_range = max(recent_values_for_freeze) - min(recent_values_for_freeze)
         std_freeze = np.std(recent_values_for_freeze)
@@ -89,6 +92,7 @@ def detect_z_score_anomaly(
 
     # Quy Tắc 2: Post-Repair Window Reset (TC-ANOM-02)
     # Nếu chưa tích lũy đủ 15 lần đo mới sau khi sửa chữa: Dùng ngưỡng tĩnh OEM (Cold-Start mode)
+    # Đếm mẫu hợp lệ của cùng chỉ số. Dưới 15 mẫu, ngưỡng tĩnh giúp tránh suy luận từ nền quá ngắn.
     if len(valid_historical_values) < 15:
         if oem_limits:
             warn_lim = oem_limits.get('warning')

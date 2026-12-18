@@ -1,3 +1,4 @@
+# Kiểm thử cổng quản lý.
 """
 Comprehensive Test Suite for Batch Technician Shift Scheduling (Section 7.3)
 and Availability / Workflow Consistency across Assign, Start, Hold, Complete.
@@ -23,6 +24,7 @@ User = get_user_model()
 
 
 class BatchScheduleAndConsistencyTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant_a = Tenant.objects.create(name="Plant A", tenant_code="BS_A")
@@ -104,12 +106,15 @@ class BatchScheduleAndConsistencyTests(TestCase):
         self.preview_url = reverse("portal_schedules_batch_preview_api")
         self.save_url = reverse("portal_schedules_batch_save_api")
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Gửi yêu cầu thử nghiệm.
     def _post(self, url, data):
         return self.client.post(url, data=json.dumps(data), content_type="application/json")
 
+    # Kết quả cần kiểm tra: s_resp.json()['created_count'] = 5.
     def test_01_week_mode_a_repeat_shift_mon_to_fri(self):
         """Case 1: Mode A repeats Shift 1 Mon-Fri for 1 week cleanly (5 days)."""
         mon = date(2026, 12, 7)
@@ -138,6 +143,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
             5
         )
 
+    # Kết quả cần kiểm tra: s_resp.json()['created_count'] = expected_workdays.
     def test_02_full_month_mode_a_scheduling(self):
         """Case 2: 31-day month scheduling (Dec 2026) persists exact working weekdays cleanly."""
         payload = {
@@ -161,6 +167,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
             expected_workdays
         )
 
+    # Kết quả cần kiểm tra: s_resp.json()['created_count'] = 10.
     def test_03_mode_b_weekly_pattern_across_multiple_weeks(self):
         """Case 3: Mode B heterogeneous weekly pattern (Mon/Tue S1, Wed/Thu S2, Fri OFF) across 2 weeks."""
         payload = {
@@ -183,6 +190,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
         self.assertEqual(TechnicianSchedule.objects.get(user=self.tech, work_date=date(2026, 12, 9)).shift_template, self.s2)
         self.assertEqual(TechnicianSchedule.objects.get(user=self.tech, work_date=date(2026, 12, 11)).status, "OFF")
 
+    # Kết quả cần kiểm tra: body['skipped_count'] = 3.
     def test_04_skip_existing_preserves_leave_off_and_old_shift(self):
         """Case 4: SKIP_EXISTING preserves existing ON_DUTY, OFF, and LEAVE rows untouched."""
         TechnicianSchedule.objects.create(tenant=self.tenant_a, user=self.tech, work_date=date(2026, 12, 7), status="LEAVE")
@@ -208,6 +216,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
         self.assertEqual(TechnicianSchedule.objects.get(user=self.tech, work_date=date(2026, 12, 7)).status, "LEAVE")
         self.assertEqual(TechnicianSchedule.objects.get(user=self.tech, work_date=date(2026, 12, 9)).shift_template, self.s2)
 
+    # Kết quả cần kiểm tra: ok_save.json()['updated_count'] = 1.
     def test_05_overwrite_requires_explicit_confirmation(self):
         """Case 5: OVERWRITE_CONFIRMED only overwrites dates explicitly listed in confirmed_overwrite_dates."""
         TechnicianSchedule.objects.create(tenant=self.tenant_a, user=self.tech, work_date=date(2026, 12, 7), status="LEAVE")
@@ -235,6 +244,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
         self.assertEqual(TechnicianSchedule.objects.get(user=self.tech, work_date=date(2026, 12, 7)).status, "LEAVE")
         self.assertEqual(TechnicianSchedule.objects.get(user=self.tech, work_date=date(2026, 12, 8)).shift_template, self.s1)
 
+    # Kết quả cần kiểm tra: TechnicianSchedule.objects.filter(user=self.tech).count() = 0.
     def test_06_07_08_duty_zone_floorplan_and_inactive_shift_validation(self):
         """Cases 6, 7, 8: Rejects missing zone, wrong-floorplan zone, and inactive shift template."""
         # Case 6: Missing duty zone
@@ -262,6 +272,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
         self.assertEqual(r8.status_code, 400)
         self.assertEqual(TechnicianSchedule.objects.filter(user=self.tech).count(), 0)
 
+    # Kết quả cần kiểm tra: night_ok.json()['created_count'] = 2.
     def test_09_overnight_clash_blocked_and_consecutive_night_allowed(self):
         """Case 9: Overnight Ca 3 (22-06) -> Morning Ca 1 (06-14) blocked; repeating Ca 3 -> Ca 3 (16h rest) allowed."""
         # Overnight on Sunday Dec 6 in DB clashes with Morning Ca 1 on Monday Dec 7!
@@ -286,6 +297,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
         self.assertEqual(night_ok.status_code, 200)
         self.assertEqual(night_ok.json()["created_count"], 2)
 
+    # Kết quả cần kiểm tra: rbac_resp.status_code = 403.
     def test_10_11_permissions_and_tenant_isolation(self):
         """Cases 10 & 11: RBAC user:update enforced (403) and cross-tenant technician blocked (404)."""
         # Tenant B tech rejected by Tenant A admin
@@ -306,6 +318,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
         })
         self.assertEqual(rbac_resp.status_code, 403)
 
+    # Kết quả cần kiểm tra: TechnicianSchedule.objects.filter(user=self.tech).count() = 0.
     def test_12_atomic_rollback_on_partial_invalid_days(self):
         """Case 12: When 1 weekday in Mode B is invalid, ZERO rows across the entire batch are persisted."""
         payload = {
@@ -324,6 +337,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
         self.assertEqual(resp.status_code, 400)
         self.assertEqual(TechnicianSchedule.objects.filter(user=self.tech).count(), 0)
 
+    # Kết quả cần kiểm tra: self.prof.availability_status = 'AVAILABLE'.
     def test_13_end_to_end_availability_status_consistency(self):
         """Case 13: Batch schedule today + multi-WO IN_PROGRESS completion keeps BUSY vs AVAILABLE accurate."""
         local_today = timezone.localtime(timezone.now()).date()
@@ -361,6 +375,7 @@ class BatchScheduleAndConsistencyTests(TestCase):
         self.prof.refresh_from_db()
         self.assertEqual(self.prof.availability_status, "AVAILABLE")
 
+    # Kết quả cần kiểm tra: self.prof.availability_status = 'BUSY'.
     def test_14_admin_start_wo_syncs_assigned_tech_busy(self):
         """Regression: Admin/Supervisor starting an ASSIGNED WO via portal_work_orders PUT sets assignee BUSY."""
         perm_wo_upd, _ = Permission.objects.get_or_create(id="work_order:update", defaults={"name": "Update WO"})

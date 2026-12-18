@@ -1,3 +1,4 @@
+# Khởi tạo gói xác thực khuôn mặt và vị trí.
 """
 Biometric & Spatial Micro-Geofencing Package (Phase 11.7)
 MobileFaceNet 128-d Metric Learning & ESP32 Universal BLE Beacon Proximity.

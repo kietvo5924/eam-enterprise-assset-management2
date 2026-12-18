@@ -1,6 +1,8 @@
+# Thiết lập trình duyệt và dữ liệu dùng chung cho kiểm thử giao diện.
 import pytest
 from playwright.sync_api import Browser, Page
 
+# Chuẩn bị tài khoản quản trị để chạy thử.
 @pytest.fixture(scope="session")
 def admin_user():
     # Credentials from the seed_core script
@@ -9,6 +11,7 @@ def admin_user():
         "password": "admin123"
     }
 
+# Thiết lập môi trường trình duyệt cho từng lượt kiểm thử.
 @pytest.fixture(scope="session")
 def browser_context_args(browser_context_args):
     return {
@@ -19,6 +22,7 @@ def browser_context_args(browser_context_args):
         }
     }
 
+# Cung cấp trang đã đăng nhập cho ca kiểm thử.
 @pytest.fixture
 def auth_page(page: Page, base_url: str, admin_user: dict):
     """

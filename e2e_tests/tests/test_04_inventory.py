@@ -1,3 +1,4 @@
+# Kiểm thử thao tác trên trình duyệt.
 import re
 import pytest
 from playwright.sync_api import expect
@@ -6,6 +7,7 @@ from pages.inventory_page import InventoryPage
 
 fake = Faker()
 
+# Chuẩn bị số liệu kho.
 @pytest.fixture(scope="module")
 def inventory_data():
     return {
@@ -15,6 +17,7 @@ def inventory_data():
         "min_stock": 20
     }
 
+# Kiểm tra thao tác trên kho vật tư.
 def test_inventory_crud(auth_page, base_url, inventory_data):
     page = InventoryPage(auth_page, base_url)
     page.go_to()

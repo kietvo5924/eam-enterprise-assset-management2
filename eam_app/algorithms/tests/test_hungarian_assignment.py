@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Automated Test Suite for Task 11.1 - Hungarian Assignment Optimization
 (Kuhn-Munkres Algorithm with 10 Enterprise Guardrails)
@@ -37,6 +38,7 @@ User = get_user_model()
 
 
 class HungarianAssignmentTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant_a = Tenant.objects.create(name="Tenant Alpha", tenant_code="T-ALPHA")
@@ -69,9 +71,11 @@ class HungarianAssignmentTestCase(TestCase):
             zone_id="ZONE_MAIN"
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Tạo hồ sơ kỹ thuật viên mẫu.
     def _create_tech(self, username, tenant=None, x=0.0, y=0.0, floor=1, zone="ZONE_MAIN",
                      skills=None, skill_level=3, certs=None, monthly_hours=10.0,
                      shift_end=None, availability="AVAILABLE", is_on_duty=True):
@@ -99,6 +103,7 @@ class HungarianAssignmentTestCase(TestCase):
         )
         return user, profile
 
+    # Chuẩn bị phiếu thử nghiệm.
     def _create_wo(self, title, tenant=None, priority="MEDIUM", skill="MECHANICAL", min_level=2,
                    cert=None, tools=None, is_crew=False, depends_on=None,
                    x=10.0, y=10.0, floor=1, zone="ZONE_MAIN", duration_hours=2.0, status="CREATED"):
@@ -126,6 +131,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-01: Square Matrix (N = M) Assignment Optimality
     # =========================================================================
+    # Kết quả cần kiểm tra: pair_map[str(w3.id)] = str(u3.id).
     def test_tc_hungary_01_square_matrix_optimal(self):
         # 3 Technicians at different coordinates
         u1, p1 = self._create_tech("tech1", x=0.0, y=0.0, skill_level=3)
@@ -150,6 +156,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-02: Priority Multiplier Effect (URGENT x2.5 vs LOW x1.0)
     # =========================================================================
+    # Kiểm tra hệ số ưu tiên khi phân công.
     def test_tc_hungary_02_priority_multiplier(self):
         u1, p1 = self._create_tech("tech_dist", x=0.0, y=0.0, skill_level=2)
 
@@ -170,6 +177,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-03: Cleanroom / Restricted Zone Transition Penalty (+40)
     # =========================================================================
+    # Kết quả cần kiểm tra: preview['assignments'][0]['cost'] < 40.0.
     def test_tc_hungary_03_cleanroom_zone_penalty(self):
         # Tech 1 already in Cleanroom
         u1, p1 = self._create_tech("tech_cleanroom", x=10.0, y=10.0, zone="ZONE_CLEANROOM")
@@ -188,6 +196,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-04: Shift Handover Clash Penalty (+40)
     # =========================================================================
+    # Kết quả cần kiểm tra: assigned_tech_id = str(u_fresh.id).
     def test_tc_hungary_04_shift_handover_clash_penalty(self):
         now = timezone.now()
         # Tech A shift ends in 30 mins (Task takes 2 hours -> clash!)
@@ -206,6 +215,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-05: Shared Tool Bottleneck Detection
     # =========================================================================
+    # Kết quả cần kiểm tra: conflicts[0]['required_count'] = 2.
     def test_tc_hungary_05_shared_tool_bottleneck(self):
         # Create single unique shared calibration tool
         tool = Tool.objects.create(
@@ -232,6 +242,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-06: Prerequisite Task Dependency Filtering (Rule 4)
     # =========================================================================
+    # Kết quả cần kiểm tra: str(wo_child.id) thuộc assigned_wos.
     def test_tc_hungary_06_prerequisite_task_dependency(self):
         u1, p1 = self._create_tech("tech_dep")
 
@@ -257,6 +268,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-07: Multi-Technician Crew Slot Decomposition (Rule 6)
     # =========================================================================
+    # Kết quả cần kiểm tra: roles[str(u2.id)] = 'ASSIST'.
     def test_tc_hungary_07_crew_slot_decomposition(self):
         u1, p1 = self._create_tech("tech_lead", skill_level=4)
         u2, p2 = self._create_tech("tech_assist", skill_level=2)
@@ -276,6 +288,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-08: Safety Certification Violation (10^7 Big-M Hard Constraint)
     # =========================================================================
+    # Kết quả cần kiểm tra: matrix[t2_idx][0] ≥ BIG_M / 2.0.
     def test_tc_hungary_08_safety_certification_big_m(self):
         # Tech 1 has HIGH_VOLTAGE cert
         u1, p1 = self._create_tech("tech_certified", certs=["HIGH_VOLTAGE"])
@@ -299,6 +312,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-09: Deterministic Tie-Breaking by monthly_accumulated_hours
     # =========================================================================
+    # Kết quả cần kiểm tra: assigned_tech_id = str(u_fresh.id).
     def test_tc_hungary_09_deterministic_tie_breaker(self):
         # Both techs have identical skills, locations, and status
         u_busy, p_busy = self._create_tech("tech_busy_hours", monthly_hours=50.0)
@@ -315,6 +329,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-10: Concurrency Conflict Handling (HTTP 409 Conflict)
     # =========================================================================
+    # Kết quả cần kiểm tra: apply_resp.data['error']['code'] = 'CONCURRENT_DISPATCH_CONFLICT'.
     def test_tc_hungary_10_concurrency_conflict(self):
         u1, p1 = self._create_tech("tech_lock")
         wo = self._create_wo("Urgent Motor Replacement")
@@ -346,6 +361,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-11: Surplus & Shortage Dummy Zero-Cost Padding
     # =========================================================================
+    # Kết quả cần kiểm tra: preview_surplus_wo['unassignedCount'] = 2.
     def test_tc_hungary_11_dummy_zero_cost_padding(self):
         # Case A: Surplus Technicians (N > M) -> 3 Techs, 1 Work Order
         u1, p1 = self._create_tech("t1", x=0.0, y=0.0)
@@ -374,6 +390,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-12: Multi-Tenant Data Isolation
     # =========================================================================
+    # Kết quả cần kiểm tra: str(wo_beta.id) nằm ngoài assigned_wos_a.
     def test_tc_hungary_12_multi_tenant_isolation(self):
         # Alpha data
         u_alpha, p_alpha = self._create_tech("tech_alpha", tenant=self.tenant_a)
@@ -396,6 +413,7 @@ class HungarianAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-HUNGARY-13: Dynamic In-Progress Location Anchoring (No GPS Required)
     # =========================================================================
+    # Kết quả cần kiểm tra: bdown['zonePenalty'] = 0.0.
     def test_tc_hungary_13_dynamic_in_progress_location_anchoring(self):
         """
         When a technician is executing an IN_PROGRESS ticket at an asset,
@@ -431,6 +449,7 @@ class HungarianAssignmentTestCase(TestCase):
         # Zone penalty should be 0.0 because Tech 1 is already inside Zone B
         self.assertEqual(bdown["zonePenalty"], 0.0)
 
+    # Kết quả cần kiểm tra: cost_a_to_b ≥ 1000000.0.
     def test_multi_floorplan_hard_constraint(self):
         """
         Rule Multi-Facility: Technicians stationed at Floorplan 1 cannot be assigned
@@ -577,6 +596,7 @@ class HungarianAssignmentTestCase(TestCase):
         self.assertEqual(tool.available_quantity, 2)
         self.assertEqual(inst_valid.status, "AVAILABLE")
 
+    # Kết quả cần kiểm tra: preview['sharedToolConflicts'] = [].
     def test_preview_crew_dict_tools_no_500_and_no_double_conflict(self):
         """
         Regression test for Portal live E2E catch:

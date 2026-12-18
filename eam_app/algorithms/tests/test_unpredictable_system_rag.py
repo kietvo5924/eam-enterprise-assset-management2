@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Comprehensive Acceptance Test Suite:
 Unpredictable Chaos System RAG Testing (Bộ Kiểm Thử Bất Quy Tắc).
@@ -21,12 +22,14 @@ class UnpredictableSystemRagComprehensiveTests(TestCase):
     Chaos & Unpredictable RAG Test Suite for Dynamic System Feature Guidance.
     """
 
+    # Chuẩn bị dữ liệu chung cho cả nhóm kiểm thử.
     @classmethod
     def setUpTestData(cls):
         clear_current_tenant()
         # Scan and index the latest deep system knowledge into PGVector & Curated QA
         cls.scan_result = scan_and_index_system_knowledge()
 
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(
@@ -34,6 +37,7 @@ class UnpredictableSystemRagComprehensiveTests(TestCase):
             tenant_code=f"T-CHAOS-{uuid.uuid4().hex[:6]}"
         )
 
+    # Kết quả cần kiểm tra: res.get('success') đúng.
     def test_unpredictable_chaos_rag_queries_batch(self):
         """
         Executes 24 unpredictable, diverse, and colloquial queries asked by technicians.
@@ -449,6 +453,7 @@ class UnpredictableSystemRagComprehensiveTests(TestCase):
             matched = any(kw.lower() in res['data']['reply'].lower() for kw in expected_kws)
             self.assertTrue(matched, f"None of {expected_kws} in reply for {q}")
 
+    # Kết quả cần kiểm tra: matched đúng.
     def test_deep_form_field_query_precision(self):
         """
         Verifies that asking about specific individual form fields (e.g., duty cycle, BLE beacon)

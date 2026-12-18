@@ -1,3 +1,4 @@
+# Tạo thêm dữ liệu để thử nghiệm ở quy mô lớn.
 import os
 import uuid
 from decimal import Decimal
@@ -44,6 +45,7 @@ TZ_VN = ZoneInfo("Asia/Ho_Chi_Minh")
 class Command(BaseCommand):
     help = "Comprehensive data augmentation for Van Lam demo tenant (VANLAM_DEMO_2026) to reach rich industrial scale"
 
+    # Thực thi lệnh sau khi Django đã đọc các tham số đầu vào.
     def handle(self, *args, **options):
         self.stdout.write("=" * 80)
         self.stdout.write("[*] VAN LAM DEMO ADVANCED SCALE & HISTORY AUGMENTATION ENGINE")

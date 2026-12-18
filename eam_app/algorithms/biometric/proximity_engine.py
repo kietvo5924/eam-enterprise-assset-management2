@@ -1,3 +1,4 @@
+# Đối chiếu mã phát và cường độ tín hiệu Bluetooth.
 """
 Log-Distance Path Loss RSSI Distance Calculation Engine (From-Scratch).
 Căn cứ Đề cương Đồ án Tốt nghiệp & Đặc tả Kỹ thuật Phase 11.7.
@@ -33,6 +34,7 @@ RSSI_MIN_VALID_DBM = -110
 RSSI_MAX_VALID_DBM = -15
 
 
+# Ước lượng khoảng cách từ cường độ sóng, kết quả phụ thuộc vật cản.
 def calculate_ble_log_distance(
     rssi: int,
     tx_power_1m: int = -59,
@@ -44,6 +46,7 @@ def calculate_ble_log_distance(
 
     Tuyệt đối không dùng thư viện ngoài; tự tính toán 100% bằng toán học thuần túy.
     """
+    # Giá trị 999 biểu thị không xác định được vị trí, không phải khoảng cách đo thực tế.
     if rssi == 0 or rssi is None:
         return 999.0  # Mất sóng / không có tín hiệu
 
@@ -71,6 +74,7 @@ def calculate_ble_log_distance(
     return round(float(distance), 2)
 
 
+# Đối chiếu tín hiệu thu được với phạm vi cho phép.
 def verify_ble_proximity(
     rssi: int,
     max_radius_meters: float = MAX_GEOFENCE_RADIUS_METERS,
@@ -107,6 +111,7 @@ def verify_ble_proximity(
     return is_valid, distance
 
 
+# Quy đổi khoảng cách tham chiếu thành mức tín hiệu dự kiến.
 def rssi_for_distance(
     distance: float,
     tx_power_1m: int = -59,
@@ -135,6 +140,7 @@ def rssi_for_distance(
     return int(round(rssi_calc))
 
 
+# Kiểm tra mã thiết bị phát để tránh nhận nhầm máy ở gần.
 def is_beacon_identifier_matched(client_beacon_id: str, asset=None) -> bool:
     """
     Xác thực định danh Beacon nhận được từ ứng dụng di động:

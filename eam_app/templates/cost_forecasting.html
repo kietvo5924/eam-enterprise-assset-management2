@@ -1,3 +1,4 @@
+{# Giao diện dự báo chi phí. #}
 {% extends "base.html" %}
 
 {% block title %}Dự Báo Chi Phí & Ngân Sách Bảo Trì — Enterprise Asset Management{% endblock %}
@@ -171,7 +172,7 @@
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
             <i class="ph-bold ph-hourglass-high text-amber-500"></i>
-            <span>Theo Dõi Rủi Ro Bảo Trì Tồn Đọng (Backlog)</span>
+            <span>Theo Dõi Rủi Ro Bảo Trì Tồn Đọng</span>
           </h2>
           <span id="valSurgeRisk" class="text-[10px] font-black px-2 py-0.5 rounded-full uppercase bg-slate-100 text-slate-700">THẤP / AN TOÀN</span>
         </div>
@@ -273,17 +274,17 @@
       <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/60">
         <div class="text-[11px] text-slate-500 font-semibold">Sai số tuyệt đối (MAE)</div>
         <div id="metricMae" class="text-base font-black text-slate-800 mt-0.5">--</div>
-        <div class="text-[10px] text-slate-400 mt-0.5">Mean Absolute Error</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">Sai số tuyệt đối trung bình</div>
       </div>
       <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/60">
         <div class="text-[11px] text-slate-500 font-semibold">Tỷ lệ sai số WAPE</div>
         <div id="metricWape" class="text-base font-black text-slate-800 mt-0.5">--</div>
-        <div class="text-[10px] text-slate-400 mt-0.5">Weighted Abs % Error</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">Sai số phần trăm tuyệt đối có trọng số</div>
       </div>
       <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/60">
         <div class="text-[11px] text-slate-500 font-semibold">Căn bậc hai sai số (RMSE)</div>
         <div id="metricRmse" class="text-base font-black text-slate-800 mt-0.5">--</div>
-        <div class="text-[10px] text-slate-400 mt-0.5">Root Mean Squared Error</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">Căn bậc hai của sai số bình phương trung bình</div>
       </div>
       <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/60">
         <div class="text-[11px] text-slate-500 font-semibold">Độ bao phủ P10–P90</div>
@@ -400,7 +401,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h3 class="text-base font-black text-slate-900 tracking-tight m-0">Cấu Hình Ngân Sách & Tham Số</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary uppercase tracking-wider">Enterprise Policy</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary uppercase tracking-wider">Chính sách doanh nghiệp</span>
           </div>
           <p class="text-xs text-slate-500 m-0 mt-0.5">Tùy chỉnh định mức tài chính riêng biệt cho doanh nghiệp</p>
         </div>
@@ -514,11 +515,13 @@ let currentForecastData = null;
 let currentSimLemonCost = 0;
 let currentSimCmP50 = 0;
 
+// Định dạng số tiền theo đồng Việt Nam.
 function formatVND(val) {
   if (val === null || val === undefined) return "0 VNĐ";
   return Math.round(val).toLocaleString('vi-VN') + ' VNĐ';
 }
 
+// Định dạng số khi nhập.
 function formatNumberInput(input) {
   let val = input.value.replace(/\D/g, '');
   if (!val) {
@@ -528,11 +531,13 @@ function formatNumberInput(input) {
   input.value = Number(val).toLocaleString('vi-VN');
 }
 
+// Đọc lại giá trị số từ chuỗi đã định dạng.
 function parseFormattedNumber(valStr) {
   if (!valStr) return 0;
   return Number(String(valStr).replace(/\D/g, '')) || 0;
 }
 
+// Hiển thị thông báo ngắn.
 function showToast(message, type = 'info') {
   const container = document.getElementById('toastContainer');
   if (!container) return;
@@ -565,6 +570,7 @@ function showToast(message, type = 'info') {
   }, 4000);
 }
 
+// Mở thiết lập.
 function openSettingsModal() {
   const period = document.getElementById('selectPeriod').value;
   const costCenter = document.getElementById('selectCostCenter').value;
@@ -576,10 +582,12 @@ function openSettingsModal() {
   document.getElementById('settingsModal').classList.remove('hidden');
 }
 
+// Đóng thiết lập.
 function closeSettingsModal() {
   document.getElementById('settingsModal').classList.add('hidden');
 }
 
+// Mở mô phỏng giảm chi phí cho tài sản tốn kém.
 function openLemonSimulationModal() {
   if (!currentForecastData || !currentForecastData.lemonAssetsAlert || !currentForecastData.lemonAssetsAlert.topLemonAsset) {
     showToast('Không có thiết bị Bad Actor để mô phỏng.', 'warning');
@@ -601,6 +609,7 @@ function openLemonSimulationModal() {
   document.getElementById('lemonSimulationModal').classList.remove('hidden');
 }
 
+// Tính lại kết quả khi đổi tỷ lệ giảm.
 function onReductionRateChange(rateVal) {
   const rate = parseInt(rateVal, 10) || 70;
   const rateFraction = rate / 100.0;
@@ -622,10 +631,12 @@ function onReductionRateChange(rateVal) {
   }
 }
 
+// Đóng mô phỏng.
 function closeLemonSimulationModal() {
   document.getElementById('lemonSimulationModal').classList.add('hidden');
 }
 
+// Đọc cấu hình tài chính.
 async function loadFinancialSettings(period, costCenter) {
   let url = `/api/v1/cost-forecasting/settings/?period=${encodeURIComponent(period)}`;
   if (costCenter) {
@@ -655,6 +666,7 @@ async function loadFinancialSettings(period, costCenter) {
   }
 }
 
+// Gợi ý ngân sách để duyệt.
 function suggestApprovedBudget() {
   if (currentForecastData && currentForecastData.budgetOverview) {
     const pm = currentForecastData.budgetOverview.plannedPmDeterministic || 0;
@@ -664,6 +676,7 @@ function suggestApprovedBudget() {
   }
 }
 
+// Lưu thiết lập tài chính.
 async function saveFinancialSettings(e) {
   e.preventDefault();
   {% if not can_write %}
@@ -719,6 +732,7 @@ async function saveFinancialSettings(e) {
   }
 }
 
+// Tải số liệu dự báo.
 async function loadForecastData() {
   const period = document.getElementById('selectPeriod').value;
   const costCenter = document.getElementById('selectCostCenter').value;
@@ -743,6 +757,7 @@ async function loadForecastData() {
   }
 }
 
+// Tải lịch sử theo kỳ.
 async function loadHistoricalTrends() {
   const costCenter = document.getElementById('selectCostCenter').value;
   const period = document.getElementById('selectPeriod').value;
@@ -767,6 +782,7 @@ async function loadHistoricalTrends() {
   }
 }
 
+// Hiển thị kết quả dự báo.
 function renderForecastView(data) {
   const b = data.budgetOverview;
   const r = data.riskFactors;
@@ -874,6 +890,7 @@ function renderForecastView(data) {
   renderBacktestMetrics(data.evaluationMetrics, data.isAiFallback);
 }
 
+// Hiện sai số khi đối chiếu kỳ đã biết.
 function renderBacktestMetrics(metrics, isAiFallback) {
   const container = document.getElementById('aiBacktestContainer');
   if (!container) return;
@@ -911,6 +928,7 @@ function renderBacktestMetrics(metrics, isAiFallback) {
   }
 }
 
+// Hiện các yếu tố gây biến động chi phí.
 function renderCostDrivers(drivers) {
   const container = document.getElementById('costDriversContainer');
   if (!drivers || drivers.length === 0) {
@@ -936,6 +954,7 @@ function renderCostDrivers(drivers) {
   container.innerHTML = html;
 }
 
+// Vẽ biểu đồ từ số liệu đã nhận.
 function renderChart(trendData) {
   const canvas = document.getElementById('costForecastChart');
   if (!canvas) return;
@@ -1035,6 +1054,7 @@ function renderChart(trendData) {
         },
         tooltip: {
           callbacks: {
+            // Tạo nhãn cho điểm dữ liệu.
             label: function(context) {
               return context.dataset.label + ': ' + formatVND(context.parsed.y);
             }
@@ -1044,6 +1064,7 @@ function renderChart(trendData) {
       scales: {
         y: {
           ticks: {
+            // Định dạng giá trị trên biểu đồ.
             callback: function(value) {
               return (value / 1000000).toFixed(0) + ' Tr';
             }
@@ -1054,6 +1075,7 @@ function renderChart(trendData) {
   });
 }
 
+// Yêu cầu chạy dự báo.
 async function triggerRunForecast() {
   const period = document.getElementById('selectPeriod').value;
   const costCenter = document.getElementById('selectCostCenter').value || null;
@@ -1092,6 +1114,7 @@ async function triggerRunForecast() {
   }
 }
 
+// Tạo danh sách kỳ báo cáo.
 function initPeriodDropdown() {
   const select = document.getElementById('selectPeriod');
   if (!select) return;

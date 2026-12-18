@@ -1,3 +1,4 @@
+// Yêu cầu và lưu phương án di chuyển.
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,7 @@ class TSPRoutingService {
 
   /// 1. Tối ưu hóa lộ trình làm việc đầu ca
   /// POST /api/v1/routing/optimize-route/
+  // Gửi yêu cầu tối ưu thứ tự ghé máy.
   Future<TechnicianRouteData> optimizeRoute({
     List<String>? workOrderIds,
     String startTime = '08:00',
@@ -50,6 +52,7 @@ class TSPRoutingService {
 
   /// 2. Ghé kho tiếp vận giữa ca (Pit-stop) / Tái định tuyến động
   /// POST /api/v1/routing/re-route-mid-shift/
+  // Xếp lại lộ trình giữa ca.
   Future<TechnicianRouteData> reRouteMidShift({
     String? currentLocationId,
     Map<String, dynamic>? currentCoords,
@@ -96,6 +99,7 @@ class TSPRoutingService {
 
   /// 3. Lấy lộ trình trong ngày của KTV
   /// GET /api/v1/routing/my-daily-route/
+  // Lấy lộ trình của tài khoản trong ngày.
   Future<TechnicianRouteData?> getMyDailyRoute() async {
     try {
       final response = await _dio.get('/api/v1/routing/my-daily-route/');
@@ -113,6 +117,7 @@ class TSPRoutingService {
   }
 
   /// 4. Lấy danh sách kho tiếp vận có sẵn cho dropdown Pitstop
+  // Lấy kho có thể ghé.
   Future<List<Map<String, dynamic>>> getAvailableWarehouses() async {
     try {
       final response = await _dio.get('/api/v1/locations/?size=50');
@@ -139,6 +144,7 @@ class TSPRoutingService {
   }
 
   /// 5. Lưu lộ trình vào bộ đệm ngoại tuyến SharedPreferences
+  // Lưu lộ trình để xem ngoại tuyến.
   Future<bool> saveRouteToCache(TechnicianRouteData routeData) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -152,6 +158,7 @@ class TSPRoutingService {
   }
 
   /// 6. Đọc lộ trình đã lưu từ bộ đệm ngoại tuyến
+  // Đọc lộ trình đã lưu.
   Future<TechnicianRouteData?> getCachedRoute() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -168,6 +175,7 @@ class TSPRoutingService {
   }
 
   /// 7. Xóa bộ đệm ngoại tuyến
+  // Dọn lộ trình cũ.
   Future<bool> clearCachedRoute() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -179,6 +187,7 @@ class TSPRoutingService {
   }
 
   /// 8. Dữ liệu mẫu chuẩn nghiệp vụ mô phỏng phân xưởng EAM
+  // Dựng lộ trình minh họa khi không có kết quả thực.
   TechnicianRouteData getFallbackDemoRoute() {
     return TechnicianRouteData(
       totalEstimatedMinutes: 185,

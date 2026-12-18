@@ -1,3 +1,4 @@
+# Tìm phương án cho bài toán lập lịch nhiều ca.
 """
 Core Evolution Loop & Solver for Task 11.2 GA Workload Scheduling.
 Implements Rule 5 (Adaptive Stagnation Mutation), Elitism (TC-GA-01),
@@ -22,6 +23,7 @@ class MaintenanceGAScheduler:
     """
     Genetic Algorithm Engine for Multi-Objective Maintenance Workload Scheduling.
     """
+    # Khởi tạo MaintenanceGAScheduler từ work_orders, technicians, config.
     def __init__(self,
                  work_orders: List[Any],
                  technicians: List[Any],
@@ -97,6 +99,7 @@ class MaintenanceGAScheduler:
         self.convergence_history = []
         self.population: List[GAIndividual] = []
 
+    # Lặp qua các thế hệ và theo dõi mức cải thiện điểm.
     def run(self) -> Dict[str, Any]:
         """Executes full genetic evolution across generations."""
         if not self.tasks or not self.techs:
@@ -139,12 +142,14 @@ class MaintenanceGAScheduler:
             current_gen_avg = round(float(np.mean(fitness_values)), 1)
 
             # Rule 5: Stagnation Detection & Adaptive Cataclysmic Mutation
+            # Chỉ coi là tiến bộ khi điểm vượt mốc tham chiếu theo hệ số 1,001 để tránh nhiễu nhỏ.
             if current_gen_best <= (self.best_fitness * 1.001):
                 self.stagnation_count += 1
             else:
                 self.stagnation_count = 0
                 self.best_fitness = current_gen_best
 
+            # Khi điểm gần như đứng yên liên tiếp, tăng xác suất đột biến trong một số vòng để thử lịch khác.
             if self.stagnation_count >= STAGNATION_THRESHOLD:
                 # Trigger Cataclysmic Mutation Burst
                 self.cataclysmic_burst_remaining = CATACLYSMIC_BURST_GENERATIONS

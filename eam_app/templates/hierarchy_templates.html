@@ -1,6 +1,7 @@
+{# Giao diện mẫu phân cấp. #}
 {% extends "base.html" %}
 
-{% block title %}Mẫu Cây Phân Cấp - EAM System{% endblock %}
+{% block title %}Mẫu Cây Phân Cấp - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Hệ thống / Mẫu Cây Phân Cấp{% endblock %}
 
 {% block content %}
@@ -134,7 +135,7 @@
             </td>
             <td class="px-4 py-3 text-right">
                 {% if 'asset_category:update' in user_permissions %}
-                <button onclick="openTemplateModal('{{ template.id }}', '{{ template.name|escapejs }}', '{{ template.description|escapejs }}', '{{ template.path|escapejs }}', '{{ template.is_active }}')" class="text-primary hover:text-primary-600 hover:bg-primary-50 transition-colors p-1.5 rounded-lg" title="Edit Template"><i class="ph ph-pencil-simple text-base"></i></button>
+                <button onclick="openTemplateModal('{{ template.id }}', '{{ template.name|escapejs }}', '{{ template.description|escapejs }}', '{{ template.path|escapejs }}', '{{ template.is_active }}')" class="text-primary hover:text-primary-600 hover:bg-primary-50 transition-colors p-1.5 rounded-lg" title="Sửa mẫu"><i class="ph ph-pencil-simple text-base"></i></button>
                 <button onclick="toggleTemplateStatus('{{ template.id }}', '{{ template.name|escapejs }}', '{{ template.description|escapejs }}', '{{ template.path|escapejs }}', {{ template.is_active|yesno:'true,false' }})" class="{% if template.is_active %}text-danger hover:bg-red-50{% else %}text-green-600 hover:text-green-700 hover:bg-green-50{% endif %} transition-colors p-1.5 ml-1 rounded-lg" title="{% if template.is_active %}Khóa mẫu{% else %}Mở khóa mẫu{% endif %}">
                 <i class="ph {% if template.is_active %}ph-lock{% else %}ph-lock-open{% endif %} text-base"></i>
                 </button>
@@ -193,7 +194,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-extrabold text-neutral-700 uppercase mb-1.5">Cấu trúc phân nhánh (Path Structure)</label>
+          <label class="block text-xs font-extrabold text-neutral-700 uppercase mb-1.5">Cấu trúc phân nhánh</label>
           <div id="path-tags-container" class="space-y-2">
             <!-- Dynamic tags will be appended here -->
           </div>
@@ -232,6 +233,7 @@
 
     let pathTagCount = 0;
 
+    // Hiện từng cấp trong đường dẫn.
     function renderPathTags(paths) {
         const container = document.getElementById('path-tags-container');
         container.innerHTML = '';
@@ -245,6 +247,7 @@
         paths.forEach(p => addPathTag(p));
     }
 
+    // Thêm cấp vào đường dẫn.
     function addPathTag(value = '') {
         pathTagCount++;
         const container = document.getElementById('path-tags-container');
@@ -263,6 +266,7 @@
         updateTagIndices();
     }
 
+    // Bỏ cấp khỏi đường dẫn.
     function removePathTag(btn) {
         const items = document.querySelectorAll('.path-tag-item');
         if (items.length <= 1) return; // Must have at least 1
@@ -270,6 +274,7 @@
         updateTagIndices();
     }
 
+    // Đánh lại thứ tự các cấp.
     function updateTagIndices() {
         const items = document.querySelectorAll('.path-tag-item');
         pathTagCount = items.length;
@@ -286,6 +291,7 @@
         });
     }
 
+    // Lọc mẫu phân cấp.
     function filterTemplates() {
         const query = document.getElementById('search-input').value.toLowerCase();
         const rows = document.querySelectorAll('.template-row');
@@ -314,6 +320,7 @@
         }
     }
 
+    // Mở biểu mẫu phân cấp.
     function openTemplateModal(id='', name='', desc='', path='/', isActive='True') {
         document.getElementById('template-modal').classList.remove('hidden');
         document.getElementById('template-id').value = id;
@@ -331,6 +338,7 @@
         document.getElementById('template-msg').classList.add('hidden');
     }
 
+    // Đóng biểu mẫu phân cấp.
     function closeTemplateModal() {
         document.getElementById('template-modal').classList.add('hidden');
         document.getElementById('template-form').reset();
@@ -380,6 +388,7 @@
         });
     });
 
+    // Đổi trạng thái sử dụng mẫu.
     function toggleTemplateStatus(id, name, desc, path, isActive) {
         const action = isActive ? 'khóa' : 'mở khóa';
         if(confirm(`Bạn có chắc chắn muốn ${action} mẫu phân cấp này không?`)) {

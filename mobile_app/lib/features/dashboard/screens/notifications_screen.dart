@@ -1,3 +1,4 @@
+// Hộp thông báo và bộ lọc.
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -6,8 +7,10 @@ import '../models/notification_model.dart';
 import '../services/notification_service.dart';
 
 class NotificationsScreen extends StatefulWidget {
+  // Khởi tạo danh sách thông báo.
   const NotificationsScreen({super.key});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
@@ -21,6 +24,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   int _unreadCount = 0;
   String? _errorMessage;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
@@ -29,6 +33,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _notificationService.registerDeviceToken();
   }
 
+  // Tải thông báo của tài khoản.
   Future<void> _loadNotifications() async {
     setState(() {
       _isLoading = true;
@@ -50,6 +55,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  // Xử lý yêu cầu đọc tất cả.
   Future<void> _handleMarkAllAsRead() async {
     final success = await _notificationService.markAllAsRead();
     if (success && mounted) {
@@ -64,6 +70,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  // Mở mục vừa chạm.
   Future<void> _handleItemTap(NotificationItem item) async {
     // If unread, mark read immediately
     if (!item.isRead) {
@@ -81,6 +88,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _showDetailBottomSheet(item);
   }
 
+  // Xử lý lựa chọn trên thông báo.
   Future<void> _handleResolveAction(NotificationItem item) async {
     final success = await _notificationService.resolveAction(item.id);
     if (success && mounted) {
@@ -112,6 +120,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  // Mở bảng chi tiết từ cạnh dưới.
   void _showDetailBottomSheet(NotificationItem item) {
     showModalBottomSheet(
       context: context,
@@ -305,6 +314,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
+  // Ghép thẻ lọc với danh sách thông báo.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -474,6 +484,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
+  // Hiện thẻ lọc.
   Widget _buildFilterTab(String label, String tabKey) {
     final isSelected = _selectedTab == tabKey;
     return Expanded(
@@ -508,6 +519,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
+  // Dựng một thẻ thông báo.
   Widget _buildNotificationCard(NotificationItem item) {
     final catConfig = _getCategoryIconConfig(item.category);
     final severityConfig = _getSeverityConfig(item.severity);
@@ -666,6 +678,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
+  // Hiển thị thời gian gửi.
   String _formatTime(DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
@@ -675,6 +688,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return DateFormat('dd/MM').format(dt);
   }
 
+  // Lấy nhãn nhóm thông báo.
   String _getCategoryLabel(String category) {
     switch (category) {
       case 'WORK_ORDER':
@@ -692,6 +706,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  // Chọn biểu tượng theo nhóm.
   _IconConfig _getCategoryIconConfig(String category) {
     switch (category) {
       case 'WORK_ORDER':
@@ -727,6 +742,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  // Chọn kiểu hiển thị theo mức độ.
   _BadgeConfig _getSeverityConfig(String severity) {
     switch (severity) {
       case 'CRITICAL':
@@ -756,6 +772,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  // Chọn thao tác phù hợp.
   _BadgeConfig _getActionConfig(String status) {
     switch (status) {
       case 'PENDING':
@@ -788,6 +805,7 @@ class _IconConfig {
   final Color iconColor;
   final Color bgColor;
 
+  // Khởi tạo cấu hình biểu tượng.
   _IconConfig({
     required this.icon,
     required this.iconColor,
@@ -801,6 +819,7 @@ class _BadgeConfig {
   final Color bgColor;
   final Color borderColor;
 
+  // Khởi tạo nhãn trạng thái.
   _BadgeConfig({
     required this.label,
     required this.textColor,

@@ -1,6 +1,7 @@
+{# Giao diện kho vật tư. #}
 {% extends "base.html" %}
 
-{% block title %}Kho Phụ Tùng & Vật Tư - EAM System{% endblock %}
+{% block title %}Kho Phụ Tùng & Vật Tư - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Kho vật tư phụ tùng{% endblock %}
 
 {% block content %}
@@ -76,12 +77,12 @@
           <td class="px-3.5 py-2.5">
             <div class="flex gap-2.5 items-center">
               {% if 'inventory:update' in user_permissions %}
-              <button onclick="openInventoryModal('{{ part.id }}', '{{ part.name|escapejs }}', '{{ part.part_number|escapejs }}', '{{ part.description|escapejs }}', '{{ part.quantity_in_stock }}', '{{ part.unit_cost }}', '{{ part.location_id|default:'' }}')" class="text-neutral-400 hover:text-primary transition-colors" title="Edit" aria-label="Sửa vật tư">
+              <button onclick="openInventoryModal('{{ part.id }}', '{{ part.name|escapejs }}', '{{ part.part_number|escapejs }}', '{{ part.description|escapejs }}', '{{ part.quantity_in_stock }}', '{{ part.unit_cost }}', '{{ part.location_id|default:'' }}')" class="text-neutral-400 hover:text-primary transition-colors" title="Chỉnh sửa" aria-label="Sửa vật tư">
                 <i class="ph-bold ph-pencil-simple text-base"></i>
               </button>
               {% endif %}
               {% if 'inventory:delete' in user_permissions %}
-              <button onclick="deleteInventory('{{ part.id }}')" class="text-neutral-400 hover:text-danger transition-colors" title="Delete" aria-label="Xóa vật tư">
+              <button onclick="deleteInventory('{{ part.id }}')" class="text-neutral-400 hover:text-danger transition-colors" title="Xóa" aria-label="Xóa vật tư">
                 <i class="ph-bold ph-trash text-base"></i>
               </button>
               {% endif %}
@@ -209,6 +210,7 @@
       }
   });
 
+  // Lọc các dòng trong bảng.
   function filterTable() {
     const searchVal = document.getElementById("searchInput").value.toLowerCase();
     const stockFilter = document.getElementById("filterStock").value;
@@ -256,11 +258,13 @@
     window.history.replaceState({}, '', `${window.location.pathname}?${urlParams}`);
   }
 
+  // Chuyển trang danh sách.
   function changePage(delta) {
     currentPage += delta;
     filterTable();
   }
 
+  // Sắp xếp các dòng theo cột được chọn.
   function sortTable(colIdx, isNumeric = false, forceDir = null) {
     const table = document.getElementById("inventoryTable");
     const tbody = document.getElementById("inventoryTbody");
@@ -299,6 +303,7 @@
 
   const INV_LOCATIONS = {{ locations_json|default:'[]'|safe }};
 
+  // Lọc vị trí lưu kho.
   function filterInventoryLocations(targetLocId = '') {
       const fpSelect = document.getElementById('inv-floorplan');
       const fpId = fpSelect ? fpSelect.value : '';
@@ -324,6 +329,7 @@
       });
   }
 
+  // Mở biểu mẫu vật tư.
   function openInventoryModal(id='', name='', part_number='', desc='', quantity='', cost='', location_id='') {
       document.getElementById('inventory-modal').classList.remove('hidden');
       document.getElementById('inv-id').value = id;
@@ -350,6 +356,7 @@
       document.getElementById('inv-msg').classList.add('hidden');
   }
 
+  // Đóng biểu mẫu vật tư.
   function closeInventoryModal() {
       document.getElementById('inventory-modal').classList.add('hidden');
       document.getElementById('inv-form').reset();
@@ -359,6 +366,7 @@
       filterInventoryLocations('');
   }
 
+  // Lưu thông tin phụ tùng.
   function saveInventory() {
       // Basic validation
       const name = document.getElementById('inv-name').value;
@@ -419,6 +427,7 @@
       });
   }
 
+  // Xóa bản ghi vật tư.
   function deleteInventory(id) {
       if(confirm('Bạn có chắc chắn muốn xóa vật tư này?')) {
           fetch('{% url "portal_inventory" %}', {

@@ -1,3 +1,4 @@
+// Liên kết câu trả lời với sơ đồ.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/assistant_message.dart';
@@ -5,11 +6,13 @@ import '../models/assistant_message.dart';
 class DiagramAnchorCard extends StatelessWidget {
   final List<DiagramAnchor> anchors;
 
+  // Khởi tạo thẻ tham chiếu sơ đồ.
   const DiagramAnchorCard({
     super.key,
     required this.anchors,
   });
 
+  // Hiện các điểm tham chiếu từ tài liệu.
   @override
   Widget build(BuildContext context) {
     if (anchors.isEmpty) return const SizedBox.shrink();
@@ -39,7 +42,7 @@ class DiagramAnchorCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 const Text(
-                  'BẢN VẼ SƠ ĐỒ KỸ THUẬT (DIAGRAM ANCHORS)',
+                  'BẢN VẼ SƠ ĐỒ KỸ THUẬT',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -61,6 +64,7 @@ class DiagramAnchorCard extends StatelessWidget {
     );
   }
 
+  // Hiển thị một vị trí tham chiếu.
   Widget _buildAnchorTile(BuildContext context, DiagramAnchor anchor) {
     final fig = anchor.figureId ?? 'Bản vẽ';
     final page = anchor.pageNumber != null ? 'Trang ${anchor.pageNumber}' : '';

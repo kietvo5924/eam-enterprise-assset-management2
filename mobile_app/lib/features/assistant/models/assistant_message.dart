@@ -1,3 +1,4 @@
+// Cấu trúc nội dung trả lời của trợ lý.
 enum MessageSender {
   user,
   assistant,
@@ -8,12 +9,14 @@ class SemanticRelevance {
   final String tier;
   final String tierLabel;
 
+  // Khởi tạo mức khớp tài liệu.
   const SemanticRelevance({
     required this.score,
     required this.tier,
     required this.tierLabel,
   });
 
+  // Đọc dữ liệu JSON để tạo SemanticRelevance.
   factory SemanticRelevance.fromJson(Map<String, dynamic> json) {
     return SemanticRelevance(
       score: (json['score'] as num?)?.toDouble() ?? 0.0,
@@ -24,8 +27,10 @@ class SemanticRelevance {
     );
   }
 
+  // Nhận biết tình huống khẩn.
   bool get isEmergency => tier == 'EMERGENCY_OVERRIDE';
 
+  // Kiểm tra mức khớp cao.
   bool get isHighConfidence =>
       !isEmergency &&
       (tier == 'HIGH' ||
@@ -36,6 +41,7 @@ class SemanticRelevance {
               tier != 'LOW_CONFIDENCE' &&
               tier != 'FALLBACK'));
 
+  // Kiểm tra mức khớp trung bình.
   bool get isMediumConfidence =>
       !isEmergency &&
       (tier == 'MEDIUM' ||
@@ -47,6 +53,7 @@ class SemanticRelevance {
               tier != 'LOW_CONFIDENCE' &&
               tier != 'FALLBACK'));
 
+  // Nhận biết câu trả lời dự phòng.
   bool get isFallback =>
       !isEmergency &&
       (tier == 'FALLBACK' ||
@@ -60,6 +67,7 @@ class DiagramAnchor {
   final String? caption;
   final String? imageUrl;
 
+  // Lưu vị trí tham chiếu trong sơ đồ.
   const DiagramAnchor({
     this.figureId,
     this.pageNumber,
@@ -67,6 +75,7 @@ class DiagramAnchor {
     this.imageUrl,
   });
 
+  // Đọc dữ liệu JSON để tạo DiagramAnchor.
   factory DiagramAnchor.fromJson(Map<String, dynamic> json) {
     final rawPage = json['pageNumber'] ?? json['page_number'] ?? json['page'];
     final int? page = rawPage != null
@@ -90,6 +99,7 @@ class InventoryItem {
   final String status;
   final int? minStock;
 
+  // Khởi tạo thông tin phụ tùng.
   const InventoryItem({
     required this.partCode,
     required this.partName,
@@ -99,6 +109,7 @@ class InventoryItem {
     this.minStock,
   });
 
+  // Đọc dữ liệu JSON để tạo InventoryItem.
   factory InventoryItem.fromJson(Map<String, dynamic> json) {
     final rawStock = json['inStock'] ??
         json['current_stock'] ??
@@ -140,6 +151,7 @@ class InventoryItem {
     );
   }
 
+  // Kiểm tra vật tư còn trong kho.
   bool get isInStock => currentStock > 0;
 }
 
@@ -152,6 +164,7 @@ class WorkOrderDraft {
   final String priority;
   final String? assetId;
 
+  // Khởi tạo phiếu nháp từ trợ lý.
   const WorkOrderDraft({
     this.isDraftOnly = true,
     this.suggestedStatus = 'CREATED',
@@ -162,6 +175,7 @@ class WorkOrderDraft {
     this.assetId,
   });
 
+  // Đọc dữ liệu JSON để tạo WorkOrderDraft.
   factory WorkOrderDraft.fromJson(Map<String, dynamic> json) {
     return WorkOrderDraft(
       isDraftOnly: json['isDraftOnly'] as bool? ?? true,
@@ -184,12 +198,14 @@ class CitedSource {
   final int pageNumber;
   final double similarityScore;
 
+  // Gắn thông tin nguồn trích dẫn.
   const CitedSource({
     required this.documentName,
     required this.pageNumber,
     required this.similarityScore,
   });
 
+  // Đọc dữ liệu JSON để tạo CitedSource.
   factory CitedSource.fromJson(Map<String, dynamic> json) {
     final rawPage = json['pageNumber'] ?? json['page_number'] ?? 1;
     final int page = (rawPage is num)
@@ -233,6 +249,7 @@ class AssistantMessage {
   String? createdWorkOrderId;
   String? createdWorkOrderCode;
 
+  // Khởi tạo tin nhắn hội thoại.
   AssistantMessage({
     required this.id,
     required this.sender,
@@ -253,6 +270,7 @@ class AssistantMessage {
     this.createdWorkOrderCode,
   });
 
+  // Sao chép dữ liệu và thay các trường được chỉ định.
   AssistantMessage copyWith({
     String? id,
     MessageSender? sender,

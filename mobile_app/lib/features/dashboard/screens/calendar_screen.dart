@@ -1,3 +1,4 @@
+// Lịch ca của kỹ thuật viên.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -6,8 +7,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/network/dio_client.dart';
 
 class CalendarScreen extends StatefulWidget {
+  // Khởi tạo màn hình lịch.
   const CalendarScreen({super.key});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
 }
@@ -15,22 +18,56 @@ class CalendarScreen extends StatefulWidget {
 class _CalendarScreenState extends State<CalendarScreen> {
   final DateTime _today = DateTime.now();
   late DateTime _selectedDate;
+  late DateTime _firstDate;
+  static const _dayWidth = 60.0;
+  late final ScrollController _dates;
+  int _request = 0;
   bool _isLoading = true;
   List<dynamic> _schedules = [];
   String? _errorMessage;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
     _selectedDate = DateTime(_today.year, _today.month, _today.day);
+    _firstDate = _selectedDate.subtract(Duration(days: _today.weekday + 6));
+    _dates = ScrollController(initialScrollOffset: _selectedOffset);
     _fetchSchedules();
   }
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
+  @override
+  void dispose() {
+    _dates.dispose();
+    super.dispose();
+  }
+
+  // Tính độ lệch của ngày đang chọn.
+  double get _selectedOffset =>
+      (_selectedDate.difference(_firstDate).inDays - 2) * _dayWidth;
+
+  // Chuyển tuần hiển thị.
+  void _moveWeek(int days) {
+    setState(() {
+      _selectedDate = _selectedDate.add(Duration(days: days));
+      _firstDate = _firstDate.add(Duration(days: days));
+      _schedules = [];
+      _isLoading = true;
+    });
+    if (_dates.hasClients) {
+      _dates.jumpTo(_selectedOffset.clamp(0.0, _dates.position.maxScrollExtent).toDouble());
+    }
+    _fetchSchedules();
+  }
+
+  // Tải các ca trực.
   Future<void> _fetchSchedules() async {
+    final request = ++_request;
     try {
       final dio = DioClient().dio;
-      final startDate = _today.subtract(const Duration(days: 7));
-      final endDate = _today.add(const Duration(days: 21));
+      final startDate = _firstDate;
+      final endDate = _firstDate.add(const Duration(days: 20));
       final response = await dio.get(
         '/api/v1/users/me/schedule/',
         queryParameters: {
@@ -40,7 +77,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       );
 
       if (response.statusCode == 200 && response.data['success'] == true) {
-        if (mounted) {
+        if (mounted && request == _request) {
           setState(() {
             _schedules = response.data['data'] ?? [];
             _isLoading = false;
@@ -48,7 +85,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           });
         }
       } else {
-        if (mounted) {
+        if (mounted && request == _request) {
           setState(() {
             _errorMessage = response.data['message'] ?? 'Không lấy được lịch ca trực';
             _isLoading = false;
@@ -56,7 +93,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         }
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && request == _request) {
         setState(() {
           _errorMessage = 'Lỗi kết nối: $e';
           _isLoading = false;
@@ -65,6 +102,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
+  // Tìm ca theo ngày được chọn.
   Map<String, dynamic>? _getScheduleForDate(DateTime date) {
     final dateStr = DateFormat('yyyy-MM-dd').format(date);
     for (final s in _schedules) {
@@ -75,6 +113,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return null;
   }
 
+  // Đánh dấu ngày được chọn và hiện ca tương ứng.
   @override
   Widget build(BuildContext context) {
     final scheduleForDay = _getScheduleForDate(_selectedDate);
@@ -105,7 +144,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: _fetchSchedules,
-        child: Column(
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 24),
           children: [
             // Custom Horizontal Date Picker
             Container(
@@ -133,18 +174,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           children: [
                             GestureDetector(
                               onTap: () {
-                                setState(() {
-                                  _selectedDate = _selectedDate.subtract(const Duration(days: 7));
-                                });
+                                _moveWeek(-7);
                               },
                               child: Icon(PhosphorIconsBold.caretLeft, size: 16, color: AppTheme.neutral400),
                             ),
                             const SizedBox(width: 16),
                             GestureDetector(
                               onTap: () {
-                                setState(() {
-                                  _selectedDate = _selectedDate.add(const Duration(days: 7));
-                                });
+                                _moveWeek(7);
                               },
                               child: Icon(PhosphorIconsBold.caretRight, size: 16, color: AppTheme.neutral400),
                             ),
@@ -155,16 +192,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   const SizedBox(height: 16),
                   SizedBox(
-                    height: 74,
+                    height: 30 + MediaQuery.textScalerOf(context).scale(44),
                     child: ListView.builder(
+                      controller: _dates,
+                      itemExtent: _dayWidth,
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: 21, // 3 weeks
                       itemBuilder: (context, index) {
-                        final date = _today.subtract(Duration(days: _today.weekday - 1 + 7)).add(Duration(days: index));
+                        final date = _firstDate.add(Duration(days: index));
                         final isSelected = date.day == _selectedDate.day && date.month == _selectedDate.month && date.year == _selectedDate.year;
                         final isToday = date.day == _today.day && date.month == _today.month && date.year == _today.year;
-                        final hasShift = _getScheduleForDate(date) != null;
+                        final hasShift = _getScheduleForDate(date)?['status'] == 'ON_DUTY';
 
                         final weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
@@ -204,6 +243,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     color: isSelected ? Colors.white : AppTheme.neutral900,
                                   ),
                                 ),
+                                if (!hasShift) const SizedBox(height: 9),
                                 if (hasShift)
                                   Container(
                                     margin: const EdgeInsets.only(top: 4),
@@ -226,7 +266,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
 
             // Content Area
-            Expanded(
+            Padding(
+              padding: EdgeInsets.only(top: scheduleForDay == null ? 48 : 0),
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
                   : _errorMessage != null
@@ -276,7 +317,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   const Text(
-                                    'Bạn không được phân ca hoặc đang trong ngày nghỉ',
+                                    'Bạn chưa được phân ca vào ngày này.',
                                     style: TextStyle(fontSize: 13, color: AppTheme.neutral500),
                                   ),
                                 ],
@@ -290,6 +331,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  // Hiện chi tiết ca trực.
   Widget _buildScheduleDetailCard(Map<String, dynamic> sched) {
     final shift = sched['shift'];
     final dutyZone = sched['dutyZone'];
@@ -300,13 +342,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
     String statusText = 'Đi ca làm việc';
     if (status == 'OFF') {
       statusColor = AppTheme.neutral500;
-      statusText = 'Nghỉ ca (OFF)';
+      statusText = 'Nghỉ ca';
     } else if (status == 'LEAVE') {
       statusColor = const Color(0xFFf59e0b);
-      statusText = 'Nghỉ phép (LEAVE)';
+      statusText = 'Nghỉ phép';
     }
 
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,26 +392,28 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  shift?['name'] ?? 'Ca làm việc',
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: AppTheme.neutral900,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(PhosphorIconsBold.clock, size: 16, color: AppTheme.neutral500),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${shift?['startTime'] ?? '--:--'} — ${shift?['endTime'] ?? '--:--'}',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppTheme.neutral700),
+                if (status == 'ON_DUTY' && shift != null) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    shift['name'] ?? 'Ca làm việc',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: AppTheme.neutral900,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(PhosphorIconsBold.clock, size: 16, color: AppTheme.neutral500),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${shift['startTime'] ?? '--:--'} — ${shift['endTime'] ?? '--:--'}',
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppTheme.neutral700),
+                      ),
+                    ],
+                  ),
+                ],
                 if (notes.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -384,18 +428,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
           const SizedBox(height: 20),
 
           // Duty Zone & Floorplan Card
-          if (dutyZone != null)
+          if (status == 'ON_DUTY' && dutyZone != null)
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF0f172a), Color(0xFF1e293b)],
+                  colors: [Color(0xFFF0F9FF), Color(0xFFE0F2FE)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: const [
-                  BoxShadow(color: Colors.black26, blurRadius: 18, offset: Offset(0, 8)),
+                  BoxShadow(color: Color(0x100369A1), blurRadius: 18, offset: Offset(0, 8)),
                 ],
               ),
               child: Column(
@@ -406,10 +450,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0284c7).withValues(alpha: 0.2),
+                          color: const Color(0xFF0284c7).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.location_on, color: Color(0xFF38bdf8), size: 24),
+                        child: const Icon(Icons.location_on, color: Color(0xFF0369A1), size: 24),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -418,12 +462,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           children: [
                             const Text(
                               'CHỐT TRỰC PHÂN XƯỞNG',
-                              style: TextStyle(color: Color(0xFF38bdf8), fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.0),
+                              style: TextStyle(color: Color(0xFF0369A1), fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.0),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               dutyZone['name'] ?? 'Phân Xưởng',
-                              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: AppTheme.neutral900, fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -431,7 +475,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Divider(color: Color(0xFF334155)),
+                  const Divider(color: Color(0xFFBAE6FD)),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -439,11 +483,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Mã chốt', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                            const Text('Mã chốt', style: TextStyle(color: AppTheme.neutral600, fontSize: 11)),
                             const SizedBox(height: 2),
                             Text(
                               dutyZone['code'] ?? '--',
-                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                              style: const TextStyle(color: AppTheme.neutral900, fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
                             ),
                           ],
                         ),
@@ -452,11 +496,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Tầng lầu', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                            const Text('Tầng lầu', style: TextStyle(color: AppTheme.neutral600, fontSize: 11)),
                             const SizedBox(height: 2),
                             Text(
                               'Tầng ${dutyZone['floorLevel'] ?? 1}',
-                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: AppTheme.neutral900, fontSize: 14, fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -465,11 +509,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Tọa độ chốt', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                            const Text('Tọa độ chốt', style: TextStyle(color: AppTheme.neutral600, fontSize: 11)),
                             const SizedBox(height: 2),
                             Text(
                               '(${dutyZone['centerX'] ?? 0}m, ${dutyZone['centerY'] ?? 0}m)',
-                              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: AppTheme.neutral900, fontSize: 14, fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -497,7 +541,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                       icon: const Icon(Icons.map, size: 20),
                       label: const Text(
-                        '🗺 Xem Sơ đồ Mặt bằng Chi tiết',
+                        'Xem sơ đồ mặt bằng',
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                       ),
                     ),

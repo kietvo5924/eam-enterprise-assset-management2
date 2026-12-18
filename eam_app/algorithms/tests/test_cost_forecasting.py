@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Unit & Integration Test Suite cho Task 11.6: Maintenance Cost & Budget Forecasting.
 Bao gồm trọn vẹn 12 Test Cases (TC-COST-01 -> TC-COST-12) phủ kín 100% quy tắc nghiệp vụ.
@@ -37,6 +38,7 @@ User = get_user_model()
 
 
 class MaintenanceCostForecastingTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(
@@ -1610,6 +1612,7 @@ class MaintenanceCostForecastingTests(TestCase):
 class AUD05CostForecastingNoDoubleCountTests(TestCase):
     """Kiểm thử toàn diện AUD-05: Tách bạch PM vs CM, chống cộng trùng trên đủ 9 kịch bản."""
 
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(
@@ -1643,9 +1646,11 @@ class AUD05CostForecastingNoDoubleCountTests(TestCase):
             tenant=self.tenant,
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Tạo phiếu hoàn tất để kiểm tra dữ liệu lịch sử.
     def _create_completed_wo(self, wo_type, completed_dt, net_cost, maintenance_action='GENERAL'):
         wo = WorkOrder.objects.create(
             tenant=self.tenant,
@@ -1670,6 +1675,7 @@ class AUD05CostForecastingNoDoubleCountTests(TestCase):
         )
         return wo
 
+    # Tạo kế hoạch chưa đến hạn.
     def _create_future_pm_plan(self, interval_days=30, duration_minutes=120, mat_qty=Decimal('1.0')):
         plan = PmPlan.objects.create(
             tenant=self.tenant,

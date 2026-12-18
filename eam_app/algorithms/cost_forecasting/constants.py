@@ -1,3 +1,4 @@
+# Các tham số và giới hạn dùng trong dự báo chi phí.
 """
 Hằng số và siêu tham số cho Module Dự báo Chi phí & Ngân sách Bảo trì (Task 11.6).
 """
@@ -20,6 +21,7 @@ PM_WORK_ORDER_TYPES = ('PREVENTIVE', 'PREDICTIVE_PM')
 CM_WORK_ORDER_TYPES = ('CORRECTIVE', 'EMERGENCY', 'BREAKDOWN')
 
 
+# Quy đổi tỷ lệ về cùng thang tính.
 def normalize_rate_coefficient(value, default: float) -> float:
     """
     Chuẩn hóa hệ số tỷ lệ phần trăm lưu trong DB về dạng hệ số thập phân [0.0, 1.0].

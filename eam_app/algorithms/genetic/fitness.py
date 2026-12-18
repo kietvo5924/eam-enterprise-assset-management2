@@ -1,3 +1,4 @@
+# Đánh giá lịch theo tay nghề, tải việc và các khoản phạt.
 """
 Multi-Objective Fitness Evaluation Function with Enterprise Guardrail Penalties.
 Implements Rule 2 (Overload Penalty), Rule 3 (Virtual Tech / Backlog Penalty),
@@ -17,6 +18,7 @@ from .sub_decoding import sub_decode_route_nearest_neighbor, simulate_technician
 from algorithms.hungarian.cost_matrix import is_skill_satisfied, is_certification_satisfied
 
 
+# Đánh giá tay nghề so với yêu cầu của phiếu.
 def calculate_task_skill_score(task, tech, catalog=None) -> float:
     """Evaluates skill compatibility on a scale of 0 to 100."""
     # Safety Certification Hard Check: Missing required cert incurs 0 score
@@ -40,6 +42,7 @@ def calculate_task_skill_score(task, tech, catalog=None) -> float:
     return 0.0
 
 
+# Xác định nguyên nhân một việc chưa xếp được lịch.
 def _diagnose_backlog_reason(b_tsk, technicians: List[Any], catalog: Dict[str, Any],
                              backlog_id_set: set, task_by_id: Dict[str, Any]) -> str:
     """Generates a specific operational explanation for why a task landed in Backlog."""
@@ -99,6 +102,7 @@ def _diagnose_backlog_reason(b_tsk, technicians: List[Any], catalog: Dict[str, A
     return "Vượt tổng năng lực ca làm việc (Quá tải các ca trực / không đủ khung giờ liền mạch trong phạm vi lập lịch)"
 
 
+# Tìm các lần dùng cùng dụng cụ bị trùng giờ.
 def _evaluate_tool_time_overlap_conflicts(tech_schedules: Dict[int, Dict[str, Any]],
                                           tool_stock: Dict[str, int]) -> float:
     """
@@ -162,6 +166,7 @@ def _evaluate_tool_time_overlap_conflicts(tech_schedules: Dict[int, Dict[str, An
     return pen_tool
 
 
+# Chấm điểm cả lịch sau khi trừ điểm vi phạm ràng buộc.
 def evaluate_individual_fitness(individual,
                                 tasks: List[Any],
                                 technicians: List[Any],

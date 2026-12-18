@@ -1,3 +1,4 @@
+// Firmware phát tín hiệu Bluetooth nhận diện máy. Tệp này không đọc nhiệt độ hoặc độ rung.
 /*
  * ==============================================================================
  * EAM ENTERPRISE ASSET MANAGEMENT — ESP32 UNIVERSAL ASSET PROXIMITY BEACON
@@ -34,6 +35,7 @@
 BLEAdvertising *pAdvertising;
 unsigned long lastHeartbeat = 0;
 
+// Thiết lập bộ phát một lần khi cấp nguồn để điện thoại nhận ra đúng máy.
 void setup() {
   Serial.begin(115200);
   delay(500);
@@ -103,6 +105,7 @@ void setup() {
   digitalWrite(LED_PIN, LOW);
 }
 
+// Dùng đèn báo hoạt động định kỳ trong khi bộ phát vẫn quảng bá tín hiệu.
 void loop() {
   // Nhấp nháy đèn LED nhịp tim cực ngắn (50ms) mỗi 2.5 giây
   // Báo hiệu mạch đang sống mà không làm hao phí năng lượng hay nóng chip

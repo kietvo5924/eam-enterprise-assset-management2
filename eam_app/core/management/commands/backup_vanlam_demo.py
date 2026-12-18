@@ -1,3 +1,4 @@
+# Sao lưu dữ liệu trình diễn Vân Lâm.
 import os
 import sys
 import json
@@ -46,6 +47,7 @@ EXPECTED_TENANT_ID = uuid.UUID("ba11a3d0-2026-4000-8000-000000000001")
 class Command(BaseCommand):
     help = "Create an isolated, verified baseline backup for Van Lam Demo Tenant (VANLAM_DEMO_2026)"
 
+    # Khai báo tham số dòng lệnh.
     def add_arguments(self, parser):
         parser.add_argument(
             '--create-baseline',
@@ -65,6 +67,7 @@ class Command(BaseCommand):
             help='Custom filename for backup'
         )
 
+    # Thực thi lệnh sau khi Django đã đọc các tham số đầu vào.
     def handle(self, *args, **options):
         create_baseline = options.get('create_baseline', False)
         output_dir = options.get('output_dir')

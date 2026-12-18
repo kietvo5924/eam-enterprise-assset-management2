@@ -1,3 +1,4 @@
+# Mô hình ước tính tuổi thọ từ chuỗi dữ liệu vận hành.
 """
 LSTM Neural Network Architecture & Dual-Engine (PyTorch + Pure NumPy) Inference.
 Hỗ trợ Monte Carlo Dropout (M=20) để định lượng độ bất định (Rule 6).
@@ -34,6 +35,7 @@ if HAS_TORCH:
         - Layer 5: nn.Linear(32, 1)
         - Activation: nn.ReLU()
         """
+        # Khởi tạo PyTorchLSTMRULPredictor từ input_dim, hidden_1, hidden_2.
         def __init__(self, input_dim=FEATURE_DIM, hidden_1=LSTM_HIDDEN_DIM_1, hidden_2=LSTM_HIDDEN_DIM_2, dropout=MC_DROPOUT_RATE):
             super().__init__()
             self.lstm1 = nn.LSTM(input_size=input_dim, hidden_size=hidden_1, batch_first=True)
@@ -43,6 +45,7 @@ if HAS_TORCH:
             self.fc = nn.Linear(in_features=hidden_2, out_features=1)
             self.relu = nn.ReLU()
 
+        # Truyền dữ liệu qua các lớp của mạng.
         def forward(self, x):
             # x: Tensor (batch_size, 30, 4)
             out, _ = self.lstm1(x)
@@ -65,6 +68,7 @@ class NumpyLSTMRULPredictor:
     training_status = MODEL_TRAINING_STATUS
     model_version = MODEL_VERSION
 
+    # Đọc thông tin phiên bản và cấu hình mô hình.
     @classmethod
     def get_model_metadata(cls) -> Dict[str, Any]:
         return {
@@ -80,6 +84,7 @@ class NumpyLSTMRULPredictor:
             ),
         }
 
+    # Khởi tạo NumpyLSTMRULPredictor từ seed.
     def __init__(self, seed: int = 42):
         self.input_dim = FEATURE_DIM
         self.hidden_1 = LSTM_HIDDEN_DIM_1
@@ -87,10 +92,12 @@ class NumpyLSTMRULPredictor:
         self.dropout_rate = MC_DROPOUT_RATE
         self.weights = self._init_calibrated_weights(seed)
 
+    # Ánh xạ giá trị về khoảng từ 0 đến 1.
     @staticmethod
     def _sigmoid(x):
         return 1.0 / (1.0 + np.exp(-np.clip(x, -15.0, 15.0)))
 
+    # Khởi tạo trọng số đã hiệu chỉnh.
     def _init_calibrated_weights(self, seed: int) -> Dict[str, np.ndarray]:
         rng = np.random.RandomState(seed)
         # Khởi tạo trọng số Xavier / Glorot
@@ -119,6 +126,7 @@ class NumpyLSTMRULPredictor:
             'W_fc': W_fc, 'b_fc': b_fc
         }
 
+    # Tạm bỏ một số đầu ra và bù tỷ lệ cho phần còn lại.
     def _apply_inverted_dropout(self, x: np.ndarray, p: float, training: bool) -> np.ndarray:
         if not training or p <= 0.0:
             return x
@@ -126,6 +134,7 @@ class NumpyLSTMRULPredictor:
         mask = (np.random.rand(*x.shape) < keep_prob).astype(np.float32)
         return (x * mask) / keep_prob
 
+    # Tính một lượt dự báo.
     def forward_one_pass(self, sequence_30x4: np.ndarray, apply_dropout: bool = True) -> float:
         """
         Thực hiện một lượt lan truyền xuôi (Forward pass).
@@ -199,6 +208,7 @@ class NumpyLSTMRULPredictor:
 # Singleton Model Instance
 _GLOBAL_MODEL = None
 
+# Lấy mô hình dự báo thời gian sử dụng còn lại.
 def get_rul_model() -> NumpyLSTMRULPredictor:
     """Trả về instance mô hình duy nhất đã được khởi tạo an toàn."""
     global _GLOBAL_MODEL

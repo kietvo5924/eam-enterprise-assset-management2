@@ -1,7 +1,9 @@
+// Kiểm thử hiện diện và khuôn mặt.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/features/work_orders/services/ble_beacon_service.dart';
 import 'package:mobile_app/features/work_orders/models/work_order.dart';
 
+// Đăng ký các tình huống kiểm thử với Flutter.
 void main() {
   group('Phase 11.7: BLE Beacon & Micro-Geofencing Unit Tests', () {
     test('TC-BLE-01: Calculate log-distance at standard 1-meter RSSI (-59 dBm)', () {

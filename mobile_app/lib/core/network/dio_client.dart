@@ -1,3 +1,4 @@
+// Cấu hình kết nối với máy chủ.
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,10 +14,12 @@ class DioClient {
   bool _isRefreshing = false;
   final List<Map<String, dynamic>> _failedRequestsQueue = [];
 
+  // Thiết lập kết nối HTTP dùng chung.
   factory DioClient() {
     return _instance;
   }
 
+  // Khởi tạo đối tượng dùng nội bộ.
   DioClient._internal() {
     dio = Dio(BaseOptions(
       baseUrl: ApiConstants.baseUrl,

@@ -1,3 +1,4 @@
+// Xem và điều chỉnh lộ trình.
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
@@ -11,11 +12,13 @@ import '../widgets/route_map_painter.dart';
 class TechnicianRouteScreen extends StatefulWidget {
   final List<String>? initialWorkOrderIds;
 
+  // Khởi tạo màn hình lộ trình.
   const TechnicianRouteScreen({
     super.key,
     this.initialWorkOrderIds,
   });
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<TechnicianRouteScreen> createState() => _TechnicianRouteScreenState();
 }
@@ -53,6 +56,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   late AnimationController _dashAnimController;
   late AnimationController _pulseAnimController;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
@@ -70,6 +74,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     _loadInitialData();
   }
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   @override
   void dispose() {
     _playbackTimer?.cancel();
@@ -80,12 +85,14 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     super.dispose();
   }
 
+  // Định dạng giờ trong ngày.
   String _formatTimeOfDay(TimeOfDay tod) {
     final h = tod.hour.toString().padLeft(2, '0');
     final m = tod.minute.toString().padLeft(2, '0');
     return '$h:$m';
   }
 
+  // Lấy dữ liệu khi mở lộ trình.
   Future<void> _loadInitialData() async {
     setState(() {
       _isLoading = true;
@@ -134,6 +141,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     }
   }
 
+  // Cập nhật giao diện từ lộ trình nhận được.
   void _applyRouteData(TechnicianRouteData route, {required bool isOffline}) {
     if (!mounted) return;
 
@@ -155,6 +163,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     });
   }
 
+  // Đặt lại độ phóng.
   void _resetZoom() {
     if (_viewportSize != null) {
       _fitMapToScreen(_viewportSize!.width, _viewportSize!.height);
@@ -163,6 +172,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     }
   }
 
+  // Căn mặt bằng vừa màn hình.
   void _fitMapToScreen(double vw, double vh) {
     if (vw <= 0 || vh <= 0) return;
     final availableH = vh * 0.58;
@@ -177,12 +187,14 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
       ..setTranslationRaw(dx, dy, 0.0);
   }
 
+  // Thay đổi tỷ lệ xem.
   void _adjustZoom(double factor) {
     final current = _transformController.value.clone();
     current.scaleByDouble(factor, factor, 1.0, 1.0);
     _transformController.value = current;
   }
 
+  // Đưa điểm dừng vào vùng nhìn.
   void _focusOnStop(int stopIndex) {
     if (_routeData == null || stopIndex < 0 || stopIndex >= _routeData!.orderedStops.length) return;
     final stop = _routeData!.orderedStops[stopIndex];
@@ -203,6 +215,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     _scrollTimelineToStop(stopIndex);
   }
 
+  // Căn tâm bản đồ theo tọa độ.
   void _centerCameraOnOffset(Offset point) {
     final vw = _viewportSize?.width ?? 390.0;
     final vh = (_viewportSize?.height ?? 600.0) * 0.60;
@@ -216,6 +229,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
       ..scaleByDouble(currentScale, currentScale, 1.0, 1.0);
   }
 
+  // Cuộn lịch trình tới chặng đang chọn.
   void _scrollTimelineToStop(int index) {
     if (!_timelineScrollController.hasClients) return;
     final target = (index * 140.0).clamp(0.0, _timelineScrollController.position.maxScrollExtent);
@@ -226,6 +240,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     );
   }
 
+  // Phát hoặc dừng mô phỏng.
   void _togglePlayback() {
     if (_isPlaying) {
       _playbackTimer?.cancel();
@@ -253,6 +268,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   // Lưu đệm ngoại tuyến thủ công
+  // Lưu bản dùng khi mất mạng.
   Future<void> _saveOfflineCache() async {
     if (_routeData == null) return;
     final success = await _routingService.saveRouteToCache(_routeData!);
@@ -281,6 +297,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   // Chọn giờ xuất phát
+  // Chọn giờ xuất phát.
   Future<void> _selectStartTime() async {
     final picked = await showTimePicker(
       context: context,
@@ -300,6 +317,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   // Hành động: Tính lại lộ trình (Optimize)
+  // Yêu cầu tính lại đường đi.
   Future<void> _recalculateRoute() async {
     setState(() => _isActionLoading = true);
     try {
@@ -331,6 +349,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   // Hành động: Ghé kho lấy vật tư (Pitstop)
+  // Thêm chặng tiếp vật tư.
   Future<void> _triggerPitstop() async {
     if (_routeData == null) return;
     setState(() => _isActionLoading = true);
@@ -385,6 +404,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   // Hành động: Tái định tuyến động từ vị trí hiện tại
+  // Điều chỉnh phần tuyến còn lại.
   Future<void> _triggerDynamicReRoute() async {
     if (_routeData == null) return;
     setState(() => _isActionLoading = true);
@@ -437,6 +457,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     }
   }
 
+  // Kết hợp bản đồ, các chặng và điều khiển mô phỏng.
   @override
   Widget build(BuildContext context) {
     final availableFloors = _routeData?.orderedStops
@@ -659,6 +680,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   /// Pin tương tác trong Stack để bấm chọn trạm mượt mà
+  // Dựng lớp ghim có thể chọn.
   Widget _buildInteractivePinOverlay(int index) {
     final stop = _routeData!.orderedStops[index];
     final offset = RouteMapPainter.getStopCanvasOffset(stop, index);
@@ -679,6 +701,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   /// Floating Controls ở góc trên bên phải
+  // Dựng cụm nút trên bản đồ.
   Widget _buildFloatingControls(List<int> availableFloors) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -801,6 +824,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   /// Floating Playback Stepper Control (Tiến / Lùi / Play / Pause)
+  // Hiện điều khiển chuyển chặng.
   Widget _buildPlaybackStepperControl() {
     if (_routeData == null || _routeData!.orderedStops.isEmpty) return const SizedBox();
     final totalStops = _routeData!.orderedStops.length;
@@ -888,6 +912,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   /// Draggable Scrollable Bottom Sheet chứa KPI Cards & Timeline Chặng
+  // Dựng bảng kéo từ dưới lên.
   Widget _buildDraggableBottomSheet() {
     return DraggableScrollableSheet(
       initialChildSize: 0.38,
@@ -944,6 +969,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     );
   }
 
+  // Hiện gợi ý điểm bắt đầu.
   Widget _buildAdaptiveStartBanner() {
     final stop0 = _routeData!.orderedStops.first;
     final machineName = _routeData!.lastKnownMachine ?? stop0.assetName ?? stop0.name;
@@ -1013,6 +1039,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   /// 4 Thẻ KPI cuộn ngang
+  // Bố trí các chỉ số theo hàng.
   Widget _buildKpiCardsHorizontal() {
     if (_routeData == null) return const SizedBox();
     final data = _routeData!;
@@ -1097,6 +1124,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     );
   }
 
+  // Hiện một chỉ số lộ trình.
   Widget _buildKpiCard({
     required String title,
     required String value,
@@ -1146,6 +1174,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   /// Thanh thao tác nhanh (Giờ xuất phát, Về kho, Pitstop)
+  // Tạo dãy thao tác nhanh.
   Widget _buildQuickActionBar() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1297,6 +1326,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   }
 
   /// Danh sách Timeline các Chặng làm việc
+  // Liệt kê chặng theo thời gian.
   Widget _buildTimelineList() {
     if (_routeData == null || _routeData!.orderedStops.isEmpty) {
       return const Padding(
@@ -1558,6 +1588,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
     );
   }
 
+  // Hiện mức ưu tiên.
   Widget _buildPriorityChip(RouteStop stop) {
     if (stop.isUrgent) {
       return Container(

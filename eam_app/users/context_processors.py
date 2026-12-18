@@ -1,5 +1,7 @@
+# Cung cấp quyền người dùng cho giao diện.
 from users.models import Permission
 
+# Cung cấp quyền người dùng cho giao diện.
 def user_permissions(request):
     """
     Context processor providing active user's permissions, roles, and admin status to all templates.

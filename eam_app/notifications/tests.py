@@ -1,3 +1,4 @@
+# Kiểm thử thông báo.
 import uuid
 from django.core.exceptions import ValidationError
 from django.test import TestCase
@@ -10,6 +11,7 @@ User = get_user_model()
 
 
 class NotificationModelTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant_a = Tenant.objects.create(name="Tenant Alpha", tenant_code="ALPHA")
@@ -28,9 +30,11 @@ class NotificationModelTestCase(TestCase):
             tenant=self.tenant_b
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Kết quả cần kiểm tra: 'Unread' thuộc str(notif).
     def test_create_notification_with_all_fields(self):
         """Test successful creation of a Notification with all specified fields."""
         notif = Notification.objects.create(
@@ -54,6 +58,7 @@ class NotificationModelTestCase(TestCase):
         self.assertIn("alice", str(notif))
         self.assertIn("Unread", str(notif))
 
+    # Kết quả cần kiểm tra: notif.tenant = self.tenant_a.
     def test_auto_tenant_resolution_from_recipient(self):
         """If tenant is not explicitly provided, it should resolve from recipient."""
         notif = Notification.objects.create(
@@ -63,6 +68,7 @@ class NotificationModelTestCase(TestCase):
         )
         self.assertEqual(notif.tenant, self.tenant_a)
 
+    # Kết quả cần kiểm tra: notif.tenant_id = self.tenant_a.id.
     def test_auto_tenant_resolution_from_context(self):
         """If tenant context is active, notification inherits context tenant."""
         set_current_tenant(self.tenant_a.id)
@@ -74,6 +80,7 @@ class NotificationModelTestCase(TestCase):
         notif.save()
         self.assertEqual(notif.tenant_id, self.tenant_a.id)
 
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_tenant_cross_contamination_prevented(self):
         """A notification cannot associate a recipient from Tenant B with Tenant A."""
         notif = Notification(
@@ -86,6 +93,7 @@ class NotificationModelTestCase(TestCase):
             notif.save()
         self.assertIn('recipient', ctx.exception.message_dict)
 
+    # Kết quả cần kiểm tra: notif_b thuộc all_notifs.
     def test_multi_tenant_scoping(self):
         """Test that Notification.objects filters by current tenant while all_objects does not."""
         notif_a = Notification.objects.create(
@@ -119,6 +127,7 @@ class NotificationModelTestCase(TestCase):
         self.assertIn(notif_a, all_notifs)
         self.assertIn(notif_b, all_notifs)
 
+    # Kết quả cần kiểm tra: 'Read' thuộc str(refreshed).
     def test_mark_as_read(self):
         """Test mark_as_read helper marks notification as read and updates DB."""
         notif = Notification.objects.create(
@@ -138,6 +147,7 @@ class NotificationModelTestCase(TestCase):
         self.assertTrue(refreshed.is_read)
         self.assertIn("Read", str(refreshed))
 
+    # Kết quả cần kiểm tra: notif2 thuộc user_notifications.
     def test_recipient_reverse_relationship(self):
         """Test recipient.notifications reverse relation."""
         notif1 = Notification.objects.create(
@@ -158,6 +168,7 @@ class NotificationModelTestCase(TestCase):
         self.assertIn(notif1, user_notifications)
         self.assertIn(notif2, user_notifications)
 
+    # Kết quả cần kiểm tra: Notification.all_objects.filter(id=notif_id).exists() sai.
     def test_cascade_deletion_on_user_delete(self):
         """Deleting a user should cascade delete their notifications."""
         notif = Notification.objects.create(
@@ -170,6 +181,7 @@ class NotificationModelTestCase(TestCase):
         self.user_a.delete()
         self.assertFalse(Notification.all_objects.filter(id=notif_id).exists())
 
+    # Kết quả cần kiểm tra: Notification.all_objects.filter(id=notif_id).exists() sai.
     def test_cascade_deletion_on_tenant_delete(self):
         """Deleting a tenant should cascade delete all associated notifications."""
         notif = Notification.objects.create(
@@ -182,6 +194,7 @@ class NotificationModelTestCase(TestCase):
         self.tenant_a.delete()
         self.assertFalse(Notification.all_objects.filter(id=notif_id).exists())
 
+    # Kết quả cần kiểm tra: notifs[2].id = notif1.id.
     def test_ordering_by_created_at_descending(self):
         """Notifications should be ordered by created_at descending by default."""
         notif1 = Notification.objects.create(
@@ -215,6 +228,7 @@ from rest_framework import status
 
 
 class NotificationAPITestCase(APITestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant_a = Tenant.objects.create(name="Alpha Corp", tenant_code="ALPHA_API")
@@ -282,9 +296,11 @@ class NotificationAPITestCase(APITestCase):
             is_read=False
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Kết quả cần kiểm tra: response.status_code = status.HTTP_401_UNAUTHORIZED.
     def test_list_notifications_requires_authentication(self):
         """Unauthenticated requests must be rejected with 401."""
         response = self.client.get(
@@ -293,6 +309,7 @@ class NotificationAPITestCase(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    # Kết quả cần kiểm tra: res_data['data']['unread_count'] = 2.
     def test_list_notifications_user_and_tenant_scoped(self):
         """User A1 should only receive their own notifications, not A2 or B1."""
         self.client.force_authenticate(user=self.user_a1)
@@ -320,6 +337,7 @@ class NotificationAPITestCase(APITestCase):
         # Check unread count
         self.assertEqual(res_data['data']['unread_count'], 2)
 
+    # Kết quả cần kiểm tra: str(self.notif_a1_read.id) nằm ngoài returned_ids.
     def test_list_notifications_unread_only_filter(self):
         """Filtering with unread_only=true should only return unread items."""
         self.client.force_authenticate(user=self.user_a1)
@@ -336,6 +354,7 @@ class NotificationAPITestCase(APITestCase):
         self.assertIn(str(self.notif_a1_unread2.id), returned_ids)
         self.assertNotIn(str(self.notif_a1_read.id), returned_ids)
 
+    # Kết quả cần kiểm tra: self.notif_a1_unread1.is_read đúng.
     def test_mark_single_notification_as_read(self):
         """User A1 successfully marks their own notification as read."""
         self.client.force_authenticate(user=self.user_a1)
@@ -350,6 +369,7 @@ class NotificationAPITestCase(APITestCase):
         self.notif_a1_unread1.refresh_from_db()
         self.assertTrue(self.notif_a1_unread1.is_read)
 
+    # Kết quả cần kiểm tra: self.notif_a2_unread.is_read sai.
     def test_mark_notification_as_read_anti_idor_same_tenant(self):
         """User A1 cannot mark User A2's notification as read (returns 404)."""
         self.client.force_authenticate(user=self.user_a1)
@@ -361,6 +381,7 @@ class NotificationAPITestCase(APITestCase):
         self.notif_a2_unread.refresh_from_db()
         self.assertFalse(self.notif_a2_unread.is_read)
 
+    # Kết quả cần kiểm tra: self.notif_b1_unread.is_read sai.
     def test_mark_notification_as_read_anti_idor_cross_tenant(self):
         """User A1 cannot mark User B1's notification from another tenant (returns 404)."""
         self.client.force_authenticate(user=self.user_a1)
@@ -372,6 +393,7 @@ class NotificationAPITestCase(APITestCase):
         self.notif_b1_unread.refresh_from_db()
         self.assertFalse(self.notif_b1_unread.is_read)
 
+    # Kết quả cần kiểm tra: self.notif_b1_unread.is_read sai.
     def test_mark_all_notifications_as_read(self):
         """Mark all notifications as read for current user only."""
         self.client.force_authenticate(user=self.user_a1)
@@ -396,6 +418,7 @@ class NotificationAPITestCase(APITestCase):
         self.assertFalse(self.notif_a2_unread.is_read)
         self.assertFalse(self.notif_b1_unread.is_read)
 
+    # Kết quả cần kiểm tra: res_data['data']['unread_count'] = 2.
     def test_unread_count_endpoint(self):
         """Test the dedicated unread count endpoint."""
         self.client.force_authenticate(user=self.user_a1)
@@ -413,6 +436,7 @@ from django.test import Client
 
 
 class NotificationTemplateTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(name="Template Corp", tenant_code="TPL")
@@ -424,9 +448,11 @@ class NotificationTemplateTestCase(TestCase):
         )
         self.client = Client()
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Kết quả cần kiểm tra: "window.addEventListener('focus'" thuộc html.
     def test_topbar_bell_rendered_for_authenticated_user(self):
         """Verify the Topbar Bell DOM elements and NotificationBell scripts are present in base template."""
         self.client.force_login(self.user)
@@ -480,6 +506,7 @@ class NotificationTriggersTestCase(TestCase):
     - PM auto-generated by Celery
     - Spare part low-stock warning & deduplication
     """
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(name="Apex Industries", tenant_code="APEX")
@@ -518,9 +545,11 @@ class NotificationTriggersTestCase(TestCase):
             tenant=self.tenant
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Kết quả cần kiểm tra: notif.is_read sai.
     def test_send_notification_service(self):
         """Test the foundational send_notification service."""
         notif = send_notification(
@@ -538,6 +567,7 @@ class NotificationTriggersTestCase(TestCase):
         self.assertEqual(notif.link, "/portal/dashboard")
         self.assertFalse(notif.is_read)
 
+    # Kết quả cần kiểm tra: '/work-orders/' thuộc notif.link.
     def test_work_order_assigned_trigger(self):
         """Test notification dispatch when a Work Order is newly assigned."""
         wo = WorkOrder.objects.create(
@@ -556,6 +586,7 @@ class NotificationTriggersTestCase(TestCase):
         self.assertIn("phân công", notif.message)
         self.assertIn("/work-orders/", notif.link)
 
+    # Kết quả cần kiểm tra: 'tái phân công' thuộc notif.message.
     def test_work_order_reassigned_trigger(self):
         """Test notification dispatch when a Work Order is reassigned to another technician."""
         wo = WorkOrder.objects.create(
@@ -573,6 +604,7 @@ class NotificationTriggersTestCase(TestCase):
         self.assertIn("Routine Oil Replacement", notif.message)
         self.assertIn("tái phân công", notif.message)
 
+    # Kết quả cần kiểm tra: '/work-orders/' thuộc notif.link.
     def test_pm_work_order_generated_trigger(self):
         """Test notification dispatch when PM Plan automatically generates a Work Order."""
         pm_plan = PmPlan.objects.create(
@@ -599,6 +631,7 @@ class NotificationTriggersTestCase(TestCase):
         self.assertIn("Hydraulic Press HP-200", notif.message)
         self.assertIn("/work-orders/", notif.link)
 
+    # Kết quả cần kiểm tra: '/inventory/' thuộc inv_notif.link.
     def test_spare_part_low_stock_trigger_with_inventory_role(self):
         """Test low stock notification dispatched to inventory managers when stock <= threshold."""
         inv_role = Role.objects.create(name="Inventory Manager", tenant=self.tenant)
@@ -627,6 +660,7 @@ class NotificationTriggersTestCase(TestCase):
         self.assertIn("4", inv_notif.message)
         self.assertIn("/inventory/", inv_notif.link)
 
+    # Kết quả cần kiểm tra: count_after_second = count_after_first.
     def test_spare_part_low_stock_deduplication(self):
         """Test that duplicate low-stock notifications are suppressed within 24 hours."""
         part = SparePart.objects.create(
@@ -656,6 +690,7 @@ class NotificationTriggersTestCase(TestCase):
         ).count()
         self.assertEqual(count_after_second, count_after_first)
 
+    # Kết quả cần kiểm tra: len(notifs) = 0.
     def test_spare_part_above_threshold_no_notification(self):
         """Test that no notification is dispatched when spare part stock > threshold."""
         part = SparePart.objects.create(
@@ -674,6 +709,7 @@ class NotificationTriggersTestCase(TestCase):
             ).exists()
         )
 
+    # Kết quả cần kiểm tra: 'Emergency Valve Repair' thuộc notifs.first().message.
     def test_work_order_assign_view_integration(self):
         """Test that calling WorkOrderAssignView triggers notification in database."""
         wo = WorkOrder.objects.create(
@@ -713,6 +749,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
     Actionable Lifecycle, Role Drift, and Device Tokens.
     """
 
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         from core.models import Tenant
@@ -772,9 +809,11 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
             tenant=self.tenant_a
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Kết quả cần kiểm tra: visible_in_b sai.
     def test_tc_tenant_01_isolation(self):
         """TC-TENANT-01: Notification created in Tenant A must never be visible to Tenant B."""
         from notifications.services import notify_work_order_assigned
@@ -787,6 +826,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         visible_in_b = Notification.objects.filter(id=notif.id).exists()
         self.assertFalse(visible_in_b)
 
+    # Kết quả cần kiểm tra: res_del.status_code = 404.
     def test_tc_tenant_02_anti_idor(self):
         """TC-TENANT-02: Tenant B user cannot read or delete Tenant A notification."""
         from rest_framework.test import APIClient
@@ -814,6 +854,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         )
         self.assertEqual(res_del.status_code, 404)
 
+    # Kết quả cần kiểm tra: n.severity = 'WARNING'.
     def test_tc_tenant_03_system_maintenance_alert(self):
         """TC-TENANT-03: System maintenance announcements dispatched to active tenants."""
         from notifications.services import notify_system_maintenance
@@ -827,6 +868,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
             self.assertEqual(n.event_type, 'SYSTEM_MAINTENANCE_ALERT')
             self.assertEqual(n.severity, 'WARNING')
 
+    # Kết quả cần kiểm tra: str(self.work_order.id) thuộc notif.link.
     def test_tc_event_01_work_order_assigned(self):
         """TC-EVENT-01: Technician receives assigned work order notification with link and actionable flag."""
         from notifications.services import notify_work_order_assigned
@@ -839,6 +881,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         self.assertEqual(notif.sender_name_snapshot, 'manager_alex')
         self.assertIn(str(self.work_order.id), notif.link)
 
+    # Kết quả cần kiểm tra: notif.read_at có giá trị.
     def test_tc_event_02_mark_as_read_updates_timestamp(self):
         """TC-EVENT-02: Clicking read updates is_read=True and records read_at timestamp."""
         from rest_framework.test import APIClient
@@ -863,6 +906,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         self.assertTrue(notif.is_read)
         self.assertIsNotNone(notif.read_at)
 
+    # Kết quả cần kiểm tra: unread_count = 0.
     def test_tc_event_03_mark_all_as_read(self):
         """TC-EVENT-03: Mark all as read clears unread badge and updates matching records."""
         from rest_framework.test import APIClient
@@ -896,6 +940,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         unread_count = Notification.all_objects.filter(recipient=self.tech_a, is_read=False).count()
         self.assertEqual(unread_count, 0)
 
+    # Kết quả cần kiểm tra: delegated_notif.metadata.get('delegated_from_username') = 'tech_john'.
     def test_tc_ooo_01_delegation_when_user_out_of_office(self):
         """TC-OOO-01: When primary assignee is OOO, a delegated task notification is created."""
         from notifications.models import NotificationPreference
@@ -922,6 +967,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         self.assertIn("tech_john", delegated_notif.message)
         self.assertEqual(delegated_notif.metadata.get('delegated_from_username'), 'tech_john')
 
+    # Kết quả cần kiểm tra: escalation_alert.severity = 'CRITICAL'.
     def test_tc_escalate_01_periodic_escalation_scan(self):
         """TC-ESCALATE-01: Overdue unread CRITICAL notification triggers WO_ESCALATED."""
         from django.utils import timezone
@@ -955,6 +1001,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         self.assertIsNotNone(escalation_alert)
         self.assertEqual(escalation_alert.severity, "CRITICAL")
 
+    # Kết quả cần kiểm tra: notif.action_resolved_at có giá trị.
     def test_tc_action_01_read_vs_actionable_lifecycle(self):
         """TC-ACTION-01: Viewing notification sets is_read=True but keeps action_status=PENDING until resolved."""
         from rest_framework.test import APIClient
@@ -999,6 +1046,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         self.assertEqual(notif.action_status, "RESOLVED")
         self.assertIsNotNone(notif.action_resolved_at)
 
+    # Kết quả cần kiểm tra: item['sender']['role'] = 'SUPERVISOR'.
     def test_tc_snapshot_01_sender_snapshot_on_user_deletion(self):
         """TC-SNAPSHOT-01: When sender user is deleted, sender snapshot fields preserve identity."""
         from rest_framework.test import APIClient
@@ -1036,6 +1084,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         self.assertEqual(item['sender']['name'], "temp_creator")
         self.assertEqual(item['sender']['role'], "SUPERVISOR")
 
+    # Kết quả cần kiểm tra: Notification.all_objects.filter(recipient=inactive_user).exists() sai.
     def test_tc_edge_02_inactive_recipient_skipped(self):
         """TC-EDGE-02: Notification is not created for inactive accounts."""
         from notifications.services import send_notification
@@ -1055,6 +1104,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         self.assertIsNone(notif)
         self.assertFalse(Notification.all_objects.filter(recipient=inactive_user).exists())
 
+    # Kết quả cần kiểm tra: total_in_db = 1.
     def test_tc_edge_03_deduplication_storm_control(self):
         """TC-EDGE-03: Multiple duplicate events within 5 minutes update occurrence_count instead of creating new records."""
         from notifications.services import dispatch_event_notification
@@ -1096,6 +1146,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         ).count()
         self.assertEqual(total_in_db, 1)
 
+    # Kiểm tra đăng ký nhận thông báo trên thiết bị.
     def test_device_push_token_api(self):
         """Test registering a mobile FCM push token via API."""
         from rest_framework.test import APIClient
@@ -1111,6 +1162,7 @@ class NotificationPhase10EnterpriseAcceptanceTestCase(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.data['data']['device_token'], 'fcm-sample-device-token-12345')
 
+    # Kết quả cần kiểm tra: res_put.data['data']['delegated_to_user'] = str(self.tech_b.id).
     def test_notification_preference_api(self):
         """Test getting and updating notification preferences via API."""
         from rest_framework.test import APIClient

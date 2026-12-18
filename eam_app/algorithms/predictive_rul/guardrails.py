@@ -1,3 +1,4 @@
+# Kiểm tra điều kiện áp dụng cho dự báo tuổi thọ còn lại.
 """
 The 10 Core Defense Guardrails for Predictive Maintenance RUL (Phase 11.5).
 Phòng vệ toàn diện: Khởi động nguội, Lọc Standby, Kẹp Phantom Recovery, Lọc đơn điệu vật lý,
@@ -18,6 +19,7 @@ from .constants import (
 class PredictiveRULGuardrails:
     """Bộ 10 Quy Tắc Phòng Vệ Công Nghiệp."""
 
+    # Kiểm tra loại máy có phù hợp để dự báo.
     @staticmethod
     def validate_asset_machinery_type(asset) -> Tuple[bool, Optional[str]]:
         """
@@ -40,6 +42,7 @@ class PredictiveRULGuardrails:
             f"Vui lòng cập nhật loại tài sản (Thiết bị cơ điện, máy móc hoặc Tài sản tĩnh)."
         )
 
+    # Chỉ giữ số đo khi máy vận hành.
     @staticmethod
     def filter_running_meter_readings(readings_qs) -> List[Dict[str, Any]]:
         """
@@ -49,6 +52,7 @@ class PredictiveRULGuardrails:
           gộp các bản ghi liên tiếp trong cửa sổ <= 2 giây nếu không trùng kênh cảm biến đã có.
         - Tuyệt đối không gán cứng vibration=0.0 cho dòng nhiệt độ đơn lẻ làm phồng số mẫu và sai lệch dữ liệu.
         """
+        # Chuẩn hóa tên kênh đo.
         def _canonical_channel(metric_code: str) -> Optional[str]:
             mc = str(metric_code or '').upper().strip()
             if mc == 'VIBRATION':
@@ -162,6 +166,7 @@ class PredictiveRULGuardrails:
                 valid_cycles.append(b)
         return valid_cycles
 
+    # Kiểm tra các kênh đo có đủ dữ liệu cùng thời điểm.
     @staticmethod
     def analyze_grouped_channel_completeness(
         grouped_cycles: List[Dict[str, Any]],
@@ -232,6 +237,7 @@ class PredictiveRULGuardrails:
             'diagnosticsSummary': summary,
         }
 
+    # Nhận diện trường hợp chưa đủ lịch sử để chạy mô hình.
     @staticmethod
     def check_cold_start_bypass(running_samples_count: int) -> Tuple[bool, Optional[str]]:
         """
@@ -247,6 +253,7 @@ class PredictiveRULGuardrails:
             return True, msg
         return False, None
 
+    # Quy đổi thời gian chạy sang ngày theo mức sử dụng máy.
     @staticmethod
     def evaluate_duty_cycle_calendar_days(operating_rul_days: float, duty_cycle_ratio: float = 1.0) -> float:
         """
@@ -256,6 +263,7 @@ class PredictiveRULGuardrails:
         dc = max(0.05, min(1.0, float(duty_cycle_ratio or 1.0)))
         return float(round(operating_rul_days / dc, 1))
 
+    # Ước lượng độ bất định từ độ phân tán của nhiều lần dự đoán.
     @staticmethod
     def calculate_mc_dropout_uncertainty(predictions: List[float]) -> Dict[str, Any]:
         """
@@ -277,6 +285,7 @@ class PredictiveRULGuardrails:
             'is_high_uncertainty': is_high_uncertainty
         }
 
+    # Phát hiện tuổi thọ tăng bất thường khi chưa có căn cứ sửa chữa.
     @staticmethod
     def check_phantom_recovery(
         model_predicted_rul: float,
@@ -300,6 +309,7 @@ class PredictiveRULGuardrails:
 
         return model_predicted_rul, False
 
+    # Hạn chế dao động tăng trái với xu hướng suy giảm.
     @staticmethod
     def apply_monotonic_filter(
         current_rul: float,
@@ -317,6 +327,7 @@ class PredictiveRULGuardrails:
         filtered = min(float(previous_rul), current_rul + MONOTONIC_NOISE_EPSILON)
         return float(round(filtered, 1))
 
+    # Điều chỉnh ngưỡng nguy cấp theo điều kiện hiện tại.
     @staticmethod
     def calculate_dynamic_critical_threshold(lead_time_days: int = 0) -> int:
         """
@@ -326,6 +337,7 @@ class PredictiveRULGuardrails:
         lt = int(lead_time_days or 0)
         return max(MIN_CRITICAL_THRESHOLD_DAYS, lt + LEAD_TIME_SAFETY_BUFFER_DAYS)
 
+    # Tìm mức giảm tuổi thọ quá nhanh.
     @staticmethod
     def detect_rapid_degradation(
         recent_rul_history: List[float]
@@ -354,6 +366,7 @@ class PredictiveRULGuardrails:
 
         return is_rapid, float(round(drop_rate, 2))
 
+    # Xếp mức rủi ro để chọn cách xử lý.
     @classmethod
     def evaluate_risk_level(
         cls,

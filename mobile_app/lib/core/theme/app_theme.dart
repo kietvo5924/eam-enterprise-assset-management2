@@ -1,3 +1,4 @@
+// Màu sắc và kiểu hiển thị.
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -22,6 +23,7 @@ class AppTheme {
   static const Color neutral800 = Color(0xFF1e293b);
   static const Color neutral900 = Color(0xFF0f172a);
 
+  // Cấu hình giao diện sáng.
   static ThemeData get lightTheme {
     return ThemeData(
       primaryColor: primaryColor,

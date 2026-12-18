@@ -1,9 +1,11 @@
+# Xác minh người gửi yêu cầu.
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.response import Response
 from rest_framework import status
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    # Kiểm tra tính hợp lệ giữa các trường dữ liệu.
     def validate(self, attrs):
         # We override validate to mimic the Java backend's login logic
         username = attrs.get(self.username_field)
@@ -50,6 +52,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         
         return {'error': 'Account does not exist' if not user else 'Incorrect password'}
 
+    # Tạo mã xác thực cho tài khoản.
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
@@ -61,6 +64,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua CustomTokenObtainPairView.
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=False)
@@ -91,6 +95,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 
 class CustomTokenRefreshView(TokenRefreshView):
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua CustomTokenRefreshView.
     def post(self, request, *args, **kwargs):
         # Support both 'refreshToken' (Flutter) and 'refresh' (SimpleJWT)
         data = request.data.copy() if hasattr(request.data, 'copy') else dict(request.data)

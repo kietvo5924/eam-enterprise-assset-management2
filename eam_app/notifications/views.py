@@ -1,8 +1,10 @@
+# Tiếp nhận yêu cầu và trả kết quả về thông báo.
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from django.db import transaction
+from django.db.models import Case, When, Value
 from django.utils import timezone
 
 from assets.views import success_response
@@ -14,6 +16,7 @@ from notifications.serializers import (
 )
 
 
+# Lọc theo tính năng được bật cho doanh nghiệp.
 def apply_ai_toggles_filter(qs, tenant):
     """
     Ẩn thông báo của các giải thuật AI đang tạm tắt theo cài đặt của tổ chức (Tenant).
@@ -36,6 +39,7 @@ class NotificationListView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua NotificationListView (truy vấn Notification).
     def get(self, request):
         tenant = getattr(request.user, 'tenant', None)
         qs = Notification.objects.filter(
@@ -117,7 +121,11 @@ class NotificationListView(APIView):
 
         start = page * size
         end = start + size
-        paged_items = qs[start:end]
+        # Future-dated demo records must not displace newly delivered notifications.
+        paged_items = qs.order_by(
+            Case(When(created_at__gt=timezone.now(), then=Value(1)), default=Value(0)),
+            '-created_at', '-id',
+        )[start:end]
 
         serializer = NotificationSerializer(paged_items, many=True)
         return success_response({
@@ -138,6 +146,7 @@ class NotificationUnreadCountView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua NotificationUnreadCountView (truy vấn Notification).
     def get(self, request):
         tenant = getattr(request.user, 'tenant', None)
         base_qs = Notification.objects.filter(
@@ -166,6 +175,7 @@ class NotificationMarkAsReadView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua NotificationMarkAsReadView.
     @transaction.atomic
     def post(self, request, notification_id):
         tenant = getattr(request.user, 'tenant', None)
@@ -186,6 +196,7 @@ class NotificationMarkAllAsReadView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua NotificationMarkAllAsReadView (truy vấn Notification).
     @transaction.atomic
     def post(self, request):
         tenant = getattr(request.user, 'tenant', None)
@@ -215,6 +226,7 @@ class NotificationResolveActionView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua NotificationResolveActionView.
     @transaction.atomic
     def post(self, request, notification_id):
         tenant = getattr(request.user, 'tenant', None)
@@ -239,6 +251,7 @@ class NotificationDeleteView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Xử lý yêu cầu xóa qua NotificationDeleteView.
     @transaction.atomic
     def delete(self, request, notification_id):
         tenant = getattr(request.user, 'tenant', None)
@@ -258,6 +271,7 @@ class NotificationPreferenceView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua NotificationPreferenceView (truy vấn NotificationPreference).
     def get(self, request):
         tenant = getattr(request.user, 'tenant', None)
         pref, _ = NotificationPreference.objects.get_or_create(
@@ -268,6 +282,7 @@ class NotificationPreferenceView(APIView):
         serializer = NotificationPreferenceSerializer(pref)
         return success_response(serializer.data)
 
+    # Cập nhật bản ghi qua NotificationPreferenceView (truy vấn NotificationPreference).
     @transaction.atomic
     def put(self, request):
         tenant = getattr(request.user, 'tenant', None)
@@ -308,6 +323,7 @@ class DevicePushTokenView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua DevicePushTokenView (truy vấn DevicePushToken).
     @transaction.atomic
     def post(self, request):
         token = request.data.get('device_token', '').strip()

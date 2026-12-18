@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về dữ liệu dùng chung.
 from django.urls import path, re_path
 from core.views.system import (
     SystemTenantListView, SystemTenantDetailView, SystemTenantStatusView,

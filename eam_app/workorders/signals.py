@@ -1,3 +1,4 @@
+# Phản ứng với thay đổi dữ liệu về phiếu công việc.
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
@@ -5,6 +6,7 @@ from workorders.models import WorkOrder
 from assets.models import MeterReading
 
 
+# Thực hiện các bước liên quan sau khi phiếu hoàn tất.
 @receiver(post_save, sender=WorkOrder)
 def on_work_order_completed(sender, instance, **kwargs):
     if kwargs.get('raw'):

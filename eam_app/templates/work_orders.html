@@ -1,6 +1,7 @@
+{# Giao diện phiếu công việc. #}
 {% extends "base.html" %}
 
-{% block title %}Phiếu Bảo Trì - EAM System{% endblock %}
+{% block title %}Phiếu Bảo Trì - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Vận hành / Phiếu bảo trì{% endblock %}
 
 {% block content %}
@@ -15,7 +16,7 @@
       <div>
         <h2 class="text-xl font-black text-neutral-900 tracking-tight m-0 flex items-center gap-2">
           Phiếu Bảo Trì & Sửa Chữa
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary uppercase">Operations</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary uppercase">Thao tác</span>
         </h2>
         <p class="text-xs text-neutral-500 font-medium m-0 mt-0.5">Quản lý, phân công và theo dõi tiến độ các yêu cầu bảo trì tài sản.</p>
       </div>
@@ -150,9 +151,9 @@
                     Độ ưu tiên <i class="ph-bold ph-funnel text-[10px] ml-1 opacity-50 group-hover:opacity-100 transition-opacity"></i>
                 </div>
                 <div id="priority-filter" class="hidden absolute top-full left-0 mt-1 bg-white border border-neutral-200 shadow-xl rounded-lg p-3 z-50 w-36" onclick="event.stopPropagation()">
-                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="priority-cb" value="LOW" checked onchange="filterTable()"> Thấp (Low)</label>
+                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="priority-cb" value="LOW" checked onchange="filterTable()"> Thấp</label>
                     <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="priority-cb" value="MEDIUM" checked onchange="filterTable()"> Trung bình</label>
-                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="priority-cb" value="HIGH" checked onchange="filterTable()"> Cao (High)</label>
+                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="priority-cb" value="HIGH" checked onchange="filterTable()"> Cao</label>
                     <label class="flex items-center gap-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="priority-cb" value="CRITICAL" checked onchange="filterTable()"> Khẩn cấp</label>
                 </div>
             </th>
@@ -161,10 +162,10 @@
                     Trạng thái <i class="ph-bold ph-funnel text-[10px] ml-1 opacity-50 group-hover:opacity-100 transition-opacity"></i>
                 </div>
                 <div id="status-filter" class="hidden absolute top-full left-0 mt-1 bg-white border border-neutral-200 shadow-xl rounded-lg p-3 z-50 w-44" onclick="event.stopPropagation()">
-                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="status-cb" value="CREATED" checked onchange="filterTable()"> Mới tạo (Created)</label>
-                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="status-cb" value="ASSIGNED" checked onchange="filterTable()"> Đã giao (Assigned)</label>
+                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="status-cb" value="CREATED" checked onchange="filterTable()"> Mới tạo</label>
+                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="status-cb" value="ASSIGNED" checked onchange="filterTable()"> Đã giao</label>
                     <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="status-cb" value="IN_PROGRESS" checked onchange="filterTable()"> Đang xử lý</label>
-                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="status-cb" value="ON_HOLD" checked onchange="filterTable()"> Tạm dừng (On Hold)</label>
+                    <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="status-cb" value="ON_HOLD" checked onchange="filterTable()"> Tạm dừng</label>
                     <label class="flex items-center gap-2 mb-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="status-cb" value="COMPLETED" checked onchange="filterTable()"> Hoàn tất</label>
                     <label class="flex items-center gap-2 text-xs font-medium text-neutral-700 cursor-pointer"><input type="checkbox" class="status-cb" value="CANCELLED" checked onchange="filterTable()"> Đã hủy</label>
                 </div>
@@ -181,7 +182,7 @@
             {% with wo=item.wo checklists_json=item.checklists_json follow_ups_count=item.follow_ups_count %}
             <tr class="hover:bg-neutral-50/50 transition-colors group wo-row" data-id="{{ wo.id }}" data-code="{{ wo.code|default:''|lower }}" data-title="{{ wo.title|lower }}" data-asset="{{ wo.asset.name|lower|default:'' }}" data-status="{{ wo.status }}" data-priority="{{ wo.priority }}">
               <td class="px-3 py-3 text-center">
-                <input type="checkbox" class="wo-select-cb rounded text-primary focus:ring-primary cursor-pointer" value="{{ wo.id }}" data-status="{{ wo.status }}" data-title="{{ wo.title|escapejs }}" {% if 'work_order:reassign' in user_permissions and wo.status != 'CREATED' %}disabled title="Chỉ phiếu CREATED mới có thể phân công tự động"{% endif %}>
+                <input type="checkbox" class="wo-select-cb rounded text-primary focus:ring-primary cursor-pointer" value="{{ wo.id }}" data-status="{{ wo.status }}" data-title="{{ wo.title|escapejs }}" {% if 'work_order:reassign' in user_permissions and wo.status != 'CREATED' %}disabled title="Chỉ có thể tự động phân công phiếu mới tạo"{% endif %}>
               </td>
               <td class="px-4 py-3 w-[250px] max-w-[250px]">
                 <div class="flex flex-col items-start">
@@ -194,7 +195,7 @@
                     {% endif %}
                     {% if follow_ups_count > 0 %}
                         <span class="inline-flex items-center px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold whitespace-nowrap">
-                        Có {{ follow_ups_count }} Follow-ups
+                        Có {{ follow_ups_count }} phiếu tiếp theo
                         </span>
                     {% endif %}
                   </div>
@@ -204,29 +205,29 @@
                 <div class="truncate text-neutral-600 font-medium" title="{{ wo.asset.name|default:'-' }}">{{ wo.asset.name|default:'-' }}</div>
               </td>
               <td class="px-4 py-3">
-                {% if wo.priority == 'CRITICAL' %}
-                    <span class="px-3 py-0.5 bg-fuchsia-50 text-fuchsia-600 border border-fuchsia-200 rounded-full text-xs font-bold">CRITICAL</span>
+                {% if wo.priority == 'CRITICAL' or wo.priority == 'URGENT' %}
+                    <span class="px-3 py-0.5 bg-fuchsia-50 text-fuchsia-600 border border-fuchsia-200 rounded-full text-xs font-bold">Khẩn cấp</span>
                 {% elif wo.priority == 'HIGH' %}
-                    <span class="px-3 py-0.5 bg-red-50 text-red-600 border border-red-200 rounded-full text-xs font-bold">HIGH</span>
+                    <span class="px-3 py-0.5 bg-red-50 text-red-600 border border-red-200 rounded-full text-xs font-bold">Cao</span>
                 {% elif wo.priority == 'MEDIUM' %}
-                    <span class="px-3 py-0.5 bg-orange-50 text-orange-600 border border-orange-200 rounded-full text-xs font-bold">MEDIUM</span>
+                    <span class="px-3 py-0.5 bg-orange-50 text-orange-600 border border-orange-200 rounded-full text-xs font-bold">Trung bình</span>
                 {% else %}
-                    <span class="px-3 py-0.5 bg-green-50 text-green-600 border border-green-200 rounded-full text-xs font-bold">LOW</span>
+                    <span class="px-3 py-0.5 bg-green-50 text-green-600 border border-green-200 rounded-full text-xs font-bold">Thấp</span>
                 {% endif %}
               </td>
               <td class="px-4 py-3">
                 {% if wo.status == 'CREATED' %}
-                    <span class="px-3 py-0.5 bg-blue-50 text-blue-600 border border-blue-200 rounded-full text-xs font-bold">CREATED</span>
+                    <span class="px-3 py-0.5 bg-blue-50 text-blue-600 border border-blue-200 rounded-full text-xs font-bold">Mới tạo</span>
                 {% elif wo.status == 'ASSIGNED' %}
-                    <span class="px-3 py-0.5 bg-cyan-50 text-cyan-600 border border-cyan-200 rounded-full text-xs font-bold">ASSIGNED</span>
+                    <span class="px-3 py-0.5 bg-cyan-50 text-cyan-600 border border-cyan-200 rounded-full text-xs font-bold">Đã giao</span>
                 {% elif wo.status == 'IN_PROGRESS' %}
-                    <span class="px-3 py-0.5 bg-yellow-50 text-yellow-600 border border-yellow-200 rounded-full text-xs font-bold">IN_PROGRESS</span>
+                    <span class="px-3 py-0.5 bg-yellow-50 text-yellow-600 border border-yellow-200 rounded-full text-xs font-bold">Đang thực hiện</span>
                 {% elif wo.status == 'ON_HOLD' %}
-                    <span class="px-3 py-0.5 bg-amber-50 text-amber-700 border border-amber-300 rounded-full text-xs font-bold">ON_HOLD</span>
+                    <span class="px-3 py-0.5 bg-amber-50 text-amber-700 border border-amber-300 rounded-full text-xs font-bold">Tạm dừng</span>
                 {% elif wo.status == 'COMPLETED' %}
-                    <span class="px-3 py-0.5 bg-green-50 text-green-600 border border-green-200 rounded-full text-xs font-bold">COMPLETED</span>
+                    <span class="px-3 py-0.5 bg-green-50 text-green-600 border border-green-200 rounded-full text-xs font-bold">Đã hoàn thành</span>
                 {% else %}
-                    <span class="px-3 py-0.5 bg-neutral-100 text-neutral-600 border border-neutral-200 rounded-full text-xs font-bold">{{ wo.status }}</span>
+                    <span class="px-3 py-0.5 bg-neutral-100 text-neutral-600 border border-neutral-200 rounded-full text-xs font-bold">{% if wo.status == 'CANCELLED' or wo.status == 'CANCELED' %}Đã hủy{% else %}{{ wo.status }}{% endif %}</span>
                 {% endif %}
               </td>
               <td class="px-4 py-3 text-neutral-600">
@@ -292,8 +293,8 @@
               <td colspan="10" class="px-4 py-12 text-center text-neutral-500">
                 <div class="flex flex-col items-center justify-center">
                   <i class="ph ph-clipboard-text text-4xl text-neutral-300 mb-3"></i>
-                  <p class="text-base font-semibold text-neutral-700 m-0">No work orders found</p>
-                  <p class="text-sm mt-1">Create your first work order to get started.</p>
+                  <p class="text-base font-semibold text-neutral-700 m-0">Không tìm thấy phiếu công việc</p>
+                  <p class="text-sm mt-1">Hãy tạo phiếu công việc đầu tiên.</p>
                 </div>
               </td>
             </tr>
@@ -302,8 +303,8 @@
               <td colspan="10" class="px-4 py-12 text-center text-neutral-500">
                 <div class="flex flex-col items-center justify-center">
                   <i class="ph ph-clipboard-text text-4xl text-neutral-300 mb-3"></i>
-                  <p class="text-base font-semibold text-neutral-700 m-0">No work orders found</p>
-                  <p class="text-sm mt-1">Try adjusting your filters or search query.</p>
+                  <p class="text-base font-semibold text-neutral-700 m-0">Không tìm thấy phiếu công việc</p>
+                  <p class="text-sm mt-1">Hãy thử đổi bộ lọc hoặc từ khóa tìm kiếm.</p>
                 </div>
               </td>
             </tr>
@@ -314,11 +315,11 @@
       <!-- Pagination UI -->
       <div class="p-4 border-t border-neutral-100 flex items-center justify-between bg-white shrink-0 rounded-b-3xl">
         <div class="text-sm text-neutral-500 font-medium" id="page-info">
-          Page 1 of 1
+          Trang 1/1
         </div>
         <div class="flex gap-2">
-          <button id="btn-prev" onclick="changePage(-1)" class="px-4 py-2 border border-neutral-200 rounded-lg text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Previous</button>
-          <button id="btn-next" onclick="changePage(1)" class="px-4 py-2 border border-neutral-200 rounded-lg text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Next</button>
+          <button id="btn-prev" onclick="changePage(-1)" class="px-4 py-2 border border-neutral-200 rounded-lg text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Trước</button>
+          <button id="btn-next" onclick="changePage(1)" class="px-4 py-2 border border-neutral-200 rounded-lg text-sm font-semibold text-neutral-600 hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Sau</button>
         </div>
       </div>
     </div>
@@ -332,8 +333,8 @@
     <div class="p-4 sm:p-6 border-b border-neutral-100 flex justify-between items-center bg-white relative shrink-0">
       <div class="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary-200 to-transparent"></div>
       <div>
-          <h3 class="font-black text-2xl text-neutral-800" id="wo-modal-title">Tạo Work Order</h3>
-          <p class="text-neutral-500 text-sm mt-1">Điền thông tin chi tiết cho Work Order</p>
+          <h3 class="font-black text-2xl text-neutral-800" id="wo-modal-title">Tạo phiếu công việc</h3>
+          <p class="text-neutral-500 text-sm mt-1">Điền thông tin chi tiết cho phiếu công việc</p>
       </div>
       <button onclick="closeWoModal()" class="w-10 h-10 flex items-center justify-center text-neutral-400 hover:text-neutral-700 rounded-full hover:bg-neutral-100 transition-colors bg-neutral-50">
         <i class="ph-bold ph-x text-lg"></i>
@@ -355,9 +356,9 @@
         <div id="wo-parent-indicator" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium flex items-center justify-between">
           <div class="flex items-center gap-2">
             <i class="ph-fill ph-arrow-elbow-down-right text-base text-amber-600"></i>
-            <span>Phiếu sửa chữa khắc phục tiếp theo (Follow-up) của <b id="wo-parent-indicator-code" class="font-mono"></b></span>
+            <span>Phiếu sửa chữa tiếp theo của <b id="wo-parent-indicator-code" class="font-mono"></b></span>
           </div>
-          <span class="px-2 py-0.5 rounded bg-amber-200/60 font-bold text-[10px] text-amber-900 uppercase">Corrective</span>
+          <span class="px-2 py-0.5 rounded bg-amber-200/60 font-bold text-[10px] text-amber-900 uppercase">Sửa chữa</span>
         </div>
 
         <!-- AI Decision Tree & HSM Workflow Assistant Card (Phase 11.8) -->
@@ -378,7 +379,7 @@
             <p id="wo-hsm-explanation-text" class="m-0"></p>
           </div>
           <button type="button" id="btn-apply-hsm-checklists" onclick="applyHsmSuggestedChecklists(true)" class="w-full py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm shadow-indigo-300 cursor-pointer">
-            <i class="ph-bold ph-check-circle text-sm"></i> Áp Dụng Quy Trình Checklist Chuẩn Bắt Buộc
+            <i class="ph-bold ph-check-circle text-sm"></i> Áp dụng các bước kiểm tra bắt buộc
           </button>
         </div>
 
@@ -386,13 +387,13 @@
         <div id="wo-anomaly-indicator" class="hidden p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 font-medium flex items-center justify-between">
           <div class="flex items-center gap-2">
             <i class="ph-fill ph-sparkle text-base text-indigo-600"></i>
-            <span>Khởi tạo từ cảnh báo sớm AI Condition Monitoring. Đã tự động điền sẵn thông số và danh mục kiểm tra.</span>
+            <span>Khởi tạo từ cảnh báo sớm giám sát tình trạng thiết bị. Đã tự động điền sẵn thông số và danh mục kiểm tra.</span>
           </div>
-          <span class="px-2 py-0.5 rounded bg-indigo-200/60 font-bold text-[10px] text-indigo-900 uppercase">AI Recommendation</span>
+          <span class="px-2 py-0.5 rounded bg-indigo-200/60 font-bold text-[10px] text-indigo-900 uppercase">Đề xuất của AI</span>
         </div>
 
         <div>
-          <label class="block text-sm font-bold text-neutral-700 mb-1.5">Title <span class="text-danger">*</span></label>
+          <label class="block text-sm font-bold text-neutral-700 mb-1.5">Tiêu đề <span class="text-danger">*</span></label>
           <input type="text" id="wo-title" placeholder="Ví dụ: Bảo trì định kỳ máy bơm A" required class="w-full px-4 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium">
         </div>
         <!-- Unified Block: Mặt bằng -> Khu vực -> Thiết bị bảo trì (Bắt buộc) -->
@@ -481,14 +482,14 @@
           <label class="block text-xs font-bold text-neutral-700 mb-1.5 flex items-center justify-between">
             <span class="flex items-center gap-1.5">
               <i class="ph-fill ph-wrench text-primary text-sm"></i>
-              <span>Cấp độ can thiệp bảo trì</span> <span class="text-danger">*</span>
+              <span>Mức độ bảo trì</span> <span class="text-danger">*</span>
             </span>
-            <span class="text-[11px] text-neutral-400 font-normal">Quy chuẩn dữ liệu RUL AI</span>
+            <span class="text-[11px] text-neutral-400 font-normal">Dữ liệu dự báo tuổi thọ</span>
           </label>
           <select id="wo-maintenance-action" class="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-neutral-100/50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-800 focus:outline-none focus:border-primary focus:bg-white transition-all cursor-pointer">
-            <option value="GENERAL">Bảo dưỡng định kỳ / Vệ sinh / Hiệu chỉnh thông thường</option>
+            <option value="GENERAL">Bảo dưỡng định kỳ, vệ sinh hoặc hiệu chỉnh</option>
             <option value="MICRO_MAINTENANCE">Bảo trì vi mô (Bơm mỡ, bôi trơn, siết bulông - Giữ chuỗi đo)</option>
-            <option value="CORE_REPLACEMENT">Đại tu cốt lõi (Thay mới vòng bi/rô-to - Tái lập mốc tuổi thọ RUL)</option>
+            <option value="CORE_REPLACEMENT">Đại tu cốt lõi (thay vòng bi hoặc rô-to và tính lại tuổi thọ còn lại)</option>
           </select>
         </div>
 
@@ -496,40 +497,42 @@
           <label class="block text-xs font-bold text-neutral-700 mb-1.5 flex items-center justify-between">
             <span class="flex items-center gap-1.5">
               <i class="ph-fill ph-receipt text-primary text-sm"></i>
-              <span>Chi phí thuê ngoài / dịch vụ ngoài dự kiến (VNĐ)</span>
+              <span>Chi phí thuê ngoài dự kiến (đồng)</span>
             </span>
-            <span class="text-[11px] text-neutral-400 font-normal">Tùy chọn (Nếu thuê nhà thầu/hãng ngoài)</span>
+            <span class="text-[11px] text-neutral-400 font-normal">Chỉ nhập khi thuê ngoài</span>
           </label>
-          <input type="number" id="wo-vendor-cost" min="0" step="1000" placeholder="0 (Mặc định tự sửa nội bộ)" class="w-full px-4 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium">
+          <input type="number" id="wo-vendor-cost" min="0" step="1000" placeholder="0 nếu tự sửa chữa" class="w-full px-4 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium">
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Priority</label>
-            <select id="wo-priority" class="w-full px-4 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium">
-              <option value="LOW">LOW</option>
-              <option value="MEDIUM">MEDIUM</option>
-              <option value="HIGH">HIGH</option>
-              <option value="CRITICAL">CRITICAL</option>
+            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Ưu tiên</label>
+            <select id="wo-priority" class="w-full px-2 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium">
+              <option value="LOW">Thấp</option>
+              <option value="MEDIUM">Trung bình</option>
+              <option value="HIGH">Cao</option>
+              <option value="CRITICAL">Khẩn cấp</option>
+              <option value="URGENT" hidden>Khẩn cấp</option>
             </select>
           </div>
           <div>
-            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Status</label>
-            <select id="wo-status" class="w-full px-4 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium">
-              <option value="CREATED">CREATED</option>
-              <option value="ASSIGNED">ASSIGNED</option>
-              <option value="IN_PROGRESS">IN_PROGRESS</option>
-              <option value="COMPLETED">COMPLETED</option>
-              <option value="CANCELLED">CANCELLED</option>
+            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Trạng thái</label>
+            <select id="wo-status" class="w-full px-2 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium">
+              <option value="CREATED">Mới tạo</option>
+              <option value="ASSIGNED">Đã giao</option>
+              <option value="IN_PROGRESS">Đang thực hiện</option>
+              <option value="ON_HOLD" hidden>Tạm dừng</option>
+              <option value="COMPLETED">Đã hoàn thành</option>
+              <option value="CANCELLED">Đã hủy</option>
             </select>
           </div>
           <div>
-            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Deadline</label>
-            <input type="date" id="wo-deadline" class="w-full px-4 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium">
+            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Hạn chót</label>
+            <input type="date" id="wo-deadline" lang="vi" class="w-full px-2 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium">
           </div>
         </div>
         <div>
-          <label class="block text-sm font-bold text-neutral-700 mb-1.5">Description</label>
+          <label class="block text-sm font-bold text-neutral-700 mb-1.5">Mô tả</label>
           <textarea id="wo-desc" rows="3" placeholder="Mô tả chi tiết sự cố hoặc nội dung bảo trì..." class="w-full px-4 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium"></textarea>
         </div>
 
@@ -703,7 +706,7 @@
               </label>
 
               <div>
-                <label class="block font-bold text-neutral-700 mb-1">Phụ thuộc Work Order tiền đề</label>
+                <label class="block font-bold text-neutral-700 mb-1">Phiếu cần hoàn thành trước</label>
                 <select id="wo-depends-on" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl font-medium focus:outline-none focus:border-primary">
                   <option value="">-- Không có sự phụ thuộc --</option>
                   {% for item in work_orders_data %}
@@ -724,13 +727,13 @@
                 <i class="ph-fill ph-check-square-offset text-primary text-base"></i>
                 <span>Quy Trình & Chỉ Số Đo Kiểm Bắt Buộc</span>
               </div>
-              <p class="text-[11px] text-neutral-500 m-0 mt-0.5">Thêm các bước kiểm tra (Pass/Fail) hoặc chỉ số đo lường (Number) bắt buộc trước khi đóng phiếu.</p>
+              <p class="text-[11px] text-neutral-500 m-0 mt-0.5">Thêm các bước kiểm tra (đạt hoặc không đạt) hoặc chỉ số đo lường bắt buộc trước khi đóng phiếu.</p>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <button type="button" onclick="addWoChecklistRow('PASS_FAIL')" class="px-2.5 py-1.5 bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-200 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer">
                 <i class="ph-bold ph-plus text-primary"></i> <span>Bước kiểm tra</span>
               </button>
-              <button type="button" onclick="addWoChecklistRow('NUMBER')" class="px-2.5 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer" title="Thêm chỉ số đo đạc số liệu (Number)">
+              <button type="button" onclick="addWoChecklistRow('NUMBER')" class="px-2.5 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer" title="Thêm chỉ số đo đạc số liệu">
                 <i class="ph-bold ph-gauge"></i> <span>Đo số liệu</span>
               </button>
             </div>
@@ -769,7 +772,7 @@
     <div class="p-4 sm:p-6 border-t border-neutral-100 flex flex-wrap justify-end gap-2.5 sm:gap-3 bg-white shrink-0">
       <button onclick="closeWoModal()" class="px-5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-xl text-sm font-bold transition-colors">Hủy bỏ</button>
       <button onclick="saveWo()" id="btn-save-wo" class="px-6 py-2.5 bg-primary hover:bg-primary-600 text-white rounded-xl text-sm font-bold shadow-md shadow-primary/20 transition-all flex items-center gap-2">
-        <i class="ph-bold ph-floppy-disk"></i> Lưu Work Order
+        <i class="ph-bold ph-floppy-disk"></i> Lưu phiếu công việc
       </button>
     </div>
   </div>
@@ -784,7 +787,7 @@
         <h3 class="font-bold text-lg text-neutral-800 flex items-center gap-2">
           <i class="ph-bold ph-user-switch text-primary"></i> Phân công nhân viên
         </h3>
-        <p class="text-xs text-neutral-500 mt-0.5" id="assign-modal-subtitle">Lựa chọn nhân sự phù hợp cho Work Order</p>
+        <p class="text-xs text-neutral-500 mt-0.5" id="assign-modal-subtitle">Lựa chọn nhân sự phù hợp cho phiếu công việc</p>
       </div>
       <button onclick="closeAssignModal()" class="text-neutral-400 hover:text-neutral-700 transition-colors p-1.5 rounded-lg hover:bg-neutral-100"><i class="ph-bold ph-x text-lg"></i></button>
     </div>
@@ -890,9 +893,9 @@
     <div class="px-6 py-4 border-b border-neutral-100 flex items-center justify-between bg-white gap-3 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0 shrink-0">
         <h3 class="font-black text-base sm:text-lg text-neutral-800 flex items-center gap-2 truncate whitespace-nowrap" id="detail-title">
-          <i class="ph-fill ph-clipboard-text text-primary flex-shrink-0"></i> Work Order Details
+          <i class="ph-fill ph-clipboard-text text-primary flex-shrink-0"></i> Chi tiết phiếu công việc
         </h3>
-        <span id="detail-status" class="px-2.5 py-1 bg-neutral-100 text-neutral-600 rounded-full text-xs font-bold border border-neutral-200 whitespace-nowrap flex-shrink-0">Status</span>
+        <span id="detail-status" class="px-2.5 py-1 bg-neutral-100 text-neutral-600 rounded-full text-xs font-bold border border-neutral-200 whitespace-nowrap flex-shrink-0">Trạng thái</span>
       </div>
       <div class="flex items-center gap-2 min-w-0 flex-1 justify-end overflow-hidden">
         <div id="drawer-action-buttons-bar" class="flex gap-2 items-center overflow-x-auto py-1 px-1 max-w-full scrollbar-hide cursor-grab active:cursor-grabbing select-none" style="scrollbar-width: none; -ms-overflow-style: none;">
@@ -905,7 +908,7 @@
         <button id="detail-btn-complete" onclick="openCompleteWoModal()" class="hidden px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-colors flex items-center gap-1.5 shadow-sm whitespace-nowrap flex-shrink-0 cursor-pointer">
           <i class="ph-bold ph-check-circle text-base"></i> Hoàn thành
         </button>
-        <button id="detail-btn-reassign" onclick="openRequestReassignModal()" class="hidden px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 rounded-xl text-sm font-bold transition-colors flex items-center gap-1.5 shadow-xs whitespace-nowrap flex-shrink-0 cursor-pointer" title="Gửi yêu cầu phân công lại cho Quản đốc/Supervisor">
+        <button id="detail-btn-reassign" onclick="openRequestReassignModal()" class="hidden px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 rounded-xl text-sm font-bold transition-colors flex items-center gap-1.5 shadow-xs whitespace-nowrap flex-shrink-0 cursor-pointer" title="Gửi yêu cầu phân công lại cho quản đốc">
           <i class="ph-bold ph-user-switch text-base"></i> Yêu cầu phân công lại
         </button>
         <button id="detail-btn-report-incident" onclick="openReportIncidentModal()" class="hidden px-3.5 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 shadow-sm whitespace-nowrap flex-shrink-0 cursor-pointer" title="Báo cáo phát sinh sự cố tại hiện trường cần đại tu / thay thế phụ tùng">
@@ -920,7 +923,7 @@
 
         {% if 'work_order:create' in user_permissions or is_system_admin or 'system:admin' in user_permissions %}
         <button id="detail-btn-create-followup" onclick="createFollowUpFromCurrentWo()" class="px-3.5 py-2 bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-800 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 shadow-xs hover:shadow-sm cursor-pointer whitespace-nowrap flex-shrink-0" title="Tạo phiếu bảo trì/sửa chữa tiếp theo liên kết với phiếu này">
-          <i class="ph-bold ph-arrow-bend-down-right text-base text-sky-600"></i> Tạo Follow-up WO
+          <i class="ph-bold ph-arrow-bend-down-right text-base text-sky-600"></i> Tạo phiếu tiếp theo
         </button>
         {% endif %}
 
@@ -939,11 +942,11 @@
       <div class="p-8">
         <div class="flex items-start justify-between mb-6">
           <div>
-            <h2 class="text-3xl font-black text-neutral-900 mb-2" id="detail-title-large">Title</h2>
-            <p class="text-neutral-500 text-base" id="detail-desc">Description</p>
+            <h2 class="text-3xl font-black text-neutral-900 mb-2" id="detail-title-large">Tiêu đề</h2>
+            <p class="text-neutral-500 text-base" id="detail-desc">Mô tả</p>
           </div>
           <div class="text-right">
-            <span id="detail-priority" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Priority</span>
+            <span id="detail-priority" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Ưu tiên</span>
           </div>
         </div>
         
@@ -997,8 +1000,8 @@
                 <i class="ph-fill ph-gauge"></i>
               </div>
               <div>
-                <h4 class="font-black text-sm text-neutral-900 m-0">Đo Kiểm Tình Trạng Thiết Bị (Condition Monitoring)</h4>
-                <p class="text-[11px] text-neutral-500 m-0">Ghi nhận độ rung, nhiệt độ trực tiếp trong quá trình kỹ thuật viên thực hiện Work Order</p>
+                <h4 class="font-black text-sm text-neutral-900 m-0">Đo Kiểm Tình Trạng Thiết Bị</h4>
+                <p class="text-[11px] text-neutral-500 m-0">Ghi nhận độ rung, nhiệt độ trực tiếp trong quá trình kỹ thuật viên thực hiện phiếu công việc</p>
               </div>
             </div>
             <button type="button" id="btn-open-wo-meter-modal" onclick="openWoMeterModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer shrink-0">
@@ -1012,7 +1015,7 @@
         </div>
         
         <h4 class="font-black text-lg text-neutral-800 mb-4 flex items-center gap-2">
-          <i class="ph-fill ph-check-square-offset text-primary"></i> Checklists
+          <i class="ph-fill ph-check-square-offset text-primary"></i> Các bước thực hiện
         </h4>
         <div class="bg-white border border-neutral-200 rounded-2xl p-2 mb-4 space-y-1" id="detail-checklists">
           <!-- Populated by JS -->
@@ -1047,8 +1050,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
               <div class="sm:col-span-5">
                 <select id="new-checklist-type" onchange="onDrawerChkTypeChange(this.value)" class="w-full px-2.5 py-1.5 bg-white border border-neutral-200 rounded-xl text-xs font-medium text-neutral-800 focus:outline-none focus:border-primary">
-                  <option value="PASS_FAIL">Đạt / Không đạt (Pass/Fail)</option>
-                  <option value="NUMBER">Số liệu đo lường (Number)</option>
+                  <option value="PASS_FAIL">Đạt / Không đạt (đạt hoặc không đạt)</option>
+                  <option value="NUMBER">Số liệu đo lường</option>
                   <option value="TEXT">Ghi chú hiện trường (Text)</option>
                 </select>
               </div>
@@ -1067,7 +1070,7 @@
                 <input type="checkbox" id="new-checklist-mandatory" class="rounded text-primary focus:ring-primary w-3.5 h-3.5 cursor-pointer">
                 <span class="text-[11px] font-bold text-neutral-700">Bắt buộc thực hiện trước khi hoàn thành phiếu</span>
               </label>
-              <span id="new-checklist-type-hint" class="text-[10px] text-neutral-400 font-medium">Loại: Pass/Fail</span>
+              <span id="new-checklist-type-hint" class="text-[10px] text-neutral-400 font-medium">Loại: Đạt / Không đạt</span>
             </div>
           </div>
         </div>
@@ -1111,9 +1114,9 @@
         <div>
           <label class="block text-xs font-bold text-neutral-700 mb-1">Trạng thái máy</label>
           <select id="wo-meter-machine-state" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium focus:outline-none focus:border-primary">
-            <option value="RUNNING">RUNNING (Đang chạy ổn định)</option>
-            <option value="WARM_UP">WARM_UP (Chạy khởi động)</option>
-            <option value="IDLE">IDLE (Chạy không tải)</option>
+            <option value="RUNNING">Đang chạy ổn định</option>
+            <option value="WARM_UP">Đang khởi động</option>
+            <option value="IDLE">Chạy không tải</option>
           </select>
         </div>
         <div>
@@ -1172,8 +1175,8 @@
           <i class="ph-bold ph-check-circle"></i>
         </div>
         <div>
-          <h3 class="font-black text-base m-0">Hoàn Tất Work Order</h3>
-          <p class="text-xs text-emerald-100 m-0" id="wo-complete-code-text">WO</p>
+          <h3 class="font-black text-base m-0">Hoàn thành phiếu công việc</h3>
+          <p class="text-xs text-emerald-100 m-0" id="wo-complete-code-text">Phiếu</p>
         </div>
       </div>
       <button onclick="closeCompleteWoModal()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer">
@@ -1182,22 +1185,22 @@
     </div>
     <div class="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto custom-scrollbar">
       <div>
-        <label class="block text-xs font-bold text-neutral-700 mb-1">Trạng thái vận hành máy sau bảo trì (Machine State) <span class="text-danger">*</span></label>
+        <label class="block text-xs font-bold text-neutral-700 mb-1">Trạng thái vận hành máy sau bảo trì <span class="text-danger">*</span></label>
         <select id="wo-complete-machine-state" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-semibold text-neutral-800 focus:outline-none focus:border-primary">
           <option value="" disabled selected>-- Chọn trạng thái máy --</option>
-          <option value="RUNNING">RUNNING (Đang vận hành bình thường)</option>
-          <option value="STANDBY">STANDBY (Chế độ chờ sẵn sàng)</option>
-          <option value="STOPPED">STOPPED (Đang dừng máy / bảo dưỡng tiếp)</option>
-          <option value="DEGRADED">DEGRADED (Vận hành tải giới hạn)</option>
+          <option value="RUNNING">Đang vận hành bình thường</option>
+          <option value="STANDBY">Chế độ chờ sẵn sàng</option>
+          <option value="STOPPED">Đang dừng máy / bảo dưỡng tiếp</option>
+          <option value="DEGRADED">Vận hành tải giới hạn</option>
         </select>
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-neutral-700 mb-1">Loại hình bảo trì (Maintenance Action)</label>
+        <label class="block text-xs font-bold text-neutral-700 mb-1">Loại hình bảo trì</label>
         <select id="wo-complete-maintenance-action" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-semibold text-neutral-800 focus:outline-none focus:border-primary">
-          <option value="GENERAL">GENERAL (Bảo dưỡng thông thường)</option>
-          <option value="MICRO_MAINTENANCE">MICRO_MAINTENANCE (Bôi trơn, siết ốc, hiệu chỉnh nhỏ)</option>
-          <option value="CORE_REPLACEMENT">CORE_REPLACEMENT (Đại tu thay thế phụ tùng cốt lõi / CapEx)</option>
+          <option value="GENERAL">Bảo dưỡng thông thường</option>
+          <option value="MICRO_MAINTENANCE">Bôi trơn, siết ốc, hiệu chỉnh nhỏ</option>
+          <option value="CORE_REPLACEMENT">Đại tu thay thế phụ tùng cốt lõi / CapEx</option>
         </select>
       </div>
 
@@ -1232,8 +1235,8 @@
           <i class="ph-bold ph-pause-circle"></i>
         </div>
         <div>
-          <h3 class="font-black text-base m-0">Tạm Dừng Work Order</h3>
-          <p class="text-xs text-amber-100 m-0" id="wo-hold-code-text">WO</p>
+          <h3 class="font-black text-base m-0">Tạm dừng phiếu công việc</h3>
+          <p class="text-xs text-amber-100 m-0" id="wo-hold-code-text">Phiếu</p>
         </div>
       </div>
       <button onclick="closeHoldWoModal()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer">
@@ -1244,9 +1247,9 @@
       <div>
         <label class="block text-xs font-bold text-neutral-700 mb-1">Phân loại lý do tạm dừng <span class="text-danger">*</span></label>
         <select id="wo-hold-reason-select" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-semibold text-neutral-800 focus:outline-none focus:border-primary mb-2">
-          <option value="WAITING_PARTS">WAITING_PARTS (Chờ phụ tùng thay thế)</option>
-          <option value="WAITING_VENDOR">WAITING_VENDOR (Chờ chuyên gia hãng / đối tác)</option>
-          <option value="BUDGET_APPROVAL">BUDGET_APPROVAL (Chờ phê duyệt ngân sách phát sinh)</option>
+          <option value="WAITING_PARTS">Chờ phụ tùng thay thế</option>
+          <option value="WAITING_VENDOR">Chờ chuyên gia hãng / đối tác</option>
+          <option value="BUDGET_APPROVAL">Chờ phê duyệt ngân sách phát sinh</option>
         </select>
       </div>
 
@@ -1276,7 +1279,7 @@
         </div>
         <div>
           <h3 class="font-black text-base m-0">Yêu Cầu Làm Lại</h3>
-          <p class="text-xs text-rose-100 m-0" id="hsm-rollback-code-text">WO</p>
+          <p class="text-xs text-rose-100 m-0" id="hsm-rollback-code-text">Phiếu</p>
         </div>
       </div>
       <button onclick="closeHsmRollbackModal()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer">
@@ -1285,7 +1288,7 @@
     </div>
     <div class="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto custom-scrollbar">
       <div class="p-3 bg-rose-50 rounded-xl border border-rose-200 text-xs text-rose-800 leading-relaxed font-medium">
-        <i class="ph-bold ph-info text-rose-600 mr-1"></i> Hệ thống sẽ tự động chuyển trạng thái Checklist Giai đoạn 3 (Thao tác đại tu) và Giai đoạn 4 (Nghiệm thu chạy thử) về chưa đạt.
+        <i class="ph-bold ph-info text-rose-600 mr-1"></i> Hệ thống sẽ tự động cập nhật các bước kiểm tra Giai đoạn 3 (Thao tác đại tu) và Giai đoạn 4 (Nghiệm thu chạy thử) về chưa đạt.
       </div>
       <div>
         <label class="block text-xs font-bold text-neutral-700 mb-1">
@@ -1328,7 +1331,7 @@
         </div>
         <div>
           <h3 class="font-black text-base m-0">Yêu Cầu Phân Công Lại</h3>
-          <p class="text-xs text-indigo-100 m-0" id="wo-reassign-code-text">WO</p>
+          <p class="text-xs text-indigo-100 m-0" id="wo-reassign-code-text">Phiếu</p>
         </div>
       </div>
       <button onclick="closeRequestReassignModal()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer">
@@ -1337,7 +1340,7 @@
     </div>
     <div class="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto custom-scrollbar">
       <div class="p-3 bg-indigo-50 border border-indigo-100 rounded-xl text-xs text-indigo-800 leading-relaxed">
-        <p class="m-0 font-medium"><i class="ph-fill ph-info"></i> Phiếu sẽ được chuyển về trạng thái <strong>Tạm dừng (ON_HOLD)</strong> và gửi thông báo trực tiếp tới Quản đốc / Supervisor để tái phân bổ.</p>
+        <p class="m-0 font-medium"><i class="ph-fill ph-info"></i> Phiếu sẽ được chuyển về trạng thái <strong>Tạm dừng</strong> và gửi thông báo trực tiếp tới quản đốc để tái phân bổ.</p>
       </div>
       <div>
         <label class="block text-xs font-bold text-neutral-700 mb-1">Lý do yêu cầu phân công lại <span class="text-danger">*</span></label>
@@ -1365,7 +1368,7 @@
         </div>
         <div>
           <h3 class="font-black text-base m-0">Báo Cáo Sự Cố Phát Sinh Tại Hiện Trường</h3>
-          <p class="text-xs text-amber-100 m-0" id="report-incident-wo-text">WO</p>
+          <p class="text-xs text-amber-100 m-0" id="report-incident-wo-text">Phiếu</p>
         </div>
       </div>
       <button onclick="closeReportIncidentModal()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer">
@@ -1378,13 +1381,13 @@
         <div class="font-bold flex items-center gap-1.5 mb-1 text-amber-800">
           <i class="ph-fill ph-info"></i> Quy trình xử lý phát sinh tại chỗ:
         </div>
-        Kỹ thuật viên hoàn tất phiếu hiện tại (giữ nguyên dữ liệu đo lường). Hệ thống sẽ gửi thông báo khẩn cấp đến Quản đốc/Quản lý để phê duyệt xuất vật tư, dừng máy và tạo Work Order Đại tu tiếp theo (Follow-up).
+        Kỹ thuật viên hoàn tất phiếu hiện tại (giữ nguyên dữ liệu đo lường). Hệ thống sẽ gửi thông báo khẩn cấp đến quản lý để phê duyệt xuất vật tư, dừng máy và tạo phiếu đại tu tiếp theo.
       </div>
 
       <div>
         <label class="block text-xs font-bold text-neutral-700 mb-1">Mức can thiệp đề xuất <span class="text-danger">*</span></label>
         <select id="report-incident-action" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-800 focus:outline-none focus:border-primary">
-          <option value="CORE_REPLACEMENT" selected>Đại tu cốt lõi (Thay mới vòng bi/rô-to - Tái lập mốc tuổi thọ RUL)</option>
+          <option value="CORE_REPLACEMENT" selected>Đại tu cốt lõi (thay vòng bi hoặc rô-to và tính lại tuổi thọ còn lại)</option>
           <option value="MICRO_MAINTENANCE">Bảo trì vi mô bổ sung (Cần can thiệp sửa chữa phụ trợ)</option>
           <option value="GENERAL">Bảo dưỡng mở rộng ngoài danh mục kiểm tra</option>
         </select>
@@ -1393,9 +1396,9 @@
       <div>
         <label class="block text-xs font-bold text-neutral-700 mb-1">Mức độ ưu tiên đề xuất</label>
         <select id="report-incident-priority" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-800 focus:outline-none focus:border-primary">
-          <option value="URGENT" selected>Khẩn cấp (URGENT) - Nguy cơ dừng chuyền</option>
-          <option value="HIGH">Cao (HIGH) - Cần khắc phục trong ca</option>
-          <option value="MEDIUM">Trung bình (MEDIUM)</option>
+          <option value="URGENT" selected>Khẩn cấp - Nguy cơ dừng chuyền</option>
+          <option value="HIGH">Cao - Cần khắc phục trong ca</option>
+          <option value="MEDIUM">Trung bình</option>
         </select>
       </div>
 
@@ -1465,7 +1468,7 @@
       <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900 flex items-start gap-3">
         <i class="ph-fill ph-lightbulb text-indigo-600 text-lg shrink-0 mt-0.5"></i>
         <div class="leading-relaxed" id="algo-condition-guidance">
-          <b>Gợi ý xử lý:</b> Hãy tạo thêm phiếu bảo trì mới (nút <i>+ Tạo Work Order</i>) hoặc cập nhật trạng thái trực ca của kỹ thuật viên sang <b>Sẵn sàng (Available)</b> để giải thuật có thể tối ưu phân công.
+          <b>Gợi ý xử lý:</b> Hãy tạo thêm phiếu bảo trì mới (nút <i>+ Tạo phiếu công việc</i>) hoặc cập nhật trạng thái trực ca của kỹ thuật viên sang <b>Sẵn sàng (Available)</b> để giải thuật có thể tối ưu phân công.
         </div>
       </div>
     </div>
@@ -1511,7 +1514,7 @@
       <div id="hungarian-loading" class="py-16 flex flex-col items-center justify-center">
         <div class="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
         <p class="text-base font-bold text-neutral-700">Đang khởi tạo ma trận chi phí và tính toán nghiệm tối ưu...</p>
-        <p class="text-xs text-neutral-400 mt-1">Đang đánh giá Manhattan multi-floor, ma trận kỹ năng, ràng buộc ca trực và công cụ...</p>
+        <p class="text-xs text-neutral-400 mt-1">Đang đánh giá khoảng cách Manhattan giữa các tầng, ma trận kỹ năng, ràng buộc ca trực và công cụ...</p>
       </div>
 
       <!-- Error State -->
@@ -1659,7 +1662,7 @@
           <h3 class="text-lg font-black text-white m-0">Lập Lịch Nhiều Ca / Nhiều Ngày (Genetic Algorithm)</h3>
           <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">Đa ca • Đa ngày • Cân bằng tải</span>
         </div>
-        <p class="text-[11px] text-neutral-300 mt-0.5 mb-0">Xếp lịch nhiều Work Order theo lịch trực thực tế từng ngày: Bảo toàn việc đang làm/đã giao • Tránh ngày OFF/LEAVE • Quãng đường • SLA • Backlog</p>
+        <p class="text-[11px] text-neutral-300 mt-0.5 mb-0">Xếp lịch nhiều phiếu công việc theo lịch trực thực tế từng ngày: Bảo toàn việc đang làm/đã giao • Tránh ngày nghỉ và nghỉ phép • Quãng đường • SLA • Backlog</p>
       </div>
     </div>
     <button onclick="closeGASchedulerDrawer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors relative z-10 cursor-pointer">
@@ -1673,7 +1676,7 @@
     <div class="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm space-y-3">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex-1 min-w-[200px]">
-          <label class="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Mặt bằng áp dụng (Floorplan Scope)</label>
+          <label class="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Mặt bằng áp dụng</label>
           <select id="ga-floorplan-select" onchange="onGAFloorplanScopeChanged()" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-emerald-600">
             <option value="">-- Tất cả mặt bằng (Toàn nhà máy) --</option>
             {% for fp in floorplans_list %}
@@ -1719,7 +1722,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <label class="inline-flex items-center gap-2 text-xs text-neutral-700 font-medium cursor-pointer select-none">
           <input type="checkbox" id="ga-allow-reassign" class="rounded border-neutral-300 text-emerald-600 focus:ring-emerald-500">
-          <span>Cho phép tái phân công các phiếu <b class="text-neutral-900">ASSIGNED</b> trong phạm vi (mặc định giữ nguyên thợ cũ & việc đang làm)</span>
+          <span>Cho phép tái phân công các phiếu <b class="text-neutral-900">Đã giao</b> trong phạm vi (mặc định giữ nguyên thợ cũ & việc đang làm)</span>
         </label>
       </div>
       <div id="ga-scope-info" class="text-xs text-neutral-500 flex items-center gap-2 pt-1 border-t border-neutral-100">
@@ -1744,7 +1747,7 @@
             <span class="text-sm font-extrabold text-neutral-800 font-mono" id="ga-gen-counter">0 / 50</span>
           </div>
           <div class="text-right pl-3 border-l border-neutral-200">
-            <span class="text-[10px] uppercase font-bold text-neutral-400 block">Best Fitness</span>
+            <span class="text-[10px] uppercase font-bold text-neutral-400 block">Điểm cao nhất</span>
             <span class="text-sm font-extrabold text-emerald-600 font-mono" id="ga-best-fitness">0.0</span>
           </div>
         </div>
@@ -1762,8 +1765,8 @@
             <i class="ph-bold ph-chart-line-up text-emerald-600"></i> Đường Cong Hội Tụ Thích Nghi (Convergence Curve)
           </span>
           <div class="flex items-center gap-3 text-[11px]">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Best Fitness</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-sky-500 inline-block border-t border-dashed border-sky-500"></span> Avg Fitness</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Điểm cao nhất</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-sky-500 inline-block border-t border-dashed border-sky-500"></span> Điểm trung bình</span>
           </div>
         </div>
         <div class="relative w-full h-44 bg-neutral-900 rounded-xl p-3 border border-neutral-800 overflow-hidden" id="ga-chart-container">
@@ -1798,7 +1801,7 @@
           <span class="text-base font-extrabold text-neutral-800" id="kpi-travel-score">0.0%</span>
         </div>
         <div class="p-2 rounded-xl bg-neutral-50">
-          <span class="text-[10px] uppercase font-bold text-neutral-400 block">Tồn Đọng (Backlog)</span>
+          <span class="text-[10px] uppercase font-bold text-neutral-400 block">Tồn Đọng</span>
           <span class="text-base font-extrabold text-amber-600" id="kpi-backlog-count">0 phiếu</span>
         </div>
       </div>
@@ -1880,7 +1883,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h3 id="floorplan-picker-title" class="text-base font-black text-white m-0">Sơ đồ Mặt bằng & Ghim Vị trí Phiếu việc</h3>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/30 text-sky-200 border border-sky-400/30">Google Maps Style</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/30 text-sky-200 border border-sky-400/30">Kiểu Google Maps</span>
           </div>
           <p id="floorplan-picker-subtitle" class="text-xs text-slate-300 m-0 mt-0.5">Nhấp chuột vào mặt bằng để cắm ghim vị trí máy cần sửa chữa</p>
         </div>
@@ -2173,7 +2176,7 @@
               <button type="button" id="tab-btn-tsp-2d" onclick="switchTSPDimension('2d')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500 text-slate-950 flex items-center gap-1.5 transition cursor-pointer shadow-xs" title="Chế độ sơ đồ mặt phẳng 2D CAD">
                 <i class="ph-bold ph-square"></i> <span>2D</span>
               </button>
-              <button type="button" id="tab-btn-tsp-3d" onclick="switchTSPDimension('3d')" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition cursor-pointer" title="Chế độ phối cảnh 3D Digital Twin (Xuyên tầng)">
+              <button type="button" id="tab-btn-tsp-3d" onclick="switchTSPDimension('3d')" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition cursor-pointer" title="Chế độ phối cảnh 3D xuyên tầng">
                 <i class="ph-bold ph-cube"></i> <span>3D</span>
                 <span class="px-1 py-0.2 rounded text-[9px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/30">PRO</span>
               </button>
@@ -2260,7 +2263,7 @@
                 <!-- Preset Camera Angles -->
                 <div class="flex items-center bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-xl p-1 shadow-2xl gap-1">
                   <button type="button" id="btn-cam-iso" onclick="setTSP3DCameraView('iso')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-400 hover:bg-slate-700 transition flex items-center gap-1 cursor-pointer" title="Góc nhìn đẳng cự Isometric (45°)">
-                    <i class="ph-bold ph-perspective"></i> <span>Isometric</span>
+                    <i class="ph-bold ph-perspective"></i> <span>Góc nhìn trục đo</span>
                   </button>
                   <button type="button" id="btn-cam-front" onclick="setTSP3DCameraView('front')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1 cursor-pointer" title="Nhìn thẳng chính diện mặt trước">
                     <i class="ph-bold ph-layout"></i> <span>Chính diện</span>
@@ -2322,7 +2325,7 @@
               <div class="flex items-center justify-between">
                 <span class="text-sky-400 font-bold tracking-wider flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  DIGITAL TWIN 4.0
+                  MÔ HÌNH SỐ 3D
                 </span>
                 <span class="px-1.5 py-0.2 rounded bg-sky-950 text-sky-400 font-mono text-[9px] font-bold border border-sky-800">ISO-55000</span>
               </div>
@@ -2385,7 +2388,7 @@
           <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 text-xs text-slate-300 flex items-start gap-2.5">
             <i class="ph-bold ph-info text-amber-400 text-base mt-0.5 shrink-0"></i>
             <div>
-              <span class="font-bold text-slate-100 block mb-0.5">Mô hình Định tuyến Tô-pô Phân cấp (Topological Hierarchy)</span>
+              <span class="font-bold text-slate-100 block mb-0.5">Mô hình Định tuyến Tô-pô Phân cấp</span>
               Hệ thống tự động gom các việc cùng phòng, cùng tầng, và cùng tòa nhà. Tránh tối đa việc kỹ thuật viên phải leo cầu thang hay di chuyển giữa các tầng nhiều lần.
             </div>
           </div>
@@ -2505,9 +2508,10 @@
       if (urlParams.get('create_followup') === '1' || urlParams.get('create_followup') === 'true') {
           const parentId = urlParams.get('parent_id') || '';
           const assetId = urlParams.get('asset_id') || '';
-          const proposedAction = urlParams.get('action') || 'CORE_REPLACEMENT';
+          const proposedAction = urlParams.get('action') || urlParams.get('maintenance_action') || 'CORE_REPLACEMENT';
+          const priority = urlParams.get('priority');
           const parentCode = parentId ? `#${parentId.substring(0,8).toUpperCase()}` : '';
-          const title = `[Follow-up] Đại tu / Thay thế phụ tùng từ sự cố phát sinh ${parentCode}`;
+          const title = `[Phiếu tiếp theo] Đại tu / Thay thế phụ tùng từ sự cố phát sinh ${parentCode}`;
           const desc = `Khởi tạo từ báo cáo sự cố phát sinh hiện trường của phiếu ${parentCode}. Cần phê duyệt đại tu/thay thế phụ tùng cốt lõi.`;
           
           setTimeout(() => {
@@ -2516,7 +2520,7 @@
                       '',
                       title,
                       desc,
-                      'HIGH',
+                      ['LOW', 'MEDIUM', 'HIGH', 'URGENT'].includes(priority) ? priority : 'HIGH',
                       'CREATED',
                       assetId,
                       '',
@@ -2542,6 +2546,7 @@
       }
   });
 
+  // Lọc nhân sự có thể nhận việc.
   function filterAssignableEmployees(targetUserId = '') {
       const minLevel = parseInt(document.getElementById('wo-min-skill-level')?.value || '0', 10);
       const reqSkill = (document.getElementById('wo-required-skill')?.value || '').trim().toUpperCase();
@@ -2590,6 +2595,7 @@
       }
   }
 
+  // Thu mở thông tin kỹ thuật viên.
   function toggleTechAccordion() {
       const body = document.getElementById('tech-accordion-body');
       const icon = document.getElementById('tech-accordion-icon');
@@ -2613,6 +2619,7 @@
     });
   }
 
+  // Cập nhật vị trí khi đổi mặt bằng.
   function onWoFloorplanChanged(floorplanId, selectedZoneCode = '') {
     const fpSelect = document.getElementById('wo-floorplan');
     if (fpSelect && fpSelect.value !== String(floorplanId || '')) {
@@ -2647,6 +2654,7 @@
     filterWoAssetsByFloorplan(floorplanId, selectedZoneCode);
   }
 
+  // Lọc máy theo sơ đồ.
   function filterWoAssetsByFloorplan(selectedFpId, selectedZoneCode = '') {
       const select = document.getElementById('wo-asset');
       if (!select) return;
@@ -2696,6 +2704,7 @@
       }
   }
 
+  // Đồng bộ thông tin khi chọn máy.
   function onAssetSelected(assetId) {
       const badge = document.getElementById('wo-asset-loc-badge');
       const text = document.getElementById('wo-asset-loc-text');
@@ -2741,6 +2750,7 @@
       }
   }
 
+  // Điều chỉnh biểu mẫu khi đổi khu vực.
   function onWoZoneChanged(zoneCode) {
     const curFp = document.getElementById('wo-floorplan')?.value || '';
     if (!zoneCode || !LOCATIONS_MAP[zoneCode]) {
@@ -2775,6 +2785,7 @@
   }
 
   window.woFloorplanCurrentZoom = 1.0;
+  // Mở sơ đồ chọn vị trí phiếu.
   function openFloorplanPickerForWo() {
     const zoneCode = (document.getElementById('wo-zone') ? document.getElementById('wo-zone').value : '') || 'ZONE';
     const floor = parseInt(document.getElementById('wo-floor') ? document.getElementById('wo-floor').value : 1) || 1;
@@ -2804,11 +2815,13 @@
     if (modal) modal.classList.remove('hidden');
   }
 
+  // Đóng sơ đồ chọn vị trí.
   function closeFloorplanModal() {
     const modal = document.getElementById('modal-floorplan-picker');
     if (modal) modal.classList.add('hidden');
   }
 
+  // Ghi nhận vị trí đã chọn.
   function confirmFloorplanForWo() {
     const x = parseFloat(document.getElementById('picker-input-x').value || 0);
     const y = parseFloat(document.getElementById('picker-input-y').value || 0);
@@ -2837,10 +2850,12 @@
     closeFloorplanModal();
   }
 
+  // Đổi mẫu mặt bằng.
   function changeFloorplanPreset(presetKey) {
     renderPresetSVG(presetKey);
   }
 
+  // Vẽ mẫu sơ đồ.
   function renderPresetSVG(preset) {
     const g = document.getElementById('floorplan-preset-content');
     if (!g) return;
@@ -2916,6 +2931,7 @@
     }
   }
 
+  // Lấy vị trí bấm trên mặt bằng.
   function handleFloorplanContainerClick(e) {
     const container = document.getElementById('floorplan-container');
     if (!container) return;
@@ -2933,6 +2949,7 @@
     updateFloorplanPin(metersX, metersY, currentFloor);
   }
 
+  // Di chuyển ghim theo tọa độ.
   function updateFloorplanPin(metersX, metersY, floor) {
     const pin = document.getElementById('floorplan-pin');
     if (!pin) return;
@@ -2952,6 +2969,7 @@
     document.getElementById('hud-coord-floor').innerText = 'Tầng ' + (floor || 1);
   }
 
+  // Đồng bộ ghim sau khi nhập tay.
   function onFloorplanManualInputChange() {
     const x = parseFloat(document.getElementById('picker-input-x').value || 0);
     const y = parseFloat(document.getElementById('picker-input-y').value || 0);
@@ -2959,12 +2977,14 @@
     updateFloorplanPin(x, y, floor);
   }
 
+  // Phóng hoặc thu mặt bằng.
   function adjustFloorplanZoom(delta) {
     window.woFloorplanCurrentZoom = Math.max(0.7, Math.min(2.5, (window.woFloorplanCurrentZoom || 1.0) + delta));
     const c = document.getElementById('floorplan-container');
     if (c) c.style.transform = `scale(${window.woFloorplanCurrentZoom})`;
   }
 
+  // Đặt lại tỷ lệ mặt bằng.
   function resetFloorplanZoom() {
     window.woFloorplanCurrentZoom = 1.0;
     const c = document.getElementById('floorplan-container');
@@ -3058,7 +3078,7 @@
           let cleanMetric = (metric || '').replace(/[()]/g, '').trim();
           const pmTitle = cleanMetric ? `Bảo trì dự phòng: ${assetName} - ${cleanMetric}` : `Bảo trì dự phòng: ${assetName}`;
           
-          let pmDesc = `[Phát hiện bởi AI Condition Monitoring]\n`;
+          let pmDesc = `[Phát hiện bởi giám sát tình trạng thiết bị]\n`;
           pmDesc += `• Chỉ số quan sát: ${metric}\n`;
           pmDesc += `• Giá trị đo nhận: ${val} (Ngưỡng cảnh báo: ${threshold || 'ISO 10816 Zone C / OEM'})\n`;
           if (daysRem) {
@@ -3171,6 +3191,7 @@
       }
   });
 
+  // Bật hoặc ẩn menu bộ lọc.
   function toggleFilterDropdown(event, id) {
       event.stopPropagation();
       const dropdown = document.getElementById(id);
@@ -3184,6 +3205,7 @@
       document.querySelectorAll('[id$="-filter"]').forEach(el => el.classList.add('hidden'));
   });
 
+  // Lọc các dòng trong bảng.
   function filterTable() {
     const input = document.getElementById("searchInput");
     const filter = input.value.toLowerCase();
@@ -3201,7 +3223,7 @@
         
         const matchSearch = title.includes(filter) || asset.includes(filter) || rowId.includes(filter) || rowCode.includes(filter);
         const matchStatus = activeStatuses.includes(rowStatus);
-        const matchPriority = activePriorities.includes(rowPriority);
+        const matchPriority = activePriorities.includes(rowPriority === 'URGENT' ? 'CRITICAL' : rowPriority);
         
         return matchSearch && matchStatus && matchPriority;
     });
@@ -3225,9 +3247,9 @@
     const paged = filtered.slice(startIdx, endIdx);
     paged.forEach(row => row.style.display = '');
     
-    document.getElementById("wo-count").innerText = `${filtered.length} Work Orders`;
+    document.getElementById("wo-count").innerText = `${filtered.length} phiếu công việc`;
     const pageInfo = document.getElementById('page-info');
-    if(pageInfo) pageInfo.innerText = `Page ${currentPage} of ${totalPages} (${filtered.length} items)`;
+    if(pageInfo) pageInfo.innerText = `Trang ${currentPage}/${totalPages} (${filtered.length} mục)`;
     
     const btnPrev = document.getElementById('btn-prev');
     const btnNext = document.getElementById('btn-next');
@@ -3253,11 +3275,13 @@
     window.history.replaceState({}, '', `${window.location.pathname}?${urlParams}`);
   }
   
+  // Chuyển trang danh sách.
   function changePage(delta) {
       currentPage += delta;
       filterTable();
   }
 
+  // Mở biểu mẫu phiếu công việc.
   function openWoModal(id='', title='', desc='', priority='MEDIUM', status='CREATED', asset_id='', assignee_id='', deadline='', parentId='', woType='CORRECTIVE', alertId='', maintenanceAction='GENERAL') {
       document.getElementById('wo-modal').classList.remove('hidden');
       document.getElementById('wo-id').value = id;
@@ -3292,7 +3316,7 @@
           }
       }
       
-      document.getElementById('wo-modal-title').innerText = id ? 'Sửa Work Order' : (parentId ? 'Tạo Phiếu Sửa Chữa Tiếp Theo (Follow-up)' : (alertId ? 'Tạo Phiếu Bảo Trì Dự Phòng - AI Đề Xuất' : 'Tạo Work Order'));
+      document.getElementById('wo-modal-title').innerText = id ? 'Sửa phiếu công việc' : (parentId ? 'Tạo Phiếu Sửa Chữa Tiếp Theo' : (alertId ? 'Tạo Phiếu Bảo Trì Dự Phòng - AI Đề Xuất' : 'Tạo phiếu công việc'));
       document.getElementById('wo-msg').classList.add('hidden');
 
       // Clear any previous error styling
@@ -3427,6 +3451,7 @@
 
   let woModalChkCounter = 0;
 
+  // Xử lý ký tự đặc biệt trong thuộc tính hộp thoại.
   function escapeModalAttr(str) {
       if (!str) return '';
       return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -3440,6 +3465,7 @@
       'TRIAL_ACCEPTANCE': 'GĐ 4: Nghiệm thu chạy thử'
   };
 
+  // Hiển thị một bước kiểm tra của phiếu.
   function renderWoModalChecklistRow(item = {}) {
       woModalChkCounter++;
       const rowId = 'wo-chk-row-' + woModalChkCounter;
@@ -3468,8 +3494,8 @@
             </div>
             <div class="sm:col-span-3">
               <select class="wo-chk-type w-full px-2 py-1.5 bg-neutral-50 border border-neutral-200 rounded-lg text-xs font-medium focus:border-primary focus:outline-none" onchange="onWoModalChkTypeChange('${rowId}', this.value)">
-                <option value="PASS_FAIL" ${type === 'PASS_FAIL' ? 'selected' : ''}>Pass / Fail</option>
-                <option value="NUMBER" ${type === 'NUMBER' ? 'selected' : ''}>Số liệu (Number)</option>
+                <option value="PASS_FAIL" ${type === 'PASS_FAIL' ? 'selected' : ''}>Đạt / Không đạt</option>
+                <option value="NUMBER" ${type === 'NUMBER' ? 'selected' : ''}>Số liệu</option>
                 <option value="TEXT" ${type === 'TEXT' ? 'selected' : ''}>Ghi chú (Text)</option>
               </select>
             </div>
@@ -3500,6 +3526,7 @@
       if (emptyEl) emptyEl.classList.add('hidden');
   }
 
+  // Đổi trường nhập khi đổi loại kiểm tra.
   function onWoModalChkTypeChange(rowId, newType) {
       const row = document.getElementById(rowId);
       if (!row) return;
@@ -3529,6 +3556,7 @@
       }
   }
 
+  // Gỡ bước khỏi biểu mẫu.
   function removeWoModalChecklistRow(rowId) {
       const row = document.getElementById(rowId);
       if (row) row.remove();
@@ -3539,6 +3567,7 @@
       }
   }
 
+  // Thêm một bước kiểm tra.
   function addWoChecklistRow(type = 'PASS_FAIL') {
       renderWoModalChecklistRow({
           item_name: '',
@@ -3548,6 +3577,7 @@
       });
   }
 
+  // Chèn các bước theo mẫu.
   function addWoPresetChecklist(metricType) {
       if (metricType === 'VIBRATION') {
           renderWoModalChecklistRow({
@@ -3580,6 +3610,7 @@
       }
   }
 
+  // Đọc danh sách bước đã nhập.
   function getModalChecklistsData() {
       const items = [];
       document.querySelectorAll('.wo-modal-chk-item').forEach(el => {
@@ -3599,6 +3630,7 @@
       return items;
   }
 
+  // Đóng biểu mẫu phiếu.
   function closeWoModal() {
       document.getElementById('wo-modal').classList.add('hidden');
       document.getElementById('wo-form').reset();
@@ -3623,6 +3655,7 @@
       if (document.getElementById('wo-override-reason')) document.getElementById('wo-override-reason').value = '';
   }
 
+  // Gửi phiếu để lưu.
   function saveWo() {
       const id = document.getElementById('wo-id').value;
       const title = document.getElementById('wo-title').value;
@@ -3640,7 +3673,7 @@
               titleInput.focus();
           }
           msg.className = 'mb-4 p-3 rounded-lg text-sm bg-red-50 text-red-600 border border-red-200 font-medium';
-          msg.innerText = 'Vui lòng nhập tiêu đề Work Order.';
+          msg.innerText = 'Vui lòng nhập tiêu đề phiếu công việc.';
           msg.classList.remove('hidden');
           return;
       }
@@ -3724,12 +3757,13 @@
       });
   }
 
+  // Xóa phiếu công việc.
   function deleteWo(id, followUpCount) {
       if (followUpCount > 0) {
-        alert("Work Order này có Follow-up. Bạn phải xóa các Follow-up trước khi xóa Work Order gốc.");
+        alert("Hãy xóa các phiếu tiếp theo trước khi xóa phiếu gốc.");
         return;
       }
-      if(confirm('Bạn có chắc chắn muốn xóa Work Order này không?')) {
+      if(confirm('Bạn có chắc chắn muốn xóa Phiếu công việc này không?')) {
           fetch('{% url "portal_work_orders" %}', {
               method: 'DELETE',
               headers: {
@@ -3749,6 +3783,7 @@
       }
   }
 
+  // Cập nhật giao diện theo trạng thái phiếu.
   function syncWoStatusUI(newStatus) {
       if (!currentWo) return;
       currentWo.status = newStatus;
@@ -3760,7 +3795,7 @@
                      'bg-blue-50 text-blue-600 border-blue-200';
       const statusEl = document.getElementById('detail-status');
       if (statusEl) {
-          statusEl.innerText = newStatus;
+          statusEl.innerText = eamLabel(newStatus);
           statusEl.className = `px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap flex-shrink-0 ${sColor}`;
       }
 
@@ -3810,6 +3845,7 @@
       }
   }
 
+  // Gửi trạng thái mới.
   function updateStatus(id, status) {
     fetch('{% url "portal_work_orders" %}', {
         method: 'PUT',
@@ -3853,18 +3889,21 @@
       'CERT_BATTERY_SAFETY': 'An toàn Pin EV/Pack',
   };
 
+  // Hiển thị tên kỹ năng.
   function getSkillDisplay(skillCode) {
       if (!skillCode) return '';
       const code = String(skillCode).trim().toUpperCase();
       return SKILL_NAME_MAP[code] || skillCode;
   }
 
+  // Hiển thị tên chứng chỉ.
   function getCertDisplay(certCode) {
       if (!certCode) return '';
       const code = String(certCode).trim().toUpperCase();
       return CERT_NAME_MAP[code] || certCode;
   }
 
+  // Điền lựa chọn cho bộ lọc phân công.
   function populateAssignFilterDropdowns() {
       if (assignFilterOptionsPopulated) return;
       const skillSelect = document.getElementById('assign-filter-skill');
@@ -3900,6 +3939,7 @@
       assignFilterOptionsPopulated = true;
   }
 
+  // Mở cửa sổ phân công.
   function openAssignModal(id, currentAssignee, title = '') {
       assignCurrentWoId = id;
       assignSelectedUserId = currentAssignee || '';
@@ -3909,7 +3949,7 @@
       
       const subtitleEl = document.getElementById('assign-modal-subtitle');
       if (subtitleEl) {
-          subtitleEl.innerText = title ? `Work Order: ${title}` : 'Lựa chọn nhân sự phù hợp cho Work Order';
+          subtitleEl.innerText = title ? `Phiếu công việc: ${title}` : 'Lựa chọn nhân sự phù hợp cho phiếu công việc';
       }
 
       populateAssignFilterDropdowns();
@@ -3931,7 +3971,7 @@
           if (reqCert) reqParts.push(`Chứng chỉ: <strong class="font-bold">${getCertDisplay(reqCert)}</strong>`);
 
           if (reqParts.length > 0) {
-              bannerText.innerHTML = `Work Order yêu cầu: ${reqParts.join(' &bull; ')}`;
+              bannerText.innerHTML = `phiếu công việc yêu cầu: ${reqParts.join(' &bull; ')}`;
               banner.classList.remove('hidden');
           } else {
               banner.classList.add('hidden');
@@ -3957,10 +3997,12 @@
       document.getElementById('assign-modal').classList.remove('hidden');
   }
 
+  // Đóng hộp phân công.
   function closeAssignModal() {
       document.getElementById('assign-modal').classList.add('hidden');
   }
 
+  // Cập nhật tên người đang chọn.
   function updateAssignSelectedLabel() {
       const label = document.getElementById('assign-selected-name');
       if (!label) return;
@@ -3979,6 +4021,7 @@
       }
   }
 
+  // Chọn người nhận việc.
   function selectAssignTech(id, name) {
       assignSelectedUserId = id || '';
       document.getElementById('assign-user').value = assignSelectedUserId;
@@ -4006,6 +4049,7 @@
       });
   }
 
+  // Xóa tiêu chí lọc nhân sự.
   function resetAssignFilters() {
       const search = document.getElementById('assign-filter-search');
       if (search) search.value = '';
@@ -4022,6 +4066,7 @@
       filterAssignTechnicians();
   }
 
+  // Lọc kỹ thuật viên phù hợp.
   function filterAssignTechnicians() {
       const container = document.getElementById('assign-tech-list');
       const countEl = document.getElementById('assign-filter-count');
@@ -4169,7 +4214,7 @@
                       <span class="text-xs text-neutral-400">(@${t.username})</span>
                       <span class="px-2 py-0.5 rounded text-[10px] font-bold ${lvlColor}">Bậc ${lvl}</span>
                       ${statusBadge}
-                      ${item.meetsWo && (woReqSkill || woMinLevel > 0 || woReqCert) ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1"><i class="ph-bold ph-check"></i> Đạt chuẩn WO</span>` : ''}
+                      ${item.meetsWo && (woReqSkill || woMinLevel > 0 || woReqCert) ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1"><i class="ph-bold ph-check"></i> Đáp ứng yêu cầu</span>` : ''}
                     </div>
                     <div class="flex items-center gap-1.5 flex-wrap text-[11px] mt-1">
                       <span class="text-neutral-400 text-[10px] font-bold uppercase tracking-wider shrink-0">Kỹ năng:</span>
@@ -4194,6 +4239,7 @@
       container.innerHTML = html;
   }
 
+  // Gửi lựa chọn phân công.
   function submitAssign() {
       const id = document.getElementById('assign-wo-id').value;
       const assigned_to_id = document.getElementById('assign-user').value;
@@ -4240,15 +4286,16 @@
   let currentAnomalyForWo = null;
 
   // Checklists & Condition Monitoring logic
+  // Mở chi tiết phiếu.
   function openWoDetailModal(id, title, desc, priority, status, asset_id, asset_name, assignee_id, assignee_name, deadline, creator_name, checklists) {
       currentWo = { id, title, desc, priority, status, asset_id, asset_name, assignee_id, assignee_name, deadline, creator_name };
       document.getElementById('wo-detail-modal').classList.remove('hidden');
       
       const woTag = `#${id.substring(0,8)}`;
-      document.getElementById('detail-title').innerHTML = `<i class="ph-fill ph-clipboard-text text-primary"></i> Work Order ${woTag}`;
+      document.getElementById('detail-title').innerHTML = `<i class="ph-fill ph-clipboard-text text-primary"></i> phiếu công việc ${woTag}`;
       document.getElementById('detail-title-large').innerText = title;
       document.getElementById('detail-desc').innerText = desc !== 'None' && desc !== '' ? desc : 'Không có mô tả.';
-      document.getElementById('detail-status').innerText = status;
+      document.getElementById('detail-status').innerText = eamLabel(status);
       const sColor = status === 'COMPLETED' ? 'bg-green-50 text-green-600 border-green-200' :
                      status === 'IN_PROGRESS' ? 'bg-yellow-50 text-yellow-600 border-yellow-200' :
                      status === 'ON_HOLD' ? 'bg-amber-50 text-amber-700 border-amber-300' :
@@ -4257,12 +4304,12 @@
                      'bg-blue-50 text-blue-600 border-blue-200';
       document.getElementById('detail-status').className = `px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap flex-shrink-0 ${sColor}`;
       
-      const pColor = priority === 'CRITICAL' ? 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200' :
+      const pColor = ['CRITICAL', 'URGENT'].includes(priority) ? 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200' :
                      priority === 'HIGH' ? 'bg-red-50 text-red-600 border-red-200' :
                      priority === 'MEDIUM' ? 'bg-orange-50 text-orange-600 border-orange-200' :
                      'bg-green-50 text-green-600 border-green-200';
       document.getElementById('detail-priority').className = `px-3 py-1 border rounded-full text-xs font-bold uppercase tracking-wider ${pColor}`;
-      document.getElementById('detail-priority').innerText = priority;
+      document.getElementById('detail-priority').innerText = eamLabel(priority);
       
       const assetEl = document.getElementById('detail-asset-name');
       if (assetEl) {
@@ -4399,11 +4446,13 @@
       renderChecklists(id, checklists);
   }
 
+  // Đóng chi tiết phiếu.
   function closeWoDetailModal() {
       document.getElementById('wo-detail-modal').classList.add('hidden');
       currentWo = null;
   }
   
+  // Sửa phiếu đang xem.
   function editCurrentWo() {
       if (!currentWo) return;
       const { id, title, desc, priority, status, asset_id, assignee_id, deadline } = currentWo;
@@ -4411,6 +4460,7 @@
       openWoModal(id, title, desc, priority, status, asset_id, assignee_id, deadline);
   }
 
+  // Tìm cảnh báo hiện hành của máy.
   function checkActiveAnomalyForAsset(assetId) {
       if (!assetId) return;
       fetch(`/api/v1/assets/${assetId}/anomaly-history/`, {
@@ -4436,9 +4486,10 @@
       .catch(e => console.log('Check anomaly silent catch', e));
   }
 
+  // Mở cửa sổ ghi số đo.
   function openWoMeterModal() {
       if (!currentWo || !currentWo.asset_id) {
-          alert('Work Order này chưa được gán thiết bị cụ thể.');
+          alert('Phiếu công việc này chưa được gán thiết bị cụ thể.');
           return;
       }
       document.getElementById('wo-meter-target-info').innerText = `Thiết bị: ${currentWo.asset_name || 'Đang chọn'} | Phiếu: #${currentWo.id.substring(0,8).toUpperCase()}`;
@@ -4455,10 +4506,12 @@
       document.getElementById('wo-meter-modal').classList.remove('hidden');
   }
 
+  // Đóng cửa sổ ghi số đo.
   function closeWoMeterModal() {
       document.getElementById('wo-meter-modal').classList.add('hidden');
   }
 
+  // Điền số đo theo mẫu.
   function fillMeterPreset(presetType) {
       if (presetType === 'normal') {
           document.getElementById('wo-meter-machine-state').value = 'RUNNING';
@@ -4475,6 +4528,7 @@
       }
   }
 
+  // Gửi kết quả đo của phiếu.
   function submitWoMeterReading() {
       if (!currentWo || !currentWo.asset_id) return;
       const vibVal = parseFloat(document.getElementById('wo-meter-vibration').value);
@@ -4583,6 +4637,7 @@
       });
   }
 
+  // Lập phiếu tiếp theo từ phiếu hiện tại.
   function createFollowUpFromCurrentWo() {
       if (!currentWo) return;
       const assetId = currentWo.asset_id;
@@ -4609,6 +4664,7 @@
       );
   }
 
+  // Mở xác nhận hoàn thành.
   function openCompleteWoModal() {
       if (!currentWo) return;
       document.getElementById('wo-complete-code-text').innerText = `Mã phiếu: #${currentWo.id.substring(0,8).toUpperCase()} - ${currentWo.title}`;
@@ -4623,10 +4679,12 @@
       document.getElementById('wo-complete-modal').classList.remove('hidden');
   }
 
+  // Đóng xác nhận hoàn thành.
   function closeCompleteWoModal() {
       document.getElementById('wo-complete-modal').classList.add('hidden');
   }
 
+  // Xác nhận hoàn thành phiếu.
   function confirmCompleteWo() {
       if (!currentWo) return;
       const notes = document.getElementById('wo-complete-notes').value.trim();
@@ -4635,7 +4693,7 @@
       const machineState = machineStateEl ? machineStateEl.value : '';
 
       if (!machineState) {
-          errEl.innerText = 'Vui lòng chọn trạng thái vận hành máy (Machine State) trước khi hoàn thành.';
+          errEl.innerText = 'Vui lòng chọn trạng thái vận hành máy trước khi hoàn thành.';
           errEl.classList.remove('hidden');
           if (machineStateEl) machineStateEl.focus();
           return;
@@ -4653,6 +4711,7 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Đang xử lý...';
 
+      // Tiếp tục bước hoàn tất.
       const proceedComplete = () => {
           fetch('{% url "portal_work_orders" %}', {
               method: 'PUT',
@@ -4676,7 +4735,7 @@
               if (data.success) {
                   window.location.reload();
               } else {
-                  let msg = data.error || 'Có lỗi xảy ra khi hoàn thành Work Order';
+                  let msg = data.error || 'Có lỗi xảy ra khi hoàn thành phiếu công việc';
                   if (typeof msg === 'string' && msg.includes("ErrorDetail(string='")) {
                       const m = msg.match(/string='([^']+)'/);
                       if (m) msg = m[1];
@@ -4730,6 +4789,7 @@
       }
   }
 
+  // Mở hộp tạm dừng.
   function openHoldWoModal() {
       if (!currentWo) return;
       document.getElementById('wo-hold-code-text').innerText = `Mã phiếu: #${currentWo.id.substring(0,8).toUpperCase()} - ${currentWo.title}`;
@@ -4738,10 +4798,12 @@
       document.getElementById('wo-hold-modal').classList.remove('hidden');
   }
 
+  // Đóng hộp tạm dừng.
   function closeHoldWoModal() {
       document.getElementById('wo-hold-modal').classList.add('hidden');
   }
 
+  // Gửi lý do tạm dừng.
   function confirmHoldWo() {
       if (!currentWo) return;
       const notes = document.getElementById('wo-hold-notes').value.trim();
@@ -4780,14 +4842,14 @@
               btn.disabled = false;
               btn.innerHTML = 'Xác nhận tạm dừng';
           } else {
-              errEl.innerText = data.error || 'Có lỗi xảy ra khi tạm dừng Work Order';
+              errEl.innerText = data.error || 'Có lỗi xảy ra khi tạm dừng phiếu công việc';
               errEl.classList.remove('hidden');
               btn.disabled = false;
               btn.innerHTML = 'Xác nhận tạm dừng';
           }
       })
       .catch(e => {
-          errEl.innerText = e.message || 'Lỗi mạng khi tạm dừng Work Order';
+          errEl.innerText = e.message || 'Lỗi mạng khi tạm dừng phiếu công việc';
           errEl.classList.remove('hidden');
           btn.disabled = false;
           btn.innerHTML = 'Xác nhận tạm dừng';
@@ -4801,6 +4863,7 @@
   // ==========================================
   // PHASE 11.8: HSM ROLLBACK & AI CARD FUNCTIONS
   // ==========================================
+  // Hiện đề xuất xử lý theo giai đoạn.
   function displayHsmAiCard(data) {
       const card = document.getElementById('wo-hsm-ai-card');
       if (!card) return;
@@ -4850,6 +4913,7 @@
       if (explInput) explInput.value = explanation;
   }
 
+  // Áp dụng danh sách kiểm tra được đề xuất.
   function applyHsmSuggestedChecklists(isUserClick = false) {
       const data = window._lastHsmEvaluation;
       if (!data) return;
@@ -4886,7 +4950,7 @@
 
           if (isUserClick) {
               if (typeof showToast === 'function') {
-                  showToast("Đã áp dụng thành công toàn bộ quy trình Checklist HSM chuẩn vào phiếu!", "success");
+                  showToast("Đã áp dụng thành công toàn bộ danh sách kiểm tra HSM chuẩn vào phiếu!", "success");
               }
               const btn = document.getElementById('btn-apply-hsm-checklists');
               if (btn) {
@@ -4908,6 +4972,7 @@
       }
   }
 
+  // Mở yêu cầu quay lại bước trước.
   function openHsmRollbackModal() {
       if (!currentWo) return;
       document.getElementById('hsm-rollback-code-text').innerText = `Mã phiếu: #${currentWo.id.substring(0,8).toUpperCase()} - ${currentWo.title}`;
@@ -4919,10 +4984,12 @@
       document.getElementById('hsm-rollback-modal').classList.remove('hidden');
   }
 
+  // Đóng yêu cầu làm lại.
   function closeHsmRollbackModal() {
       document.getElementById('hsm-rollback-modal').classList.add('hidden');
   }
 
+  // Đếm ký tự lý do làm lại.
   function updateRollbackCharCount() {
       const reason = document.getElementById('hsm-rollback-reason')?.value || '';
       const el = document.getElementById('hsm-rollback-char-count');
@@ -4937,7 +5004,9 @@
       }
   }
 
+  // Gửi yêu cầu lùi bước.
   function confirmHsmRollback() {
+      // Lý do đi kèm lần chuyển bước để quản đốc có thể đối chiếu khi xem lịch sử.
       if (!currentWo) return;
       const reason = (document.getElementById('hsm-rollback-reason')?.value || '').trim();
       const vib = document.getElementById('hsm-rollback-vib')?.value;
@@ -4980,7 +5049,7 @@
                   currentWo.status = payload.status || 'IN_PROGRESS';
                   const statusEl = document.getElementById('detail-status');
                   if (statusEl) {
-                      statusEl.innerText = currentWo.status;
+                      statusEl.innerText = eamLabel(currentWo.status);
                       statusEl.className = 'px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap flex-shrink-0 bg-yellow-50 text-yellow-600 border-yellow-200';
                   }
                   if (payload.checklists) {
@@ -4996,7 +5065,7 @@
                       rowEl.setAttribute('data-status', currentWo.status);
                       const statusTd = rowEl.querySelector('td:nth-child(5)');
                       if (statusTd) {
-                          statusTd.innerHTML = '<span class="px-3 py-0.5 bg-yellow-50 text-yellow-600 border border-yellow-200 rounded-full text-xs font-bold">IN_PROGRESS</span>';
+                          statusTd.innerHTML = '<span class="px-3 py-0.5 bg-yellow-50 text-yellow-600 border border-yellow-200 rounded-full text-xs font-bold">Đang thực hiện</span>';
                       }
                   }
               }
@@ -5033,6 +5102,7 @@
       });
   }
 
+  // Mở yêu cầu đổi người thực hiện.
   function openRequestReassignModal() {
       if (!currentWo) return;
       document.getElementById('wo-reassign-code-text').innerText = `Mã phiếu: #${currentWo.id.substring(0,8).toUpperCase()} - ${currentWo.title}`;
@@ -5041,10 +5111,12 @@
       document.getElementById('wo-request-reassign-modal').classList.remove('hidden');
   }
 
+  // Đóng yêu cầu đổi người.
   function closeRequestReassignModal() {
       document.getElementById('wo-request-reassign-modal').classList.add('hidden');
   }
 
+  // Gửi lý do cần phân công lại.
   function confirmRequestReassign() {
       if (!currentWo) return;
       const reason = document.getElementById('wo-reassign-reason').value.trim();
@@ -5078,7 +5150,7 @@
           return data;
       })
       .then(data => {
-          alert('Đã gửi yêu cầu phân công lại thành công tới Quản đốc/Supervisor.');
+          alert('Đã gửi yêu cầu phân công lại thành công tới quản đốc.');
           closeRequestReassignModal();
           window.location.reload();
       })
@@ -5092,6 +5164,7 @@
       });
   }
 
+  // Mở biểu mẫu báo sự cố.
   function openReportIncidentModal() {
       if (!currentWo) return;
       document.getElementById('report-incident-wo-text').innerText = `Mã phiếu: #${currentWo.id.substring(0,8).toUpperCase()} - ${currentWo.title}`;
@@ -5102,10 +5175,12 @@
       document.getElementById('report-incident-modal').classList.remove('hidden');
   }
 
+  // Đóng biểu mẫu báo sự cố.
   function closeReportIncidentModal() {
       document.getElementById('report-incident-modal').classList.add('hidden');
   }
 
+  // Gửi thông tin sự cố.
   async function submitReportIncident() {
       if (!currentWo) return;
       const notes = document.getElementById('report-incident-notes').value.trim();
@@ -5142,7 +5217,7 @@
           const data = await res.json();
           if (data.success) {
               closeReportIncidentModal();
-              alert(data.message || 'Đã gửi báo cáo sự cố thành công đến Quản đốc/Quản lý!');
+              alert(data.message || 'Đã gửi báo cáo sự cố thành công đến quản lý!');
           } else {
               errEl.innerText = data.error || 'Có lỗi xảy ra khi gửi báo cáo sự cố.';
               errEl.classList.remove('hidden');
@@ -5156,11 +5231,12 @@
       }
   }
 
+  // Dựng các bước kiểm tra.
   function renderChecklists(wo_id, checklists) {
       const container = document.getElementById('detail-checklists');
       container.innerHTML = '';
       if(!checklists || checklists.length === 0) {
-          container.innerHTML = '<p class="text-sm text-neutral-500 p-4 text-center font-medium">Chưa có checklist nào.</p>';
+          container.innerHTML = '<p class="text-sm text-neutral-500 p-4 text-center font-medium">Chưa có bước kiểm tra nào.</p>';
           return;
       }
       
@@ -5183,7 +5259,7 @@
           
           let tagsHtml = '';
           if (item.expected_value) {
-              tagsHtml += `<span class="text-neutral-500 font-normal text-xs ml-1">- Yêu cầu: ${item.expected_value}</span>`;
+              tagsHtml += `<span class="text-neutral-500 font-normal text-xs ml-1">- Yêu cầu: ${eamLabel(item.expected_value)}</span>`;
           }
           if (item.stage) {
               const stageName = STAGE_LABELS[item.stage] || item.stage;
@@ -5218,6 +5294,7 @@
       });
   }
 
+  // Xử lý thay đổi kết quả kiểm tra.
   function handleChecklistChange(itemId, checkboxEl, inputType) {
       const isCompleted = checkboxEl.checked;
       let actualValue = '';
@@ -5238,6 +5315,7 @@
       toggleChecklist(itemId, isCompleted, actualValue, false);
   }
 
+  // Xử lý khi rời ô kiểm tra.
   function handleChecklistBlur(itemId, rawValue, inputType) {
       const trimmed = (rawValue || '').trim();
       const checkboxEl = document.getElementById('chk-box-' + itemId);
@@ -5256,6 +5334,7 @@
       }
   }
 
+  // Đổi trạng thái hoàn tất bước.
   function toggleChecklist(itemId, isCompleted, actualValue = '', isFromBlur = false) {
       const payload = {action: 'toggle_checklist', item_id: itemId, is_completed: isCompleted};
       if (actualValue !== undefined) {
@@ -5279,7 +5358,7 @@
       .then(res => res.json())
       .then(data => {
           if (!data.success) {
-              alert(data.error || 'Lỗi khi cập nhật checklist');
+              alert(data.error || 'Lỗi khi cập nhật bước kiểm tra');
               const cb = document.getElementById('chk-box-' + itemId);
               if (cb) cb.checked = !isCompleted;
               return;
@@ -5317,6 +5396,7 @@
       });
   }
 
+  // Xóa bước kiểm tra.
   function deleteChecklist(itemId, event) {
       event.stopPropagation();
       event.preventDefault();
@@ -5331,6 +5411,7 @@
       .then(() => window.location.reload());
   }
 
+  // Đổi loại bước trong khung chi tiết.
   function onDrawerChkTypeChange(val) {
       const hint = document.getElementById('new-checklist-type-hint');
       const mandatory = document.getElementById('new-checklist-mandatory');
@@ -5348,6 +5429,7 @@
       }
   }
 
+  // Áp dụng mẫu trong khung chi tiết.
   function setDrawerChecklistPreset(metricType) {
       const nameInput = document.getElementById('new-checklist-item');
       const typeSelect = document.getElementById('new-checklist-type');
@@ -5381,6 +5463,7 @@
       }
   }
 
+  // Gắn thêm bước kiểm tra.
   function addChecklistItem() {
       const name = document.getElementById('new-checklist-item')?.value?.trim();
       if(!name || !currentWo) return;
@@ -5423,6 +5506,7 @@
   let hungarianPreviewData = null;
   let hungarianSelectedAssignments = [];
 
+  // Chọn hoặc bỏ chọn các phiếu.
   function toggleSelectAllWo(master) {
       document.querySelectorAll('.wo-select-cb:not(:disabled)').forEach(cb => {
           cb.checked = master.checked;
@@ -5432,6 +5516,7 @@
   // ==========================================
   // ALGORITHM PREREQUISITE CONDITION VALIDATION
   // ==========================================
+  // Kiểm tra điều kiện chạy thuật toán.
   function checkAlgorithmReadiness(algorithm, workOrderIds = [], floorplanId = null, extraParams = {}) {
       const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
       const cleanFloorplanId = (floorplanId && typeof floorplanId === 'string' && floorplanId.trim() !== '') ? floorplanId.trim() : (floorplanId || null);
@@ -5458,6 +5543,7 @@
       });
   }
 
+  // Hiện các điều kiện cần đáp ứng.
   function showAlgoConditionModal(data) {
       const modal = document.getElementById('algo-condition-modal');
       const nameEl = document.getElementById('algo-condition-name');
@@ -5494,11 +5580,13 @@
       if (modal) modal.classList.remove('hidden');
   }
 
+  // Đóng bảng điều kiện.
   function closeAlgoConditionModal() {
       const modal = document.getElementById('algo-condition-modal');
       if (modal) modal.classList.add('hidden');
   }
 
+  // Mở công cụ phân công tức thời.
   function openHungarianModal() {
       const btn = document.getElementById('btn-hungarian-optimize');
       const originalHtml = btn ? btn.innerHTML : '';
@@ -5536,6 +5624,7 @@
           });
   }
 
+  // Mở phần phân công sau bước kiểm tra.
   function proceedOpenHungarianModal(selectedIds) {
       const modal = document.getElementById('hungarian-modal');
       const loading = document.getElementById('hungarian-loading');
@@ -5588,10 +5677,12 @@
       });
   }
 
+  // Đóng công cụ phân công.
   function closeHungarianModal() {
       document.getElementById('hungarian-modal').classList.add('hidden');
   }
 
+  // Xử lý thay đổi người do quản lý chọn.
   function onOverrideTechnician(idx, newTechId) {
       if (!hungarianSelectedAssignments[idx]) return;
       const originalTechId = (hungarianPreviewData.assignments && hungarianPreviewData.assignments[idx]) ? hungarianPreviewData.assignments[idx].technicianId : null;
@@ -5634,6 +5725,7 @@
       }
   }
 
+  // Đổi thẻ phân công.
   function switchHungarianTab(tab) {
       const btnPairs = document.getElementById('tab-btn-pairs');
       const btnMatrix = document.getElementById('tab-btn-matrix');
@@ -5653,6 +5745,7 @@
       }
   }
 
+  // Hiện phương án trước khi ghi.
   function renderHungarianPreview(data) {
       // 1. KPIs
       document.getElementById('kpi-total-cost').innerText = Number(data.totalOptimalCost || 0).toFixed(2);
@@ -5699,10 +5792,10 @@
               }[item.priority] || 'bg-neutral-100 text-neutral-700';
 
               const roleBadge = item.slotRole === 'LEAD' 
-                  ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-700">LEAD</span>'
+                  ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-700">Phụ trách chính</span>'
                   : (item.slotRole === 'ASSIST' 
-                      ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">ASSIST</span>' 
-                      : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-neutral-100 text-neutral-600">SOLO</span>');
+                      ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">Hỗ trợ</span>'
+                      : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-neutral-100 text-neutral-600">Thực hiện một mình</span>');
 
               const costDisplay = item.isSafetyViolation 
                   ? '<span class="px-2 py-0.5 rounded-lg bg-red-100 text-red-700 font-bold text-[11px]">⛔ Không đạt</span>'
@@ -5726,7 +5819,7 @@
                           <div class="text-neutral-500 truncate max-w-xs" title="${item.workOrderTitle}">${item.workOrderTitle}</div>
                       </td>
                       <td class="p-3 whitespace-nowrap">
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${priorityClass}">${item.priority}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${priorityClass}">${eamLabel(item.priority)}</span>
                       </td>
                       <td class="p-3 whitespace-nowrap">${roleBadge}</td>
                       <td class="p-3 min-w-[220px]">
@@ -5806,6 +5899,7 @@
       renderCostMatrixTable(data);
   }
 
+  // Trình bày lý do ghép người với việc.
   function renderHumanExplanation(item) {
       if (item.isSafetyViolation) {
           const breakdown = item.breakdown || {};
@@ -5897,7 +5991,9 @@
       `;
   }
 
+  // Hiển thị điểm của từng cặp người và việc.
   function renderCostMatrixTable(data) {
+      // Mỗi ô là điểm đánh giá cặp người và việc, không phải số tiền phải trả.
       const thead = document.getElementById('hungarian-matrix-thead');
       const tbody = document.getElementById('hungarian-matrix-tbody');
       thead.innerHTML = '';
@@ -5967,7 +6063,9 @@
       });
   }
 
+  // Gửi phương án đã duyệt để phân công.
   function applyHungarianAssignment() {
+      // Bản xem trước chưa giao việc. Chỉ gửi các cặp người và việc đã được chọn.
       if (!hungarianSelectedAssignments || hungarianSelectedAssignments.length === 0) {
           alert('Không có phiếu phân công nào để áp dụng.');
           return;
@@ -6040,6 +6138,7 @@
   let gaCurrentParetoSolutions = [];
   let gaActiveScheduleData = null;
 
+  // Lấy khoảng thời gian cần lập lịch.
   function getGAHorizonParams() {
       const startEl = document.getElementById('ga-start-date');
       const endEl = document.getElementById('ga-end-date');
@@ -6059,6 +6158,7 @@
       };
   }
 
+  // Định dạng ngày theo giờ địa phương.
   function formatLocalYmd(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -6066,6 +6166,7 @@
       return `${y}-${m}-${day}`;
   }
 
+  // Chọn khoảng lập lịch có sẵn.
   function setGAHorizonPreset(days) {
       const today = new Date();
       const end = new Date(today.getTime() + (Math.max(1, days) - 1) * 86400000);
@@ -6083,6 +6184,7 @@
       });
   }
 
+  // Tính số ngày từ hai mốc đã chọn.
   function syncGAHorizonDaysFromDates() {
       const { horizonDays } = getGAHorizonParams();
       document.querySelectorAll('.ga-preset-btn').forEach(btn => {
@@ -6095,6 +6197,7 @@
       });
   }
 
+  // Mở khung lập lịch nhiều ca.
   function openGASchedulerDrawer() {
       const btn = document.getElementById('btn-ga-scheduler');
       const originalHtml = btn ? btn.innerHTML : '';
@@ -6139,6 +6242,7 @@
           });
   }
 
+  // Hiện khung lập lịch sau khi kiểm tra.
   function proceedOpenGASchedulerDrawer() {
       const backdrop = document.getElementById('ga-drawer-backdrop');
       const drawer = document.getElementById('ga-scheduler-drawer');
@@ -6151,6 +6255,7 @@
       onGAFloorplanScopeChanged();
   }
 
+  // Đóng khung lập lịch.
   function closeGASchedulerDrawer() {
       const backdrop = document.getElementById('ga-drawer-backdrop');
       const drawer = document.getElementById('ga-scheduler-drawer');
@@ -6166,6 +6271,7 @@
       }
   }
 
+  // Đổi phạm vi mặt bằng khi lập lịch.
   function onGAFloorplanScopeChanged() {
       const select = document.getElementById('ga-floorplan-select');
       const info = document.getElementById('ga-scope-info');
@@ -6180,6 +6286,7 @@
       }
   }
 
+  // Khởi chạy tác vụ tìm lịch.
   function startGAEvolution() {
       const fpSelect = document.getElementById('ga-floorplan-select');
       const maxGenInput = document.getElementById('ga-input-max-gen');
@@ -6273,6 +6380,7 @@
           });
   }
 
+  // Thông báo khi thiếu phương án.
   function renderGAEmptyNotice(msg) {
       const workspace = document.getElementById('ga-results-workspace');
       const cardsContainer = document.getElementById('ga-pareto-cards-container');
@@ -6296,7 +6404,9 @@
       }
   }
 
+  // Đọc tiến độ tính lịch theo chu kỳ.
   function pollGAProgress(taskId) {
+      // Dùng mã tác vụ để lấy tiến độ của đúng lần chạy mà không khởi tạo lịch mới.
       fetch(`/api/v1/work-orders/ga-auto-assign/${taskId}/progress/`, {
           headers: { 'X-CSRFToken': getCsrfToken() }
       })
@@ -6358,6 +6468,7 @@
       });
   }
 
+  // Vẽ biến động điểm qua từng vòng.
   function renderGAConvergenceChart(history, maxGen) {
       const svg = document.getElementById('ga-convergence-svg');
       const emptyNotice = document.getElementById('ga-chart-empty');
@@ -6389,7 +6500,9 @@
       const yMax = Math.min(100, Math.ceil(maxVal / 10) * 10 + 5);
       const yMid = Math.round((yMin + yMax) / 2);
 
+      // Tính hoành độ trên biểu đồ.
       const getX = (gen) => padLeft + (gen / maxG) * chartW;
+      // Tính tung độ trên biểu đồ.
       const getY = (fitness) => padTop + chartH - (((Math.min(yMax, Math.max(yMin, fitness)) - yMin) / (yMax - yMin || 1)) * chartH);
 
       // Generate paths
@@ -6456,11 +6569,12 @@
         }).join('')}
 
         <!-- X-axis start & end labels -->
-        <text x="${padLeft}" y="${height - 6}" fill="#64748b" font-size="9" text-anchor="start" font-family="monospace">Gen 1</text>
+        <text x="${padLeft}" y="${height - 6}" fill="#64748b" font-size="9" text-anchor="start" font-family="monospace">Thế hệ 1</text>
         <text x="${width - padRight}" y="${height - 6}" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace">Gen ${maxG}</text>
       `;
   }
 
+  // Hiển thị các lịch để so sánh.
   function renderGAParetoWorkspace(data) {
       const workspace = document.getElementById('ga-results-workspace');
       const cardsContainer = document.getElementById('ga-pareto-cards-container');
@@ -6543,11 +6657,13 @@
       if (btnApply) btnApply.disabled = false;
   }
 
+  // Đổi tiêu chí ưu tiên khi chọn lịch.
   function switchGAStrategy(strategyCode) {
       gaActiveStrategy = strategyCode;
       renderGAParetoWorkspace(gaResultData);
   }
 
+  // Hiện chi tiết phương án đang xem.
   function renderActiveGASolutionDetails(sol) {
       // Update top KPIs
       document.getElementById('kpi-skill-score').innerText = `${sol.skillScore}%`;
@@ -6594,7 +6710,7 @@
               ${sol.reassignedCount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 font-bold">Tái phân công: ${sol.reassignedCount}</span>` : ''}
               ${sol.slaRiskCount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">⚠ Rủi ro SLA/quá tải: ${sol.slaRiskCount}</span>` : ''}
               ${sol.toolConflictCount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">🔧 Trùng lịch dụng cụ: ${sol.toolConflictCount}</span>` : ''}
-              ${(sol.onHoldWarnings && sol.onHoldWarnings.length > 0) ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-300 font-bold">⏸ Đang tạm dừng (ON_HOLD): ${sol.onHoldWarnings.length}</span>` : ''}
+              ${(sol.onHoldWarnings && sol.onHoldWarnings.length > 0) ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-300 font-bold">⏸ Đang tạm dừng: ${sol.onHoldWarnings.length}</span>` : ''}
           `;
       }
 
@@ -6729,7 +6845,7 @@
                       <span class="text-neutral-800 font-medium truncate">${bt.title}</span>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                      <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-neutral-100 text-neutral-600">${bt.priority}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-neutral-100 text-neutral-600">${eamLabel(bt.priority)}</span>
                       <span class="text-[11px] text-amber-700 font-medium">${bt.estimatedMinutes} phút</span>
                     </div>
                   </div>
@@ -6740,7 +6856,9 @@
       }
   }
 
+  // Gửi lịch đã chọn để áp dụng.
   function applyGASchedule() {
+      // Xác nhận một phương án cụ thể trong số các lịch đã tính, tránh áp dụng đồng thời nhiều lịch.
       if (!gaActiveScheduleData) return;
 
       const btnApply = document.getElementById('btn-ga-apply');
@@ -6840,6 +6958,7 @@
   let tspCurrentRouteData = null;
   let tspActiveTab = 'map';
 
+  // Mở khung lộ trình.
   function openTSPRoutingModal() {
       const modal = document.getElementById('modal-tsp-routing');
       if (!modal) return;
@@ -6856,6 +6975,7 @@
       calculateTSPRoute(selectedIds.length > 0 ? selectedIds : null);
   }
 
+  // Đóng khung lộ trình.
   function closeTSPRoutingModal() {
       if (window.tspPlaybackInterval) {
           clearInterval(window.tspPlaybackInterval);
@@ -6871,6 +6991,7 @@
       if (modal) modal.classList.add('hidden');
   }
 
+  // Đổi thẻ lộ trình.
   function switchTSPTab(tabName) {
       tspActiveTab = tabName;
       const btnMap = document.getElementById('tab-btn-tsp-map');
@@ -6920,6 +7041,7 @@
       }
   }
 
+  // Yêu cầu tính thứ tự ghé máy.
   function calculateTSPRoute(preferredIds = null) {
       const timelineEl = document.getElementById('tsp-stops-timeline');
       const statusEl = document.getElementById('tsp-footer-status');
@@ -6979,6 +7101,7 @@
       });
   }
 
+  // Thêm chặng ghé kho.
   function requestTSPPitstop() {
       if (!tspCurrentRouteData || !tspCurrentRouteData.orderedStops || tspCurrentRouteData.orderedStops.length === 0) {
           if (typeof showToast === 'function') showToast('Vui lòng tính toán lộ trình trước khi yêu cầu trạm dừng.', 'warning');
@@ -7032,6 +7155,7 @@
       });
   }
 
+  // Tính lại đường đi giữa ca.
   function requestTSPRerouteMidshift() {
       if (!tspCurrentRouteData || !tspCurrentRouteData.orderedStops) {
           calculateTSPRoute();
@@ -7083,6 +7207,7 @@
       });
   }
 
+  // Đồng bộ bản lưu lộ trình trên điện thoại.
   function syncTSPMobileCache() {
       if (!tspCurrentRouteData) {
           alert('Chưa có lộ trình để lưu đệm ngoại tuyến.');
@@ -7101,6 +7226,7 @@
       }
   }
 
+  // Hiện kết quả xếp điểm dừng.
   function renderTSPResult(data) {
       // Update KPIs
       const kpiTime = document.getElementById('tsp-kpi-time');
@@ -7183,6 +7309,7 @@
       }
   }
 
+  // Vẽ các chặng theo thời gian.
   function renderTSPTimeline(stops) {
       const container = document.getElementById('tsp-stops-timeline');
       if (!container) return;
@@ -7320,6 +7447,7 @@
   }
 
   // Helper: kiểm tra khu vực đã được định vị tọa độ hợp lệ trên sơ đồ
+  // Kiểm tra khu vực đã được đặt chưa.
   function isZonePlaced(loc) {
       if (!loc) return false;
       if (loc.center_x === null || loc.center_x === undefined) return false;
@@ -7330,6 +7458,7 @@
   }
 
   // Helper: Lấy kích thước chuẩn của toàn bộ tòa nhà (Building Dimensions) từ floorplan
+  // Đọc kích thước nhà xưởng.
   function getBuildingDimensions(fp) {
       let w = 220.0, h = 130.0;
       let bPts = null;
@@ -7362,10 +7491,12 @@
       return { width: w, height: h, bPts };
   }
 
+  // Tách các đỉnh đường bao xưởng.
   function getParsedBuildingPoints(fp) {
       return getBuildingDimensions(fp).bPts;
   }
 
+  // Đọc các đỉnh của khu vực.
   function getParsedZonePoints(zone) {
       if (zone.polygon_points && Array.isArray(zone.polygon_points) && zone.polygon_points.length >= 3) {
           return zone.polygon_points;
@@ -7400,6 +7531,7 @@
       ];
   }
 
+  // Kiểm tra điểm có nằm trong đa giác.
   function isPointInPolygon(pt, points) {
       if (!points || points.length < 3) return false;
       let x = pt.x, y = pt.y;
@@ -7415,6 +7547,7 @@
   }
 
   // Mapper chuẩn hóa tọa độ 1:1 theo kích thước CAD thực tế của Tòa nhà
+  // Tạo phép đổi tọa độ mặt bằng.
   function getFloorplanCoordinateMapper(fp) {
       const { width: factoryW, height: factoryH, bPts } = getBuildingDimensions(fp);
 
@@ -7433,6 +7566,7 @@
       const originY = originTop + (canvasH - renderedH) / 2;
 
       return {
+          // Đổi mét sang điểm ảnh.
           mToPx: function(mx, my) {
               return {
                   x: originX + mx * scale,
@@ -7450,6 +7584,7 @@
       };
   }
 
+  // Chọn tầng xem lộ trình.
   function setTSPFloorLevel(lvl) {
       window.tspActiveFloorLevel = lvl;
       if (tspCurrentRouteData && tspCurrentRouteData.orderedStops) {
@@ -7461,6 +7596,7 @@
       }
   }
 
+  // Cập nhật lộ trình theo sơ đồ.
   function onTSPFloorplanChange(fpId) {
       window.tspActiveFloorplanId = fpId;
       if (tspCurrentRouteData && tspCurrentRouteData.orderedStops) {
@@ -7471,6 +7607,7 @@
   window.tspShowMachines = true;
   window.tspActiveStopIndex = 0;
 
+  // Ẩn hoặc hiện máy.
   function toggleTSPMachines() {
       window.tspShowMachines = !window.tspShowMachines;
       const btn = document.getElementById('btn-toggle-tsp-machines');
@@ -7490,6 +7627,7 @@
       }
   }
 
+  // Đóng bảng thông tin lộ trình.
   function closeTSPHud() {
       const hud = document.getElementById('tsp-map-hud');
       if (hud) hud.classList.add('hidden');
@@ -7514,6 +7652,7 @@
       startVbY: 0
   };
 
+  // Đổi vùng nhìn của bản vẽ.
   function updateTSPSvgViewBox() {
       const svg = document.getElementById('tsp-route-svg');
       const badge = document.getElementById('tsp-zoom-level-badge');
@@ -7529,6 +7668,7 @@
       svg.style.cursor = s.isDragging ? 'grabbing' : (s.zoom > 1.0 ? 'grab' : 'default');
   }
 
+  // Phóng hoặc thu sơ đồ tuyến.
   function adjustTSPSvgZoom(delta, clientX = null, clientY = null) {
       const svg = document.getElementById('tsp-route-svg');
       if (!svg) return;
@@ -7559,6 +7699,7 @@
       updateTSPSvgViewBox();
   }
 
+  // Khôi phục tỷ lệ ban đầu.
   function resetTSPSvgZoom() {
       const s = window.tspSvgZoomState;
       s.zoom = 1.0;
@@ -7567,6 +7708,7 @@
       updateTSPSvgViewBox();
   }
 
+  // Dịch sơ đồ đến một điểm.
   function panTSPSvgToPoint(ptX, ptY) {
       const s = window.tspSvgZoomState;
       if (!s) return;
@@ -7577,6 +7719,7 @@
       updateTSPSvgViewBox();
   }
 
+  // Gắn sự kiện phóng và kéo.
   function initTSPSvgZoomEvents() {
       const svg = document.getElementById('tsp-route-svg');
       if (!svg || svg._zoomEventsInitialized) return;
@@ -7633,6 +7776,7 @@
       });
   }
 
+  // Đưa điểm dừng vào tầm nhìn.
   function focusTSPStop(index, autoSwitchFloor = true) {
       if (!tspCurrentRouteData || !tspCurrentRouteData.orderedStops) return;
       const stops = tspCurrentRouteData.orderedStops;
@@ -7714,6 +7858,7 @@
       }
   }
 
+  // Làm nổi ghim đang chọn.
   function highlightTSPStopPin(index) {
       document.querySelectorAll('.tsp-pulse-ring').forEach(el => el.classList.add('hidden'));
       const activeRing = document.getElementById(`tsp-stop-active-ring-${index}`);
@@ -7722,6 +7867,7 @@
       }
   }
 
+  // Chuyển đến chặng kế tiếp hoặc trước đó.
   function stepTSPStop(direction) {
       if (!tspCurrentRouteData || !tspCurrentRouteData.orderedStops) return;
       const stops = tspCurrentRouteData.orderedStops;
@@ -7734,6 +7880,7 @@
   }
 
   window.tspPlaybackInterval = null;
+  // Phát hoặc tạm dừng mô phỏng.
   function toggleTSPPlayback() {
       const btnPlay = document.getElementById('btn-tsp-play');
       const iconPlay = document.getElementById('icon-tsp-play');
@@ -7766,6 +7913,7 @@
       }
   }
 
+  // Vẽ tuyến đường hai chiều trên sơ đồ.
   function renderTSPSvgRoute(stops) {
       const gridLayer = document.getElementById('tsp-svg-grid-layer');
       const floorplanLayer = document.getElementById('tsp-svg-floorplan-layer');
@@ -8111,6 +8259,7 @@
           }
       }
 
+      // Vẽ đoạn nối hai vị trí.
       function drawPathSegment(pStart, pEnd, isUrgentEdge) {
           const strokeColor = isUrgentEdge ? '#ef4444' : '#f59e0b';
           const markerUrl = isUrgentEdge ? 'url(#tsp-arrow-urgent)' : 'url(#tsp-arrow)';
@@ -8252,6 +8401,7 @@
               g.setAttribute('id', `tsp-stop-pin-${p.index}`);
               g.setAttribute('transform', `translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})`);
               g.style.cursor = 'pointer';
+              // Xử lý khi người dùng bấm vào mục.
               g.onclick = (e) => {
                   if (window.tspSvgZoomState && window.tspSvgZoomState.hasDragged) return;
                   focusTSPStop(p.index);
@@ -8318,6 +8468,7 @@
       }
   }
 
+  // Hiển thị cây điểm dừng.
   function renderTSPTree(stops) {
       const container = document.getElementById('tsp-tree-group-container');
       if (!container) return;
@@ -8408,6 +8559,7 @@
   const TSP3D_EXPLODED_EXTRA = 26.0;   // Khoảng cách giãn tách tầng khi bật Exploded View: 26.0m
   let tsp3DFloorFilter = 'all';        // 'all', 1, 2
 
+  // Lọc tầng trong mô hình ba chiều.
   function setTSP3DFloorFilter(filter) {
       tsp3DFloorFilter = filter;
       const btnAll = document.getElementById('btn-3d-floor-all');
@@ -8424,6 +8576,7 @@
       buildTSP3DSceneGraph();
   }
 
+  // Đổi mức phóng của mô hình.
   function adjustTSP3DZoom(factor) {
       if (!tsp3DCamera || !tsp3DControls) return;
       const offset = new THREE.Vector3().subVectors(tsp3DCamera.position, tsp3DControls.target);
@@ -8435,6 +8588,7 @@
       }
   }
 
+  // Chuyển giữa sơ đồ phẳng và mô hình ba chiều.
   function switchTSPDimension(dim) {
       tspActiveDimension = dim;
       const btn2D = document.getElementById('tab-btn-tsp-2d');
@@ -8496,6 +8650,7 @@
       }
   }
 
+  // Lấy tọa độ điểm dừng theo mét.
   function getTSPStopCoordsM(stop) {
       let mx = 110.0, my = 62.0;
       if (stop && stop.coords) {
@@ -8514,6 +8669,7 @@
       return { x: parseFloat(mx) || 110.0, y: parseFloat(my) || 62.0 };
   }
 
+  // Khởi tạo hoặc cập nhật mô hình lộ trình.
   function initOrUpdateTSP3D() {
       if (typeof THREE === 'undefined') {
           console.warn('Three.js library is not loaded yet.');
@@ -8608,6 +8764,7 @@
       startTSP3DAnimation();
   }
 
+  // Dựng xe vận chuyển mô phỏng.
   function createIndustrialAGV3D() {
       const group = new THREE.Group();
 
@@ -8704,6 +8861,7 @@
       return group;
   }
 
+  // Dựng mô hình máy.
   function createIndustrialAsset3D(ast, hasIssue, astFloor, astBaseY, cx0, cz0) {
       const group = new THREE.Group();
       const posX = ast.coords_x - cx0;
@@ -8887,6 +9045,7 @@
       return group;
   }
 
+  // Sắp xếp các vật thể trong cảnh.
   function buildTSP3DSceneGraph() {
       if (!tsp3DWorldGroup) return;
 
@@ -9338,6 +9497,7 @@
       }
       tsp3DWorldGroup.add(tsp3DMachinesGroup);
 
+  // Tạo dải màu đánh dấu tuyến đường.
   function createTSP3DRouteRibbon(curve, width = 1.1) {
       const segments = Math.max(260, (curve.points ? curve.points.length : 10) * 35);
       const pts = curve.getSpacedPoints(segments);
@@ -9408,6 +9568,7 @@
           const hallZ = 62.0 - cz0; // Tọa độ Z hành lang trung tâm (-3.0m)
           const stairX = 110.0 - cx0; // Tọa độ X cầu thang bộ trung tâm (0m)
 
+          // Thêm điểm trung gian trên tuyến.
           function addWaypoint(x, y, z) {
               const pt = new THREE.Vector3(x, y, z);
               if (curvePoints.length === 0 || curvePoints[curvePoints.length - 1].distanceTo(pt) > 0.4) {
@@ -9542,8 +9703,10 @@
       tsp3DWorldGroup.add(tsp3DPinsGroup);
   }
 
+  // Bắt đầu mô phỏng di chuyển.
   function startTSP3DAnimation() {
       if (tsp3DAnimId) cancelAnimationFrame(tsp3DAnimId);
+      // Cập nhật khung hình.
       function animate() {
           tsp3DAnimId = requestAnimationFrame(animate);
           const time = tsp3DClock ? tsp3DClock.getElapsedTime() : performance.now() * 0.001;
@@ -9660,6 +9823,7 @@
       animate();
   }
 
+  // Dừng mô phỏng tuyến.
   function stopTSP3DAnimation() {
       if (tsp3DAnimId) {
           cancelAnimationFrame(tsp3DAnimId);
@@ -9667,6 +9831,7 @@
       }
   }
 
+  // Tạo nhãn chữ cho cảnh ba chiều.
   function createTSP3DTextSprite(text, options = {}) {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
@@ -9715,6 +9880,7 @@
   }
 
   let tsp3DIsFullscreen = false;
+  // Chuyển chế độ toàn màn hình.
   function toggleTSP3DFullscreen() {
       const vp = document.getElementById('tsp-3d-viewport');
       const icon = document.getElementById('icon-tsp-3d-fullscreen');
@@ -9740,6 +9906,7 @@
       }, 50);
   }
 
+  // Đặt góc nhìn mô hình.
   function setTSP3DCameraView(viewType) {
       if (!tsp3DCamera || !tsp3DControls) return;
 
@@ -9795,10 +9962,12 @@
       tsp3DControls.update();
   }
 
+  // Đưa góc nhìn về mặc định.
   function resetTSP3DCamera() {
       setTSP3DCameraView('iso');
   }
 
+  // Tách hoặc ghép các tầng khi xem.
   function toggleTSP3DExplodedView() {
       tsp3DExploded = !tsp3DExploded;
       const label = document.getElementById('label-tsp-3d-exploded');
@@ -9816,12 +9985,14 @@
       buildTSP3DSceneGraph();
   }
 
+  // Cập nhật hiển thị máy theo bộ lọc.
   function updateTSP3DMachinesVisibility() {
       if (tsp3DMachinesGroup) {
           tsp3DMachinesGroup.visible = !!window.tspShowMachines;
       }
   }
 
+  // Đưa góc nhìn tới điểm dừng.
   function focusTSP3DStop(index) {
       if (!tsp3DCamera || !tsp3DControls || !tspCurrentRouteData || !tspCurrentRouteData.orderedStops) return;
       const stop = tspCurrentRouteData.orderedStops[index];
@@ -9844,6 +10015,7 @@
       tsp3DControls.update();
   }
 
+  // Xử lý khi rê chuột trên mô hình.
   function onTSP3DMouseMove(event) {
       const canvas = document.getElementById('tsp-3d-canvas');
       const tooltip = document.getElementById('tsp-3d-tooltip');
@@ -9877,6 +10049,7 @@
       canvas.style.cursor = 'grab';
   }
 
+  // Chọn vật thể dưới con trỏ.
   function onTSP3DMouseClick(event) {
       const canvas = document.getElementById('tsp-3d-canvas');
       if (!canvas || !tsp3DCamera || !tsp3DRaycaster) return;
@@ -9904,6 +10077,7 @@
       }
   }
 
+  // Cập nhật khung nhìn khi đổi kích thước.
   function onTSP3DResize() {
       const viewport = document.getElementById('tsp-3d-viewport');
       const canvas = document.getElementById('tsp-3d-canvas');

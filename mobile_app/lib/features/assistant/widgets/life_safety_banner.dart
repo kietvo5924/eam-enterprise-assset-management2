@@ -1,3 +1,4 @@
+// Cảnh báo an toàn trong hội thoại.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/theme/app_theme.dart';
@@ -6,11 +7,13 @@ import '../models/assistant_message.dart';
 class LifeSafetyBanner extends StatelessWidget {
   final AssistantMessage message;
 
+  // Khởi tạo cảnh báo nguy hiểm.
   const LifeSafetyBanner({
     super.key,
     required this.message,
   });
 
+  // Làm nổi cảnh báo nguy hiểm trong câu trả lời.
   @override
   Widget build(BuildContext context) {
     final hazard = message.hazardType ?? 'EMERGENCY';

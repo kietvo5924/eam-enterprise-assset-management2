@@ -1,3 +1,4 @@
+// Dữ liệu thông báo.
 class NotificationItem {
   final String id;
   final String title;
@@ -13,6 +14,7 @@ class NotificationItem {
   final DateTime createdAt;
   final Map<String, dynamic>? sender;
 
+  // Khởi tạo một thông báo.
   NotificationItem({
     required this.id,
     required this.title,
@@ -29,7 +31,9 @@ class NotificationItem {
     this.sender,
   });
 
+  // Đọc dữ liệu JSON để tạo NotificationItem.
   factory NotificationItem.fromJson(Map<String, dynamic> json) {
+    // Đọc thời gian từ dữ liệu nhận được.
     DateTime parseDate(dynamic val) {
       if (val == null) return DateTime.now();
       try {
@@ -58,6 +62,7 @@ class NotificationItem {
     );
   }
 
+  // Sao chép dữ liệu và thay các trường được chỉ định.
   NotificationItem copyWith({
     bool? isRead,
     String? actionStatus,

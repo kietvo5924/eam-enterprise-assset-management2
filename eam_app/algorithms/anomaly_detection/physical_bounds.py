@@ -1,3 +1,4 @@
+# Giới hạn vật lý và trường hợp tài sản tĩnh.
 from rest_framework.exceptions import ValidationError
 
 # Giới hạn vật lý khả thi cho các chỉ số đo đạc công nghiệp (Quy Tắc 10 & TC-ANOM-09)
@@ -28,6 +29,7 @@ STATIC_CATEGORY_KEYWORDS = [
 ]
 
 
+# Loại giá trị vô lý về mặt vật lý trước khi xét bất thường.
 def validate_physical_bounds(metric_code: str, value: float) -> bool:
     """
     Kiểm tra tính hợp lệ về mặt vật lý của giá trị đo (Quy Tắc 10).
@@ -56,6 +58,7 @@ def validate_physical_bounds(metric_code: str, value: float) -> bool:
     return True
 
 
+# Nhận diện tài sản tĩnh để tránh áp dụng tiêu chí của máy đang vận hành.
 def is_static_asset(asset) -> bool:
     """
     Nhận diện tài sản tĩnh (bàn ghế, tủ tài liệu, giường bệnh...) (Quy Tắc 10 & TC-ANOM-10).
@@ -82,6 +85,7 @@ def is_static_asset(asset) -> bool:
     return False
 
 
+# Chọn nội dung kiểm tra phù hợp với tài sản tĩnh.
 def get_static_asset_checklist(asset) -> dict:
     """
     Tạo cấu trúc phiếu kiểm tra định tính (Pass/Fail Checklist) cho tài sản tĩnh.

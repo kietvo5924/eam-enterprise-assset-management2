@@ -1,8 +1,10 @@
+# Xử lý phạm vi doanh nghiệp của yêu cầu.
 import re
 from django.http import JsonResponse
 from core.tenant_context import set_current_tenant, clear_current_tenant
 
 class TenantMiddleware:
+    # Khởi tạo TenantMiddleware từ get_response.
     def __init__(self, get_response):
         self.get_response = get_response
         self.exempt_urls = [
@@ -21,6 +23,7 @@ class TenantMiddleware:
             re.compile(r'^/portal/contact/?$'),
         ]
 
+    # Xử lý yêu cầu trước và sau khi gọi tầng tiếp theo.
     def __call__(self, request):
         path = request.path_info
         
@@ -47,6 +50,7 @@ class TenantMiddleware:
             is_super = jwt_is_superuser or (getattr(forced_user, 'is_superuser', False) if forced_user else False)
 
             # Security check: if user is authenticated and attempts to access another tenant
+            # Đối chiếu doanh nghiệp trong yêu cầu với tài khoản đăng nhập trước khi cho truy cập dữ liệu.
             if header_tenant_id and auth_tenant_id and not is_super:
                 if str(header_tenant_id) != str(auth_tenant_id):
                     return JsonResponse(

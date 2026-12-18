@@ -1,3 +1,4 @@
+# Cấu trúc bản ghi và quan hệ dữ liệu về trợ lý kỹ thuật.
 import uuid
 from django.db import models
 
@@ -5,14 +6,17 @@ try:
     from pgvector.django import VectorField, HnswIndex
 except ImportError:
     class VectorField(models.Field):
+        # Khởi tạo VectorField.
         def __init__(self, *args, **kwargs):
             kwargs.pop('dimensions', None)
             super().__init__(*args, **kwargs)
 
+        # Chọn kiểu cột tương ứng trong cơ sở dữ liệu.
         def db_type(self, connection):
             return 'vector'
 
     class HnswIndex(models.Index):
+        # Khởi tạo HnswIndex.
         def __init__(self, *args, **kwargs):
             kwargs.pop('m', None)
             kwargs.pop('ef_construction', None)
@@ -22,11 +26,13 @@ except ImportError:
 from core.tenant_context import get_current_tenant
 
 
+# Xác định phạm vi tài liệu dùng chung và tài liệu riêng.
 class HybridTenantManager(models.Manager):
     """
     Manager that allows access to both tenant-specific records and
     global records (tenant_id IS NULL and is_system_guide = TRUE).
     """
+    # Giới hạn tập bản ghi dùng cho yêu cầu.
     def get_queryset(self):
         qs = super().get_queryset()
         tenant_id = get_current_tenant()
@@ -41,6 +47,7 @@ class HybridTenantManager(models.Manager):
         return qs
 
 
+# Thông tin tài liệu gốc dùng để tra cứu.
 class TechnicalDocument(models.Model):
     """
     Technical documents (OEM manuals and Global System Software Guides).
@@ -84,10 +91,12 @@ class TechnicalDocument(models.Model):
             models.Index(fields=['is_system_guide', 'is_active'], name='idx_doc_system_guide'),
         ]
 
+    # Tạo nhãn hiển thị từ title, applicable_model.
     def __str__(self):
         return f"{self.title} ({self.applicable_model or 'GLOBAL'})"
 
 
+# Đoạn văn bản dùng khi tìm kiếm theo ngữ nghĩa.
 class DocumentChunk(models.Model):
     """
     Chunks of documents, with 384-dimensional dense semantic embedding and image anchors.
@@ -158,10 +167,12 @@ class DocumentChunk(models.Model):
             models.Index(fields=['is_system_guide', 'is_active'], name='idx_chunk_system_guide'),
         ]
 
+    # Tạo nhãn hiển thị từ id, source_type.
     def __str__(self):
         return f"Chunk {str(self.id)[:8]} ({self.source_type})"
 
 
+# Cặp câu hỏi và trả lời đã được biên tập.
 class CuratedQAKnowledge(models.Model):
     """
     Curated Gold QA Knowledge approved by Chief Engineer.
@@ -208,10 +219,12 @@ class CuratedQAKnowledge(models.Model):
             models.Index(fields=['tenant', 'category', 'is_system_guide'], name='idx_curated_tenant_cat'),
         ]
 
+    # Tạo nhãn hiển thị từ question_pattern.
     def __str__(self):
         return f"Curated QA: {self.question_pattern[:50]}"
 
 
+# Nội dung đang chờ xem xét trước khi đưa vào kho tri thức.
 class CurationQueueItem(models.Model):
     """
     Chief Engineer Curation Queue for downvoted answers (Rule 10, TC-RAG-10).
@@ -261,5 +274,6 @@ class CurationQueueItem(models.Model):
         db_table = 'assistant_curation_queue'
         ordering = ['-created_at']
 
+    # Tạo nhãn hiển thị từ status, user_query.
     def __str__(self):
         return f"Queue Item ({self.status}): {self.user_query[:50]}"

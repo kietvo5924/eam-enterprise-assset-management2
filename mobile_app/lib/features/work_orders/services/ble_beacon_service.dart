@@ -1,3 +1,4 @@
+// Đối chiếu tín hiệu Bluetooth tại máy.
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
@@ -13,6 +14,7 @@ class BleScanResult {
   final bool isWithinRange;
   final String message;
 
+  // Đóng gói kết quả quét tín hiệu.
   const BleScanResult({
     required this.isFound,
     this.isBluetoothOff = false,
@@ -23,6 +25,7 @@ class BleScanResult {
     required this.message,
   });
 
+  // Trả kết quả chưa tìm thấy máy.
   factory BleScanResult.notFound([String? customMessage]) {
     return BleScanResult(
       isFound: false,
@@ -35,6 +38,7 @@ class BleScanResult {
     );
   }
 
+  // Báo Bluetooth đang tắt.
   factory BleScanResult.bluetoothOff([String? customMessage]) {
     return BleScanResult(
       isFound: false,
@@ -47,6 +51,7 @@ class BleScanResult {
     );
   }
 
+  // Trả kết quả phát hiện thiết bị.
   factory BleScanResult.found({
     required String beaconId,
     required int rssi,
@@ -94,6 +99,7 @@ class BleBeaconService {
 
   /// Pure mathematical log-distance path loss calculation:
   /// d = 10 ^ ((A - RSSI) / (10 * n))
+  // Ước lượng khoảng cách từ tín hiệu thu được.
   static double calculateDistance(
     int rssi, {
     double measuredPower = defaultMeasuredPower,
@@ -109,6 +115,7 @@ class BleBeaconService {
 
   /// Verifies if RSSI meets both conservative RSSI cutoff (>= -92 dBm) and nominal radius cap.
   /// Synced identically with Backend proximity_engine.verify_ble_proximity.
+  // Đối chiếu phạm vi hiện diện.
   static bool isWithinProximity(
     int rssi, {
     double maxRadiusMeters = defaultMaxRadiusMeters,
@@ -116,6 +123,7 @@ class BleBeaconService {
     double pathLossExponent = defaultPathLossExponent,
     int rssiThreshold = defaultRssiThreshold,
   }) {
+    // Loại tín hiệu không hợp lệ trước khi ước lượng khoảng cách.
     if (rssi == 0 || rssi < minValidRssi || rssi > maxValidRssi) {
       return false;
     }
@@ -131,6 +139,7 @@ class BleBeaconService {
   }
 
   /// Dot product of two vectors (Pure from-scratch linear algebra)
+  // Tính tích vô hướng.
   static double dotProduct(List<double> u, List<double> v) {
     if (u.length != v.length) {
       throw ArgumentError('Vectors must have identical dimensions');
@@ -146,6 +155,7 @@ class BleBeaconService {
   }
 
   /// Euclidean L2-norm of a vector
+  // Tính độ dài vectơ.
   static double l2Norm(List<double> v) {
     double sumSq = 0.0;
     for (int i = 0; i < v.length; i++) {
@@ -162,6 +172,7 @@ class BleBeaconService {
 
   /// Cosine Similarity from scratch:
   /// Cos(u, v) = (u . v) / (||u|| * ||v||)
+  // Đo độ tương đồng theo hướng của hai vectơ.
   static double cosineSimilarity(List<double> u, List<double> v) {
     if (u.length != v.length || u.isEmpty) {
       return 0.0;
@@ -185,6 +196,7 @@ class BleBeaconService {
 
   /// Helper nhận diện chính xác ESP32 Beacon của hệ thống EAM (Universal Minor=100 & Sensor v3.3 Minor=102)
   /// Loại bỏ nhận diện nhầm thiết bị Apple khác và tôn trọng custom UUID nếu thiết bị có cấu hình riêng.
+  // Kiểm tra mã thiết bị phát.
   static bool isMatchingBeacon(ScanResult r, String cleanTargetUuid) {
     final universalClean = universalBeaconUuid.toLowerCase().replaceAll('-', '');
     final bool isUniversalTarget = cleanTargetUuid.isEmpty || cleanTargetUuid == universalClean;
@@ -252,6 +264,7 @@ class BleBeaconService {
   }
 
   /// Quét sóng BLE thực tế đồng bộ điều kiện xác thực với Backend (RSSI >= -92 dBm)
+  // Quét thiết bị phát tại máy.
   Future<BleScanResult> scanForBeacon({
     String? targetUuid,
     Duration timeout = const Duration(seconds: 4),
@@ -297,6 +310,7 @@ class BleBeaconService {
       Timer? timer;
       ScanResult? bestWeakMatch;
 
+      // Lấy mã phát cần tìm.
       String resolveBeaconId(ScanResult r) {
         if (targetUuid != null && targetUuid.isNotEmpty) {
           return targetUuid;
@@ -308,6 +322,7 @@ class BleBeaconService {
         for (final r in results) {
           debugPrint('BLE Seen: "${r.device.advName}" | RSSI: ${r.rssi} | mfg: ${r.advertisementData.manufacturerData.keys}');
           if (isMatchingBeacon(r, cleanTargetUuid)) {
+            // Chỉ đối chiếu độ gần sau khi đã nhận diện thiết bị phát.
             if (isWithinProximity(r.rssi)) {
               if (!completer.isCompleted) {
                 final dist = calculateDistance(r.rssi);

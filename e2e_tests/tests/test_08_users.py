@@ -1,3 +1,4 @@
+# Kiểm thử thao tác trên trình duyệt.
 import re
 import pytest
 from playwright.sync_api import expect
@@ -6,6 +7,7 @@ from pages.users_page import UsersPage
 
 fake = Faker()
 
+# Chuẩn bị hồ sơ người dùng.
 @pytest.fixture(scope="module")
 def user_data():
     return {
@@ -16,6 +18,7 @@ def user_data():
         "email_edited": f"e2e_edited_{fake.email()}"
     }
 
+# Kiểm tra quản lý tài khoản.
 def test_users_crud(auth_page, base_url, user_data):
     users_page = UsersPage(auth_page, base_url)
     users_page.go_to()

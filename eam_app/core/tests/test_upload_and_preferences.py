@@ -1,3 +1,4 @@
+# Kiểm thử dữ liệu dùng chung.
 import uuid
 from django.test import TestCase
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -10,6 +11,7 @@ from users.models import User, Role, Permission
 
 
 class UserPreferencesAndFileUploadTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         self.client = APIClient()
         self.tenant = Tenant.objects.create(

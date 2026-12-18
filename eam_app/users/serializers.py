@@ -1,3 +1,4 @@
+# Định dạng và kiểm tra dữ liệu trao đổi về tài khoản và phân quyền.
 from rest_framework import serializers
 from users.models import Role, Permission, User
 
@@ -36,9 +37,11 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ['id', 'username', 'email', 'status', 'roles', 'roleIds', 'createdAt', 'updatedAt']
 
+    # Đọc vai trò của tài khoản.
     def get_roles(self, obj):
         return [role.name for role in obj.roles.all()]
 
+    # Lấy mã các vai trò.
     def get_roleIds(self, obj):
         return [str(role.id) for role in obj.roles.all()]
 

@@ -1,3 +1,4 @@
+# Đối chiếu dữ liệu trình diễn Vân Lâm.
 import json
 import uuid
 from django.core.management.base import BaseCommand
@@ -40,6 +41,7 @@ EXPECTED_TENANT_ID = uuid.UUID("ba11a3d0-2026-4000-8000-000000000001")
 class Command(BaseCommand):
     help = "Verify integrity, credentials, and data counts of Van Lam Demo Tenant (VANLAM_DEMO_2026)"
 
+    # Khai báo tham số dòng lệnh.
     def add_arguments(self, parser):
         parser.add_argument(
             '--tenant-code',
@@ -65,6 +67,7 @@ class Command(BaseCommand):
             help='Output results formatted as JSON'
         )
 
+    # Thực thi lệnh sau khi Django đã đọc các tham số đầu vào.
     def handle(self, *args, **options):
         tenant_code = options['tenant_code']
         check_baseline = options['check_baseline']

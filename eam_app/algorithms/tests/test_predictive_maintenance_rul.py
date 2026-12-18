@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Unit & Integration Test Suite for Phase 11.5: Deep Learning LSTM Predictive Maintenance RUL.
 Bao gồm trọn vẹn 12 Test Cases (TC-RUL-01 -> TC-RUL-12) phủ kín 100% nghiệp vụ phòng thủ.
@@ -25,6 +26,7 @@ User = get_user_model()
 
 
 class PredictiveMaintenanceRULTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(name="Test Tenant RUL", tenant_code=f"T-RUL-{uuid.uuid4().hex[:6]}")
@@ -66,6 +68,7 @@ class PredictiveMaintenanceRULTests(TestCase):
             tenant=self.tenant
         )
 
+    # Tạo lịch sử đo lúc máy đang chạy.
     def _seed_running_readings(self, asset, count=30, base_vib=2.0, base_temp=45.0, load_factor=1.0):
         """Hỗ trợ tạo chuỗi đo RUNNING hợp lệ."""
         now = timezone.now()

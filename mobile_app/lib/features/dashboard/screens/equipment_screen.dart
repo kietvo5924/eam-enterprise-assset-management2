@@ -1,3 +1,4 @@
+// Danh sách thiết bị.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -6,8 +7,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../work_orders/services/work_order_service.dart';
 
 class EquipmentScreen extends StatefulWidget {
+  // Khởi tạo danh sách thiết bị.
   const EquipmentScreen({super.key});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<EquipmentScreen> createState() => _EquipmentScreenState();
 }
@@ -25,12 +28,14 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
     {'value': 'BROKEN', 'label': 'Hỏng hóc'},
   ];
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
     _assetsFuture = _service.getAssets();
   }
 
+  // Trình bày danh sách máy theo dữ liệu đã tải.
   @override
   Widget build(BuildContext context) {
 

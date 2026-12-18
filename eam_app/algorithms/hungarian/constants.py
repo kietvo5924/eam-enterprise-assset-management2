@@ -1,3 +1,4 @@
+# Các tham số và giới hạn dùng trong ghép kỹ thuật viên với vị trí trên phiếu.
 """
 Constants and Mathematical Coefficients for Task 11.1 Hungarian Assignment
 """

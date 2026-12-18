@@ -1,9 +1,11 @@
+# Cấu trúc bản ghi và quan hệ dữ liệu về phiếu công việc.
 from django.db import models
 from core.models import BaseTenantModel
 from assets.models import Asset
 from users.models import User
 import uuid
 
+# Phiếu gắn thiết bị cần xử lý với người thực hiện và tiến độ.
 class WorkOrder(BaseTenantModel):
     STATUS_CHOICES = (
         ('CREATED', 'Created'),
@@ -137,24 +139,29 @@ class WorkOrder(BaseTenantModel):
     created_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', db_column='created_by', db_constraint=False)
     updated_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', db_column='updated_by', db_constraint=False)
     
+    # Đọc mã nhận diện.
     @property
     def code(self):
         return f"WO-{str(self.id)[:8].upper()}"
 
+    # Xác định hạn hoàn thành.
     @property
     def due_date(self):
         return self.deadline
 
+    # Xác định hạn hoàn thành.
     @due_date.setter
     def due_date(self, value):
         self.deadline = value
 
+    # Quy đổi thời lượng dự kiến ra giờ.
     @property
     def estimated_duration_hours(self):
         if self.estimated_duration_minutes is not None:
             return round(float(self.estimated_duration_minutes) / 60.0, 2)
         return 0.0
 
+    # Quy đổi thời lượng dự kiến ra giờ.
     @estimated_duration_hours.setter
     def estimated_duration_hours(self, value):
         if value is not None:
@@ -162,6 +169,7 @@ class WorkOrder(BaseTenantModel):
         else:
             self.estimated_duration_minutes = None
 
+    # Tính số giờ thực tế.
     @property
     def actual_duration_hours(self):
         if self.actual_duration_minutes is not None:
@@ -180,9 +188,11 @@ class WorkOrder(BaseTenantModel):
             models.Index(fields=['tenant', 'depends_on_wo'], name='work_orders_tenant__a59ed9_idx'),
         ]
         
+    # Tạo nhãn hiển thị từ title.
     def __str__(self):
         return self.title
 
+    # Ghi thay đổi của bản ghi.
     def save(self, *args, **kwargs):
         if not self.deadline:
             from django.utils import timezone
@@ -196,6 +206,7 @@ class WorkOrder(BaseTenantModel):
             except Exception:
                 pass
 
+# Một bước thực tế trên phiếu, có thể yêu cầu nhập số đo.
 class WorkOrderChecklistItem(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     work_order = models.ForeignKey(WorkOrder, on_delete=models.CASCADE, related_name='checklists')
@@ -220,6 +231,7 @@ class WorkOrderChecklistItem(BaseTenantModel):
     class Meta:
         db_table = 'work_order_checklists'
         
+# Tệp minh chứng gắn với phiếu.
 class WorkOrderAttachment(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     work_order = models.ForeignKey(WorkOrder, on_delete=models.CASCADE, related_name='attachments')
@@ -235,6 +247,7 @@ class WorkOrderAttachment(BaseTenantModel):
     class Meta:
         db_table = 'work_order_attachments'
 
+# Theo dõi vật tư theo công việc để đối chiếu khi hoàn kho.
 class WorkOrderMaterial(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     work_order = models.ForeignKey(WorkOrder, on_delete=models.CASCADE, related_name='materials')
@@ -249,6 +262,7 @@ class WorkOrderMaterial(BaseTenantModel):
     class Meta:
         db_table = 'work_order_materials'
 
+# Ghi nhận công lao động theo phiếu.
 class LaborLog(BaseTenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     work_order = models.ForeignKey(WorkOrder, on_delete=models.CASCADE, related_name='labor_logs')
@@ -268,15 +282,18 @@ class LaborLog(BaseTenantModel):
             models.Index(fields=['tenant', 'technician', 'work_date']),
         ]
 
+    # Ghi thay đổi của bản ghi.
     def save(self, *args, **kwargs):
         if self.hours_worked and self.hourly_rate:
             self.total_cost = self.hours_worked * self.hourly_rate
         super().save(*args, **kwargs)
 
+    # Tạo nhãn hiển thị từ work_order, hours_worked, work_date.
     def __str__(self):
         return f"{self.work_order.title} - {self.hours_worked}h - {self.work_date}"
 
 
+# Theo dõi tiến độ và kết quả của một lượt lập lịch nhiều ca.
 class GAOptimizationJob(BaseTenantModel):
     STATUS_CHOICES = (
         ('PENDING', 'Pending'),
@@ -304,10 +321,12 @@ class GAOptimizationJob(BaseTenantModel):
             models.Index(fields=['tenant', 'status', '-created_at']),
         ]
 
+    # Tạo nhãn hiển thị từ id, status, current_generation, max_generations.
     def __str__(self):
         return f"GA Job {self.id} [{self.status}] Gen: {self.current_generation}/{self.max_generations}"
 
 
+# Tổng hợp chi phí cho một phiếu.
 class WorkOrderCost(BaseTenantModel):
     """
     Task 11.6: Lưu trữ snapshot chi phí bất biến, phân tách Gross vs Net Cost
@@ -336,10 +355,12 @@ class WorkOrderCost(BaseTenantModel):
             models.Index(fields=['tenant', 'cost_center_snapshot']),
         ]
 
+    # Tạo nhãn hiển thị từ work_order, gross_cost, net_cost.
     def __str__(self):
         return f"Cost of {self.work_order.title} (Gross: {self.gross_cost}, Net: {self.net_cost})"
 
 
+# Lưu kết quả kiểm tra hiện diện tại hiện trường.
 class AttendanceLog(BaseTenantModel):
     """
     Task 11.7: Smart Field Biometric Attendance & Micro-Geofencing Log
@@ -381,10 +402,12 @@ class AttendanceLog(BaseTenantModel):
             models.Index(fields=['tenant', 'work_order', 'technician', 'created_at']),
         ]
 
+    # Tạo nhãn hiển thị từ gate_type, work_order_id, technician, overall_compliance.
     def __str__(self):
         return f"Attendance {self.gate_type} for WO {self.work_order_id} by {self.technician.username} [{self.overall_compliance}]"
 
 
+# Lịch sử chuyển bước giúp truy lại lý do làm lại hoặc tạm dừng.
 class HsmStageTransition(BaseTenantModel):
     """
     Task 11.8: Lịch sử đánh giá AI, lùi bước kỹ thuật (Rollback) & tạm hoãn (Hold)
@@ -410,14 +433,17 @@ class HsmStageTransition(BaseTenantModel):
     from_stage = models.CharField(max_length=32, null=True, blank=True, help_text='Giai đoạn trước khi chuyển đổi')
     to_stage = models.CharField(max_length=32, null=True, blank=True, help_text='Giai đoạn sau khi chuyển đổi')
 
+    # Xác định thao tác trên phiếu.
     @property
     def action(self):
         return self.action_type
 
+    # Đọc lại độ rung sau can thiệp.
     @property
     def recheck_vibration(self):
         return self.vibration_reading
 
+    # Đọc lại nhiệt độ sau can thiệp.
     @property
     def recheck_temperature(self):
         return self.temperature_reading
@@ -429,6 +455,7 @@ class HsmStageTransition(BaseTenantModel):
             models.Index(fields=['tenant', 'work_order', 'created_at']),
         ]
 
+    # Tạo nhãn hiển thị từ action_type, work_order_id, performed_by_id, created_at.
     def __str__(self):
         return f"HSM {self.action_type} for WO-{str(self.work_order_id)[:8]} by {self.performed_by_id} [{self.created_at}]"
 

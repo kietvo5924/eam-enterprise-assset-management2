@@ -32,8 +32,8 @@
 ## Cách chạy dự án
 
 1. **Cấu hình địa chỉ Backend** trong `lib/core/constants/api_constants.dart` (`ApiConstants.baseUrl`):
-   - Android Emulator: `http://10.0.2.2:8000` (mặc định).
-   - Thiết bị thật qua USB (`adb reverse tcp:8000 tcp:8000`): `http://127.0.0.1:8000`.
+   - Android Emulator: `http://10.0.2.2:8000`.
+   - Thiết bị thật qua USB: `http://127.0.0.1:8000`. Sau mỗi lần kết nối lại cáp, chạy `.\connect_usb.cmd` trong thư mục `mobile_app` để nối cả API (8000) và ảnh Minh chứng trên MinIO (9900). Nếu phiếu đang mở, hãy đóng và mở lại phiếu để tải lại ảnh.
    - Mạng Wi-Fi nội bộ: `http://<LAN_IP>:8000`.
 2. **Cài đặt dependencies & chạy**:
    ```bash

@@ -1,3 +1,4 @@
+# Khởi tạo gói phát hiện số đo bất thường.
 from .physical_bounds import validate_physical_bounds, is_static_asset, get_static_asset_checklist, PHYSICAL_BOUNDS
 from .iso_standards import evaluate_iso_10816
 from .z_score_detector import detect_z_score_anomaly

@@ -1,3 +1,4 @@
+# Đăng ký phân hệ thông báo.
 from django.apps import AppConfig
 
 

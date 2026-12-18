@@ -1,6 +1,7 @@
+{# Giao diện ca trực, nhân lực và dụng cụ. #}
 {% extends "base.html" %}
 
-{% block title %}Nhân Lực & Thiết Bị Đo Kiểm - EAM System{% endblock %}
+{% block title %}Nhân Lực & Thiết Bị Đo Kiểm - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Nhân lực & Công cụ đo kiểm{% endblock %}
 
 {% block content %}
@@ -39,7 +40,7 @@
         {% endif %}
         {% if can_manage_tools %}
         <button onclick="openToolInstanceModal()" class="rounded-lg h-8 sm:h-9 px-3.5 bg-gradient-to-r from-primary to-primary-600 hover:from-primary-500 hover:to-primary-700 shadow-xs border-0 transition font-bold text-white flex items-center gap-1.5 text-xs hover:scale-102">
-          <i class="ph ph-wrench font-bold text-sm"></i> Thêm Thiết Bị Serial
+          <i class="ph ph-wrench font-bold text-sm"></i> Thêm thiết bị theo số sê-ri
         </button>
         {% endif %}
       </div>
@@ -132,7 +133,7 @@
 
     <button onclick="switchTab('tools')" id="tab-btn-tools" class="tab-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2.5 transition-all duration-200 {% if active_tab == 'tools' %}bg-primary text-white shadow-md shadow-primary/25{% else %}text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900{% endif %}">
       <i class="ph ph-wrench text-lg"></i>
-      <span>3. Dụng cụ & Kiểm định Serial</span>
+      <span>3. Dụng cụ & Kiểm định theo số sê-ri</span>
       <span class="px-2 py-0.5 rounded-full text-xs {% if active_tab == 'tools' %}bg-white/20 text-white{% else %}bg-neutral-100 text-neutral-600{% endif %}">{{ stats.total_instances }}</span>
     </button>
 
@@ -155,7 +156,7 @@
             </div>
             <div>
               <h4 class="font-bold text-neutral-900 text-base m-0">Kỹ năng Chuyên môn</h4>
-              <p class="text-xs text-neutral-500 m-0">Danh mục kỹ năng động theo đặc thù Tenant</p>
+              <p class="text-xs text-neutral-500 m-0">Danh mục kỹ năng động theo nhu cầu của doanh nghiệp</p>
             </div>
           </div>
           {% if can_manage_workforce %}
@@ -492,7 +493,7 @@
           <h4 class="font-bold text-neutral-900 text-base m-0 flex items-center gap-2">
             <i class="ph-fill ph-wrench text-emerald-600"></i> Danh mục Dụng cụ & Máy đo kiểm chuyên dụng
           </h4>
-          <p class="text-xs text-neutral-500 m-0 mt-0.5">Quản lý từng thiết bị theo Serial, ngày hiệu chuẩn gần nhất và thời hạn kiểm định định kỳ</p>
+          <p class="text-xs text-neutral-500 m-0 mt-0.5">Quản lý từng thiết bị theo số sê-ri, ngày hiệu chuẩn gần nhất và thời hạn kiểm định định kỳ</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -501,7 +502,7 @@
             <i class="ph ph-plus-circle text-primary"></i> Thêm Chủng loại công cụ
           </button>
           <button onclick="openToolInstanceModal()" class="px-3.5 py-1.5 rounded-xl bg-primary text-white hover:bg-primary-600 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
-            <i class="ph ph-plus font-bold"></i> Thêm Serial Thiết bị
+            <i class="ph ph-plus font-bold"></i> Thêm số sê-ri thiết bị
           </button>
           {% endif %}
         </div>
@@ -511,7 +512,7 @@
       <div class="p-4 bg-neutral-50/70 border-b border-neutral-200">
         <div class="text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2 flex items-center justify-between">
           <span>Chủng loại Công cụ & Nơi cất giữ ({{ tools|length }})</span>
-          <span class="text-[11px] text-neutral-400 font-normal">Tự động định tuyến trạm lấy khi Work Order yêu cầu</span>
+          <span class="text-[11px] text-neutral-400 font-normal">Tự động định tuyến trạm lấy khi phiếu công việc yêu cầu</span>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {% for t in tools %}
@@ -547,7 +548,7 @@
           <thead class="bg-neutral-50 text-neutral-500 font-bold text-xs uppercase border-b border-neutral-200">
             <tr>
               <th class="py-3 px-4">Chủng loại công cụ</th>
-              <th class="py-3 px-4">Serial Number</th>
+              <th class="py-3 px-4">Số sê-ri</th>
               <th class="py-3 px-4">Mã tài sản</th>
               <th class="py-3 px-4">Ngày hiệu chuẩn</th>
               <th class="py-3 px-4">Hạn kiểm định</th>
@@ -665,7 +666,7 @@
           <h4 class="font-bold text-neutral-900 text-base m-0 flex items-center gap-2">
             <i class="ph-fill ph-clock-countdown text-indigo-600"></i> Nhật ký Cấp phát & Thu hồi Công cụ
           </h4>
-          <p class="text-xs text-neutral-500 m-0 mt-0.5">Theo dõi các công cụ đã được khóa cho Work Order và thực hiện hoàn trả về kho</p>
+          <p class="text-xs text-neutral-500 m-0 mt-0.5">Theo dõi các công cụ đã được khóa cho phiếu công việc và thực hiện hoàn trả về kho</p>
         </div>
       </div>
 
@@ -676,7 +677,7 @@
               <th class="py-3 px-4">Lệnh bảo trì</th>
               <th class="py-3 px-4">Công cụ cấp phát</th>
               <th class="py-3 px-4">Số lượng</th>
-              <th class="py-3 px-4">Thiết bị Serial</th>
+              <th class="py-3 px-4">Thiết bị có số sê-ri</th>
               <th class="py-3 px-4">Thời điểm đặt</th>
               <th class="py-3 px-4 text-center">Trạng thái</th>
               <th class="py-3 px-4 text-right">Thao tác</th>
@@ -1043,7 +1044,7 @@
             <label class="text-xs font-bold text-neutral-600">Khi trùng lịch cũ:</label>
             <select id="batch-conflict-policy" onchange="invalidateBatchPreview()" class="h-9 px-3 rounded-xl border border-neutral-300 bg-white text-xs font-semibold">
               <option value="SKIP_EXISTING">Giữ nguyên lịch cũ (Bỏ qua ngày trùng)</option>
-              <option value="OVERWRITE_CONFIRMED">Ghi đè các ngày đã xác nhận trong Preview</option>
+              <option value="OVERWRITE_CONFIRMED">Ghi đè các ngày đã xác nhận trong bản xem trước</option>
             </select>
           </div>
         </div>
@@ -1074,9 +1075,9 @@
             <div>
               <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Trạng thái</label>
               <select id="batch-a-status" onchange="toggleBatchModeAShiftFields()" class="w-full h-10 px-3 rounded-xl border border-neutral-300 text-sm font-semibold">
-                <option value="ON_DUTY">Đi ca (ON_DUTY)</option>
-                <option value="OFF">Nghỉ ca (OFF)</option>
-                <option value="LEAVE">Nghỉ phép (LEAVE)</option>
+                <option value="ON_DUTY">Đi ca</option>
+                <option value="OFF">Nghỉ ca</option>
+                <option value="LEAVE">Nghỉ phép</option>
               </select>
             </div>
             <div id="batch-a-shift-wrap">
@@ -1088,7 +1089,7 @@
               </select>
             </div>
             <div id="batch-a-zone-wrap">
-              <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Khu Vực Trực (Zone)</label>
+              <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Khu vực trực</label>
               <select id="batch-a-zone-id" onchange="invalidateBatchPreview()" class="w-full h-10 px-3 rounded-xl border border-neutral-300 text-sm">
                 <option value="">-- Chọn khu vực trực --</option>
               </select>
@@ -1116,7 +1117,7 @@
                   <th class="p-2 text-left w-24">Thứ</th>
                   <th class="p-2 text-left w-36">Trạng thái</th>
                   <th class="p-2 text-left">Mẫu Ca trực</th>
-                  <th class="p-2 text-left">Khu vực trực (Zone)</th>
+                  <th class="p-2 text-left">Khu vực trực</th>
                 </tr>
               </thead>
               <tbody id="batch-mode-b-tbody" class="divide-y divide-neutral-100"></tbody>
@@ -1171,7 +1172,7 @@
 <div id="modal-tool-instance" class="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3 sm:p-4">
   <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border border-neutral-100 transform transition-all max-h-[90vh] flex flex-col">
     <div class="p-4 sm:p-6 border-b border-neutral-100 flex justify-between items-center bg-gradient-to-r from-emerald-50 to-white shrink-0">
-      <h3 id="instance-modal-title" class="font-black text-lg text-neutral-900 m-0">Thêm Serial Thiết bị Đo Kiểm</h3>
+      <h3 id="instance-modal-title" class="font-black text-lg text-neutral-900 m-0">Thêm số sê-ri thiết bị đo</h3>
       <button onclick="closeModal('modal-tool-instance')" class="text-neutral-400 hover:text-neutral-600"><i class="ph ph-x text-lg"></i></button>
     </div>
     <form id="form-tool-instance" onsubmit="submitToolInstance(event)" class="flex-1 flex flex-col min-h-0 overflow-hidden">
@@ -1187,7 +1188,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Số Serial S/N *</label>
+            <label class="block text-xs font-bold text-neutral-700 uppercase mb-1">Số sê-ri *</label>
             <input type="text" id="inst-serial" required class="w-full h-10 px-3 rounded-xl border border-neutral-300 text-sm font-mono uppercase" placeholder="VD: SN-FLK-88912">
           </div>
           <div>
@@ -1230,7 +1231,7 @@
       </div>
       <div class="p-3 sm:px-6 sm:py-3.5 border-t border-neutral-100 flex flex-wrap justify-end gap-2.5 sm:gap-3 shrink-0 bg-neutral-50/50">
         <button type="button" onclick="closeModal('modal-tool-instance')" class="px-4 py-2 rounded-xl border border-neutral-300 text-xs sm:text-sm font-semibold text-neutral-600 hover:bg-neutral-50">Hủy</button>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md hover:bg-emerald-700">Lưu Thiết bị Serial</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md hover:bg-emerald-700">Lưu Thiết bị có số sê-ri</button>
       </div>
     </form>
   </div>
@@ -1290,6 +1291,7 @@
 const LOCATIONS_DATA = {{ locations_json|default:'[]'|safe }};
 const FLOORPLANS_DATA = {{ floorplans_json|default:'[]'|safe }};
 
+// Liệt kê khu vực trực theo mặt bằng.
 function populateDutyZonesForFloorplan(floorplanId, selectedZoneId = '', isRequired = false) {
   const zoneSelect = document.getElementById('sched-duty-zone');
   if (!zoneSelect) return;
@@ -1335,10 +1337,12 @@ function populateDutyZonesForFloorplan(floorplanId, selectedZoneId = '', isRequi
   }
 }
 
+// Cập nhật ca theo sơ đồ được chọn.
 function onSchedFloorplanChange(floorplanId, selectedZoneId = '') {
   populateDutyZonesForFloorplan(floorplanId, selectedZoneId);
 }
 
+// Đọc giá trị cookie theo tên.
 function getCookie(name) {
   let cookieValue = null;
   if (document.cookie && document.cookie !== '') {
@@ -1355,6 +1359,7 @@ function getCookie(name) {
 }
 const csrftoken = getCookie('csrftoken');
 
+// Chuyển thẻ đang xem.
 function switchTab(tabId) {
   document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
   document.querySelectorAll('.tab-btn').forEach(el => {
@@ -1376,6 +1381,7 @@ function switchTab(tabId) {
   window.history.replaceState({}, '', url);
 }
 
+// Trình bày lỗi phản hồi từ máy chủ.
 function handleApiError(msg) {
   if (typeof showToast === 'function') {
     showToast(msg, 'error');
@@ -1384,22 +1390,26 @@ function handleApiError(msg) {
   }
 }
 
+// Mở hộp thoại thao tác.
 function openModal(id) {
   const m = document.getElementById(id);
   if (m) m.classList.remove('hidden');
 }
+// Đóng hộp thoại thao tác.
 function closeModal(id) {
   const m = document.getElementById(id);
   if (m) m.classList.add('hidden');
 }
 
 // 1. Skill Actions
+// Mở biểu mẫu kỹ năng.
 function openSkillModal() {
   document.getElementById('form-skill').reset();
   document.getElementById('skill-id').value = '';
   document.getElementById('skill-modal-title').innerText = 'Thêm Kỹ năng mới';
   openModal('modal-skill');
 }
+// Điền kỹ năng để sửa.
 function editSkill(id, code, name, category, desc, isActive) {
   document.getElementById('skill-id').value = id;
   document.getElementById('skill-code').value = code;
@@ -1410,6 +1420,7 @@ function editSkill(id, code, name, category, desc, isActive) {
   document.getElementById('skill-modal-title').innerText = 'Chỉnh sửa Kỹ năng: ' + code;
   openModal('modal-skill');
 }
+// Gửi thông tin kỹ năng.
 async function submitSkill(e) {
   e.preventDefault();
   const payload = {
@@ -1438,12 +1449,14 @@ async function submitSkill(e) {
 }
 
 // 2. Cert Actions
+// Mở biểu mẫu chứng chỉ.
 function openCertModal() {
   document.getElementById('form-cert').reset();
   document.getElementById('cert-id').value = '';
   document.getElementById('cert-modal-title').innerText = 'Thêm Loại Chứng chỉ';
   openModal('modal-cert');
 }
+// Sửa loại chứng chỉ.
 function editCert(id, code, name, body, validity, desc, isActive) {
   document.getElementById('cert-id').value = id;
   document.getElementById('cert-code').value = code;
@@ -1453,6 +1466,7 @@ function editCert(id, code, name, body, validity, desc, isActive) {
   document.getElementById('cert-modal-title').innerText = 'Chỉnh sửa Chứng chỉ: ' + code;
   openModal('modal-cert');
 }
+// Gửi loại chứng chỉ.
 async function submitCert(e) {
   e.preventDefault();
   const payload = {
@@ -1480,12 +1494,14 @@ async function submitCert(e) {
 }
 
 // 3. Shift Actions
+// Mở mẫu ca.
 function openShiftModal() {
   document.getElementById('form-shift').reset();
   document.getElementById('shift-id').value = '';
   document.getElementById('shift-modal-title').innerText = 'Khung Mẫu Ca Trực';
   openModal('modal-shift');
 }
+// Sửa ca trực.
 function editShift(id, code, name, start, end, overnight, color) {
   document.getElementById('shift-id').value = id;
   document.getElementById('shift-code').value = code;
@@ -1497,6 +1513,7 @@ function editShift(id, code, name, start, end, overnight, color) {
   document.getElementById('shift-modal-title').innerText = 'Chỉnh sửa Khung ca: ' + name;
   openModal('modal-shift');
 }
+// Lưu mẫu ca.
 async function submitShift(e) {
   e.preventDefault();
   const payload = {
@@ -1526,6 +1543,7 @@ async function submitShift(e) {
 }
 
 // 4. Schedule Actions
+// Mở biểu mẫu xếp lịch.
 function openScheduleModal(userId, techName, dateStr, shiftId, status, dutyZoneId, assignedFpId = '', assignedFpName = '', requiresDutyZone = false) {
   document.getElementById('sched-user-id').value = userId;
   document.getElementById('sched-work-date').value = dateStr;
@@ -1564,6 +1582,7 @@ function openScheduleModal(userId, techName, dateStr, shiftId, status, dutyZoneI
   }
   openModal('modal-schedule');
 }
+// Bật hoặc ẩn bộ chọn ca.
 function toggleShiftSelect(isOnDuty) {
   const c = document.getElementById('sched-shift-container');
   const z = document.getElementById('sched-zone-container');
@@ -1575,6 +1594,7 @@ function toggleShiftSelect(isOnDuty) {
     if (z) z.classList.add('hidden');
   }
 }
+// Gửi lịch làm việc.
 async function submitSchedule(e) {
   e.preventDefault();
   let status = 'ON_DUTY';
@@ -1635,6 +1655,7 @@ const ACTIVE_SHIFTS_DATA = [
   {% endfor %}
 ];
 
+// Định dạng ngày theo năm tháng ngày.
 function _fmtYmd(dt) {
   const y = dt.getFullYear();
   const m = String(dt.getMonth() + 1).padStart(2, '0');
@@ -1642,6 +1663,7 @@ function _fmtYmd(dt) {
   return `${y}-${m}-${d}`;
 }
 
+// Chọn khoảng ngày để phân ca hàng loạt.
 function setBatchRangePreset(preset) {
   const now = new Date();
   let s = new Date(now);
@@ -1669,6 +1691,7 @@ function setBatchRangePreset(preset) {
   invalidateBatchPreview();
 }
 
+// Lấy khu vực trực của kỹ thuật viên.
 function getBatchTechZoneList(fpId, isRequired) {
   let zones = LOCATIONS_DATA.filter(l => l.zone_type !== 'FLOORPLAN');
   if (fpId) {
@@ -1681,6 +1704,7 @@ function getBatchTechZoneList(fpId, isRequired) {
   return html;
 }
 
+// Dựng bảng phân ca theo chế độ B.
 function renderBatchModeBTable() {
   const tbody = document.getElementById('batch-mode-b-tbody');
   if (!tbody) return;
@@ -1727,6 +1751,7 @@ function renderBatchModeBTable() {
   }
 }
 
+// Đổi trạng thái ô lịch.
 function toggleBatchBStatus(wd) {
   const st = document.getElementById(`batch-b-st-${wd}`)?.value || 'ON_DUTY';
   const shEl = document.getElementById(`batch-b-sh-${wd}`);
@@ -1735,6 +1760,7 @@ function toggleBatchBStatus(wd) {
   if (znEl) znEl.disabled = (st !== 'ON_DUTY');
 }
 
+// Chép mẫu thứ hai sang các ngày làm việc.
 function copyMondayPatternToWeekdays() {
   const st0 = document.getElementById('batch-b-st-0')?.value || 'ON_DUTY';
   const sh0 = document.getElementById('batch-b-sh-0')?.value || '';
@@ -1753,6 +1779,7 @@ function copyMondayPatternToWeekdays() {
   invalidateBatchPreview();
 }
 
+// Cập nhật lịch khi đổi kỹ thuật viên.
 function onBatchTechChanged() {
   const userSel = document.getElementById('batch-user-id');
   const opt = userSel ? userSel.options[userSel.selectedIndex] : null;
@@ -1777,6 +1804,7 @@ function onBatchTechChanged() {
   invalidateBatchPreview();
 }
 
+// Chuyển cách phân ca hàng loạt.
 function switchBatchMode(mode) {
   batchScheduleMode = mode;
   const pA = document.getElementById('batch-mode-a-panel');
@@ -1797,6 +1825,7 @@ function switchBatchMode(mode) {
   invalidateBatchPreview();
 }
 
+// Chọn các ngày trong tuần.
 function selectBatchWeekdays(wdList) {
   const s = new Set(wdList);
   document.querySelectorAll('.batch-wd-cb').forEach(cb => {
@@ -1805,6 +1834,7 @@ function selectBatchWeekdays(wdList) {
   invalidateBatchPreview();
 }
 
+// Điều chỉnh trường ca của chế độ A.
 function toggleBatchModeAShiftFields() {
   const st = document.getElementById('batch-a-status')?.value || 'ON_DUTY';
   const sw = document.getElementById('batch-a-shift-wrap');
@@ -1814,12 +1844,14 @@ function toggleBatchModeAShiftFields() {
   invalidateBatchPreview();
 }
 
+// Bỏ bản xem trước khi dữ liệu đầu vào đã đổi.
 function invalidateBatchPreview() {
   batchLastPreviewData = null;
   const btnSave = document.getElementById('btn-batch-save');
   if (btnSave) btnSave.disabled = true;
 }
 
+// Mở khung phân ca hàng loạt.
 function openBatchScheduleModal(preselectedUserId = '') {
   const userSel = document.getElementById('batch-user-id');
   if (userSel && preselectedUserId) {
@@ -1836,6 +1868,7 @@ function openBatchScheduleModal(preselectedUserId = '') {
   openModal('modal-batch-schedule');
 }
 
+// Gom lựa chọn để gửi lên máy chủ.
 function collectBatchPayload(confirmedOverwriteDates = []) {
   const payload = {
     user_id: document.getElementById('batch-user-id')?.value || '',
@@ -1867,6 +1900,7 @@ function collectBatchPayload(confirmedOverwriteDates = []) {
   return payload;
 }
 
+// Hiện kết quả kiểm tra lịch.
 function renderBatchPreviewResults(plan) {
   const panel = document.getElementById('batch-preview-panel');
   const kpis = document.getElementById('batch-preview-kpis');
@@ -1946,6 +1980,7 @@ function renderBatchPreviewResults(plan) {
   }
 }
 
+// Tính thử lịch trước khi ghi.
 async function previewBatchSchedule() {
   const checkedOverwrites = Array.from(document.querySelectorAll('.batch-overwrite-cb:checked')).map(cb => cb.value);
   const payload = collectBatchPayload(checkedOverwrites);
@@ -1971,6 +2006,7 @@ async function previewBatchSchedule() {
   }
 }
 
+// Lưu lịch hàng loạt.
 async function saveBatchSchedule() {
   if (!batchLastPreviewData || !batchLastPreviewData.can_save) {
     handleApiError('Vui lòng bấm "Xem trước lịch" và đảm bảo không có lỗi trước khi lưu.');
@@ -2005,6 +2041,7 @@ async function saveBatchSchedule() {
 }
 
 // 5. Tool & Tool Instance Actions
+// Lọc vị trí dụng cụ.
 function filterToolLocations(targetLocId = '') {
   const fpId = document.getElementById('tool-floorplan')?.value;
   const locSelect = document.getElementById('tool-location');
@@ -2029,6 +2066,7 @@ function filterToolLocations(targetLocId = '') {
   });
 }
 
+// Mở danh mục dụng cụ.
 function openToolModal(id='', code='', name='', qty=1, locationId='') {
   document.getElementById('form-tool').reset();
   document.getElementById('tool-id').value = id;
@@ -2052,6 +2090,7 @@ function openToolModal(id='', code='', name='', qty=1, locationId='') {
   document.getElementById('tool-modal-title').innerText = id ? 'Cập nhật Dòng Công cụ' : 'Thêm Dòng Công cụ';
   openModal('modal-tool');
 }
+// Lưu thông tin loại dụng cụ.
 async function submitTool(e) {
   e.preventDefault();
   const payload = {
@@ -2078,12 +2117,14 @@ async function submitTool(e) {
   }
 }
 
+// Mở biểu mẫu cho từng dụng cụ.
 function openToolInstanceModal() {
   document.getElementById('form-tool-instance').reset();
   document.getElementById('inst-id').value = '';
-  document.getElementById('instance-modal-title').innerText = 'Thêm Serial Thiết bị Đo Kiểm';
+  document.getElementById('instance-modal-title').innerText = 'Thêm số sê-ri thiết bị đo';
   openModal('modal-tool-instance');
 }
+// Sửa thông tin một dụng cụ cụ thể.
 function editToolInstance(id, toolId, serial, tag, calDate, dueDate, inspStatus, status, notes) {
   document.getElementById('inst-id').value = id;
   document.getElementById('inst-tool-id').value = toolId;
@@ -2094,9 +2135,10 @@ function editToolInstance(id, toolId, serial, tag, calDate, dueDate, inspStatus,
   document.getElementById('inst-inspection').value = inspStatus;
   document.getElementById('inst-status').value = status;
   document.getElementById('inst-notes').value = notes;
-  document.getElementById('instance-modal-title').innerText = 'Cập nhật Serial: ' + serial;
+  document.getElementById('instance-modal-title').innerText = 'Cập nhật số sê-ri: ' + serial;
   openModal('modal-tool-instance');
 }
+// Lưu dụng cụ theo mã riêng.
 async function submitToolInstance(e) {
   e.preventDefault();
   const payload = {
@@ -2128,6 +2170,7 @@ async function submitToolInstance(e) {
 }
 
 // 6. Tool Reservation Return
+// Ghi nhận trả dụng cụ đã giữ chỗ.
 async function returnToolReservation(resId) {
   if (!confirm('Xác nhận thu hồi và hoàn trả công cụ này về kho?')) return;
   try {

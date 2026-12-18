@@ -1,6 +1,7 @@
+{# Giao diện doanh nghiệp. #}
 {% extends "base.html" %}
 
-{% block title %}Quản Lý Tổ Chức Đa Thuê Bao (Tenants) - EAM System{% endblock %}
+{% block title %}Quản Lý Tổ Chức Đa Thuê Bao (Tenants) - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Quản Trị Hệ Thống / Tổ Chức Đa Thuê Bao{% endblock %}
 
 {% block content %}
@@ -133,7 +134,7 @@
                 </span>
               {% else %}
                 <span class="px-2.5 py-0.5 bg-red-50 text-red-600 rounded-lg text-xs font-bold border border-red-100 flex items-center gap-1.5 w-max">
-                  <i class="ph-fill ph-x-circle"></i> {{ tenant.status }}
+                  <i class="ph-fill ph-x-circle"></i> {% if tenant.status == 'ACTIVE' %}Hoạt động{% elif tenant.status == 'SUSPENDED' %}Tạm khóa{% elif tenant.status == 'INACTIVE' %}Ngừng hoạt động{% else %}{{ tenant.status }}{% endif %}
                 </span>
               {% endif %}
             </td>
@@ -216,17 +217,17 @@
           <div>
             <label class="block text-xs font-extrabold text-neutral-700 uppercase tracking-wide mb-1.5">Gói Dịch Vụ</label>
             <select id="tenant-plan" class="w-full px-4 h-11 bg-neutral-50/50 border border-neutral-300 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-primary focus:shadow-[0_0_0_3px_rgba(0,160,226,0.15)] transition font-semibold text-neutral-900">
-                <option value="FREE">FREE (Miễn phí)</option>
-                <option value="PRO">PRO (Chuyên nghiệp)</option>
-                <option value="ENTERPRISE">ENTERPRISE (Doanh nghiệp)</option>
+                <option value="FREE">Miễn phí</option>
+                <option value="PRO">Chuyên nghiệp</option>
+                <option value="ENTERPRISE">Doanh nghiệp</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-extrabold text-neutral-700 uppercase tracking-wide mb-1.5">Trạng Thái</label>
             <select id="tenant-status" class="w-full px-4 h-11 bg-neutral-50/50 border border-neutral-300 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-primary focus:shadow-[0_0_0_3px_rgba(0,160,226,0.15)] transition font-semibold text-neutral-900">
-                <option value="ACTIVE">ACTIVE (Hoạt động)</option>
-                <option value="INACTIVE">INACTIVE (Tạm ngưng)</option>
-                <option value="SUSPENDED">SUSPENDED (Đình chỉ)</option>
+                <option value="ACTIVE">Hoạt động</option>
+                <option value="INACTIVE">Tạm ngưng</option>
+                <option value="SUSPENDED">Đình chỉ</option>
             </select>
           </div>
         </div>
@@ -331,6 +332,7 @@
         filterTenants();
     });
 
+    // Cập nhật chỉ số trên trang.
     function updateKPIs() {
         let active = 0, enterprise = 0, pro = 0;
         allRows.forEach(r => {
@@ -344,6 +346,7 @@
         document.getElementById('kpi-pro').innerText = pro;
     }
 
+    // Lọc doanh nghiệp.
     function filterTenants() {
         const val = document.getElementById('search-tenant').value.toLowerCase();
         
@@ -375,12 +378,14 @@
         window.history.replaceState({}, '', `${window.location.pathname}?${urlParams}`);
     }
     
+    // Chuyển trang danh sách.
     function changePage(delta) {
         currentPage += delta;
         filterTenants();
     }
 
     // Tenant Modal
+    // Mở biểu mẫu doanh nghiệp.
     function openTenantModal(id='', name='', code='', plan='FREE', status='ACTIVE') {
         document.getElementById('tenant-modal').classList.remove('hidden');
         setTimeout(() => {
@@ -397,6 +402,7 @@
         document.getElementById('tenant-msg').classList.add('hidden');
     }
 
+    // Đóng biểu mẫu doanh nghiệp.
     function closeTenantModal() {
         document.getElementById('tenant-modal-content').classList.remove('scale-100');
         document.getElementById('tenant-modal-content').classList.add('scale-95');
@@ -406,6 +412,7 @@
         }, 200);
     }
 
+    // Lưu hồ sơ doanh nghiệp.
     function saveTenant() {
         const id = document.getElementById('tenant-id').value;
         const name = document.getElementById('tenant-name').value;
@@ -452,6 +459,7 @@
         });
     }
 
+    // Đổi trạng thái doanh nghiệp.
     function toggleTenantStatus(id, currentStatus) {
         if(confirm(`Bạn có chắc chắn muốn ${currentStatus === 'ACTIVE' ? 'khóa' : 'mở khóa'} tổ chức này?`)) {
             const data = {
@@ -478,6 +486,7 @@
     }
 
     // Admin Modal
+    // Mở biểu mẫu quản trị viên.
     function openAdminModal(tenantId, adminId='', username='') {
         document.getElementById('admin-modal').classList.remove('hidden');
         setTimeout(() => {
@@ -499,6 +508,7 @@
         document.getElementById('admin-msg').classList.add('hidden');
     }
 
+    // Đóng biểu mẫu quản trị viên.
     function closeAdminModal() {
         document.getElementById('admin-modal-content').classList.remove('scale-100');
         document.getElementById('admin-modal-content').classList.add('scale-95');
@@ -508,6 +518,7 @@
         }, 200);
     }
 
+    // Lưu thông tin quản trị viên.
     function saveAdmin() {
         const tenantId = document.getElementById('admin-tenant-id').value;
         const adminId = document.getElementById('admin-id').value;
@@ -560,6 +571,7 @@
     }
 
     // Admins Drawer
+    // Mở danh sách quản trị.
     function openAdminsDrawer(tenantId) {
         document.getElementById('admins-drawer').classList.remove('hidden');
         setTimeout(() => {
@@ -569,6 +581,7 @@
         loadAdmins(tenantId);
     }
 
+    // Đóng danh sách quản trị.
     function closeAdminsDrawer() {
         document.getElementById('admins-drawer-content').classList.remove('translate-x-0');
         document.getElementById('admins-drawer-content').classList.add('translate-x-full');
@@ -577,6 +590,7 @@
         }, 300);
     }
 
+    // Tải quản trị viên của doanh nghiệp.
     function loadAdmins(tenantId) {
         document.getElementById('admins-loading').classList.remove('hidden');
         document.getElementById('admins-list').innerHTML = '';
@@ -604,7 +618,7 @@
                                 </div>
                                 <div>
                                     <p class="font-bold text-xs text-neutral-900 m-0">${a.username}</p>
-                                    <p class="text-[11px] text-neutral-500 m-0">${a.status}</p>
+                                    <p class="text-[11px] text-neutral-500 m-0">${eamLabel(a.status)}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5">
@@ -625,6 +639,7 @@
         });
     }
 
+    // Đổi trạng thái quản trị viên.
     function toggleAdminStatus(adminId, newStatus, tenantId) {
         if(confirm(`Bạn có chắc chắn muốn đổi trạng thái sang ${newStatus}?`)) {
             fetch('{% url "portal_tenant_admins" %}', {

@@ -1,3 +1,4 @@
+# Kiểm thử tài sản và vị trí.
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -8,6 +9,7 @@ from assets.models import Asset, AssetCategory, Location
 
 
 class LocationFloorplanIsolationTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         self.client = APIClient()
         self.tenant_a = Tenant.objects.create(name="Tenant A Corp", tenant_code="TENANT_A_FP")
@@ -57,9 +59,11 @@ class LocationFloorplanIsolationTestCase(TestCase):
             is_active=True,
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Kết quả cần kiểm tra: str(self.loc_b.id) nằm ngoài str(res.content).
     def test_cross_tenant_focus_asset_id_idor_blocked(self):
         set_current_tenant(self.tenant_a.id)
         self.client.force_authenticate(user=self.user_a)
@@ -69,6 +73,7 @@ class LocationFloorplanIsolationTestCase(TestCase):
         self.assertNotIn("Secret Factory B", str(res.content))
         self.assertNotIn(str(self.loc_b.id), str(res.content))
 
+    # Kết quả cần kiểm tra: data['locationId'] = str(self.loc_a.id).
     def test_same_tenant_focus_asset_id_succeeds(self):
         cat_a = AssetCategory.all_objects.create(name="CNC A", tenant=self.tenant_a)
         asset_a = Asset.all_objects.create(
@@ -88,6 +93,7 @@ class LocationFloorplanIsolationTestCase(TestCase):
         data = res.json().get("data", {})
         self.assertEqual(data["locationId"], str(self.loc_a.id))
 
+    # Kết quả cần kiểm tra: data['locationId'] = str(self.loc_b.id).
     def test_superuser_preserves_cross_tenant_floorplan_lookup(self):
         clear_current_tenant()
         self.client.force_authenticate(user=self.superuser)

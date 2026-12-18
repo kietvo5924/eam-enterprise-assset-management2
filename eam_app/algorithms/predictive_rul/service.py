@@ -1,3 +1,4 @@
+# Điều phối các bước xử lý về dự báo tuổi thọ còn lại.
 """
 RUL Predictive Service (Phase 11.5 Orchestrator).
 Nhạc trưởng điều phối: Nạp chuỗi thời gian, gọi Guardrails, suy diễn PyTorch/NumPy LSTM,
@@ -35,6 +36,7 @@ class RULPredictiveService:
     Tích hợp toàn diện 10 quy tắc nghiệp vụ phòng thủ.
     """
 
+    # Ước tính tuổi thọ còn lại và đánh giá độ tin cậy trước khi đưa ra khuyến nghị.
     @classmethod
     @transaction.atomic
     def predict_asset_rul(
@@ -120,6 +122,7 @@ class RULPredictiveService:
         # Bước 3: Quy Tắc 2 - Ngưỡng Khởi Động Nguội (Bypass Threshold N < 15)
         # -------------------------------------------------------------
         is_cold_start, cold_msg = PredictiveRULGuardrails.check_cold_start_bypass(running_count)
+        # Chưa đủ dữ liệu thì để trống số ngày. Ghi 0 sẽ khiến giao diện hiểu nhầm máy đã hết tuổi thọ.
         if is_cold_start:
             # Cập nhật trạng thái CALIBRATING trên Asset
             asset.current_rul_days = None
@@ -432,6 +435,7 @@ class RULPredictiveService:
             }
         }
 
+    # Gửi cảnh báo theo kết quả dự báo.
     @staticmethod
     def _dispatch_predictive_alert(asset, rul_op, uncertainty, work_order, is_rapid, spare_part):
         """Bắn thông báo cảnh báo đón đầu tới Quản đốc bảo trì qua Notification Hub."""
@@ -471,6 +475,7 @@ class RULPredictiveService:
         except Exception as e:
             logger.warning(f"Failed to dispatch predictive alert notification: {e}")
 
+    # Chọn hành động đề xuất theo mức rủi ro.
     @staticmethod
     def _build_recommended_action(
         asset, rul_op, cal_days, spare_part, lead_time, crit_threshold, is_stock_sufficient, is_phantom, is_rapid

@@ -1,3 +1,5 @@
+// Thao tác vuốt trên từng bước kiểm tra.
+import 'package:mobile_app/core/work_order_label.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -17,6 +19,7 @@ class SwipeableChecklistTile extends StatefulWidget {
   final ValueChanged<String>? onValueChanged;
   final VoidCallback? onDelete;
 
+  // Khởi tạo hàng kiểm tra hỗ trợ vuốt.
   const SwipeableChecklistTile({
     super.key,
     this.id,
@@ -33,6 +36,7 @@ class SwipeableChecklistTile extends StatefulWidget {
     this.onDelete,
   });
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<SwipeableChecklistTile> createState() => _SwipeableChecklistTileState();
 }
@@ -40,12 +44,14 @@ class SwipeableChecklistTile extends StatefulWidget {
 class _SwipeableChecklistTileState extends State<SwipeableChecklistTile> {
   late bool _isCompleted;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
     _isCompleted = widget.initialCompleted;
   }
 
+  // Đồng bộ trạng thái khi nhận cấu hình mới.
   @override
   void didUpdateWidget(covariant SwipeableChecklistTile oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -56,6 +62,7 @@ class _SwipeableChecklistTileState extends State<SwipeableChecklistTile> {
     }
   }
 
+  // Đảo trạng thái hoàn thành.
   void _toggleComplete() {
     if (!_isCompleted && widget.inputType == 'NUMBER') {
       final val = (widget.actualValue ?? '').trim().replaceAll(',', '.');
@@ -78,6 +85,7 @@ class _SwipeableChecklistTileState extends State<SwipeableChecklistTile> {
     }
   }
 
+  // Ghép nội dung bước kiểm tra với thao tác vuốt.
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -235,7 +243,7 @@ class _SwipeableChecklistTileState extends State<SwipeableChecklistTile> {
                               border: Border.all(color: const Color(0xFFe2e8f0)),
                             ),
                             child: Text(
-                              '🎯 Tiêu chuẩn: ${widget.expectedValue}',
+                              'Tiêu chuẩn: ${workOrderLabel(widget.expectedValue!)}',
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,

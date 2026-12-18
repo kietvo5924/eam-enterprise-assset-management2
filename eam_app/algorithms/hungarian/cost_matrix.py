@@ -1,3 +1,4 @@
+# Chấm điểm từng cặp kỹ thuật viên và vị trí cần giao.
 import re
 import unicodedata
 import math
@@ -27,6 +28,7 @@ CONTROLLED_ZONE_KEYWORDS = {
 }
 
 
+# Bỏ dấu tiếng Việt trước khi so khớp tên.
 def strip_vietnamese_accents(text: str) -> str:
     """Strips Vietnamese accents/diacritics to ensure resilient cross-matching."""
     if not text:
@@ -36,6 +38,7 @@ def strip_vietnamese_accents(text: str) -> str:
     return ''.join(c for c in nfkd if not unicodedata.combining(c))
 
 
+# Chuẩn hóa chuỗi dùng làm khóa đối chiếu.
 def normalize_text_token(val: Any) -> str:
     """
     Normalize string token for resilient matching across case, spaces, and diacritics.
@@ -49,6 +52,7 @@ def normalize_text_token(val: Any) -> str:
     return text.strip('_')
 
 
+# Quy đổi quãng đường thành điểm chi phí.
 def calculate_distance_score(tech_x: float, tech_y: float, tech_floor: int,
                              wo_x: float, wo_y: float, wo_floor: int) -> float:
     """
@@ -74,6 +78,7 @@ def calculate_distance_score(tech_x: float, tech_y: float, tech_floor: int,
     return round(min(MAX_DISTANCE_SCORE, score), 2)
 
 
+# Chấm mức phù hợp về tay nghề.
 def calculate_skill_score(tech_level: int, req_level: int) -> float:
     """
     S_ij: Skill gap score.
@@ -93,6 +98,7 @@ def calculate_skill_score(tech_level: int, req_level: int) -> float:
     return 0.0
 
 
+# Tính điểm phạt theo khu vực phụ trách.
 def calculate_zone_penalty(tech_zone: str, wo_zone: str) -> float:
     """
     Pen_zone: Zone transition penalty.
@@ -126,6 +132,7 @@ def calculate_zone_penalty(tech_zone: str, wo_zone: str) -> float:
     return PENALTY_ZONE_DIFF
 
 
+# Tính điểm phạt khi thời gian làm việc không phù hợp.
 def calculate_shift_penalty(shift_end_time, duration_hours: float, current_time=None) -> Tuple[float, bool]:
     """
     Pen_shift: Shift handover clash penalty.
@@ -155,12 +162,14 @@ def calculate_shift_penalty(shift_end_time, duration_hours: float, current_time=
     return 0.0, False
 
 
+# Đọc thuộc tính phiếu từ dữ liệu đầu vào.
 def _get_wo_attr(wo_item: Any, key: str, default=None):
     if isinstance(wo_item, dict):
         return wo_item.get(key, default)
     return getattr(wo_item, key, default)
 
 
+# Xác định số giờ cần để hoàn thành phiếu.
 def _resolve_wo_duration_hours(wo_obj: Any) -> float:
     """Returns duration in hours, defaulting to DEFAULT_WO_DURATION_HOURS if unset/zero on a WorkOrder."""
     raw_mins = _get_wo_attr(wo_obj, 'estimated_duration_minutes', None)
@@ -174,6 +183,7 @@ def _resolve_wo_duration_hours(wo_obj: Any) -> float:
     return DEFAULT_WO_DURATION_HOURS
 
 
+# Tổng hợp khối lượng việc hiện có của kỹ thuật viên.
 def compute_technician_workload_profile(active_wos: List[Any], current_time=None) -> Dict[str, Any]:
     """
     Computes rich remaining-duration, deadline, and SLA-risk profile for a technician's
@@ -323,6 +333,7 @@ def compute_technician_workload_profile(active_wos: List[Any], current_time=None
     }
 
 
+# Thử thêm việc để kiểm tra khả năng kịp hạn.
 def simulate_new_wo_sla_feasibility(
     workload_info: Dict[str, Any],
     wo_slot: Any,
@@ -416,6 +427,7 @@ CATEGORY_SYNONYMS = {
 }
 
 
+# Tập hợp năng lực đã khai báo trong doanh nghiệp.
 def build_tenant_competency_catalog(tenant) -> Dict[str, Any]:
     """
     Precomputes tenant's master skills and certification equivalence maps
@@ -499,6 +511,7 @@ def build_tenant_competency_catalog(tenant) -> Dict[str, Any]:
     return catalog
 
 
+# Đối chiếu kỹ năng với yêu cầu công việc.
 def is_skill_satisfied(required_skill: str, tech_skills_list: list, catalog: Dict[str, Any] = None) -> bool:
     """
     Evaluates whether a technician's skills satisfy the required work order skill.
@@ -552,6 +565,7 @@ def is_skill_satisfied(required_skill: str, tech_skills_list: list, catalog: Dic
     return False
 
 
+# Kiểm tra chứng chỉ mà công việc yêu cầu.
 def is_certification_satisfied(required_cert: str, tech_certs_list: list, tech_user=None, catalog: Dict[str, Any] = None) -> bool:
     """
     Evaluates whether a technician has the required safety certification.
@@ -611,6 +625,7 @@ def is_certification_satisfied(required_cert: str, tech_certs_list: list, tech_u
     return False
 
 
+# Kiểm tra giới hạn bắt buộc về mặt bằng.
 def check_floorplan_hard_constraint(tech, wo, catalog: Dict[str, Any] = None) -> Tuple[bool, str]:
     """
     Evaluates whether technician and work order are in conflicting Floorplans.
@@ -656,6 +671,7 @@ def check_floorplan_hard_constraint(tech, wo, catalog: Dict[str, Any] = None) ->
     return False, ""
 
 
+# Tách điều kiện loại trừ khỏi các tiêu chí có thể bù trừ bằng điểm.
 def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
                        has_in_progress: bool = False, current_time=None,
                        catalog: Dict[str, Any] = None,

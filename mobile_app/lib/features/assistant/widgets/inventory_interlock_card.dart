@@ -1,3 +1,4 @@
+// Đối chiếu phụ tùng với tồn kho.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/theme/app_theme.dart';
@@ -6,11 +7,13 @@ import '../models/assistant_message.dart';
 class InventoryInterlockCard extends StatelessWidget {
   final List<InventoryItem> items;
 
+  // Khởi tạo thẻ đối chiếu kho.
   const InventoryInterlockCard({
     super.key,
     required this.items,
   });
 
+  // Liệt kê vật tư và tình trạng còn hàng.
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
@@ -41,7 +44,7 @@ class InventoryInterlockCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 const Text(
-                  'TRA CỨU TỒN KHO PHỤ TÙNG (LIVE INTERLOCK)',
+                  'TRA CỨU TỒN KHO PHỤ TÙNG',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -65,6 +68,7 @@ class InventoryInterlockCard extends StatelessWidget {
     );
   }
 
+  // Hiện từng dòng vật tư.
   Widget _buildItemTile(InventoryItem item) {
     final inStock = item.isInStock;
     final statusColor = inStock ? AppTheme.successColor : AppTheme.dangerColor;

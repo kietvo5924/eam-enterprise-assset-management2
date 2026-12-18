@@ -1,3 +1,4 @@
+# Ghép chi phí đã có kế hoạch với phần ước tính.
 """
 Động cơ Lập Ngân Sách Lai Ghép Hai Nhịp (Two-Step Hybrid Budgeting Engine) (Task 11.6).
 Tách bạch ngân sách bảo trì định kỳ xác định (Deterministic PM) và ngân sách sự cố (Stochastic CM QRF),
@@ -30,6 +31,7 @@ from algorithms.cost_forecasting.qrf_model import QuantileRegressionForestEngine
 from workorders.models import WorkOrder
 
 
+# Làm tròn đến đơn vị đồng.
 def round_vnd(val: Decimal | float | int) -> Decimal:
     """Làm tròn tiền tệ VNĐ không có phần thập phân theo chuẩn ROUND_HALF_UP."""
     if val is None:
@@ -43,6 +45,7 @@ class HybridBudgetingEngine:
     Engine thực hiện quy trình dự báo tài chính hai nhịp kết hợp PM và CM.
     """
 
+    # Tính phần ngân sách có thể xác định từ kế hoạch bảo trì.
     @classmethod
     def calculate_deterministic_pm_budget(
         cls,
@@ -145,6 +148,7 @@ class HybridBudgetingEngine:
 
         return round_vnd(total_pm_cost)
 
+    # Kết hợp chi phí đã lên kế hoạch với phần sửa chữa ước tính.
     @classmethod
     def execute_forecast(
         cls,
@@ -286,6 +290,7 @@ class HybridBudgetingEngine:
             mat_weight = 0.65
             lab_weight = 0.35
 
+            # Quy đổi nhu cầu sửa chữa sang chi phí.
             def price_cm(base_val):
                 mat_cost = (base_val * mat_weight) * inflation_factor
                 lab_cost = (base_val * lab_weight) * labor_rate_ratio

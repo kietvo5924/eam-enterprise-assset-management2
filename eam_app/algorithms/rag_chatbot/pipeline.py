@@ -1,3 +1,4 @@
+# Từ câu hỏi hiện trường đến câu trả lời có kiểm tra an toàn.
 """
 Comprehensive RAG Chatbot Pipeline Orchestrator (Rules 1-10, Specs Section 4.1).
 Integrates:
@@ -103,6 +104,7 @@ DYNAMIC_ACTION_INDICATORS = [
 ]
 
 
+# Nhận diện thao tác phần mềm mà người dùng cần hướng dẫn.
 def extract_software_action_query(prompt: str) -> str:
     """
     For composite queries containing physical conditions and software intent
@@ -133,6 +135,7 @@ def extract_software_action_query(prompt: str) -> str:
     return prompt
 
 
+# Phân biệt câu hỏi về tính năng với câu hỏi kỹ thuật thiết bị.
 def is_system_feature_query(prompt: str, asset_context: Optional[Dict[str, Any]] = None) -> bool:
     """Detects if query is asking about EAM software usage rather than machine repairs."""
     lower = prompt.lower().strip()
@@ -178,6 +181,7 @@ def is_system_feature_query(prompt: str, asset_context: Optional[Dict[str, Any]]
     return False
 
 
+# Phân loại nguy cơ, tra tài liệu rồi kiểm tra câu trả lời trước khi gửi.
 def process_rag_query(
     prompt: str,
     asset_context: Optional[Dict[str, Any]] = None,
@@ -390,6 +394,7 @@ def process_rag_query(
             )
 
     # Step 9: Contradiction Guard (Rule 1, Rule 8)
+    # Đối chiếu sau khi sinh câu trả lời vì chỉ cần thiếu một từ phủ định là hướng dẫn có thể đảo nghĩa.
     guard_res = check_negation_contradiction(raw_reply, full_context)
     final_reply = guard_res['safe_reply']
 

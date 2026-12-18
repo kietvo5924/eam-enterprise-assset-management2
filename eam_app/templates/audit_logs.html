@@ -1,6 +1,8 @@
+{# Giao diện nhật ký thao tác. #}
 {% extends "base.html" %}
+{% load portal_labels %}
 
-{% block title %}Nhật Ký Hoạt Động (Audit Logs) - EAM System{% endblock %}
+{% block title %}Nhật Ký Hoạt Động (Audit Logs) - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Quản Trị Hệ Thống / Nhật Ký Hoạt Động{% endblock %}
 
 {% block content %}
@@ -46,7 +48,7 @@
       <div class="absolute top-0 right-0 w-20 h-20 bg-success/10 rounded-bl-full -mr-3 -mt-3 transition-transform group-hover:scale-110"></div>
       <div class="flex justify-between items-start relative z-10">
         <div>
-          <p class="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1">Tạo Mới (Create)</p>
+          <p class="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1">Tạo Mới</p>
           <h3 class="text-2xl font-black text-success m-0">{{ creates }}</h3>
         </div>
         <div class="w-9 h-9 rounded-lg bg-success/10 text-success flex items-center justify-center shadow-inner">
@@ -59,7 +61,7 @@
       <div class="absolute top-0 right-0 w-20 h-20 bg-info/10 rounded-bl-full -mr-3 -mt-3 transition-transform group-hover:scale-110"></div>
       <div class="flex justify-between items-start relative z-10">
         <div>
-          <p class="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1">Cập Nhật (Update)</p>
+          <p class="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1">Cập Nhật</p>
           <h3 class="text-2xl font-black text-info m-0">{{ updates }}</h3>
         </div>
         <div class="w-9 h-9 rounded-lg bg-info/10 text-info flex items-center justify-center shadow-inner">
@@ -72,7 +74,7 @@
       <div class="absolute top-0 right-0 w-20 h-20 bg-danger/10 rounded-bl-full -mr-3 -mt-3 transition-transform group-hover:scale-110"></div>
       <div class="flex justify-between items-start relative z-10">
         <div>
-          <p class="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1">Xóa Bỏ (Delete)</p>
+          <p class="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1">Xóa Bỏ</p>
           <h3 class="text-2xl font-black text-danger m-0">{{ deletes }}</h3>
         </div>
         <div class="w-9 h-9 rounded-lg bg-danger/10 text-danger flex items-center justify-center shadow-inner">
@@ -89,12 +91,12 @@
     <div class="p-3 sm:p-4 border-b border-neutral-100/80 bg-white/40 backdrop-blur-md shrink-0 relative z-10 flex flex-wrap gap-2.5 items-center">
       <select id="filter-action" onchange="applyFilters()" class="w-full sm:w-[170px] h-9 px-3 rounded-lg border border-neutral-300 bg-white text-xs font-medium focus:outline-none focus:border-primary">
         <option value="">Tất cả thao tác</option>
-        <option value="CREATE">CREATE (Tạo mới)</option>
-        <option value="UPDATE">UPDATE (Cập nhật)</option>
-        <option value="DELETE">DELETE (Xóa bỏ)</option>
+        <option value="CREATE">Tạo mới</option>
+        <option value="UPDATE">Cập nhật</option>
+        <option value="DELETE">Xóa</option>
       </select>
       
-      <input type="text" id="filter-entity" onkeyup="applyFilters()" placeholder="Loại đối tượng (VD: User)" class="w-full sm:w-[190px] h-9 px-3 rounded-lg border border-neutral-300 text-xs font-medium focus:outline-none focus:border-primary">
+      <input type="text" id="filter-entity" onkeyup="applyFilters()" placeholder="Loại đối tượng (VD: Người dùng)" class="w-full sm:w-[190px] h-9 px-3 rounded-lg border border-neutral-300 text-xs font-medium focus:outline-none focus:border-primary">
       
       <input type="text" id="filter-user" onkeyup="applyFilters()" placeholder="Mã người dùng (User ID)" class="w-full sm:w-[190px] h-9 px-3 rounded-lg border border-neutral-300 text-xs font-medium focus:outline-none focus:border-primary">
       <div class="flex flex-wrap gap-2 sm:ml-auto w-full sm:w-auto justify-end">
@@ -125,21 +127,21 @@
             <td class="px-5 py-3">
               <span class="font-medium text-neutral-800">{{ log.user_id }}</span>
             </td>
-            <td class="px-5 py-3">
+            <td data-action="{{ log.action_type }}" class="px-5 py-3">
               {% if log.action_type == 'CREATE' %}
-                <span class="px-2 py-0.5 bg-green-50 text-green-600 rounded text-xs font-bold border-0">CREATE</span>
+                <span class="px-2 py-0.5 bg-green-50 text-green-600 rounded text-xs font-bold border-0">Tạo mới</span>
               {% elif log.action_type == 'UPDATE' %}
-                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs font-bold border-0">UPDATE</span>
+                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs font-bold border-0">Cập nhật</span>
               {% elif log.action_type == 'DELETE' %}
-                <span class="px-2 py-0.5 bg-red-50 text-red-600 rounded text-xs font-bold border-0">DELETE</span>
+                <span class="px-2 py-0.5 bg-red-50 text-red-600 rounded text-xs font-bold border-0">Xóa</span>
               {% else %}
                 <span class="px-2 py-0.5 bg-neutral-100 text-neutral-600 rounded text-xs font-bold border-0">{{ log.action_type }}</span>
               {% endif %}
             </td>
-            <td class="px-5 py-3 font-semibold text-neutral-600">{{ log.entity_type }}</td>
+            <td class="px-5 py-3 font-semibold text-neutral-600" data-entity="{{ log.entity_type }}">{{ log.entity_type|entity_label }}</td>
             <td class="px-5 py-3 text-neutral-500"><span class="text-xs text-neutral-500 font-mono bg-neutral-100 px-1.5 py-0.5 rounded">{{ log.entity_id }}</span></td>
             <td class="px-5 py-3 text-right">
-              <button onclick="showDetails('{{ log.id }}', '{{ log.action_type }}', '{{ log.timestamp|date:"d/m/Y H:i:s" }}', '{{ log.user_id }}', '{{ log.entity_type }}', '{{ log.entity_id }}')" class="text-primary hover:text-primary-600 font-medium text-xs transition-colors">Chi tiết</button>
+              <button onclick="showDetails('{{ log.id }}', '{{ log.action_type }}', '{{ log.timestamp|date:"d/m/Y H:i:s" }}', '{{ log.user_id }}', '{{ log.entity_type|entity_label|escapejs }}', '{{ log.entity_id }}')" class="text-primary hover:text-primary-600 font-medium text-xs transition-colors">Chi tiết</button>
             </td>
           </tr>
           {% empty %}
@@ -252,6 +254,7 @@
     renderTable();
   });
 
+  // Dựng các dòng trong bảng.
   function renderTable() {
     const actionFilter = document.getElementById('filter-action').value.toUpperCase();
     const entityFilter = document.getElementById('filter-entity').value.toUpperCase();
@@ -259,8 +262,8 @@
     
     // Filter
     let filtered = allRows.filter(row => {
-      const action = row.cells[2].innerText.trim().toUpperCase();
-      const entity = row.cells[3].innerText.trim().toUpperCase();
+      const action = (row.cells[2].dataset.action || row.cells[2].innerText).trim().toUpperCase();
+      const entity = [row.cells[3].dataset.entity, row.cells[3].innerText].join(' ').toUpperCase();
       const user = row.cells[1].innerText.trim().toUpperCase();
       
       const matchAction = !actionFilter || action.includes(actionFilter);
@@ -324,6 +327,7 @@
     window.history.replaceState({}, '', `${window.location.pathname}?${urlParams}`);
   }
 
+  // Sắp xếp các dòng theo cột được chọn.
   function sortTable(colIdx) {
     if (sortCol === colIdx) {
         sortDir = sortDir === 'asc' ? 'desc' : 'asc';
@@ -334,11 +338,13 @@
     renderTable();
   }
 
+  // Áp dụng các điều kiện lọc.
   function applyFilters() {
     currentPage = 1;
     renderTable();
   }
 
+  // Đặt lại bộ lọc.
   function resetFilters() {
     document.getElementById('filter-action').value = '';
     document.getElementById('filter-entity').value = '';
@@ -347,11 +353,13 @@
     renderTable();
   }
   
+  // Chuyển trang danh sách.
   function changePage(delta) {
     currentPage += delta;
     renderTable();
   }
 
+  // Hiện thông tin chi tiết.
   function showDetails(id, action, time, user, entityType, entityId) {
     document.getElementById('detail-id').innerText = id;
     document.getElementById('detail-time').innerText = time;
@@ -362,8 +370,8 @@
     const actionSpan = document.getElementById('detail-action');
     const icon = document.getElementById('detail-icon');
     
-    document.getElementById('detail-title').innerText = 'Thao tác ' + action;
-    actionSpan.innerText = action;
+    document.getElementById('detail-title').innerText = 'Thao tác ' + eamLabel(action);
+    actionSpan.innerText = eamLabel(action);
     
     if (action === 'CREATE') {
         actionSpan.className = 'font-bold border-0 px-2 py-1 rounded text-xs bg-green-50 text-green-600';
@@ -390,6 +398,7 @@
     }, 10);
   }
 
+  // Đóng phần chi tiết.
   function closeDetails() {
     const drawer = document.getElementById('details-drawer');
     const overlay = document.getElementById('drawer-overlay');

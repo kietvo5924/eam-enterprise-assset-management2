@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Unit & Integration Test Suite for Phase 11.8:
 Complex Maintenance Workflow & Facility Management - Decision Tree & HSM Checklist.
@@ -42,6 +43,7 @@ User = get_user_model()
 
 
 class DecisionTreeHsmWorkflowTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(name="Test Tenant HSM", tenant_code=f"T-HSM-{uuid.uuid4().hex[:6]}")
@@ -80,6 +82,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)
 
+    # Tạo tệp minh chứng mẫu.
     def _create_attachment(self, wo):
         """Helper to fulfill mandatory attachment requirement before completing WO."""
         return WorkOrderAttachment.objects.create(
@@ -95,6 +98,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-01: Phân loại Bảo dưỡng thông thường (Normal Maintenance)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: any(('bôi trơn' in n.lower() or 'kiểm tra' in n.lower() for n in item_names)) đúng.
     def test_tc_hsm_01_normal_maintenance_classification(self):
         """TC-HSM-01: Z=1.2, RUL=45 -> NORMAL_MAINTENANCE with lightweight checklist."""
         engine = DecisionTreeChecklistEngine()
@@ -119,6 +123,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-02: Phân loại Đại tu bổ máy (Critical Overhaul)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: len(checklists) = 6.
     def test_tc_hsm_02_critical_overhaul_classification(self):
         """TC-HSM-02: Z=2.8, RUL=6 -> CRITICAL_OVERHAUL, 6 checklist items across 4 stages."""
         engine = DecisionTreeChecklistEngine()
@@ -152,6 +157,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-03: Cảnh báo vùng đệm giáp ranh (Marginal Boundary Warning)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'Quản đốc' thuộc result['decision_path_explanation'].
     def test_tc_hsm_03_marginal_boundary_warning(self):
         """TC-HSM-03: RUL=15.2 days (near threshold 15.0 days within +-5% buffer)."""
         engine = DecisionTreeChecklistEngine()
@@ -171,6 +177,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-04: Tự động điền form từ thông báo qua API REST
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: len(res_data['suggestedChecklists']) = 6.
     def test_tc_hsm_04_evaluate_alert_api_endpoint(self):
         """TC-HSM-04: Call /api/v1/work-orders/evaluate-alert/ with alert & asset data."""
         # Create an anomaly alert
@@ -209,6 +216,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-05: Chặn hoàn thành khi thiếu checklist bắt buộc
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_tc_hsm_05_block_completion_when_mandatory_checklist_incomplete(self):
         """TC-HSM-05: Complete WO fails when mandatory checklist item is incomplete."""
         wo = WorkOrder.objects.create(
@@ -244,6 +252,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-06: Chặn hoàn thành khi thiếu số đo bắt buộc (NUMBER blank)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_tc_hsm_06_block_completion_when_number_measurement_missing(self):
         """TC-HSM-06: Complete WO fails when mandatory NUMBER item has no actual value."""
         wo = WorkOrder.objects.create(
@@ -278,6 +287,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-07: Chấp nhận hoàn thành khi đủ số đo hợp lệ
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: updated_wo.completed_at có giá trị.
     def test_tc_hsm_07_allow_completion_when_measurements_valid(self):
         """TC-HSM-07: Transition to COMPLETED succeeds when all mandatory items & measurements are valid."""
         wo = WorkOrder.objects.create(
@@ -321,6 +331,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-08: Lùi bước kỹ thuật (Rollback) & Audit Trail
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_tc_hsm_08_hsm_rollback_workflow_and_audit(self):
         """TC-HSM-08: Rollback rewinds stage 3 & 4 checklists, records transition, validates reason >= 20 chars."""
         wo = WorkOrder.objects.create(
@@ -394,6 +405,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-09: Tạm hoãn ngoại cảnh đóng băng SLA (On-Hold Clock Freezing)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: wo.status = 'IN_PROGRESS'.
     def test_tc_hsm_09_external_hold_freezes_sla_clock(self):
         """TC-HSM-09: ON_HOLD sets is_on_hold=True, RESUME accumulates hold_accumulated_seconds."""
         wo = WorkOrder.objects.create(
@@ -453,6 +465,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-10: Tái đồng bộ Baseline sau đại tu (Post-repair Reset)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: pred.is_phantom_recovery sai.
     def test_tc_hsm_10_baseline_reset_after_core_replacement(self):
         """TC-HSM-10: CORE_REPLACEMENT completion resets RUL, freezes pre-repair readings, resolves alerts."""
         now = timezone.now()
@@ -554,6 +567,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-11: Từ chối hoàn thành khi độ rung nghiệm thu vượt ngưỡng (ISO 10816 > 4.5 mm/s)
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_tc_hsm_11_post_repair_vibration_exceeding_limit_rejection(self):
         """TC-HSM-11: Completion of CORE_REPLACEMENT rejected when vibration > 4.5 mm/s."""
         wo = WorkOrder.objects.create(
@@ -600,6 +614,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-13: Chuyển trạng thái ON_HOLD qua API PUT /status với đầy đủ holdReason & notes
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: wo.hold_reason không có giá trị.
     def test_tc_hsm_13_work_order_status_api_hold_and_resume_with_fields(self):
         """TC-HSM-13: PUT /api/v1/work-orders/{id}/status preserves holdReason and notes in serializer."""
         wo = WorkOrder.objects.create(
@@ -645,6 +660,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-14: Rollback API nhận và lưu đúng recheckVibration và recheckTemperature
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: transition.recheck_temperature = 76.5.
     def test_tc_hsm_14_rollback_api_records_recheck_vibration_and_temperature(self):
         """TC-HSM-14: POST /api/v1/work-orders/{id}/hsm-rollback/ extracts frontend recheck parameters."""
         wo = WorkOrder.objects.create(
@@ -685,6 +701,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-15: Chỉ số MTTR / actual_duration_hours tự động trừ thời gian đóng băng SLA
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: updated_wo.status = 'COMPLETED'.
     def test_tc_hsm_15_sla_mttr_actual_duration_hours_deducts_hold_time(self):
         """TC-HSM-15: actual_duration_hours subtracts hold_accumulated_seconds for precise SLA."""
         now = timezone.now()
@@ -722,6 +739,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-16: Đánh giá khả năng phân loại đa chiều của Cây Quyết Định Chuyên Gia
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: importances['cost_ratio'] > 0.1.
     def test_tc_hsm_16_expert_decision_tree_operational_modes(self):
         """TC-HSM-16: Decision tree accurately classifies all expert maintenance modes without artificial bias."""
         clf = DecisionTreeChecklistEngine.get_classifier()
@@ -751,6 +769,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-17: Trích xuất đúng alert.z_score và asset.current_rul_days
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: '8.0' thuộc res['decision_path_explanation'].
     def test_tc_hsm_17_alert_z_score_and_rul_extraction(self):
         """TC-HSM-17: Engine extracts real alert.z_score and asset.current_rul_days (not non-existent metric_value)."""
         self.asset.current_rul_days = 8.0
@@ -774,6 +793,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-18: Tính nhất quán của chuỗi giải thích IF-THEN
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: '25.0' thuộc exp.
     def test_tc_hsm_18_explanation_consistency(self):
         """TC-HSM-18: Verify decision path explanation has no contradictory comparisons."""
         exp = DecisionTreeChecklistEngine.generate_decision_explanation(
@@ -791,6 +811,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-19: Chặn số đo NaN, Infinity, số âm và đúng bằng ngưỡng 4.5
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: 'số âm' nằm ngoài str(ex).
     def test_tc_hsm_19_measurement_validation_nan_infinity_negative_boundary(self):
         """TC-HSM-19: Reject NaN, Infinity, negative values, and equal to threshold (>= 4.5)."""
         wo = WorkOrder.objects.create(
@@ -861,6 +882,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-20: Chặn hoàn thành CORE_REPLACEMENT khi không có checklist
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_tc_hsm_20_cannot_complete_core_replacement_without_checklists(self):
         """TC-HSM-20: complete_work_order fails if CORE_REPLACEMENT has 0 checklist items."""
         wo = WorkOrder.objects.create(
@@ -882,6 +904,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-21: Chặn xóa hoặc hạ cờ bắt buộc của checklist đại tu
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: WorkOrderChecklistItem.objects.filter(id=chk.id).exists() đúng.
     def test_tc_hsm_21_prevent_deleting_or_demoting_mandatory_checklist(self):
         """TC-HSM-21: Mandatory overhaul checklists cannot be deleted or set to non-mandatory."""
         wo = WorkOrder.objects.create(
@@ -921,6 +944,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-22: Rollback từ chối tác động lên phiếu đã COMPLETED hoặc CANCELLED
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_tc_hsm_22_rollback_rejects_completed_or_cancelled_wo(self):
         """TC-HSM-22: Rollback must reject COMPLETED or CANCELLED work orders to protect immutable data."""
         wo = WorkOrder.objects.create(
@@ -948,6 +972,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-23: Rollback chỉ revert Stage 3 & 4, bảo vệ Stage 1 & 2
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: chk_trial.is_completed sai.
     def test_tc_hsm_23_rollback_preserves_stage_1_and_2_even_with_number_type(self):
         """TC-HSM-23: Stage 1 & 2 checklists are never reverted by Rollback even if input_type='NUMBER'."""
         wo = WorkOrder.objects.create(
@@ -1009,6 +1034,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-24: Hold và Resume đồng bộ trạng thái kỹ thuật viên
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: t_resume.to_stage = STAGE_OVERHAUL_EXECUTION.
     def test_tc_hsm_24_hold_and_resume_technician_sync(self):
         """TC-HSM-24: HOLD releases technician to AVAILABLE; RESUME restores technician to BUSY."""
         from users.models import TechnicianProfile
@@ -1045,6 +1071,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-25: Phiếu bảo trì GENERAL không đóng nhầm cảnh báo khác của thiết bị
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: unrelated_alert.status = 'OPEN'.
     def test_tc_hsm_25_general_wo_does_not_close_unrelated_alerts(self):
         """TC-HSM-25: Completing a GENERAL maintenance WO does not resolve unlinked open alerts on asset."""
         unrelated_alert = AssetAnomalyAlert.objects.create(
@@ -1083,6 +1110,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-26: Chặn Resume khi kỹ thuật viên đang bận làm phiếu IN_PROGRESS khác
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_tc_hsm_26_resume_fails_when_technician_is_busy_on_another_wo(self):
         """TC-HSM-26: Reject Resume if assigned technician is busy on another IN_PROGRESS work order."""
         from users.models import TechnicianProfile
@@ -1124,6 +1152,7 @@ class DecisionTreeHsmWorkflowTests(TestCase):
     # ------------------------------------------------------------------
     # TC-HSM-27: Chặn Resume khi kỹ thuật viên đang nghỉ phép hoặc ngoài ca trực
     # ------------------------------------------------------------------
+    # Kết quả cần kiểm tra: ValidationError được phát sinh.
     def test_tc_hsm_27_resume_fails_when_technician_is_on_leave(self):
         """TC-HSM-27: Reject Resume if assigned technician is ON_LEAVE or off-duty."""
         from users.models import TechnicianProfile

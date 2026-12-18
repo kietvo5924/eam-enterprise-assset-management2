@@ -1,3 +1,4 @@
+# Mã hóa câu hỏi và tìm đoạn tài liệu gần nghĩa.
 """
 Sentence-Transformers Embedding & Multi-Source PGVector Query Engine (Rule 2, 4, 5, 10).
 - Uses paraphrase-multilingual-MiniLM-L12-v2 (384 dimensions)
@@ -28,6 +29,7 @@ logger = logging.getLogger(__name__)
 _EMBEDDING_MODEL: Optional[SentenceTransformer] = None
 
 
+# Lấy mô hình biểu diễn văn bản bằng vectơ.
 def get_embedding_model() -> SentenceTransformer:
     """Loads and caches the multilingual SentenceTransformer model."""
     global _EMBEDDING_MODEL
@@ -41,6 +43,7 @@ def get_embedding_model() -> SentenceTransformer:
     return _EMBEDDING_MODEL
 
 
+# Mã hóa một đoạn văn thành vectơ ngữ nghĩa.
 def embed_text(text: str) -> List[float]:
     """
     Computes a 384-dimensional dense semantic embedding vector.
@@ -52,6 +55,7 @@ def embed_text(text: str) -> List[float]:
     return vec.tolist()
 
 
+# Mã hóa nhiều đoạn trong cùng một lượt.
 def embed_texts(texts: List[str], batch_size: int = 64) -> List[List[float]]:
     """
     Computes 384-dimensional dense semantic embedding vectors for a batch of texts.
@@ -65,11 +69,13 @@ def embed_texts(texts: List[str], batch_size: int = 64) -> List[List[float]]:
     return vecs.tolist()
 
 
+# Định dạng vectơ để truy vấn cơ sở dữ liệu.
 def format_vector_for_sql(vector: List[float]) -> str:
     """Formats a list of floats into a PostgreSQL vector string '[0.1, 0.2, ...]'."""
     return "[" + ",".join(f"{v:.6f}" for v in vector) + "]"
 
 
+# Tìm các đoạn có nội dung gần với câu hỏi.
 def retrieve_relevant_chunks(
     query_text: str,
     tenant_id: Optional[str] = None,
@@ -283,6 +289,7 @@ def retrieve_relevant_chunks(
     return results
 
 
+# Chọn cách trả lời theo mức độ khớp tài liệu.
 def classify_similarity_tier(score: float) -> Dict[str, Any]:
     """
     Maps a similarity score to the 3 enterprise relevance tiers:
@@ -290,6 +297,7 @@ def classify_similarity_tier(score: float) -> Dict[str, Any]:
     - 0.65 <= Sim < 0.75: MEDIUM_CONFIDENCE (Amber warning)
     - Sim >= 0.75: HIGH_CONFIDENCE (Green confident match)
     """
+    # Điểm này đo độ khớp với tài liệu. Không diễn giải thành xác suất câu trả lời đúng.
     if score < SIMILARITY_THRESHOLD_FALLBACK:
         return {
             'tier': 'LOW_CONFIDENCE',

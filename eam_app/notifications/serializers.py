@@ -1,3 +1,4 @@
+# Định dạng và kiểm tra dữ liệu trao đổi về thông báo.
 from rest_framework import serializers
 from notifications.models import Notification, NotificationPreference, DevicePushToken
 
@@ -54,6 +55,7 @@ class NotificationSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'tenant', 'recipient', 'sender']
 
+    # Tra người phát thông báo.
     def get_sender(self, obj):
         """Safe sender serialization with snapshot fallback (Rule 8 & TC-SNAPSHOT-01)."""
         if obj.sender:

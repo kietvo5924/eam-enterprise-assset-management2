@@ -1,6 +1,8 @@
+{# Giao diện vai trò và quyền. #}
 {% extends "base.html" %}
+{% load portal_labels %}
 
-{% block title %}Quản Lý Vai Trò & Phân Quyền - EAM System{% endblock %}
+{% block title %}Quản Lý Vai Trò & Phân Quyền - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Vai trò & Phân quyền{% endblock %}
 
 {% block content %}
@@ -111,12 +113,12 @@
         </thead>
         <tbody class="divide-y divide-neutral-100" id="rolesTbody">
           {% for role in roles %}
-          <tr class="hover:bg-neutral-50/50 transition-colors group" data-is-system="{{ role.is_system|lower }}" data-role-id="{{ role.id }}" data-perms='[{% for p in role.permissions.all %}"{{ p.id }}"{% if not forloop.last %},{% endif %}{% endfor %}]'>
+          <tr class="hover:bg-neutral-50/50 transition-colors group" data-role-name="{{ role.name }}" data-is-system="{{ role.is_system|lower }}" data-role-id="{{ role.id }}" data-perms='[{% for p in role.permissions.all %}"{{ p.id }}"{% if not forloop.last %},{% endif %}{% endfor %}]'>
             <td class="px-5 py-4">
               <div class="flex items-center gap-2">
-                <span class="font-bold text-neutral-800 name-cell">{{ role.name }}</span>
+                <span class="font-bold text-neutral-800 name-cell">{{ role.name|role_label }}</span>
                 {% if role.is_system %}
-                  <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs font-bold border border-blue-200">System</span>
+                  <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs font-bold border border-blue-200">Hệ thống</span>
                 {% endif %}
               </div>
             </td>
@@ -124,19 +126,19 @@
             <td class="px-5 py-4">
               <div class="flex flex-wrap gap-1 max-w-[400px]">
                 {% for p in role.permissions.all %}
-                <span class="px-2 py-0.5 bg-cyan-50 text-cyan-600 rounded border border-cyan-200 text-xs font-semibold">{{ p.name }}</span>
+                <span class="px-2 py-0.5 bg-cyan-50 text-cyan-600 rounded border border-cyan-200 text-xs font-semibold">{{ p|permission_label }}</span>
                 {% endfor %}
               </div>
             </td>
             <td class="px-5 py-4">
               <div class="flex gap-3 items-center">
                 {% if 'role:update' in user_permissions %}
-                <button onclick="openRoleModal('{{ role.id }}', '{{ role.name|escapejs }}', '{{ role.description|escapejs }}')" class="text-neutral-400 hover:text-primary transition-colors {% if role.is_system %}opacity-50 cursor-not-allowed{% endif %}" title="Edit" {% if role.is_system %}disabled{% endif %}>
+                <button onclick="openRoleModal('{{ role.id }}', '{{ role.name|escapejs }}', '{{ role.description|escapejs }}')" class="text-neutral-400 hover:text-primary transition-colors {% if role.is_system %}opacity-50 cursor-not-allowed{% endif %}" title="Chỉnh sửa" {% if role.is_system %}disabled{% endif %}>
                   <i class="ph-bold ph-pencil-simple text-lg"></i>
                 </button>
                 {% endif %}
                 {% if 'role:delete' in user_permissions %}
-                <button onclick="deleteRole('{{ role.id }}', '{{ role.name|escapejs }}')" class="text-neutral-400 hover:text-danger transition-colors {% if role.is_system %}opacity-50 cursor-not-allowed{% endif %}" title="Delete" {% if role.is_system %}disabled{% endif %}>
+                <button onclick="deleteRole('{{ role.id }}', '{{ role.name|escapejs }}')" class="text-neutral-400 hover:text-danger transition-colors {% if role.is_system %}opacity-50 cursor-not-allowed{% endif %}" title="Xóa" {% if role.is_system %}disabled{% endif %}>
                   <i class="ph-bold ph-trash text-lg"></i>
                 </button>
                 {% endif %}
@@ -207,9 +209,9 @@
                   <div class="icon-box w-7 h-7 rounded-md bg-neutral-100 flex items-center justify-center text-neutral-600 group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
                     <i class="ph-fill ph-shield text-base"></i>
                   </div>
-                  <span class="font-bold text-neutral-800 text-xs leading-tight">{{ p.name }}</span>
+                  <span class="font-bold text-neutral-800 text-xs leading-tight">{{ p|permission_label }}</span>
                 </div>
-                <p class="text-[11px] text-neutral-500 m-0 mt-auto font-medium leading-relaxed">{{ p.description }}</p>
+                <p class="text-[11px] text-neutral-500 m-0 mt-auto font-medium leading-relaxed">{{ p|permission_description }}</p>
               </div>
             </label>
             {% endfor %}
@@ -251,7 +253,7 @@
       <select id="fallback-role-id" class="w-full px-3.5 h-10 bg-white border border-neutral-300 rounded-lg text-xs focus:outline-none focus:border-primary focus:shadow-[0_0_0_2px_rgba(0,160,226,0.15)] transition font-semibold text-neutral-900">
         <option value="">-- Chọn vai trò thay thế --</option>
         {% for role in roles %}
-        <option value="{{ role.id }}">{{ role.name }}</option>
+        <option value="{{ role.id }}">{{ role.name|role_label }}</option>
         {% endfor %}
       </select>
     </div>
@@ -269,6 +271,7 @@
       calculateKPIs();
   });
 
+  // Tính các chỉ số thống kê.
   function calculateKPIs() {
       const rows = document.querySelectorAll('#rolesTbody tr');
       let system = 0, custom = 0;
@@ -280,6 +283,7 @@
       document.getElementById('kpi-custom').innerText = custom;
   }
 
+  // Lọc các dòng trong bảng.
   function filterTable() {
     const searchVal = document.getElementById("searchInput").value.toLowerCase();
     const tbody = document.getElementById("rolesTbody");
@@ -290,16 +294,17 @@
       const name = row.querySelector(".name-cell").textContent.toLowerCase();
       const desc = row.querySelector(".desc-cell").textContent.toLowerCase();
       
-      if (name.includes(searchVal) || desc.includes(searchVal)) {
+      if (name.includes(searchVal) || (row.dataset.roleName || '').toLowerCase().includes(searchVal) || desc.includes(searchVal)) {
         row.style.display = "";
         count++;
       } else {
         row.style.display = "none";
       }
     });
-    document.getElementById("roles-count").innerText = `${count} Roles Found`;
+    document.getElementById("roles-count").innerText = `${count} vai trò`;
   }
 
+  // Sắp xếp các dòng theo cột được chọn.
   function sortTable(colIdx, forceDir = null) {
     const table = document.getElementById("rolesTable");
     const tbody = document.getElementById("rolesTbody");
@@ -322,6 +327,7 @@
     rows.forEach(row => tbody.appendChild(row));
   }
 
+  // Mở biểu mẫu vai trò.
   function openRoleModal(id='', name='', desc='') {
       document.getElementById('role-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('role-modal-content').classList.remove('scale-95'), 10);
@@ -330,8 +336,8 @@
       document.querySelectorAll('input[name="permissions"]').forEach(cb => cb.checked = false);
 
       if (id) {
-          document.getElementById('role-modal-title').innerText = 'Edit Role';
-          document.getElementById('role-modal-subtitle').innerText = 'Update permissions for this role.';
+          document.getElementById('role-modal-title').innerText = 'Chỉnh sửa vai trò';
+          document.getElementById('role-modal-subtitle').innerText = 'Cập nhật quyền cho vai trò này.';
           document.getElementById('role-modal-icon').className = 'ph-fill ph-pencil-simple text-2xl';
           
           document.getElementById('role-id').value = id;
@@ -347,8 +353,8 @@
               });
           }
       } else {
-          document.getElementById('role-modal-title').innerText = 'Create New Role';
-          document.getElementById('role-modal-subtitle').innerText = 'Define a new security role.';
+          document.getElementById('role-modal-title').innerText = 'Tạo vai trò';
+          document.getElementById('role-modal-subtitle').innerText = 'Đặt tên và chọn quyền cho vai trò mới.';
           document.getElementById('role-modal-icon').className = 'ph-fill ph-shield-plus text-2xl';
           
           document.getElementById('role-form').reset();
@@ -356,6 +362,7 @@
       }
   }
 
+  // Đóng biểu mẫu vai trò.
   function closeRoleModal() {
       document.getElementById('role-modal-content').classList.add('scale-95');
       setTimeout(() => {
@@ -364,6 +371,7 @@
       }, 200);
   }
 
+  // Lưu vai trò và quyền.
   function saveRole() {
       const id = document.getElementById('role-id').value;
       const name = document.getElementById('role-name').value;
@@ -373,7 +381,7 @@
       if (checkedBoxes.length === 0) {
           const msg = document.getElementById('role-msg');
           msg.className = 'mb-4 p-4 rounded-xl text-sm font-semibold bg-danger/10 text-danger border border-danger/20';
-          msg.innerText = 'Please select at least one permission.';
+          msg.innerText = 'Vui lòng chọn ít nhất một quyền.';
           msg.classList.remove('hidden');
           return;
       }
@@ -417,8 +425,9 @@
       });
   }
 
+  // Yêu cầu xóa vai trò.
   function deleteRole(id, name) {
-      if(confirm(`Are you sure you want to delete the role "${name}"?`)) {
+      if(confirm(`Bạn có chắc muốn xóa vai trò "${name}"?`)) {
           fetch('{% url "portal_roles" %}', {
               method: 'DELETE',
               headers: {
@@ -442,6 +451,7 @@
       }
   }
 
+  // Mở hộp chuyển người dùng sang vai trò khác.
   function openReassignModal(id, name) {
       document.getElementById('delete-role-id').value = id;
       document.getElementById('delete-role-name').innerText = name;
@@ -458,17 +468,19 @@
       setTimeout(() => document.getElementById('reassign-modal-content').classList.remove('scale-95'), 10);
   }
 
+  // Đóng hộp chuyển vai trò.
   function closeReassignModal() {
       document.getElementById('reassign-modal-content').classList.add('scale-95');
       setTimeout(() => document.getElementById('reassign-modal').classList.add('hidden'), 200);
   }
 
+  // Xác nhận xóa vai trò.
   function confirmDeleteRole() {
       const id = document.getElementById('delete-role-id').value;
       const fallbackId = document.getElementById('fallback-role-id').value;
       
       if (!fallbackId) {
-          alert('Please select a replacement role.');
+          alert('Vui lòng chọn vai trò thay thế.');
           return;
       }
       

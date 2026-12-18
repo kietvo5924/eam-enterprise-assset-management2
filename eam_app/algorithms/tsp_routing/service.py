@@ -1,3 +1,4 @@
+# Điều phối các bước xử lý về sắp xếp lộ trình.
 """
 Service Layer for Task 11.3 Technician Routing Optimization (TSP).
 Coordinates distance matrix computation, tiered ATSP/TSPTW solving,
@@ -35,11 +36,13 @@ class TSPRoutingService:
     Main orchestrator for Technician Daily Route Optimization.
     """
 
+    # Khởi tạo TSPRoutingService từ tenant.
     def __init__(self, tenant=None):
         self.tenant = tenant
         self.distance_engine = MultiTierDistanceEngine(tenant=tenant)
         self.solver = TieredATSPSolver(walking_speed=WALKING_SPEED_METERS_PER_MIN)
 
+    # Tìm vị trí kho cần ghé.
     def _get_warehouse_location(self) -> Optional[Location]:
         """Finds warehouse or depot location for the tenant."""
         if not self.tenant:
@@ -59,6 +62,7 @@ class TSPRoutingService:
             ).first()
         return wh
 
+    # Ghép tên vị trí để hiển thị.
     def _format_location_name(self, loc: Optional[Location]) -> str:
         if not loc:
             return "Vị trí chưa xác định"
@@ -68,6 +72,7 @@ class TSPRoutingService:
             return " > ".join(names)
         return loc.name
 
+    # Xếp thứ tự các điểm đến trong ngày của kỹ thuật viên.
     def optimize_daily_route(
         self,
         technician: Any,
@@ -224,6 +229,7 @@ class TSPRoutingService:
 
         return self._build_response(eval_result, nodes, resolved_mode, routing_enabled=True, extra_data=recent_machine_info)
 
+    # Tính lại phần lộ trình còn lại giữa ca.
     def re_route_mid_shift(
         self,
         technician: Any,
@@ -368,6 +374,7 @@ class TSPRoutingService:
 
         return self._build_response(eval_result, nodes, resolved_mode, routing_enabled=True)
 
+    # Cập nhật điểm xuất phát theo vị trí vừa quét.
     def scan_to_relocate(
         self,
         qr_code_or_asset_id: str,
@@ -420,6 +427,7 @@ class TSPRoutingService:
             }
         }
 
+    # Đóng gói các điểm dừng và thông tin hành trình.
     def _build_response(
         self,
         eval_result: Any,
@@ -502,6 +510,7 @@ class TSPRoutingService:
             'data': res_data,
         }
 
+    # Bổ sung điểm lấy vật tư hoặc dụng cụ cần thiết.
     def _resolve_pickup_nodes(self, work_orders, exclude_location_id=None) -> List[RoutingNode]:
         """
         Automatically resolves tool and spare part storage locations for the given work orders
@@ -633,6 +642,7 @@ class TSPRoutingService:
 
         return pickup_nodes
 
+    # Lập danh sách các điểm bắt buộc phải ghé trước.
     def _build_precedence_map(self, nodes: List[RoutingNode]) -> Dict[int, Set[int]]:
         """
         Builds a map from work order node index -> set of pickup node indices

@@ -1,3 +1,4 @@
+# Khởi tạo gói dự báo chi phí.
 """
 Package giải thuật Quản lý & Dự báo Chi phí Bảo trì (Task 11.6).
 """

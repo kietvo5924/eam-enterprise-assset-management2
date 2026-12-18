@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Automated Test Suite for Task 11.2 - Genetic Algorithm (GA) Multi-Objective
 Task Assignment & Schedule Optimization Engine.
@@ -64,6 +65,7 @@ User = get_user_model()
 
 
 class GeneticAlgorithmAssignmentTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant_alpha = Tenant.objects.create(name="Tenant Alpha GA", tenant_code="T-ALPHAGA")
@@ -149,9 +151,11 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
             zone_id="ZONE_B1"
         )
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Tạo hồ sơ kỹ thuật viên mẫu.
     def _create_tech(self, username, tenant=None, x=0.0, y=0.0, floor=1, zone="ZONE_A1",
                      skills=None, skill_level=3, certs=None, monthly_hours=10.0,
                      shift_minutes=480, availability="AVAILABLE", is_on_duty=True):
@@ -179,6 +183,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
         )
         return user, profile
 
+    # Chuẩn bị phiếu thử nghiệm.
     def _create_wo(self, title, tenant=None, asset=None, priority="MEDIUM", skill="MECHANICAL", min_level=2,
                    cert=None, tools=None, spare_parts=None, deadline=None,
                    x=10.0, y=10.0, floor=1, zone="ZONE_A1", duration_minutes=60, status="CREATED"):
@@ -207,6 +212,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-01: Elitism Monotonic Non-Decreasing Best Fitness
     # =========================================================================
+    # Kết quả cần kiểm tra: current_best ≥ prev_best - 0.0001.
     def test_tc_ga_01_elitism_monotonic_fitness(self):
         """TC-GA-01: Best Fitness must never regress across generations due to Elitism."""
         u1, p1 = self._create_tech("tech_ga_01a", x=10.0, y=10.0, skill_level=3)
@@ -241,6 +247,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-02: Sub-decoding Nearest Neighbor & Due Date Route Sequencing
     # =========================================================================
+    # Kết quả cần kiểm tra: ordered_with_sla[0].id = t_urgent.id.
     def test_tc_ga_02_sub_decoding_nearest_neighbor_and_due_date(self):
         """TC-GA-02: Nearest Neighbor orders tasks by shortest distance, but urgent due dates take priority."""
         u, profile = self._create_tech("tech_nn", x=1.0, y=1.0, floor=1, zone="ZONE_A1")
@@ -266,6 +273,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-03: Travel Time Workload Overload Quadratic Penalty
     # =========================================================================
+    # Kết quả cần kiểm tra: ind.penalties['overload'] > 0.
     def test_tc_ga_03_travel_time_overload_quadratic_penalty(self):
         """TC-GA-03: Total shift overload (repair + transit) incurs quadratic penalty Beta * overload^2."""
         u, profile = self._create_tech("tech_overload", x=0.0, y=0.0, shift_minutes=120)
@@ -288,6 +296,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-04: Virtual Technician Backlog Capacity Overflow Survival
     # =========================================================================
+    # Kết quả cần kiểm tra: 'Vượt tổng năng lực ca làm việc' thuộc ind.backlog_tasks[0]['reason'].
     def test_tc_ga_04_virtual_technician_backlog_survival(self):
         """TC-GA-04: Excess tasks are offloaded to Virtual Technician N as backlog without crashing."""
         u, profile = self._create_tech("tech_sole", x=0.0, y=0.0, shift_minutes=120)
@@ -308,6 +317,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-05: Due Date SLA Lateness Penalty by Priority
     # =========================================================================
+    # Kết quả cần kiểm tra: ind_urgent.penalties['late'] > ind_low.penalties['late'].
     def test_tc_ga_05_due_date_sla_lateness_penalty(self):
         """TC-GA-05: Late tasks are penalized proportional to priority weight (URGENT > LOW)."""
         u, profile = self._create_tech("tech_sla", x=0.0, y=0.0, shift_minutes=480)
@@ -333,6 +343,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-06: Stagnation Detection & Adaptive Cataclysmic Mutation Burst
     # =========================================================================
+    # Kết quả cần kiểm tra: scheduler.mutation_rate = 0.3.
     def test_tc_ga_06_stagnation_cataclysmic_adaptive_mutation(self):
         """TC-GA-06: 15 generations of stagnation triggers cataclysmic mutation rate = 0.30."""
         u, profile = self._create_tech("tech_stag", x=0.0, y=0.0)
@@ -374,6 +385,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-07: Heuristic Seeding Initial Convergence Acceleration
     # =========================================================================
+    # Kết quả cần kiểm tra: seed_fitness ≥ 70.0.
     def test_tc_ga_07_heuristic_seeding_convergence_acceleration(self):
         """TC-GA-07: Greedy heuristic seeding produces superior initial fitness compared to unseeded random."""
         u1, p1 = self._create_tech("tech_seed1", x=0.0, y=0.0, skill_level=4)
@@ -398,6 +410,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-08: Warehouse Pickup Stop Insertion for Spare Parts
     # =========================================================================
+    # Kết quả cần kiểm tra: sim_res['totalMinutes'] > 60 + WAREHOUSE_PICKUP_BUFFER_MINUTES.
     def test_tc_ga_08_warehouse_pickup_stop_insertion(self):
         """TC-GA-08: Work orders requiring spare parts include warehouse transit and 15min checkout buffer."""
         u, profile = self._create_tech("tech_wh", x=0.0, y=0.0, floor=1, zone="ZONE_A1")
@@ -420,6 +433,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-09: Heterogeneous Shift Lengths Support (4h vs 8h)
     # =========================================================================
+    # Kết quả cần kiểm tra: ind_ft.penalties['overload'] = 0.0.
     def test_tc_ga_09_heterogeneous_shift_lengths(self):
         """TC-GA-09: Part-time (4h = 240m) technician incurs overload while Full-time (8h = 480m) does not."""
         u1, p1 = self._create_tech("tech_pt", shift_minutes=240)  # Part-time 4h
@@ -444,6 +458,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-10: Pareto Front Top 3 Strategy Synthesis
     # =========================================================================
+    # Kết quả cần kiểm tra: 'backlogTasks' thuộc sol.
     def test_tc_ga_10_pareto_front_top3_extraction(self):
         """TC-GA-10: Extraction synthesizes Top 3 Pareto strategies: BALANCED, SKILL_FOCUSED, and MIN_TRAVEL."""
         u1, p1 = self._create_tech("tech_p1", x=0.0, y=0.0, skill_level=4)
@@ -474,6 +489,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-11: Safety Certification Strict Compliance (CERT_HIGH_VOLTAGE)
     # =========================================================================
+    # Kết quả cần kiểm tra: repaired.genes[0] = 1.
     def test_tc_ga_11_safety_certification_strict_compliance(self):
         """TC-GA-11: Tasks requiring safety certification are strictly repaired away from uncertified technicians."""
         u_uncert, p_uncert = self._create_tech("tech_no_cert", certs=[])
@@ -499,6 +515,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-12: Asynchronous REST API Lifecycle & Progress Polling
     # =========================================================================
+    # Kết quả cần kiểm tra: wo2.assigned_to_id = u2.id.
     def test_tc_ga_12_async_endpoints_and_progress_lifecycle(self):
         """TC-GA-12: Full API lifecycle: initiate (HTTP 202) -> poll progress -> apply assignment."""
         u1, p1 = self._create_tech("tech_api1", x=10.0, y=10.0)
@@ -555,6 +572,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-13: Floorplan & Duty Zone Locking Guardrail
     # =========================================================================
+    # Kết quả cần kiểm tra: repaired.genes[0] = 1.
     def test_tc_ga_13_floorplan_and_duty_zone_isolation(self):
         """TC-GA-13: Technicians locked to Floorplan A incur PENALTY_FLOORPLAN_MISMATCH (1000.0) if assigned Floorplan B."""
         # Tech A locked to Floorplan A via zone_a1
@@ -604,6 +622,7 @@ class GeneticAlgorithmAssignmentTestCase(TestCase):
     # =========================================================================
     # TC-GA-14: Time-Overlap Shared Tool Contention Handling
     # =========================================================================
+    # Kết quả cần kiểm tra: ordered_tasks[0]['finishTime'] ≤ ordered_tasks[1]['startTime'].
     def test_tc_ga_14_time_overlap_tool_contention(self):
         """TC-GA-14: Work orders requiring shared physical tools are tracked without execution conflicts."""
         tool_calib = Tool.objects.create(

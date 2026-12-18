@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu và trả kết quả về trợ lý kỹ thuật.
 import json
 import uuid
 from datetime import datetime, timezone
@@ -38,6 +39,7 @@ class AssistantChatView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssistantChatView.
     def post(self, request):
         prompt = request.data.get('prompt', '').strip()
         if not prompt:
@@ -67,6 +69,7 @@ class AssistantFeedbackView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssistantFeedbackView (truy vấn CurationQueueItem).
     def post(self, request):
         user_query = request.data.get('userQuery', '').strip()
         generated_answer = request.data.get('generatedAnswer', '').strip()
@@ -107,6 +110,7 @@ class AssistantCreateWorkOrderDraftView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssistantCreateWorkOrderDraftView (truy vấn Asset, WorkOrder).
     def post(self, request):
         asset_id = request.data.get('assetId') or request.data.get('asset_id')
         title = request.data.get('title', '').strip()
@@ -182,6 +186,7 @@ class AssistantOfflinePackView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua AssistantOfflinePackView.
     def get(self, request, asset_id):
         tenant_id = getattr(request.user, 'tenant_id', None)
         pack = generate_offline_package(str(asset_id), tenant_id=str(tenant_id) if tenant_id else None)
@@ -203,6 +208,7 @@ class AssistantAdminQAListView(APIView):
     """
     permission_classes = [IsAuthenticated, HasPermission('assistant:manage_knowledge')]
 
+    # Đọc dữ liệu qua AssistantAdminQAListView (truy vấn CuratedQAKnowledge).
     def get(self, request):
         category = request.GET.get('category')
         is_system_guide = request.GET.get('is_system_guide')
@@ -239,6 +245,7 @@ class AssistantAdminQACreateUpdateView(APIView):
     """
     permission_classes = [IsAuthenticated, HasPermission('assistant:manage_knowledge')]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssistantAdminQACreateUpdateView (truy vấn Tenant, CuratedQAKnowledge, DocumentChunk).
     def post(self, request):
         qa_id = request.data.get('id')
         question = request.data.get('questionPattern', '').strip()
@@ -388,6 +395,7 @@ class AssistantAdminQADeleteView(APIView):
     """
     permission_classes = [IsAuthenticated, HasPermission('assistant:manage_knowledge')]
 
+    # Xử lý yêu cầu xóa qua AssistantAdminQADeleteView (truy vấn CuratedQAKnowledge, DocumentChunk).
     def delete(self, request, id):
         user_tenant_id = getattr(request.user, 'tenant_id', None)
         qs = CuratedQAKnowledge.all_objects.filter(id=id)
@@ -424,6 +432,7 @@ class AssistantAdminCurationQueueView(APIView):
     """
     permission_classes = [IsAuthenticated, HasPermission('assistant:manage_knowledge')]
 
+    # Đọc dữ liệu qua AssistantAdminCurationQueueView (truy vấn CurationQueueItem).
     def get(self, request):
         status_filter = request.GET.get('status', 'PENDING')
         tenant_id = getattr(request.user, 'tenant_id', None)
@@ -448,6 +457,7 @@ class AssistantAdminCurationApproveView(APIView):
     """
     permission_classes = [IsAuthenticated, HasPermission('assistant:manage_knowledge')]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssistantAdminCurationApproveView (truy vấn CurationQueueItem, CuratedQAKnowledge, DocumentChunk).
     def post(self, request, id):
         curated_answer = request.data.get('curatedAnswer', '').strip()
         applicable_model = request.data.get('applicableModel')
@@ -514,6 +524,7 @@ class AssistantAdminUploadDocumentView(APIView):
     """
     permission_classes = [IsAuthenticated, HasPermission('assistant:manage_knowledge')]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssistantAdminUploadDocumentView (truy vấn Tenant, TechnicalDocument, DocumentChunk).
     def post(self, request):
         title = request.data.get('title', '').strip()
         content = request.data.get('content', '').strip()
@@ -696,6 +707,7 @@ class AssistantAdminDocumentDetailView(APIView):
     """
     permission_classes = [IsAuthenticated, HasPermission('assistant:manage_knowledge')]
 
+    # Đọc dữ liệu qua AssistantAdminDocumentDetailView (truy vấn TechnicalDocument).
     def get(self, request, doc_id):
         tenant_id = getattr(request.user, 'tenant_id', None)
         qs = TechnicalDocument.all_objects.filter(id=doc_id)
@@ -745,6 +757,7 @@ class AssistantAdminReindexView(APIView):
     """
     permission_classes = [IsAuthenticated, HasPermission('assistant:manage_knowledge')]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssistantAdminReindexView (truy vấn WorkOrder, DocumentChunk).
     def post(self, request):
         tenant_id = getattr(request.user, 'tenant_id', None)
         qs = WorkOrder.all_objects.filter(status='COMPLETED')
@@ -806,6 +819,7 @@ class AssistantAdminSafetyConfigView(APIView):
     """
     permission_classes = [IsAuthenticated, HasPermission('assistant:configure_safety')]
 
+    # Đọc dữ liệu qua AssistantAdminSafetyConfigView.
     def get(self, request):
         load_persisted_safety_config(force=True)
         return Response({
@@ -816,6 +830,7 @@ class AssistantAdminSafetyConfigView(APIView):
             }
         }, status=status.HTTP_200_OK)
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssistantAdminSafetyConfigView.
     def post(self, request):
         custom_slang = request.data.get('custom_slang') or request.data.get('slangDictionary')
         custom_hazards = request.data.get('custom_hazards') or request.data.get('emergencyHazards')

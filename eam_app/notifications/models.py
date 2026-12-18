@@ -1,3 +1,4 @@
+# Cấu trúc bản ghi và quan hệ dữ liệu về thông báo.
 import uuid
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -6,6 +7,7 @@ from django.utils import timezone
 from core.models import BaseTenantModel
 
 
+# Nội dung gửi đến người nhận và trạng thái đọc.
 class Notification(BaseTenantModel):
     """
     Real-time notification model supporting multi-tenancy scoping,
@@ -78,11 +80,13 @@ class Notification(BaseTenantModel):
             models.Index(fields=['recipient', '-created_at'], name='notif_recip_created_idx'),
         ]
 
+    # Chọn nhãn đại diện khi hiển thị bản ghi.
     def __str__(self):
         status = "Read" if self.is_read else "Unread"
         username = self.recipient.username if self.recipient else "Unknown"
         return f"[{status}][{self.severity}] {self.title} -> {username}"
 
+    # Kiểm tra ràng buộc nghiệp vụ của bản ghi.
     def clean(self):
         super().clean()
         if self.recipient_id and self.tenant_id:
@@ -92,6 +96,7 @@ class Notification(BaseTenantModel):
                     'recipient': 'Notification recipient must belong to the same tenant.'
                 })
 
+    # Ghi thay đổi của bản ghi.
     def save(self, *args, **kwargs):
         # Auto-set tenant from recipient if not explicitly set and not in context
         if not self.tenant_id and self.recipient_id:
@@ -110,6 +115,7 @@ class Notification(BaseTenantModel):
         self.clean()
         super().save(*args, **kwargs)
 
+    # Đánh dấu thông báo đã đọc.
     def mark_as_read(self, save=True):
         """Mark this notification as read and record timestamp."""
         if not self.is_read:
@@ -118,6 +124,7 @@ class Notification(BaseTenantModel):
             if save:
                 self.save(update_fields=['is_read', 'read_at', 'updated_at'])
 
+    # Xử lý lựa chọn của người nhận thông báo.
     def resolve_action(self, status='RESOLVED', save=True):
         """Update actionable lifecycle state."""
         self.action_status = status
@@ -126,6 +133,7 @@ class Notification(BaseTenantModel):
             self.save(update_fields=['action_status', 'action_resolved_at', 'updated_at'])
 
 
+# Lựa chọn nhận tin của tài khoản.
 class NotificationPreference(BaseTenantModel):
     """
     Per-user notification delivery channel preferences and Out-Of-Office (OOO) delegation.
@@ -160,11 +168,13 @@ class NotificationPreference(BaseTenantModel):
         db_table = 'notification_preferences'
         unique_together = (('user', 'tenant', 'category'),)
 
+    # Chọn nhãn đại diện khi hiển thị bản ghi.
     def __str__(self):
         username = self.user.username if self.user else "Unknown"
         return f"Preferences({username} - {self.category})"
 
 
+# Liên kết thiết bị với dịch vụ gửi thông báo đẩy.
 class DevicePushToken(BaseTenantModel):
     """
     Registers mobile FCM / APNs device tokens for push notifications.
@@ -193,6 +203,7 @@ class DevicePushToken(BaseTenantModel):
         db_table = 'device_push_tokens'
         unique_together = (('user', 'device_token'),)
 
+    # Chọn nhãn đại diện khi hiển thị bản ghi.
     def __str__(self):
         username = self.user.username if self.user else "Unknown"
         return f"DeviceToken({username} - {self.device_type} - Active: {self.is_active})"

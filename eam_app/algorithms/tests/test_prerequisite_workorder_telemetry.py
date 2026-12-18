@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 import uuid
 from decimal import Decimal
 from datetime import timedelta
@@ -19,6 +20,7 @@ User = get_user_model()
 
 
 class PrerequisiteWorkOrderTelemetryTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         clear_current_tenant()
         self.tenant = Tenant.objects.create(name="Test Tenant Telemetry", tenant_code=f"T-TEL-{uuid.uuid4().hex[:6]}")

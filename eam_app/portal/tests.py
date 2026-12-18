@@ -1,3 +1,4 @@
+# Kiểm thử cổng quản lý.
 import json
 import uuid
 from unittest.mock import patch
@@ -19,6 +20,7 @@ from users.models import Role, User
 
 
 class SeedCoreAndContactSuperAdminTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         cache.clear()
         _LOCAL_RATE_STORE.clear()
@@ -50,6 +52,7 @@ class SeedCoreAndContactSuperAdminTests(TestCase):
         )
         self.super_admin.roles.add(self.super_role)
 
+    # Kết quả cần kiểm tra: str(refreshed.tenant_id) = SYSTEM_TENANT_ID.
     @patch('assistant.system_knowledge_scanner.scan_and_index_system_knowledge', return_value={'indexed_chunks': 0})
     def test_seed_core_updates_existing_super_admin_and_is_idempotent(self, _mock_scan):
         self.super_admin.email = 'old_email@example.com'
@@ -71,6 +74,7 @@ class SeedCoreAndContactSuperAdminTests(TestCase):
         self.assertEqual(refreshed.email, 'kietcun100@gmail.com')
         self.assertEqual(refreshed.password, original_password_hash)
 
+    # Kết quả cần kiểm tra: created.roles.filter(name='SUPER_ADMIN').exists() đúng.
     @patch('assistant.system_knowledge_scanner.scan_and_index_system_knowledge', return_value={'indexed_chunks': 0})
     def test_seed_core_creates_super_admin_with_target_email_when_missing(self, _mock_scan):
         User.all_objects.filter(id=SYSTEM_SUPER_ADMIN_ID).delete()
@@ -83,6 +87,7 @@ class SeedCoreAndContactSuperAdminTests(TestCase):
         self.assertEqual(created.email, 'kietcun100@gmail.com')
         self.assertTrue(created.roles.filter(name='SUPER_ADMIN').exists())
 
+    # Kiểm tra bỏ qua email cục bộ và người nhận thuộc doanh nghiệp khác.
     def test_resolve_recipient_ignores_other_tenants_and_local_emails(self):
         other_tenant = Tenant.objects.create(
             name='Other Factory',
@@ -116,6 +121,7 @@ class SeedCoreAndContactSuperAdminTests(TestCase):
             resolved = resolve_system_super_admin_email()
         self.assertEqual(resolved, 'kietcun100@gmail.com')
 
+    # Kết quả cần kiểm tra: '/login/' thuộc portal_res['Location'].
     def test_landing_page_public_and_does_not_leak_internal_emails(self):
         res = self.client.get('/')
         self.assertEqual(res.status_code, 200)
@@ -129,6 +135,7 @@ class SeedCoreAndContactSuperAdminTests(TestCase):
         self.assertEqual(portal_res.status_code, 302)
         self.assertIn('/login/', portal_res['Location'])
 
+    # Kết quả cần kiểm tra: 'Chung toi muon tim hieu ve giai phap EAM cho 500 thiet bi.' thuộc sent.body.
     @override_settings(
         EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
         DEFAULT_FROM_EMAIL='emailsend9898@gmail.com',
@@ -186,6 +193,7 @@ class SeedCoreAndContactSuperAdminTests(TestCase):
         self.assertIn('Tu van trien khai', sent.body)
         self.assertIn('Chung toi muon tim hieu ve giai phap EAM cho 500 thiet bi.', sent.body)
 
+    # Kết quả cần kiểm tra: blocked.status_code = 429.
     @override_settings(
         EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
         DEFAULT_FROM_EMAIL='emailsend9898@gmail.com',
@@ -260,6 +268,7 @@ class SeedCoreAndContactSuperAdminTests(TestCase):
         )
         self.assertEqual(blocked.status_code, 429)
 
+    # Kết quả cần kiểm tra: res.json()['success'] sai.
     @override_settings(
         EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend',
         EMAIL_HOST='smtp.gmail.com',
@@ -281,6 +290,7 @@ class SeedCoreAndContactSuperAdminTests(TestCase):
         self.assertEqual(res.status_code, 503)
         self.assertFalse(res.json()['success'])
 
+    # Kết quả cần kiểm tra: res.json()['success'] sai.
     @override_settings(
         EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
         DEFAULT_FROM_EMAIL='emailsend9898@gmail.com',

@@ -1,6 +1,7 @@
+{# Giao diện hồ sơ tài sản. #}
 {% extends "base.html" %}
 
-{% block title %}Cây Tài Sản - EAM System{% endblock %}
+{% block title %}Cây Tài Sản - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Quản lý tài sản / Cây tài sản{% endblock %}
 
 
@@ -130,7 +131,7 @@
             <div class="min-w-0 flex-1">
               <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-[0.18em] mb-1 hidden sm:block">CHI TIẾT TÀI SẢN</p>
               <div class="flex items-center gap-3 flex-wrap mb-2">
-                <h2 class="text-xl sm:text-2xl leading-tight font-black text-neutral-900 tracking-tight" id="detail-name">Asset Name</h2>
+                <h2 class="text-xl sm:text-2xl leading-tight font-black text-neutral-900 tracking-tight" id="detail-name">Tên tài sản</h2>
                 <div class="shrink-0 mt-0.5 flex items-center gap-1.5">
                   <span id="detail-status" class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md"></span>
                   <span id="detail-asset-type" class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md"></span>
@@ -187,7 +188,7 @@
                   <i class="ph-fill ph-map-pin text-lg"></i>
                 </div>
                 <div class="min-w-0 flex-1" id="card-location-container">
-                  <p class="font-bold text-neutral-900 text-base leading-tight truncate" id="card-location-name">Name</p>
+                  <p class="font-bold text-neutral-900 text-base leading-tight truncate" id="card-location-name">Tên</p>
                 </div>
               </div>
             </div>
@@ -200,14 +201,14 @@
                   <i class="ph-fill ph-tree-structure text-lg"></i>
                 </div>
                 <div class="min-w-0 flex-1" id="card-template-container">
-                  <p class="font-bold text-neutral-900 text-base leading-tight truncate" id="card-template-name">Template</p>
+                  <p class="font-bold text-neutral-900 text-base leading-tight truncate" id="card-template-name">Mẫu</p>
                 </div>
               </div>
             </div>
 
             <!-- Mã Định Danh -->
             <div class="bg-white border border-success/10 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow min-w-0 flex flex-col justify-center">
-              <p class="text-[10px] font-bold text-success/60 uppercase tracking-widest mb-3">QR Code</p>
+              <p class="text-[10px] font-bold text-success/60 uppercase tracking-widest mb-3">Mã QR</p>
               <div class="flex items-start gap-3 min-w-0">
                 <div class="p-1 bg-white border border-neutral-100 rounded-lg shadow-sm shrink-0 mt-0.5 w-14 h-14 flex items-center justify-center bg-gray-100 qr-canvas-container" id="qr-container">
                   <!-- QR Canvas injected here -->
@@ -243,7 +244,7 @@
                   <p class="font-semibold text-neutral-900 truncate text-base" id="detail-manufacturer">-</p>
                 </div>
                 <div class="min-w-0">
-                  <p class="text-neutral-400 text-[10px] font-bold uppercase tracking-widest mb-2 truncate">Model</p>
+                  <p class="text-neutral-400 text-[10px] font-bold uppercase tracking-widest mb-2 truncate">Dòng máy</p>
                   <p class="font-semibold text-neutral-900 truncate text-base" id="detail-model">-</p>
                 </div>
                 <div class="min-w-0">
@@ -256,7 +257,7 @@
                 </div>
                 <div class="min-w-0">
                   <p class="text-neutral-400 text-[10px] font-bold uppercase tracking-widest mb-2 truncate">Trạng thái Active</p>
-                  <div class="truncate"><span id="detail-active" class="px-2 py-1 rounded text-xs font-bold bg-green-100 text-green-700">ACTIVE</span></div>
+                  <div class="truncate"><span id="detail-active" class="px-2 py-1 rounded text-xs font-bold bg-green-100 text-green-700">Đang hoạt động</span></div>
                 </div>
               </div>
             </div>
@@ -317,7 +318,7 @@
                         <div class="flex flex-wrap items-center gap-2 mb-0.5">
                           <span class="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">DỰ BÁO TUỔI THỌ CÒN LẠI (NGUYÊN MẪU LSTM)</span>
                           <span id="rul-prototype-badge" class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">NGUYÊN MẪU CHƯA HUẤN LUYỆN</span>
-                          <span id="rul-risk-badge" class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-neutral-100 text-neutral-600">CALIBRATING</span>
+                          <span id="rul-risk-badge" class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-neutral-100 text-neutral-600">Đang hiệu chỉnh</span>
                           <span id="rul-rapid-badge" class="hidden px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-rose-100 text-rose-700 border border-rose-300 animate-pulse">
                             <i class="ph-bold ph-lightning"></i> GIA TỐC ĐỘT BIẾN
                           </span>
@@ -350,15 +351,15 @@
                     <div class="bg-white p-3 rounded-xl border border-neutral-100 shadow-xs">
                       <span class="text-neutral-400 font-bold block mb-1">ĐỘ TIN CẬY 90% (MC-DROPOUT)</span>
                       <p id="rul-confidence-interval" class="font-extrabold text-neutral-800 font-mono m-0">-- ngày</p>
-                      <span id="rul-uncertainty-label" class="text-[10px] text-neutral-400">Std: --</span>
+                      <span id="rul-uncertainty-label" class="text-[10px] text-neutral-400">Độ lệch chuẩn: --</span>
                     </div>
                     <div class="bg-white p-3 rounded-xl border border-neutral-100 shadow-xs">
-                      <span class="text-neutral-400 font-bold block mb-1">HỆ SỐ CHU KỲ TẢI (DUTY CYCLE)</span>
+                      <span class="text-neutral-400 font-bold block mb-1">HỆ SỐ CHU KỲ TẢI</span>
                       <p id="rul-duty-cycle" class="font-extrabold text-neutral-800 font-mono m-0">1.0 (24/7)</p>
                       <span id="rul-load-summary" class="text-[10px] text-neutral-400">Phụ tải: Bình thường</span>
                     </div>
                     <div class="bg-white p-3 rounded-xl border border-neutral-100 shadow-xs">
-                      <span class="text-neutral-400 font-bold block mb-1">VẬT TƯ CỐT LÕI (SPARE PART)</span>
+                      <span class="text-neutral-400 font-bold block mb-1">VẬT TƯ CỐT LÕI</span>
                       <p id="rul-spare-part-name" class="font-bold text-neutral-800 truncate m-0">--</p>
                       <span id="rul-spare-part-status" class="text-[10px] text-neutral-500 font-medium">Tồn kho: --</span>
                     </div>
@@ -428,7 +429,7 @@
     <div class="px-6 py-4 border-b border-neutral-200 flex justify-between items-center bg-neutral-50 shrink-0">
       <div class="flex items-center gap-2">
         <i class="ph-bold ph-gauge text-xl text-primary"></i>
-        <h3 class="text-lg font-bold text-neutral-800 m-0">Ghi nhận số đo kiểm tra (Condition Monitoring)</h3>
+        <h3 class="text-lg font-bold text-neutral-800 m-0">Ghi nhận số đo kiểm tra</h3>
       </div>
       <button onclick="closeAddMeterModal()" class="text-neutral-400 hover:text-neutral-600 transition-colors">
         <i class="ph ph-x text-xl"></i>
@@ -443,17 +444,17 @@
         <div class="grid grid-cols-3 gap-2" id="machine-state-selector">
           <button type="button" onclick="selectMachineState('RUNNING')" id="state-btn-RUNNING" class="py-2.5 px-3 rounded-xl border-2 border-primary bg-primary/10 text-primary font-bold text-xs flex flex-col items-center gap-1 transition-all">
             <i class="ph-fill ph-play-circle text-base"></i>
-            <span>RUNNING</span>
+            <span>Đang chạy ổn định</span>
             <span class="text-[10px] font-normal opacity-80">Đang chạy</span>
           </button>
           <button type="button" onclick="selectMachineState('WARM_UP')" id="state-btn-WARM_UP" class="py-2.5 px-3 rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-600 font-bold text-xs flex flex-col items-center gap-1 hover:border-neutral-300 transition-all">
             <i class="ph-bold ph-clock-countdown text-base"></i>
-            <span>WARM-UP</span>
+            <span>Đang khởi động</span>
             <span class="text-[10px] font-normal opacity-80">Vừa bật máy</span>
           </button>
           <button type="button" onclick="selectMachineState('IDLE')" id="state-btn-IDLE" class="py-2.5 px-3 rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-600 font-bold text-xs flex flex-col items-center gap-1 hover:border-neutral-300 transition-all">
             <i class="ph-bold ph-pause-circle text-base"></i>
-            <span>IDLE</span>
+            <span>Không tải</span>
             <span class="text-[10px] font-normal opacity-80">Nghỉ / Dừng</span>
           </button>
         </div>
@@ -469,15 +470,15 @@
         <div>
           <label class="block text-xs font-bold text-neutral-600 uppercase tracking-wider mb-1.5">Chỉ số đo (*)</label>
           <select id="meter-metric-code" onchange="onMetricCodeChange(this.value)" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-semibold text-neutral-800 focus:outline-none focus:border-primary">
-            <option value="VIBRATION">Độ rung RMS (Vibration - mm/s)</option>
+            <option value="VIBRATION">Độ rung RMS (mm/s)</option>
             <option value="TEMPERATURE">Nhiệt độ (Temperature - °C)</option>
             <option value="PRESSURE">Áp suất (Pressure - bar)</option>
             <option value="CURRENT">Dòng điện (Current - A)</option>
             <option value="VOLTAGE">Điện áp (Voltage - V)</option>
             <option value="RPM">Tốc độ vòng quay (RPM - v/p)</option>
-            <option value="FLOW_RATE">Lưu lượng (Flow Rate - m³/h)</option>
-            <option value="OIL_LEVEL">Mức dầu bôi trơn (Oil Level - %)</option>
-            <option value="RUN_HOURS">Giờ vận hành (Run Hours - h)</option>
+            <option value="FLOW_RATE">Lưu lượng (m³/h)</option>
+            <option value="OIL_LEVEL">Mức dầu bôi trơn (%)</option>
+            <option value="RUN_HOURS">Giờ vận hành (h)</option>
             <option value="NOISE">Độ ồn (Noise - dB)</option>
             <option value="CUSTOM">Khác... (Chỉ số tùy chỉnh)</option>
           </select>
@@ -656,11 +657,11 @@
             </select>
           </div>
           <div>
-            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Serial Number</label>
+            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Số sê-ri</label>
             <input type="text" id="asset-serial" class="w-full px-4 py-2 bg-white border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium h-10">
           </div>
           <div>
-            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Model</label>
+            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Dòng máy</label>
             <input type="text" id="asset-model" class="w-full px-4 py-2 bg-white border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium h-10">
           </div>
           <div>
@@ -678,10 +679,10 @@
           <div>
             <label class="block text-sm font-bold text-neutral-700 mb-1.5">Trạng thái</label>
             <select id="asset-status" class="w-full px-4 py-2 bg-white border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-primary transition-all font-medium h-10">
-              <option value="OPERATIONAL">OPERATIONAL</option>
-              <option value="DOWN">DOWN</option>
-              <option value="MAINTENANCE">MAINTENANCE</option>
-              <option value="RETIRED">RETIRED</option>
+              <option value="OPERATIONAL">Đang vận hành</option>
+              <option value="DOWN">Ngừng máy</option>
+              <option value="MAINTENANCE">Đang bảo trì</option>
+              <option value="RETIRED">Đã thanh lý</option>
             </select>
           </div>
           <div>
@@ -724,7 +725,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Khu Vực (Zone / Room)</label>
+            <label class="block text-sm font-bold text-neutral-700 mb-1.5">Khu Vực</label>
             <select id="asset-location" class="w-full px-4 py-2 bg-white border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-primary transition-all font-medium h-10">
               <option value="">-- Chọn Khu Vực --</option>
             </select>
@@ -824,8 +825,8 @@
             <i class="ph-fill ph-file-xls text-3xl drop-shadow-sm"></i>
           </div>
           <div>
-            <h3 class="text-2xl font-black text-white m-0 tracking-tight drop-shadow-sm">Bulk Import Assets</h3>
-            <p class="text-primary-100 font-medium m-0 mt-1 text-[13px] opacity-90">Onboard multiple assets via spreadsheet</p>
+            <h3 class="text-2xl font-black text-white m-0 tracking-tight drop-shadow-sm">Nhập danh sách tài sản</h3>
+            <p class="text-primary-100 font-medium m-0 mt-1 text-[13px] opacity-90">Thêm nhiều tài sản từ bảng tính</p>
           </div>
         </div>
       </div>
@@ -834,10 +835,10 @@
           <i class="ph-fill ph-info text-info text-xl mt-0.5 shrink-0"></i>
           <div>
             <p class="text-[13px] font-bold text-neutral-800 m-0 mb-1 flex items-center gap-2">
-              Format: <span class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-neutral-200 text-info font-bold tracking-wide">Name, Category, Template, Serial...</span>
+              Định dạng: <span class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-neutral-200 text-info font-bold tracking-wide">Tên, loại tài sản, mẫu, số sê-ri…</span>
             </p>
             <p class="text-[12px] text-neutral-500 m-0 leading-relaxed font-medium">
-              First row is header. <a href="/api/v1/assets/import-template" target="_blank" class="text-primary hover:underline cursor-pointer">Download template</a> to see the required structure.
+              Hàng đầu tiên là tiêu đề. <a href="/api/v1/assets/import-template" target="_blank" class="text-primary hover:underline cursor-pointer">Tải tệp mẫu</a> để xem cấu trúc cần nhập.
             </p>
           </div>
         </div>
@@ -850,9 +851,9 @@
                 <i class="ph ph-upload-simple text-3xl drop-shadow-sm"></i>
               </div>
             </div>
-            <h4 class="text-lg font-black text-neutral-800 m-0 mb-1 relative z-10">Select or drop file</h4>
+            <h4 class="text-lg font-black text-neutral-800 m-0 mb-1 relative z-10">Chọn hoặc thả tệp</h4>
             <p class="text-neutral-500 font-medium text-[13px] text-center max-w-[250px] relative z-10" id="import-file-name">
-              Upload <span class="font-bold text-info">.CSV</span> files.
+              Tải tệp <span class="font-bold text-info">.CSV</span> lên.
             </p>
           </label>
         </div>
@@ -886,6 +887,7 @@
     if (znEl) zonesData = JSON.parse(znEl.textContent || '[]');
   } catch(e) { console.error('Error parsing floorplans/zones data', e); }
 
+  // Cập nhật vị trí theo mặt bằng của máy.
   function onAssetFloorplanChange(floorplanId, selectedLocationId = '') {
     const locSelect = document.getElementById('asset-location');
     if (!locSelect) return;
@@ -899,6 +901,7 @@
     });
   }
 
+  // Đổi mặt bằng đích khi di chuyển.
   function onMoveFloorplanChange(floorplanId, selectedLocationId = '') {
     const locSelect = document.getElementById('move-location');
     if (!locSelect) return;
@@ -912,6 +915,7 @@
     });
   }
 
+  // Đổi mặt bằng khi xử lý nhiều máy.
   function onBulkFloorplanChange(floorplanId) {
     const locSelect = document.getElementById('bulk-location');
     if (!locSelect) return;
@@ -975,6 +979,7 @@
     }
   });
   
+  // Thu hoặc mở khung trái.
   function toggleLeftPane() {
     treeCollapsed = !treeCollapsed;
     const pane = document.getElementById('left-pane');
@@ -997,6 +1002,7 @@
     }
   }
 
+  // Mở hoặc thu nhánh của cây.
   function toggleNode(id) {
     const children = document.getElementById(`children-${id}`);
     const caret = document.getElementById(`caret-${id}`);
@@ -1050,6 +1056,7 @@
     {% endfor %}
   };
 
+  // Chọn tài sản để xem.
   function selectAsset(id) {
     const url = new URL(window.location);
     url.searchParams.set('assetId', id);
@@ -1080,13 +1087,13 @@
       const statusBadge = document.getElementById('detail-status');
       if(data.status === 'OPERATIONAL') {
         statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md bg-green-50 text-green-700';
-        statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-green-600"></span> ${data.status}`;
+        statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-green-600"></span> ${eamLabel(data.status)}`;
       } else if (data.status === 'MAINTENANCE') {
         statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md bg-orange-50 text-orange-700';
-        statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-orange-600"></span> ${data.status}`;
+        statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-orange-600"></span> ${eamLabel(data.status)}`;
       } else {
         statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md bg-red-50 text-red-700';
-        statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-600"></span> ${data.status}`;
+        statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-600"></span> ${eamLabel(data.status)}`;
       }
       
       const typeBadge = document.getElementById('detail-asset-type');
@@ -1117,6 +1124,7 @@
       document.getElementById('detail-location').innerText = data.location.includes('.') ? data.location.split('.').join(' > ') : data.location;
       document.getElementById('detail-template').innerText = data.template;
       
+      // Tạo đường dẫn từ gốc đến máy.
       const formatBreadcrumbs = (str) => {
         if (!str || str === 'Chưa gán vị trí' || str === 'Chưa gán cấu trúc') return '';
         const parts = str.split('.');
@@ -1170,10 +1178,10 @@
       const activeBadge = document.getElementById('detail-active');
       if (data.isActive) {
         activeBadge.className = 'px-2 py-1 rounded text-xs font-bold bg-green-100 text-green-700';
-        activeBadge.innerText = 'ACTIVE';
+        activeBadge.innerText = 'Đang hoạt động';
       } else {
         activeBadge.className = 'px-2 py-1 rounded text-xs font-bold bg-red-100 text-red-700';
-        activeBadge.innerText = 'INACTIVE';
+        activeBadge.innerText = 'Ngừng hoạt động';
       }
       
       // On mobile & tablet view (< 1024px), show right pane and hide left pane
@@ -1203,6 +1211,7 @@
     }
   }
 
+  // Điều chỉnh trường nhập theo loại tài sản.
   function onAssetTypeChange(val) {
     const beaconToggle = document.getElementById('asset-require-ble-beacon');
     if (!beaconToggle) return;
@@ -1215,6 +1224,7 @@
     }
   }
 
+  // Đổi trạng thái liên kết thiết bị phát.
   function onBeaconToggleChange(checked) {
     const lbl = document.getElementById('beacon-toggle-label');
     if (lbl) {
@@ -1223,6 +1233,7 @@
     }
   }
 
+  // Mở hồ sơ tài sản.
   function openAssetModal(id='', name='', desc='', model='', serial='', qr='', status='', category_id='', manufacturer='', purchase_date='', value='', template_id='', location_id='', is_active=true, require_ble_beacon=true) {
     document.getElementById('asset-id').value = id;
     document.getElementById('asset-name').value = name;
@@ -1292,10 +1303,12 @@
     document.getElementById('asset-modal').classList.remove('hidden');
   }
 
+  // Đóng biểu mẫu tài sản.
   function closeAssetModal() {
     document.getElementById('asset-modal').classList.add('hidden');
   }
 
+  // Gửi dữ liệu hồ sơ máy.
   function submitAsset() {
     const id = document.getElementById('asset-id').value;
     const name = document.getElementById('asset-name').value;
@@ -1375,6 +1388,7 @@
     });
   }
 
+  // Chuyển sang chỉnh sửa.
   function handleEdit() {
     if (!currentSelectedAssetId) return;
     const data = assetsData[currentSelectedAssetId];
@@ -1397,6 +1411,7 @@
     );
   }
 
+  // Bắt đầu chuyển vị trí.
   function handleMove() {
     if (!currentSelectedAssetId) return;
     const data = assetsData[currentSelectedAssetId];
@@ -1419,10 +1434,12 @@
     document.getElementById('move-modal').classList.remove('hidden');
   }
 
+  // Đóng biểu mẫu di chuyển.
   function closeMoveModal() {
     document.getElementById('move-modal').classList.add('hidden');
   }
 
+  // Gửi yêu cầu chuyển tài sản.
   function submitMoveAsset() {
     if (!currentSelectedAssetId) return;
     const data = assetsData[currentSelectedAssetId];
@@ -1467,6 +1484,7 @@
     });
   }
 
+  // Xử lý yêu cầu xóa.
   function handleDelete() {
     if (!currentSelectedAssetId) return;
     const data = assetsData[currentSelectedAssetId];
@@ -1490,6 +1508,7 @@
     }
   }
 
+  // In mã QR của máy.
   function handlePrintQR() {
     if (!currentSelectedAssetId) return;
     const data = assetsData[currentSelectedAssetId];
@@ -1561,15 +1580,18 @@
 
   let meterReadingsData = [];
 
+  // Lọc lịch sử theo chỉ số đo.
   function filterMeterReadings() {
     renderMeterReadings();
   }
 
+  // Bật bộ lọc tài sản.
   function toggleAssetFilter() {
     const dropdown = document.getElementById('asset-filter-dropdown');
     dropdown.classList.toggle('hidden');
   }
 
+  // Áp dụng các điều kiện lọc.
   function applyFilters() {
     const status = document.getElementById('filter-status').value;
     const category = document.getElementById('filter-category').value;
@@ -1652,6 +1674,7 @@
     // Sort by depth (deepest first). We can approximate this by DOM nesting level, or just run a simple recursive check.
     
     // Instead of sorting, let's use a function that checks if a node is visible
+    // Kiểm tra nhánh có dữ liệu phù hợp.
     const checkNodeVisibility = (node) => {
       let isVisible = false;
       // Does it match search directly?
@@ -1687,6 +1710,7 @@
     topLevelNodes.forEach(node => checkNodeVisibility(node));
   }
 
+  // Xóa các tiêu chí đang lọc.
   function clearFilters() {
     document.getElementById('filter-status').value = '';
     document.getElementById('filter-category').value = '';
@@ -1694,14 +1718,17 @@
     toggleAssetFilter();
   }
   
+  // Mở bộ lọc hàng loạt.
   function openBulkFilterModal() {
     document.getElementById('bulk-filter-modal').classList.remove('hidden');
   }
   
+  // Đóng bộ lọc hàng loạt.
   function closeBulkFilterModal() {
     document.getElementById('bulk-filter-modal').classList.add('hidden');
   }
   
+  // In mã QR cho danh sách đã chọn.
   function executePrintAllQR() {
     const status = document.getElementById('bulk-status').value;
     const category = document.getElementById('bulk-category').value;
@@ -1773,17 +1800,20 @@
     });
   }
   
+  // Mở hộp nhập dữ liệu.
   function openImportModal() {
     document.getElementById('import-modal').classList.remove('hidden');
     document.getElementById('import-file').value = '';
-    document.getElementById('import-file-name').innerHTML = 'Upload <span class="font-bold text-info">.CSV</span> files.';
+    document.getElementById('import-file-name').innerHTML = 'Tải tệp <span class="font-bold text-info">.CSV</span> lên.';
     document.getElementById('btn-submit-import').classList.add('hidden');
   }
   
+  // Đóng hộp nhập dữ liệu.
   function closeImportModal() {
     document.getElementById('import-modal').classList.add('hidden');
   }
   
+  // Nhận tệp dữ liệu được chọn.
   function handleImportFile(event) {
     const file = event.target.files[0];
     if (file) {
@@ -1792,6 +1822,7 @@
     }
   }
   
+  // Gửi tệp để nhập vào hệ thống.
   function executeImport() {
     const fileInput = document.getElementById('import-file');
     if (!fileInput.files || fileInput.files.length === 0) return;
@@ -1829,6 +1860,7 @@
     });
   }
 
+  // Xuất danh sách theo phạm vi đã chọn.
   function executeExportData() {
     const status = document.getElementById('bulk-status') ? document.getElementById('bulk-status').value : '';
     const category = document.getElementById('bulk-category') ? document.getElementById('bulk-category').value : '';
@@ -1865,6 +1897,7 @@
   }
 
   let currentHistoryData = [];
+  // Tải lịch sử của đối tượng.
   function fetchHistory(assetId) {
     const startDate = new Date();
     startDate.setFullYear(startDate.getFullYear() - 5);
@@ -1900,6 +1933,7 @@
     .catch(err => console.error("Error fetching history:", err));
   }
 
+  // Hiển thị các lần thay đổi.
   function renderHistory() {
     const term = document.getElementById('history-search').value.toLowerCase();
     const filtered = currentHistoryData.filter(wo => {
@@ -1987,7 +2021,7 @@
                     ${woCode}
                     <i class="ph ph-arrow-up-right text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
                   </a>
-                  <span class="rounded font-bold border text-[10px] tracking-wider px-2 py-0.5 ${statusBadge} uppercase">${wo.status}</span>
+                  <span class="rounded font-bold border text-[10px] tracking-wider px-2 py-0.5 ${statusBadge} uppercase">${eamLabel(wo.status)}</span>
                   <span class="rounded font-bold border text-[10px] px-2 py-0.5 ${typeBadge} uppercase">${wo.type || 'CORRECTIVE'}</span>
                   <span class="text-[11px] font-bold ${priorityBadge} flex items-center gap-0.5">
                     <i class="ph-fill ph-flag"></i> ${wo.priority || 'MEDIUM'}
@@ -1995,7 +2029,7 @@
                 </div>
                 <p class="font-bold text-neutral-800 text-base leading-snug truncate" title="${wo.title}">${wo.title}</p>
                 ${resNotes ? `<p class="text-xs text-neutral-500 mt-1 line-clamp-2 italic bg-neutral-50 p-2 rounded-lg border border-neutral-100"><i class="ph-bold ph-note-pencil text-primary"></i> ${resNotes}</p>` : ''}
-                ${checklistsCount > 0 ? `<div class="flex items-center gap-2 mt-2 text-[11px] font-semibold text-neutral-500"><i class="ph-fill ph-check-square text-emerald-600"></i> Checklist: ${completedChecklistsCount}/${checklistsCount} tiêu chuẩn hoàn thành</div>` : ''}
+                ${checklistsCount > 0 ? `<div class="flex items-center gap-2 mt-2 text-[11px] font-semibold text-neutral-500"><i class="ph-fill ph-check-square text-emerald-600"></i> Đã kiểm tra: ${completedChecklistsCount}/${checklistsCount} tiêu chuẩn hoàn thành</div>` : ''}
               </div>
             </div>
             <div class="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 shrink-0 border-t sm:border-t-0 sm:border-l border-neutral-100 pt-3 sm:pt-0 sm:pl-4">
@@ -2019,10 +2053,12 @@
     }
   }
 
+  // Lọc dữ liệu lịch sử.
   function filterHistory() {
     renderHistory();
   }
 
+  // Đọc giá trị cookie theo tên.
   function getCookie(name) {
     let cookieValue = null;
     if (document.cookie && document.cookie !== '') {
@@ -2043,6 +2079,7 @@
   let currentTrendDrift = null;
   let currentRulData = null;
 
+  // Tải dự báo tuổi thọ hiện có.
   function fetchRulPrediction(assetId) {
     if (!assetId) return;
     fetch(`/api/v1/assets/${assetId}/rul-prediction/`, {
@@ -2072,6 +2109,7 @@
     .catch(err => console.error("Error fetching RUL prediction:", err));
   }
 
+  // Hiện tuổi thọ và mức rủi ro.
   function renderRulHealthCard(data) {
     if (!data) return;
 
@@ -2103,7 +2141,7 @@
       }
       if (calDisplay) calDisplay.textContent = "Bảo trì theo kế hoạch";
       if (confInterval) confInterval.textContent = "Theo giờ máy";
-      if (uncertLabel) uncertLabel.textContent = "Calendar PM";
+      if (uncertLabel) uncertLabel.textContent = "Bảo trì theo lịch";
       if (dutyCycle) dutyCycle.textContent = "--";
       if (loadSummary) loadSummary.textContent = "Vận hành chuẩn";
       if (critThresh) critThresh.textContent = "--";
@@ -2187,7 +2225,7 @@
 
     if (uncertLabel) {
       const std = data.confidenceInterval?.stdDeviation;
-      uncertLabel.textContent = std !== undefined ? `Độ lệch chuẩn: ±${std} ngày` : 'Std: --';
+      uncertLabel.textContent = std !== undefined ? `Độ lệch chuẩn: ±${std} ngày` : 'Độ lệch chuẩn: --';
     }
 
     if (dutyCycle) {
@@ -2272,6 +2310,7 @@
     }
   }
 
+  // Yêu cầu tính lại tuổi thọ.
   function runRulPrediction() {
     if (!currentSelectedAssetId) {
       alert("Vui lòng chọn thiết bị.");
@@ -2325,6 +2364,7 @@
     });
   }
 
+  // Mở hộp xác nhận tuổi thọ tăng bất thường.
   function openOverridePhantomModal() {
     const modal = document.getElementById('override-phantom-modal');
     const input = document.getElementById('override-phantom-reason');
@@ -2334,11 +2374,13 @@
     if (modal) modal.classList.remove('hidden');
   }
 
+  // Đóng hộp xác nhận dự báo.
   function closeOverridePhantomModal() {
     const modal = document.getElementById('override-phantom-modal');
     if (modal) modal.classList.add('hidden');
   }
 
+  // Gửi quyết định về kết quả tăng bất thường.
   function submitOverridePhantom() {
     if (!currentSelectedAssetId) return;
     const reason = (document.getElementById('override-phantom-reason')?.value || '').trim();
@@ -2396,6 +2438,7 @@
     });
   }
 
+  // Tải các lần đo của máy.
   function fetchMeterReadings(assetId) {
     fetchRulPrediction(assetId);
     fetch(`/api/v1/assets/${assetId}/anomaly-history`, {
@@ -2430,6 +2473,7 @@
     .catch(err => console.error("Error fetching meter readings/anomaly history:", err));
   }
 
+  // Liệt kê cảnh báo bất thường.
   function renderAnomalyAlerts() {
     const container = document.getElementById('meter-alerts-container');
     if (!container) return;
@@ -2486,7 +2530,7 @@
           <div class="flex items-center gap-2 flex-wrap text-xs">
             <span class="inline-flex items-center gap-1.5 font-bold ${isCritical ? 'text-rose-900' : 'text-amber-900'} whitespace-nowrap">
               <i class="${isCritical ? 'ph-fill ph-lightning text-rose-600' : 'ph-fill ph-wrench text-amber-600'} text-base"></i>
-              <span>${isCritical ? 'Phiếu sự cố khẩn cấp:' : 'Phiếu WO đề xuất:'}</span>
+              <span>${isCritical ? 'Phiếu sự cố khẩn cấp:' : 'Phiếu công việc đề xuất:'}</span>
             </span>
             <a href="/portal/work-orders/?wo_id=${primaryAlert.draftWorkOrderId}" class="font-mono font-extrabold px-2.5 py-1 rounded-lg bg-white border ${isCritical ? 'border-rose-300 text-rose-700 hover:bg-rose-50' : 'border-amber-300 text-amber-700 hover:bg-amber-50'} shadow-2xs transition-colors whitespace-nowrap">
               ${primaryAlert.draftWorkOrderCode || 'WO-DETAILS'}
@@ -2502,7 +2546,7 @@
               </span>` : ''}
           </div>
           <a href="/portal/work-orders/?wo_id=${primaryAlert.draftWorkOrderId}" class="whitespace-nowrap px-4 py-2 ${isCritical ? 'bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 shadow-rose-200' : 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-amber-200'} text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>${isCritical ? 'Mở Phiếu Khẩn Cấp' : 'Mở Phiếu WO'}</span>
+            <span>${isCritical ? 'Mở Phiếu Khẩn Cấp' : 'Mở Phiếu công việc'}</span>
             <i class="ph-bold ph-arrow-up-right text-xs"></i>
           </a>
         </div>
@@ -2564,6 +2608,7 @@
     `;
   }
 
+  // Gửi nhận xét về cảnh báo.
   function handleAlertFeedback(alertId, feedback) {
     if (!confirm(feedback === 'FALSE_ALARM' ? "Xác nhận đánh dấu báo động giả? Điểm đo này sẽ bị loại trừ khỏi tập huấn luyện AI." : "Xác nhận xử lý cảnh báo?")) {
       return;
@@ -2593,6 +2638,7 @@
     .catch(err => alert("Lỗi kết nối: " + err));
   }
 
+  // Hiện số liệu đã đo.
   function renderMeterReadings() {
     const term = (document.getElementById('meter-search').value || '').toLowerCase();
     const filtered = currentMeterReadings.filter(mr => {
@@ -2637,11 +2683,11 @@
 
         let stateBadge = '';
         if (machineState === 'RUNNING') {
-          stateBadge = `<span class="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">RUNNING</span>`;
+          stateBadge = `<span class="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">Đang chạy ổn định</span>`;
         } else if (machineState === 'WARM_UP') {
-          stateBadge = `<span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">WARM-UP</span>`;
+          stateBadge = `<span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">Đang khởi động</span>`;
         } else {
-          stateBadge = `<span class="text-[10px] font-bold text-neutral-600 bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 rounded">IDLE</span>`;
+          stateBadge = `<span class="text-[10px] font-bold text-neutral-600 bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 rounded">Không tải</span>`;
         }
 
         const preRepairBadge = mr.isPreRepair ? `<span class="text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.5 rounded">Lịch sử trước sửa chữa</span>` : '';
@@ -2673,10 +2719,12 @@
     }
   }
 
+  // Lọc lịch sử theo chỉ số đo.
   function filterMeterReadings() {
     renderMeterReadings();
   }
 
+  // Mở biểu mẫu nhập số đo.
   function openAddMeterModal() {
     document.getElementById('add-meter-modal').classList.remove('hidden');
     document.getElementById('meter-submit-result').classList.add('hidden');
@@ -2696,10 +2744,12 @@
     selectMachineState('RUNNING');
   }
 
+  // Đóng biểu mẫu đo.
   function closeAddMeterModal() {
     document.getElementById('add-meter-modal').classList.add('hidden');
   }
 
+  // Chọn trạng thái vận hành lúc đo.
   function selectMachineState(state) {
     document.getElementById('meter-machine-state').value = state;
     const states = ['RUNNING', 'WARM_UP', 'IDLE'];
@@ -2724,6 +2774,7 @@
     }
   }
 
+  // Điều chỉnh biểu mẫu theo chỉ số cần đo.
   function onMetricCodeChange(metric) {
     const unitInput = document.getElementById('meter-reading-unit');
     const customContainer = document.getElementById('meter-custom-metric-container');
@@ -2754,6 +2805,7 @@
     }
   }
 
+  // Gửi số đo để đánh giá tình trạng máy.
   function submitConditionMonitoringReading() {
     if (!currentSelectedAssetId) {
       alert("Chưa chọn tài sản.");
@@ -2856,6 +2908,7 @@
     });
   }
 
+  // Chuyển thẻ đang xem.
   function switchTab(tab) {
     const tabs = ['info', 'history', 'meterReadings'];
     
@@ -2880,6 +2933,7 @@
     }
   }
   
+  // Đóng phần chi tiết.
   function closeDetails() {
     document.getElementById('left-pane').classList.remove('hidden');
     document.getElementById('right-pane').classList.add('hidden');

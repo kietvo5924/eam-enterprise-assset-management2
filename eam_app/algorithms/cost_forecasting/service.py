@@ -1,3 +1,4 @@
+# Điều phối các bước xử lý về dự báo chi phí.
 """
 Orchestrator Service cho Phân hệ Quản lý & Dự báo Chi phí Bảo trì (Task 11.6).
 Tích hợp ORM, đóng băng chi phí bất biến, liên kết cảnh báo bội chi và thông báo Real-time.
@@ -35,6 +36,7 @@ class CostForecastingService:
     Dịch vụ điều phối cấp cao cho bài toán Quản lý & Dự báo Chi phí Doanh nghiệp.
     """
 
+    # Chốt chi phí tại thời điểm xử lý phiếu để giá thay đổi sau này không làm lệch lịch sử.
     @classmethod
     @transaction.atomic
     def freeze_work_order_cost(
@@ -196,6 +198,7 @@ class CostForecastingService:
 
         return cost_obj
 
+    # Điều phối lập dự báo theo kỳ.
     @classmethod
     @transaction.atomic
     def run_forecast(
@@ -280,6 +283,7 @@ class CostForecastingService:
 
         return budget_forecast
 
+    # Gửi thông báo khi chi phí vượt ngân sách.
     @classmethod
     def _dispatch_overrun_notifications(cls, tenant, forecast: BudgetForecast) -> None:
         """
@@ -350,6 +354,7 @@ class CostForecastingService:
                 }
             )
 
+    # Đọc dự báo hiện hành.
     @classmethod
     def get_current_forecast(
         cls,
@@ -431,11 +436,13 @@ class CostForecastingService:
         )
         return budget_forecast
 
+    # Lấy danh sách tài sản cần xem xét vì chi phí cao.
     @classmethod
     def get_lemon_assets(cls, tenant, cost_center: Optional[str] = None) -> Dict[str, Any]:
         """Lấy danh sách thiết bị quả chanh & Bad Actors theo kiểm định Pareto 80/20 & RRR."""
         return LemonAssetDetector.audit_lemon_assets(tenant=tenant, cost_center=cost_center)
 
+    # Tổng hợp xu hướng qua các kỳ.
     @classmethod
     def get_historical_trends(
         cls,
@@ -507,6 +514,7 @@ class CostForecastingService:
             }
         }
 
+    # Kiểm tra dữ liệu đã đủ để chạy dự báo chưa.
     @classmethod
     def check_readiness(cls, tenant) -> Dict[str, Any]:
         """
@@ -563,6 +571,7 @@ class CostForecastingService:
             "statusLabel": status_label
         }
 
+    # Đọc cấu hình tài chính.
     @classmethod
     def get_financial_settings(cls, tenant, period: Optional[str] = None, cost_center: Optional[str] = None) -> Dict[str, Any]:
         """
@@ -599,6 +608,7 @@ class CostForecastingService:
             "currency": setting.currency if setting else "VND"
         }
 
+    # Lưu cấu hình tài chính mới.
     @classmethod
     @transaction.atomic
     def update_financial_settings(cls, tenant, data: Dict[str, Any], user=None) -> Dict[str, Any]:

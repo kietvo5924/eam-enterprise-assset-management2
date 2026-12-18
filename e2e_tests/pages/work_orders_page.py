@@ -1,13 +1,17 @@
+# Các thao tác trình duyệt dùng lại khi kiểm thử work orders.
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
 
 class WorkOrdersPage(BasePage):
+    # Khởi tạo WorkOrdersPage từ page, base_url.
     def __init__(self, page: Page, base_url: str):
         super().__init__(page, base_url)
 
+    # Mở trang cần kiểm thử.
     def go_to(self):
         self.navigate("/work-orders/")
 
+    # Tạo phiếu công việc.
     def create_work_order(self, title, asset_name, priority="HIGH"):
         self.page.evaluate('openWoModal()')
         expect(self.page.locator('#wo-modal')).to_be_visible()
@@ -20,6 +24,7 @@ class WorkOrdersPage(BasePage):
         
         self.page.click('#btn-save-wo')
 
+    # Chuyển trạng thái phiếu.
     def change_status(self, title, new_status):
         row = self.page.locator(f'tr:has-text("{title}")').first
         # Click the edit button

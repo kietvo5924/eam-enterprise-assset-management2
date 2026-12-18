@@ -1,3 +1,4 @@
+# Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về tài khoản và phân quyền.
 from django.urls import path, re_path
 from users.authentication import CustomTokenObtainPairView, CustomTokenRefreshView
 from users.views import (

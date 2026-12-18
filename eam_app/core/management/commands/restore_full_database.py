@@ -1,3 +1,4 @@
+# Khôi phục dữ liệu từ bản sao lưu.
 import os
 import sys
 import subprocess
@@ -22,6 +23,7 @@ class Command(BaseCommand):
         "Strictly separated from per-tenant reset. Creates safety pre-backup before restoring."
     )
 
+    # Khai báo tham số dòng lệnh.
     def add_arguments(self, parser):
         parser.add_argument(
             '--dump-file',
@@ -53,6 +55,7 @@ class Command(BaseCommand):
             help='Skip creating pre-restore backup (NOT recommended)'
         )
 
+    # Thực thi lệnh sau khi Django đã đọc các tham số đầu vào.
     def handle(self, *args, **options):
         dump_file = options.get('dump_file')
         backup_dir = options.get('backup_dir')

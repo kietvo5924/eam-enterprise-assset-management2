@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu và trả kết quả về tài khoản và phân quyền.
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -8,6 +9,7 @@ from users.models import Role, Permission, User
 from users.serializers import RoleSerializer, PermissionSerializer, RoleCreateUpdateSerializer
 from users.permissions import HasPermission
 
+# Đóng gói phản hồi thành công.
 def success_response(data=None, message="Success"):
     return Response({
         "success": True,
@@ -18,6 +20,7 @@ def success_response(data=None, message="Success"):
 class RoleListView(APIView):
     permission_classes = [HasPermission('role:read')]
 
+    # Đọc dữ liệu qua RoleListView (truy vấn Role).
     def get(self, request):
         roles = Role.objects.all()
         
@@ -32,6 +35,7 @@ class RoleListView(APIView):
         serializer = RoleSerializer(roles, many=True)
         return success_response(serializer.data)
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua RoleListView (truy vấn Role, Permission).
     @transaction.atomic
     def post(self, request):
         # Check permission manually for POST
@@ -60,6 +64,7 @@ class RoleListView(APIView):
         return success_response(RoleSerializer(role).data)
 
 class RoleDetailView(APIView):
+    # Cập nhật bản ghi qua RoleDetailView (truy vấn Role, Permission).
     @transaction.atomic
     def put(self, request, role_id):
         checker = HasPermission('role:update')()
@@ -89,6 +94,7 @@ class RoleDetailView(APIView):
         
         return success_response(RoleSerializer(role).data)
 
+    # Xử lý yêu cầu xóa qua RoleDetailView (truy vấn Role, User).
     @transaction.atomic
     def delete(self, request, role_id):
         checker = HasPermission('role:delete')()
@@ -125,6 +131,7 @@ class RoleDetailView(APIView):
 class PermissionListView(APIView):
     permission_classes = [HasPermission('role:read')]
 
+    # Đọc dữ liệu qua PermissionListView (truy vấn Permission).
     def get(self, request):
         permissions = Permission.objects.exclude(id='system:admin')
         serializer = PermissionSerializer(permissions, many=True)
@@ -133,6 +140,7 @@ class PermissionListView(APIView):
 class UserListView(APIView):
     permission_classes = [HasPermission('user:read')]
 
+    # Đọc dữ liệu qua UserListView (truy vấn User).
     def get(self, request):
         role_name = request.query_params.get('roleName')
         permission_id = request.query_params.get('permissionId')
@@ -182,6 +190,7 @@ class UserListView(APIView):
             "size": size
         })
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua UserListView (truy vấn User, Role).
     @transaction.atomic
     def post(self, request):
         checker = HasPermission('user:create')()
@@ -227,6 +236,7 @@ class UserListView(APIView):
         return success_response(UserSerializer(user).data)
 
 class UserDetailView(APIView):
+    # Cập nhật bản ghi qua UserDetailView (truy vấn User, Role).
     @transaction.atomic
     def put(self, request, user_id):
         checker = HasPermission('user:update')()
@@ -271,6 +281,7 @@ class UserDetailView(APIView):
         return success_response(UserSerializer(user).data)
 
 class UserDisableView(APIView):
+    # Cập nhật bản ghi qua UserDisableView (truy vấn User).
     @transaction.atomic
     def put(self, request, user_id):
         checker = HasPermission('user:update')()
@@ -287,6 +298,7 @@ class UserDisableView(APIView):
         return success_response(None)
 
 class UserEnableView(APIView):
+    # Cập nhật bản ghi qua UserEnableView (truy vấn User).
     @transaction.atomic
     def put(self, request, user_id):
         checker = HasPermission('user:update')()
@@ -303,6 +315,7 @@ class UserEnableView(APIView):
         return success_response(None)
 
 class UserInviteView(APIView):
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua UserInviteView (truy vấn User, Role).
     @transaction.atomic
     def post(self, request):
         checker = HasPermission('user:create')()
@@ -371,6 +384,7 @@ class UserInviteView(APIView):
         return success_response(None)
 
 class UserImportView(APIView):
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua UserImportView.
     @transaction.atomic
     def post(self, request):
         checker = HasPermission('user:create')()
@@ -390,6 +404,7 @@ class ChangePasswordView(APIView):
     # Only authenticated users can change their password
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua ChangePasswordView.
     @transaction.atomic
     def post(self, request):
         old_password = request.data.get('oldPassword') or request.data.get('currentPassword')
@@ -409,6 +424,7 @@ class ChangePasswordView(APIView):
 class ForgotPasswordView(APIView):
     permission_classes = []
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua ForgotPasswordView (truy vấn User).
     @transaction.atomic
     def post(self, request):
         email = request.data.get('email')
@@ -453,6 +469,7 @@ class ForgotPasswordView(APIView):
 class ResetPasswordView(APIView):
     permission_classes = []
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua ResetPasswordView (truy vấn User).
     @transaction.atomic
     def post(self, request):
         code = str(request.data.get('code') or '').strip()
@@ -496,6 +513,7 @@ class UserMeProfileView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua UserMeProfileView (truy vấn TechnicianSchedule, Location, UserCertification).
     def get(self, request):
         user = request.user
         tenant = getattr(user, 'tenant', None)
@@ -672,6 +690,7 @@ class UserPreferencesView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua UserPreferencesView.
     def get(self, request):
         user = request.user
         tenant = getattr(user, 'tenant', None)
@@ -681,6 +700,7 @@ class UserPreferencesView(APIView):
             'preferredLanguage': getattr(user, 'preferred_language', None) or 'vi'
         })
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua UserPreferencesView.
     def post(self, request):
         user = request.user
         theme_color = request.data.get('theme_color') or request.data.get('themeColor')
@@ -708,6 +728,7 @@ class UserPreferencesView(APIView):
             'preferredLanguage': getattr(user, 'preferred_language', None) or 'vi'
         })
 
+    # Cập nhật bản ghi qua UserPreferencesView.
     def put(self, request):
         return self.post(request)
 
@@ -719,6 +740,7 @@ class UserMeScheduleView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Đọc dữ liệu qua UserMeScheduleView (truy vấn TechnicianSchedule, Location).
     def get(self, request):
         user = request.user
         tenant = getattr(user, 'tenant', None)

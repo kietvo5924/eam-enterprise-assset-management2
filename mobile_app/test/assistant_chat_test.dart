@@ -1,3 +1,4 @@
+// Kiểm thử hội thoại.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,7 @@ import 'package:mobile_app/features/assistant/widgets/diagram_anchor_card.dart';
 import 'package:mobile_app/features/assistant/widgets/chat_bubble.dart';
 import 'package:mobile_app/features/assistant/screens/assistant_chat_screen.dart';
 
+// Đăng ký các tình huống kiểm thử với Flutter.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

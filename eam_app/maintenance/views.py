@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu và trả kết quả về bảo trì định kỳ.
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -20,6 +21,7 @@ from assets.views import success_response
 class PmPlanListView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Đọc dữ liệu qua PmPlanListView (truy vấn PmPlan).
     def get(self, request):
         if not HasPermission('pm_plan:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -30,6 +32,7 @@ class PmPlanListView(APIView):
             "totalElements": plans.count()
         })
         
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua PmPlanListView (truy vấn PmPlan, PmPlanChecklistItem, PmPlanMaterial).
     @transaction.atomic
     def post(self, request):
         if not HasPermission('pm_plan:create')().has_permission(request, self):
@@ -81,6 +84,7 @@ class PmPlanListView(APIView):
 class PmPlanDetailView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Đọc dữ liệu qua PmPlanDetailView.
     def get(self, request, plan_id):
         if not HasPermission('pm_plan:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -88,6 +92,7 @@ class PmPlanDetailView(APIView):
         plan = get_object_or_404(PmPlan, id=plan_id)
         return success_response(PmPlanSerializer(plan).data)
         
+    # Cập nhật bản ghi qua PmPlanDetailView (truy vấn PmPlanChecklistItem, PmPlanMaterial).
     @transaction.atomic
     def put(self, request, plan_id):
         if not HasPermission('pm_plan:update')().has_permission(request, self):
@@ -135,6 +140,7 @@ class PmPlanDetailView(APIView):
                 
         return success_response(PmPlanSerializer(plan).data)
         
+    # Xử lý yêu cầu xóa qua PmPlanDetailView (truy vấn WorkOrder).
     @transaction.atomic
     def delete(self, request, plan_id):
         if not HasPermission('pm_plan:delete')().has_permission(request, self):
@@ -154,6 +160,7 @@ class PmPlanDetailView(APIView):
 class PmPlanKpiView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Đọc dữ liệu qua PmPlanKpiView (truy vấn PmPlan, WorkOrder).
     def get(self, request):
         if not HasPermission('pm_plan:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -185,6 +192,7 @@ class PmPlanKpiView(APIView):
 class PmPlanAssignmentView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Đọc dữ liệu qua PmPlanAssignmentView.
     def get(self, request, plan_id):
         if not HasPermission('pm_plan:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -196,6 +204,7 @@ class PmPlanAssignmentView(APIView):
             "totalElements": assignments.count()
         })
         
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua PmPlanAssignmentView (truy vấn PmPlanAssignment).
     @transaction.atomic
     def post(self, request, plan_id):
         if not HasPermission('pm_plan:update')().has_permission(request, self):
@@ -227,6 +236,7 @@ class PmPlanAssignmentView(APIView):
 class PmPlanAssignmentDetailView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Xử lý yêu cầu xóa qua PmPlanAssignmentDetailView (truy vấn WorkOrder).
     @transaction.atomic
     def delete(self, request, assignment_id):
         if not HasPermission('pm_plan:update')().has_permission(request, self):
@@ -245,6 +255,7 @@ class PmPlanAssignmentDetailView(APIView):
 class PmPlanAssignmentStatusView(APIView):
     permission_classes = [IsAuthenticated]
     
+    # Cập nhật các trường được gửi lên qua PmPlanAssignmentStatusView.
     @transaction.atomic
     def patch(self, request, assignment_id):
         if not HasPermission('pm_plan:update')().has_permission(request, self):

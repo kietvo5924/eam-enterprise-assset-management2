@@ -1,3 +1,4 @@
+# Biểu diễn một lịch và các khoảng thời gian của ca.
 """
 Chromosome Representation and Individual Abstractions for GA Scheduling.
 """
@@ -16,6 +17,7 @@ VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 class ShiftWindow:
     """Discrete shift window on a specific calendar date for multi-day GA scheduling."""
+    # Khởi tạo ShiftWindow từ work_date, shift_code, shift_name.
     def __init__(self, work_date: date, shift_code: str, shift_name: str,
                  start_dt: datetime, end_dt: datetime,
                  is_overnight: bool = False, duty_zone_id: str = "",
@@ -33,6 +35,7 @@ class ShiftWindow:
         self.display_date = work_date.strftime("%d/%m")
 
 
+# Gắn múi giờ Việt Nam khi xử lý mốc thời gian của ca.
 def _to_vn_aware(dt_val: Optional[datetime]) -> Optional[datetime]:
     if dt_val is None:
         return None
@@ -41,6 +44,7 @@ def _to_vn_aware(dt_val: Optional[datetime]) -> Optional[datetime]:
     return dt_val.replace(tzinfo=VN_TZ)
 
 
+# Xác định khoảng bắt đầu và kết thúc từng ca.
 def build_shift_windows(schedules: List[Any],
                         current_time: Optional[datetime] = None,
                         planning_start_date: Optional[date] = None,
@@ -74,6 +78,7 @@ def build_shift_windows(schedules: List[Any],
             raw_on_duty.append(sched)
 
     # Chronological order by work_date and template start_time
+    # Tạo khóa so sánh khi sắp xếp.
     def _sort_key(s):
         tmpl = getattr(s, 'shift_template', None)
         st_t = getattr(tmpl, 'start_time', None) if tmpl else None
@@ -157,6 +162,7 @@ def build_shift_windows(schedules: List[Any],
 
 class GATask:
     """Lightweight representation of a Work Order for fast GA fitness evaluation."""
+    # Khởi tạo GATask từ wo, catalog, allow_reassign.
     def __init__(self, wo, catalog=None, allow_reassign: Optional[bool] = None):
         self.id = str(wo.id)
         self.code = getattr(wo, 'code', f"WO-{str(wo.id)[:8].upper()}")
@@ -246,6 +252,7 @@ class GATask:
 
 class GATechnician:
     """Lightweight representation of a Technician across single or multi-day shift horizons."""
+    # Khởi tạo GATechnician từ profile, current_time, catalog.
     def __init__(self, profile, current_time=None, catalog=None, today_schedule=None, active_wo=None,
                  schedules: Optional[List[Any]] = None,
                  committed_wos: Optional[List[Any]] = None,
@@ -409,6 +416,7 @@ class GATechnician:
 
 class GAIndividual:
     """Represents a candidate assignment solution across all M work orders."""
+    # Khởi tạo GAIndividual từ genes.
     def __init__(self, genes: List[int]):
         self.genes = list(genes)  # Array of length M, values in [0, N] (N = Virtual Tech)
         self.fitness = 0.0
@@ -425,6 +433,7 @@ class GAIndividual:
         self.schedules = {}     # tech_idx -> dict of timeline & ordered tasks
         self.backlog_tasks = [] # list of task indices assigned to Virtual Tech N
 
+    # Sao chép phương án để thử thay đổi mà vẫn giữ bản gốc.
     def clone(self) -> 'GAIndividual':
         ind = GAIndividual(self.genes)
         ind.fitness = self.fitness

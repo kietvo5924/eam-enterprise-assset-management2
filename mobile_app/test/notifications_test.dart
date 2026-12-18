@@ -1,6 +1,8 @@
+// Kiểm thử thông báo.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/features/dashboard/models/notification_model.dart';
 
+// Đăng ký các tình huống kiểm thử với Flutter.
 void main() {
   group('NotificationItem Model Tests', () {
     test('TC-NOTIF-MODEL-01: Correctly parse snake_case backend JSON', () {

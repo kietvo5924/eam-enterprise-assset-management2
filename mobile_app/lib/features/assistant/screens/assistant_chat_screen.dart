@@ -1,3 +1,4 @@
+// Màn hình trò chuyện với trợ lý kỹ thuật.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -9,11 +10,13 @@ import '../widgets/chat_bubble.dart';
 class AssistantChatScreen extends StatefulWidget {
   final Map<String, dynamic>? initialAssetContext;
 
+  // Khởi tạo màn hình trợ lý.
   const AssistantChatScreen({
     super.key,
     this.initialAssetContext,
   });
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<AssistantChatScreen> createState() => _AssistantChatScreenState();
 }
@@ -23,6 +26,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
@@ -34,6 +38,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     });
   }
 
+  // Giải phóng tài nguyên khi kết thúc vòng đời.
   @override
   void dispose() {
     _textController.dispose();
@@ -42,6 +47,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     super.dispose();
   }
 
+  // Cuộn đến tin cuối.
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
@@ -54,6 +60,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     });
   }
 
+  // Xử lý khi bấm gửi.
   void _handleSend([String? presetText]) {
     final text = presetText ?? _textController.text;
     if (text.trim().isEmpty) return;
@@ -66,6 +73,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     _scrollToBottom();
   }
 
+  // Hỏi trước khi xóa hội thoại.
   void _showClearConfirmation(BuildContext context) {
     showDialog(
       context: context,
@@ -97,6 +105,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     );
   }
 
+  // Ghép danh sách tin nhắn, trạng thái chờ và ô nhập câu hỏi.
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AssistantProvider>();
@@ -226,6 +235,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     );
   }
 
+  // Hiện thiết bị đang được hỏi.
   Widget _buildAssetContextBanner(
     Map<String, dynamic> assetContext,
     AssistantProvider provider,
@@ -273,6 +283,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     );
   }
 
+  // Dựng các nút gợi ý.
   Widget _buildSuggestionChips(AssistantProvider provider) {
     final suggestions = provider.quickSuggestions;
 
@@ -311,6 +322,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     );
   }
 
+  // Tạo ô nhập và nút gửi.
   Widget _buildInputBar(bool isGenerating) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

@@ -1,8 +1,11 @@
+// Điều hướng và hồ sơ cá nhân.
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../core/providers/user_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/network/dio_client.dart';
 import 'home_screen.dart';
@@ -11,8 +14,10 @@ import 'equipment_screen.dart';
 import '../../auth/services/auth_service.dart';
 
 class MainLayout extends StatefulWidget {
+  // Khởi tạo bố cục chính.
   const MainLayout({super.key});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<MainLayout> createState() => _MainLayoutState();
 }
@@ -28,6 +33,7 @@ class _MainLayoutState extends State<MainLayout> {
     const _ProfileScreen(),
   ];
 
+  // Đặt trang đang chọn trong khung điều hướng chung.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,6 +46,7 @@ class _MainLayoutState extends State<MainLayout> {
     );
   }
 
+  // Dựng nút thao tác nổi.
   Widget _buildFAB() {
     return Container(
       width: 64,
@@ -78,6 +85,7 @@ class _MainLayoutState extends State<MainLayout> {
     );
   }
 
+  // Hiện thanh điều hướng dưới.
   Widget _buildBottomNav() {
     return Container(
       decoration: const BoxDecoration(
@@ -116,6 +124,7 @@ class _MainLayoutState extends State<MainLayout> {
     );
   }
 
+  // Tạo một mục điều hướng.
   Widget _buildNavItem(int index, IconData icon, String label) {
     final isSelected = _currentIndex == index;
     final color = isSelected ? AppTheme.primaryColor : AppTheme.neutral400;
@@ -151,8 +160,10 @@ class _MainLayoutState extends State<MainLayout> {
 }
 
 class _ProfileScreen extends StatefulWidget {
+  // Khởi tạo màn hình cá nhân.
   const _ProfileScreen();
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<_ProfileScreen> createState() => _ProfileScreenState();
 }
@@ -164,12 +175,14 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   Map<String, dynamic>? _profileData;
   bool _isLoadingProfile = false;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
     _loadUserInfo();
   }
 
+  // Đọc thông tin tài khoản.
   Future<void> _loadUserInfo() async {
     final prefs = await SharedPreferences.getInstance();
     final cachedAvatar = prefs.getString('userAvatarBase64');
@@ -184,6 +197,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     _fetchProfileDetails();
   }
 
+  // Tải chi tiết hồ sơ.
   Future<void> _fetchProfileDetails() async {
     setState(() => _isLoadingProfile = true);
     try {
@@ -209,13 +223,17 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     }
   }
 
+  // Xử lý đăng xuất từ giao diện.
   Future<void> _logout() async {
     await AuthService().logout();
+    if (!mounted) return;
+    await context.read<UserProvider>().loadUser();
     if (mounted) {
       context.go('/login');
     }
   }
 
+  // Mở cửa sổ đổi mật khẩu.
   Future<void> _showChangePasswordDialog() async {
     String oldPassword = '';
     String newPassword = '';
@@ -485,6 +503,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     );
   }
 
+  // Hiện hồ sơ cá nhân và các thao tác tài khoản.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -667,7 +686,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 100),
+                  SizedBox(height: MediaQuery.paddingOf(context).bottom + 24),
                 ],
               ),
             ),
@@ -677,6 +696,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     );
   }
 
+  // Tạo một dòng thao tác.
   Widget _buildActionTile({
     required IconData icon,
     required String title,
@@ -746,6 +766,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     );
   }
 
+  // Trình bày hồ sơ kỹ thuật viên.
   Widget _buildTechnicianProfileSection(Map<String, dynamic> tp) {
     final dutyZone = tp['dutyZone'];
     final List<dynamic> skills = tp['skills'] ?? [];
@@ -842,13 +863,13 @@ class _ProfileScreenState extends State<_ProfileScreen> {
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF0f172a), Color(0xFF1e293b)],
+                  colors: [Color(0xFFF0F9FF), Color(0xFFE0F2FE)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: const [
-                  BoxShadow(color: Colors.black26, blurRadius: 16, offset: Offset(0, 6)),
+                  BoxShadow(color: Color(0x100369A1), blurRadius: 16, offset: Offset(0, 6)),
                 ],
               ),
               child: Column(
@@ -856,12 +877,12 @@ class _ProfileScreenState extends State<_ProfileScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.pin_drop, color: Color(0xFF38bdf8), size: 22),
+                      const Icon(Icons.pin_drop, color: Color(0xFF0369A1), size: 22),
                       const SizedBox(width: 8),
                       const Text(
                         'CHỐT TRỰC PHÂN XƯỞNG',
                         style: TextStyle(
-                          color: Color(0xFF38bdf8),
+                          color: Color(0xFF0369A1),
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.0,
@@ -873,7 +894,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
                   Text(
                     dutyZone['name'] ?? 'Phân Xưởng',
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppTheme.neutral900,
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                     ),
@@ -881,7 +902,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '${dutyZone['code'] ?? ''} • Tầng ${dutyZone['floorLevel'] ?? 1} (${dutyZone['centerX'] ?? 0}m, ${dutyZone['centerY'] ?? 0}m)',
-                    style: const TextStyle(color: Colors.white60, fontSize: 12, fontFamily: 'monospace'),
+                    style: const TextStyle(color: AppTheme.neutral600, fontSize: 12, fontFamily: 'monospace'),
                   ),
                 ],
               ),

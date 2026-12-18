@@ -1,3 +1,4 @@
+// Các phiếu trên trang chính.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -11,8 +12,10 @@ import 'notifications_screen.dart';
 import '../services/notification_service.dart';
 
 class HomeScreen extends StatefulWidget {
+  // Khởi tạo trang công việc.
   const HomeScreen({super.key});
 
+  // Tạo đối tượng quản lý trạng thái giao diện.
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -22,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final NotificationService _notificationService = NotificationService();
   String? _lastOpenedMessageId;
 
+  // Thiết lập dữ liệu khi màn hình được tạo.
   @override
   void initState() {
     super.initState();
@@ -58,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  // Lấy số thông báo chưa đọc.
   Future<void> _fetchUnreadCount() async {
     final count = await _notificationService.getUnreadCount();
     if (mounted) {
@@ -67,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // Nạp lại dữ liệu khi làm mới.
   Future<void> _handleRefresh() async {
     await Future.wait([
       context.read<WorkOrderProvider>().fetchHomeWorkOrders(),
@@ -74,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ]);
   }
 
+  // Hiện thông tin tài khoản và phiếu được giao.
   @override
   Widget build(BuildContext context) {
     final userProvider = context.watch<UserProvider>();
@@ -277,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'TỔNG SỐ WO',
+                            'TỔNG SỐ PHIẾU',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
@@ -550,7 +557,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${workOrders.length} WO được giao',
+                        '${workOrders.length} phiếu được giao',
                         style: const TextStyle(
                           fontSize: 11,
                           color: AppTheme.neutral500,
@@ -634,6 +641,7 @@ class _HomeScreenState extends State<HomeScreen> {
   );
   }
 
+  // Hiển thị thông tin tóm tắt phiếu.
   Widget _buildWOCard({
     required BuildContext context,
     required String status,

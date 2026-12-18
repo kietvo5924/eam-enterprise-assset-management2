@@ -1,3 +1,4 @@
+# Chọn mức can thiệp và kiểm tra chuyển bước đại tu.
 import logging
 import numpy as np
 from datetime import timedelta
@@ -40,6 +41,7 @@ class DecisionTreeChecklistEngine:
 
     _classifier = None
 
+    # Huấn luyện cây sâu tối đa bốn tầng trên tập mẫu gán nhãn sẵn.
     @classmethod
     def _init_classifier(cls):
         """
@@ -105,17 +107,20 @@ class DecisionTreeChecklistEngine:
             1, 1, 1                                                    # 3 chronic recurrence
         ], dtype=int)
 
+        # Cây học từ các dòng mẫu X và nhãn y phía trên. Độ sâu giới hạn số lần rẽ nhánh trên một đường đi.
         clf = DecisionTreeClassifier(max_depth=4, criterion='gini', random_state=42)
         clf.fit(X, y)
         cls._classifier = clf
         return clf
 
+    # Tái sử dụng cây đã huấn luyện giữa các lần đánh giá.
     @classmethod
     def get_classifier(cls):
         if cls._classifier is None:
             cls._init_classifier()
         return cls._classifier
 
+    # Nhận biết giá trị sát ranh giới phân loại.
     @classmethod
     def check_marginal_boundary(cls, z_score: float, rul_days: float) -> bool:
         """
@@ -133,6 +138,7 @@ class DecisionTreeChecklistEngine:
                 return True
         return False
 
+    # Diễn giải lý do đề xuất phương án bảo trì.
     @classmethod
     def generate_decision_explanation(
         cls,
@@ -206,6 +212,7 @@ class DecisionTreeChecklistEngine:
             msg += " | CẢNH BÁO VÙNG ĐỆM GIÁP RANH (±5%): Chỉ số tiệm cận ngưỡng chuyển đổi. Yêu cầu Quản đốc thẩm định kỹ phương án trước khi triển khai."
         return msg
 
+    # Chuẩn bị các bước kiểm tra theo giai đoạn đại tu.
     @classmethod
     def get_overhaul_checklist_templates(cls, asset=None) -> list:
         """
@@ -264,6 +271,7 @@ class DecisionTreeChecklistEngine:
             }
         ]
 
+    # Lấy các bước kiểm tra cho bảo dưỡng thông thường.
     @classmethod
     def get_normal_checklist_templates(cls, asset=None) -> list:
         """
@@ -300,6 +308,7 @@ class DecisionTreeChecklistEngine:
             }
         ]
 
+    # Phân loại mức can thiệp từ các chỉ số của máy.
     @classmethod
     def evaluate(
         cls,
@@ -450,6 +459,7 @@ class DecisionTreeChecklistEngine:
             "suggested_checklists": normalized_checklists,
         }
 
+    # Gắn các bước đại tu vào phiếu.
     @classmethod
     def apply_overhaul_checklist(cls, work_order, user=None) -> list:
         """
@@ -497,6 +507,7 @@ class DecisionTreeChecklistEngine:
         logger.info(f"Đã nạp {len(created_items)} checklist đại tu bổ máy cho WO {work_order.id}")
         return created_items
 
+    # Đưa phiếu về bước sửa chữa, giữ kết quả khảo sát và chuẩn bị vật tư.
     @classmethod
     def rollback_work_order(
         cls,
@@ -525,6 +536,7 @@ class DecisionTreeChecklistEngine:
             raise ValidationError("Không thể Rollback phiếu đã hủy (CANCELLED).")
 
         clean_reason = str(reason or '').strip()
+        # Yêu cầu ghi rõ lý do để quản lý có thể truy lại quyết định lùi bước.
         if len(clean_reason) < 20:
             raise ValidationError("Lý do lùi bước kỹ thuật phải có ít nhất 20 ký tự mô tả chi tiết nguyên nhân.")
 
@@ -550,6 +562,7 @@ class DecisionTreeChecklistEngine:
                 is_stage_3_or_4 = any(w in name_l for w in ['chạy thử', 'nghiệm thu', 'đo lại', 'thay thế', 'tháo rã', 'lắp'])
                 should_revert = is_stage_3_or_4 and not is_stage_1_or_2
 
+            # Chỉ đặt lại những mục cần làm lại. Giữ các bước khảo sát và chuẩn bị đã hoàn tất.
             if should_revert:
                 chk.is_completed = False
                 chk.actual_value = None
@@ -576,19 +589,24 @@ class DecisionTreeChecklistEngine:
         logger.info(f"Rollback thành công cho WO {work_order.id}: {reverted_count} checklists được chuyển về False")
 
         class RollbackResult(tuple):
+            # Tạo đối tượng trước khi khởi tạo thuộc tính.
             def __new__(cls, trans, count):
                 return super().__new__(cls, (trans, count))
+            # Đọc bản ghi chuyển bước trong kết quả làm lại.
             @property
             def transition(self):
                 return self[0]
+            # Đếm số lần phải quay lại bước trước.
             @property
             def reverted_count(self):
                 return self[1]
+            # Tra thuộc tính chưa được tìm thấy trực tiếp trên đối tượng.
             def __getattr__(self, name):
                 return getattr(self[0], name)
 
         return RollbackResult(transition, reverted_count)
 
+    # Tạm dừng phiếu và ghi nhận lý do.
     @classmethod
     def hold_work_order(cls, work_order, user, hold_reason: str = None, notes: str = '', **kwargs):
         """
@@ -650,6 +668,7 @@ class DecisionTreeChecklistEngine:
             )
             return transition
 
+    # Tiếp tục xử lý phiếu sau khi tạm dừng.
     @classmethod
     def resume_work_order(cls, work_order, user, notes: str = ''):
         """
@@ -728,6 +747,7 @@ class DecisionTreeChecklistEngine:
             )
             return transition
 
+    # Ghi lại quyết định điều chỉnh đề xuất tự động.
     @classmethod
     def record_override(cls, work_order, user, original_severity: str, assigned_severity: str, override_reason: str):
         """

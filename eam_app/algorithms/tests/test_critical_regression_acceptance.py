@@ -1,3 +1,4 @@
+# Kiểm thử thuật toán hỗ trợ bảo trì.
 """
 Kiểm thử hồi quy trọng yếu (Supplemental Acceptance Verification) trên PostgreSQL độc lập:
 1. Tồn kho và định giá (Inventory & Valuation Engine)
@@ -37,6 +38,7 @@ from portal.views import portal_inventory
 
 
 class InventoryAndValuationRegressionTests(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         self.tenant = Tenant.objects.create(name="Inventory Tenant", tenant_code="TENANT_INV")
         set_current_tenant(self.tenant.id)
@@ -60,6 +62,7 @@ class InventoryAndValuationRegressionTests(TestCase):
         self.role_admin.permissions.add(p_sys_admin, p_inv_create, p_inv_update, p_inv_delete)
         self.user.roles.add(self.role_admin)
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
@@ -818,6 +821,7 @@ class PostgresCapexConcurrencyTests(TransactionTestCase):
     Kiểm thử đa luồng Concurrency trên PostgreSQL thực thụ (không dùng SQLite giả lập).
     Sử dụng TransactionTestCase để mỗi thread có kết nối và transaction độc lập.
     """
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         self.tenant = Tenant.objects.create(name="Capex Concurrency Tenant", tenant_code="TENANT_CAPEX")
         set_current_tenant(self.tenant.id)
@@ -837,6 +841,7 @@ class PostgresCapexConcurrencyTests(TransactionTestCase):
         self.role_tech = Role.objects.create(name="TECHNICIAN", tenant=self.tenant)
         self.tech_user.roles.add(self.role_tech)
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
@@ -879,6 +884,7 @@ class PostgresCapexConcurrencyTests(TransactionTestCase):
         errors = []
         barrier = threading.Barrier(2)
 
+        # Mô phỏng thao tác hoàn tất phiếu.
         def complete_wo(wo_id, v_cost, thread_name):
             try:
                 # Đảm bảo connection riêng biệt cho thread mới
@@ -1013,6 +1019,7 @@ class PostgresCapexConcurrencyTests(TransactionTestCase):
         errors = []
         statuses = []
 
+        # Điều chỉnh số lượng tồn.
         def adjust_stock(target_qty, t_name):
             try:
                 connection.close()
@@ -1166,6 +1173,7 @@ class PostgresCapexConcurrencyTests(TransactionTestCase):
         results = []
         errors = []
 
+        # Thực hiện lượt tải tệp trong tác vụ kiểm thử.
         def upload_worker(name):
             try:
                 connection.close()

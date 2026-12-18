@@ -1,3 +1,4 @@
+# Đóng gói tài liệu tra cứu khi mất mạng.
 """
 Offline Edge Pre-fetch Package Generator (Rule 8, TC-RAG-09).
 Generates an offline synchronization package for mobile devices containing:
@@ -13,6 +14,7 @@ from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, Optional
 
 
+# Đóng gói tài liệu tra cứu khi mất mạng.
 def generate_offline_package(asset_id: str, tenant_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """
     Builds the offline manifest and dataset for a specific asset.

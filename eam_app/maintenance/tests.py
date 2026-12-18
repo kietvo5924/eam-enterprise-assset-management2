@@ -1,3 +1,4 @@
+# Kiểm thử bảo trì định kỳ.
 import threading
 from decimal import Decimal
 from datetime import timedelta
@@ -17,6 +18,7 @@ from workorders.services import WorkOrderTransitionService
 
 
 class PmInventoryDeductionTestCase(TestCase):
+    # Chuẩn bị dữ liệu riêng cho mỗi ca kiểm thử.
     def setUp(self):
         self.tenant = Tenant.objects.create(name="PM Test Tenant", tenant_code="PM_TEST_01")
         set_current_tenant(self.tenant.id)
@@ -40,9 +42,11 @@ class PmInventoryDeductionTestCase(TestCase):
         )
         self.user.roles.add(self.role)
 
+    # Dọn tài nguyên sau từng ca kiểm thử.
     def tearDown(self):
         clear_current_tenant()
 
+    # Dựng kế hoạch đến hạn để kiểm thử.
     def _create_due_pm(self, part, req_qty, name="Monthly PM"):
         plan = PmPlan.objects.create(
             tenant=self.tenant,
@@ -68,6 +72,7 @@ class PmInventoryDeductionTestCase(TestCase):
         )
         return plan, assignment
 
+    # Kết quả cần kiểm tra: txs.first().quantity = Decimal('3.00').
     def test_sufficient_stock_deducts_and_creates_issue_transaction(self):
         part = SparePart.objects.create(
             tenant=self.tenant,
@@ -92,6 +97,7 @@ class PmInventoryDeductionTestCase(TestCase):
         self.assertEqual(txs.count(), 1)
         self.assertEqual(txs.first().quantity, Decimal("3.00"))
 
+    # Kết quả cần kiểm tra: part_zero.quantity_in_stock = Decimal('0.00').
     def test_insufficient_stock_never_goes_negative_and_creates_no_phantom_issue(self):
         part_partial = SparePart.objects.create(
             tenant=self.tenant,
@@ -136,6 +142,7 @@ class PmInventoryDeductionTestCase(TestCase):
         self.assertEqual(part_partial.quantity_in_stock, Decimal("2.00"))
         self.assertEqual(part_zero.quantity_in_stock, Decimal("0.00"))
 
+    # Kết quả cần kiểm tra: RuntimeError được phát sinh.
     def test_transaction_rollback_on_failure_preserves_stock(self):
         part = SparePart.objects.create(
             tenant=self.tenant,
@@ -156,6 +163,7 @@ class PmInventoryDeductionTestCase(TestCase):
             0,
         )
 
+    # Kết quả cần kiểm tra: completed_wo.actual_cost = Decimal('80000.00').
     def test_complete_pm_work_order_does_not_double_deduct_and_restore_works(self):
         part = SparePart.objects.create(
             tenant=self.tenant,
@@ -192,6 +200,7 @@ class PmInventoryDeductionTestCase(TestCase):
 
 
 class PmConcurrencyTestCase(TransactionTestCase):
+    # Kết quả cần kiểm tra: part.quantity_in_stock = Decimal('1.00').
     def test_concurrent_evaluate_triggers_cannot_create_negative_stock(self):
         tenant = Tenant.objects.create(name="Concurrent PM Tenant", tenant_code="CONC_PM_01")
         loc = Location.objects.create(name="Hall A", code="HA", tenant=tenant)
@@ -234,6 +243,7 @@ class PmConcurrencyTestCase(TransactionTestCase):
         errors = []
 
         from django.db import connection
+        # Gọi tác vụ cần kiểm tra.
         def run_task():
             try:
                 evaluate_triggers()

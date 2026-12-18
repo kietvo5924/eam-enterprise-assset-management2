@@ -1,3 +1,4 @@
+# Kiểm tra quyền thực hiện thao tác theo vai trò.
 from rest_framework.permissions import BasePermission
 
 class HasPermission:
@@ -5,8 +6,10 @@ class HasPermission:
     Factory function that returns a BasePermission class 
     checking if the user has the specified permission via their roles.
     """
+    # Tạo đối tượng trước khi khởi tạo thuộc tính.
     def __new__(cls, required_permission):
         class _HasPermission(BasePermission):
+            # Kiểm tra quyền trước khi cho phép thao tác.
             def has_permission(self, request, view):
                 if not request.user or not request.user.is_authenticated:
                     return False

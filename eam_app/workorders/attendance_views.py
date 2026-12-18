@@ -1,3 +1,4 @@
+# Kiểm tra hiện diện tại máy khi thực hiện phiếu.
 """
 Attendance & Biometric API Views (Phase 11.7).
 Endpoints:
@@ -49,6 +50,7 @@ class BiometricEnrollView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua BiometricEnrollView (truy vấn User).
     def post(self, request):
         user_id = request.data.get('userId') or request.data.get('user_id')
         if not user_id:
@@ -164,6 +166,7 @@ class AttendanceCheckInView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AttendanceCheckInView (truy vấn WorkOrder, BiometricProfile, AttendanceLog).
     def post(self, request):
         data = request.data
         wo_id = data.get('workOrderId') or data.get('work_order_id')
@@ -438,6 +441,7 @@ class AttendanceVerifyPresenceView(APIView):
     """
     permission_classes = [IsAuthenticated]
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AttendanceVerifyPresenceView (truy vấn WorkOrder, AttendanceLog).
     def post(self, request):
         data = request.data
         wo_id = data.get('workOrderId') or data.get('work_order_id')

@@ -1,3 +1,4 @@
+# Kiểm thử thao tác trên trình duyệt.
 import re
 import pytest
 from playwright.sync_api import expect
@@ -6,6 +7,7 @@ from pages.pm_plans_page import PmPlansPage
 
 fake = Faker()
 
+# Chuẩn bị lịch bảo trì.
 @pytest.fixture(scope="module")
 def pm_data():
     return {
@@ -13,6 +15,7 @@ def pm_data():
         "frequency": "MONTHS"
     }
 
+# Kiểm tra cập nhật kế hoạch định kỳ.
 def test_pm_plans_crud(auth_page, base_url, pm_data):
     page = PmPlansPage(auth_page, base_url)
     page.go_to()

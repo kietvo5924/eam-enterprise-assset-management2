@@ -1,3 +1,4 @@
+# Đọc dữ liệu và kết xuất báo cáo theo định dạng yêu cầu.
 import os
 import csv
 import logging
@@ -25,6 +26,7 @@ logger = logging.getLogger(__name__)
 REPORT_BUCKET_NAME = "eam-reports"
 
 
+# Xử lý nội dung ô trước khi xuất bảng tính.
 def sanitize_cell_value(value: Any) -> Any:
     """
     Rule 9: Anti-Formula & CSV Injection Guardrail.
@@ -43,6 +45,7 @@ class MinIOStorageService:
     Private bucket creation, file upload, presigned URL generation, and auto-purging.
     """
 
+    # Lấy kết nối kho tệp.
     @classmethod
     def get_client(cls) -> Minio:
         return Minio(
@@ -52,11 +55,13 @@ class MinIOStorageService:
             secure=settings.MINIO_SECURE
         )
 
+    # Kiểm tra vùng lưu trữ trước khi ghi tệp.
     @classmethod
     def ensure_bucket_exists(cls, client: Minio, bucket_name: str = REPORT_BUCKET_NAME):
         if not client.bucket_exists(bucket_name):
             client.make_bucket(bucket_name)
 
+    # Đưa tệp vào kho lưu trữ.
     @classmethod
     def upload_file(cls, local_path: str, object_name: str, content_type: str = "application/octet-stream") -> int:
         client = cls.get_client()
@@ -70,6 +75,7 @@ class MinIOStorageService:
         )
         return file_size
 
+    # Cấp đường dẫn tải có hạn sử dụng.
     @classmethod
     def generate_presigned_url(cls, object_name: str, expires_hours: int = 24, response_filename: Optional[str] = None) -> str:
         client = cls.get_client()
@@ -86,6 +92,7 @@ class MinIOStorageService:
         )
         return url
 
+    # Xóa tệp khỏi kho.
     @classmethod
     def delete_file(cls, object_name: str):
         try:
@@ -101,6 +108,7 @@ class ExportEngineService:
     and uploads to MinIO.
     """
 
+    # Ghép khóa xác định vị trí lưu tệp.
     @classmethod
     def build_object_key(cls, tenant_id: str, job_id: str, extension: str) -> str:
         now = timezone.now()
@@ -108,6 +116,7 @@ class ExportEngineService:
         month = now.strftime('%m')
         return f"{tenant_id}/{year}/{month}/{job_id}.{extension.lower()}"
 
+    # Tạo báo cáo rồi chuyển lên kho.
     @classmethod
     def generate_and_upload(cls, job: ExportJob, progress_callback=None) -> Tuple[str, int, str]:
         """
@@ -180,6 +189,7 @@ class ExportEngineService:
                 except Exception:
                     pass
 
+    # Chọn luồng dữ liệu theo loại báo cáo.
     @classmethod
     def _get_report_data_stream(cls, tenant, report_type: str, filters: dict):
         if report_type == 'ASSET_VALUATION':
@@ -193,6 +203,7 @@ class ExportEngineService:
         else:
             raise ValueError(f"Unknown report type: {report_type}")
 
+    # Đọc lần lượt các dòng định giá tài sản.
     @classmethod
     def _stream_asset_valuation(cls, tenant, filters: dict):
         headers = [
@@ -220,6 +231,7 @@ class ExportEngineService:
             search=filters.get('search')
         )
 
+        # Cấp từng dòng để tránh giữ toàn bộ báo cáo trong bộ nhớ.
         def row_generator():
             for item in data['items']:
                 yield [
@@ -242,6 +254,7 @@ class ExportEngineService:
 
         return headers, row_generator(), "BaoCao_DinhGia_KhauHaoTaiSan"
 
+    # Đọc từng dòng hiệu suất bảo trì.
     @classmethod
     def _stream_maintenance_performance(cls, tenant, filters: dict):
         headers = [
@@ -265,6 +278,7 @@ class ExportEngineService:
             location_id=filters.get('locationId')
         )
 
+        # Cấp từng dòng để tránh giữ toàn bộ báo cáo trong bộ nhớ.
         def row_generator():
             for item in data['items']:
                 yield [
@@ -283,6 +297,7 @@ class ExportEngineService:
 
         return headers, row_generator(), "BaoCao_HieuSuatBaoTri_SLA"
 
+    # Đọc từng dòng vật tư.
     @classmethod
     def _stream_spare_parts(cls, tenant, filters: dict):
         headers = [
@@ -301,6 +316,7 @@ class ExportEngineService:
             search=filters.get('search')
         )
 
+        # Cấp từng dòng để tránh giữ toàn bộ báo cáo trong bộ nhớ.
         def row_generator():
             for p in data['parts']:
                 status = "CẢNH BÁO XUẤT ÂM" if p['isNegative'] else "Bình thường"
@@ -315,6 +331,7 @@ class ExportEngineService:
 
         return headers, row_generator(), "BaoCao_PhuTung_TieuHaoKho"
 
+    # Đọc từng dòng tổng hợp chi phí.
     @classmethod
     def _stream_cost_summary(cls, tenant, filters: dict):
         headers = [
@@ -341,6 +358,7 @@ class ExportEngineService:
             include_capex=filters.get('includeCapex', False)
         )
 
+        # Cấp từng dòng để tránh giữ toàn bộ báo cáo trong bộ nhớ.
         def row_generator():
             for r in data['costCenters']:
                 yield [
@@ -352,6 +370,7 @@ class ExportEngineService:
 
         return headers, row_generator(), "BaoCao_TongHopChiPhi_BaoTri"
 
+    # Ghi dữ liệu thành bảng tính Excel.
     @classmethod
     def _export_xlsx(cls, headers: List[str], rows, file_path: str, title: str):
         """
@@ -371,6 +390,7 @@ class ExportEngineService:
 
         wb.save(file_path)
 
+    # Xuất dữ liệu dạng CSV.
     @classmethod
     def _export_csv(cls, headers: List[str], rows, file_path: str):
         with open(file_path, mode='w', newline='', encoding='utf-8-sig') as f:
@@ -379,6 +399,7 @@ class ExportEngineService:
             for row in rows:
                 writer.writerow([sanitize_cell_value(c) for c in row])
 
+    # Kết xuất báo cáo PDF.
     @classmethod
     def _export_pdf(cls, headers: List[str], rows, file_path: str, title: str):
         """

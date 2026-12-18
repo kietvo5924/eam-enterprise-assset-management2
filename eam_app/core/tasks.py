@@ -1,3 +1,4 @@
+# Tác vụ chạy nền phục vụ dữ liệu dùng chung.
 import os
 import uuid
 import logging
@@ -9,6 +10,7 @@ from minio import Minio
 logger = logging.getLogger(__name__)
 
 
+# Đồng bộ tệp lưu tạm và dọn bản cục bộ.
 @shared_task(name='core.tasks.sync_and_purge_local_fallback_files', queue='periodic')
 def sync_and_purge_local_fallback_files():
     """

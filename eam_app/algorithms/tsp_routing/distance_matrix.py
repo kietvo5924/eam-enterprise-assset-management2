@@ -1,3 +1,4 @@
+# Chọn cách đo và lập bảng khoảng cách giữa các điểm dừng.
 """
 Multi-Tier Distance Matrix Engine for Task 11.3 Technician Routing Optimization (TSP).
 Supports 4 modes:
@@ -40,6 +41,7 @@ class RoutingNode:
     """
     Represents a stop along the technician's journey.
     """
+    # Khởi tạo RoutingNode từ node_id, node_type, name.
     def __init__(
         self,
         node_id: str,
@@ -84,6 +86,7 @@ class RoutingNode:
         self.one_way_exit_only = one_way_exit_only
         self.required_for_wo_ids = [str(x) for x in required_for_wo_ids] if required_for_wo_ids else []
 
+    # Chuyển phiếu thành điểm dừng.
     @classmethod
     def from_work_order(cls, wo, location_cache: Optional[Dict[str, Location]] = None) -> 'RoutingNode':
         """
@@ -141,6 +144,7 @@ class RoutingNode:
             is_controlled_zone=is_controlled,
         )
 
+    # Đóng gói thuộc tính thành từ điển.
     def to_dict(self) -> Dict[str, Any]:
         return {
             'nodeId': self.node_id,
@@ -171,12 +175,14 @@ class MultiTierDistanceEngine:
     - Mode 4: Business ordering
     """
 
+    # Khởi tạo MultiTierDistanceEngine từ tenant, default_pixel_ratio.
     def __init__(self, tenant=None, default_pixel_ratio: float = 10.0):
         self.tenant = tenant
         self.default_pixel_ratio = default_pixel_ratio or 10.0
         self._location_cache: Dict[str, Location] = {}
         self._ancestor_cache: Dict[str, List[Location]] = {}
 
+    # Tra vị trí theo mã.
     def get_location(self, loc_id: Optional[str]) -> Optional[Location]:
         if not loc_id:
             return None
@@ -194,6 +200,7 @@ class MultiTierDistanceEngine:
         except Exception:
             return None
 
+    # Lần theo các cấp cha của vị trí.
     def get_ancestors(self, location: Optional[Location]) -> List[Location]:
         """
         Traverse up parent_id hierarchy to root.
@@ -224,6 +231,7 @@ class MultiTierDistanceEngine:
         self._ancestor_cache[loc_id] = ancestors
         return ancestors
 
+    # Xác định tòa nhà chứa điểm dừng.
     def get_building(self, location: Optional[Location]) -> Optional[Location]:
         if not location:
             return None
@@ -238,6 +246,7 @@ class MultiTierDistanceEngine:
             return ancestors[-1]
         return None
 
+    # Xác định cơ sở quản lý điểm dừng.
     def get_site(self, location: Optional[Location]) -> Optional[Location]:
         if not location:
             return None
@@ -249,6 +258,7 @@ class MultiTierDistanceEngine:
             return ancestors[-1]
         return None
 
+    # Chọn cách tính quãng đường theo dữ liệu vị trí hiện có.
     def determine_routing_mode(self, nodes: List[RoutingNode]) -> str:
         """
         Determines the most accurate spatial routing mode available for the set of nodes.
@@ -278,6 +288,7 @@ class MultiTierDistanceEngine:
 
         return MODE_PURE_BUSINESS
 
+    # Ước lượng khoảng cách theo quan hệ giữa các cấp vị trí.
     def compute_hierarchical_topological_distance(self, loc_a: Optional[Location], loc_b: Optional[Location], floor_a: int = 1, floor_b: int = 1) -> float:
         """
         Rule 1: Topological Hierarchical Routing.
@@ -329,6 +340,7 @@ class MultiTierDistanceEngine:
 
         return TOPO_COST_DIFF_SITE
 
+    # Cộng quãng đi theo hai trục và phần đổi tầng.
     def compute_manhattan_distance(
         self,
         x1: float, y1: float, floor1: int,
@@ -351,6 +363,7 @@ class MultiTierDistanceEngine:
 
         return horizontal_dist + vertical_dist + elevator_dist
 
+    # Tính khoảng cách trên mặt cầu từ kinh độ và vĩ độ.
     def compute_haversine_distance(self, lat1: float, lon1: float, lat2: float, lon2: float) -> float:
         """
         Great-circle distance in meters.
@@ -365,6 +378,7 @@ class MultiTierDistanceEngine:
         c = 2.0 * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
         return r * c
 
+    # Chọn công thức theo chế độ định tuyến.
     def calculate_distance(self, node_a: RoutingNode, node_b: RoutingNode, mode: Optional[str] = None) -> float:
         """
         Computes transition cost/distance from node_a to node_b.
@@ -422,6 +436,7 @@ class MultiTierDistanceEngine:
 
         return float(base_distance + asymmetric_penalty)
 
+    # Lập bảng khoảng cách giữa từng cặp điểm.
     def build_distance_matrix(self, nodes: List[RoutingNode], forced_mode: Optional[str] = None) -> Tuple[List[List[float]], str]:
         """
         Builds an N x N distance matrix for the given list of nodes.

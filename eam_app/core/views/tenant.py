@@ -1,3 +1,4 @@
+# Xử lý phạm vi doanh nghiệp của yêu cầu.
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -6,6 +7,7 @@ from django.core.exceptions import ValidationError
 from core.models import Tenant
 from users.permissions import HasPermission
 
+# Đóng gói phản hồi thành công.
 def success_response(data=None, message="Success"):
     return Response({
         "success": True,
@@ -14,6 +16,7 @@ def success_response(data=None, message="Success"):
     }, status=status.HTTP_200_OK)
 
 class TenantSettingsView(APIView):
+    # Đọc dữ liệu qua TenantSettingsView.
     def get(self, request):
         checker = HasPermission('tenant:read')()
         if not checker.has_permission(request, self):
@@ -41,6 +44,7 @@ class TenantSettingsView(APIView):
         }
         return success_response(data)
 
+    # Cập nhật bản ghi qua TenantSettingsView.
     @transaction.atomic
     def put(self, request):
         checker = HasPermission('tenant:update')()

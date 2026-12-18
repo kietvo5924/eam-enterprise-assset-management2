@@ -1,3 +1,4 @@
+// Trình bày tài liệu và kinh nghiệm sửa chữa.
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/theme/app_theme.dart';
@@ -5,11 +6,13 @@ import '../../../core/theme/app_theme.dart';
 class OemTacitContentCard extends StatelessWidget {
   final String content;
 
+  // Khởi tạo thẻ hướng dẫn kỹ thuật.
   const OemTacitContentCard({
     super.key,
     required this.content,
   });
 
+  // Chọn bố cục theo loại nội dung trợ lý trả về.
   @override
   Widget build(BuildContext context) {
     // Check if content has dual-stream sections or system guide
@@ -26,6 +29,7 @@ class OemTacitContentCard extends StatelessWidget {
     }
   }
 
+  // Trình bày song song hai nguồn tham khảo.
   Widget _buildDualStreamView() {
     String oemText = '';
     String tacitText = '';
@@ -140,6 +144,7 @@ class OemTacitContentCard extends StatelessWidget {
     );
   }
 
+  // Hiện hướng dẫn dùng hệ thống.
   Widget _buildSystemGuideView() {
     String cleanContent = content.replaceAll(RegExp(r'###\s*ℹ️?\s*HƯỚNG DẪN TÍNH NĂNG HỆ THỐNG EAM:?'), '').trim();
 
@@ -183,10 +188,12 @@ class OemTacitContentCard extends StatelessWidget {
     );
   }
 
+  // Trình bày câu trả lời thông thường.
   Widget _buildGeneralFormattedView(String rawText) {
     return _buildRichText(rawText);
   }
 
+  // Định dạng từng phần văn bản.
   Widget _buildRichText(String text, {Color baseColor = AppTheme.neutral800}) {
     final lines = text.split('\n');
     final widgets = <Widget>[];

@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu và trả kết quả về tài sản và vị trí.
 import unicodedata
 import re
 from decimal import Decimal
@@ -23,6 +24,7 @@ from assets.serializers import (
 from users.permissions import HasPermission
 from algorithms.anomaly_detection import ConditionMonitoringEngine, is_static_asset, evaluate_trend_drift
 
+# Đóng gói phản hồi thành công.
 def success_response(data=None, message="Success"):
     return Response({
         "success": True,
@@ -30,6 +32,7 @@ def success_response(data=None, message="Success"):
         "data": data
     }, status=status.HTTP_200_OK)
 
+# Chuẩn hóa phản hồi khi có lỗi.
 def error_response(message="Error", status_code=status.HTTP_400_BAD_REQUEST, errors=None):
     return Response({
         "success": False,
@@ -37,6 +40,7 @@ def error_response(message="Error", status_code=status.HTTP_400_BAD_REQUEST, err
         "errors": errors
     }, status=status_code)
 
+# Đổi đường dẫn phân cấp sang dạng ltree.
 def format_to_ltree(input_str):
     if not input_str:
         return None
@@ -53,6 +57,7 @@ def format_to_ltree(input_str):
     return ltree
 
 class LocationListView(APIView):
+    # Đọc dữ liệu qua LocationListView (truy vấn Location).
     def get(self, request):
         has_loc = HasPermission('location:read')().has_permission(request, self)
         has_asset = HasPermission('asset:read')().has_permission(request, self)
@@ -80,6 +85,7 @@ class LocationListView(APIView):
             "size": size
         })
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua LocationListView (truy vấn Location).
     @transaction.atomic
     def post(self, request):
         if not HasPermission('location:create')().has_permission(request, self):
@@ -106,6 +112,7 @@ class LocationListView(APIView):
         return success_response(LocationSerializer(location).data, message="Created")
 
 class LocationDetailView(APIView):
+    # Đọc dữ liệu qua LocationDetailView (truy vấn Location).
     def get(self, request, location_id):
         has_loc = HasPermission('location:read')().has_permission(request, self)
         has_asset = HasPermission('asset:read')().has_permission(request, self)
@@ -119,6 +126,7 @@ class LocationDetailView(APIView):
             
         return success_response(LocationSerializer(location).data)
 
+    # Cập nhật bản ghi qua LocationDetailView (truy vấn Location).
     @transaction.atomic
     def put(self, request, location_id):
         if not HasPermission('location:update')().has_permission(request, self):
@@ -153,6 +161,7 @@ class LocationDetailView(APIView):
         location.save()
         return success_response(LocationSerializer(location).data)
 
+    # Xử lý yêu cầu xóa qua LocationDetailView (truy vấn Location).
     @transaction.atomic
     def delete(self, request, location_id):
         if not HasPermission('location:delete')().has_permission(request, self):
@@ -172,6 +181,7 @@ class LocationFloorplanDetailView(APIView):
     """
     API Mobile & Web: Xem Sơ đồ Mặt bằng Chi tiết của Phân xưởng/Doanh nghiệp kèm danh sách máy móc đã lắp đặt
     """
+    # Đọc dữ liệu qua LocationFloorplanDetailView (truy vấn Location, Asset, WorkOrder).
     def get(self, request, location_id=None):
         has_loc = HasPermission('location:read')().has_permission(request, self)
         has_asset = HasPermission('asset:read')().has_permission(request, self)
@@ -310,6 +320,7 @@ class LocationFloorplanDetailView(APIView):
 
 
 class AssetCategoryListView(APIView):
+    # Đọc dữ liệu qua AssetCategoryListView (truy vấn AssetCategory).
     def get(self, request):
         has_cat = HasPermission('asset_category:read')().has_permission(request, self)
         has_asset = HasPermission('asset:read')().has_permission(request, self)
@@ -337,6 +348,7 @@ class AssetCategoryListView(APIView):
             "size": size
         })
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssetCategoryListView (truy vấn AssetCategory).
     @transaction.atomic
     def post(self, request):
         if not HasPermission('asset_category:create')().has_permission(request, self):
@@ -360,6 +372,7 @@ class AssetCategoryListView(APIView):
         return success_response(AssetCategorySerializer(category).data, message="Created")
 
 class AssetCategoryDetailView(APIView):
+    # Đọc dữ liệu qua AssetCategoryDetailView (truy vấn AssetCategory).
     def get(self, request, category_id):
         has_cat = HasPermission('asset_category:read')().has_permission(request, self)
         has_asset = HasPermission('asset:read')().has_permission(request, self)
@@ -373,6 +386,7 @@ class AssetCategoryDetailView(APIView):
             
         return success_response(AssetCategorySerializer(category).data)
 
+    # Cập nhật bản ghi qua AssetCategoryDetailView (truy vấn AssetCategory).
     @transaction.atomic
     def put(self, request, category_id):
         if not HasPermission('asset_category:update')().has_permission(request, self):
@@ -401,6 +415,7 @@ class AssetCategoryDetailView(APIView):
         category.save()
         return success_response(AssetCategorySerializer(category).data)
 
+    # Xử lý yêu cầu xóa qua AssetCategoryDetailView (truy vấn AssetCategory).
     @transaction.atomic
     def delete(self, request, category_id):
         if not HasPermission('asset_category:delete')().has_permission(request, self):
@@ -417,6 +432,7 @@ class AssetCategoryDetailView(APIView):
 
 
 class HierarchyTemplateListView(APIView):
+    # Đọc dữ liệu qua HierarchyTemplateListView (truy vấn HierarchyTemplate).
     def get(self, request):
         has_cat = HasPermission('asset_category:read')().has_permission(request, self)
         has_asset = HasPermission('asset:read')().has_permission(request, self)
@@ -444,6 +460,7 @@ class HierarchyTemplateListView(APIView):
             "size": size
         })
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua HierarchyTemplateListView (truy vấn HierarchyTemplate).
     @transaction.atomic
     def post(self, request):
         if not HasPermission('asset_category:create')().has_permission(request, self):
@@ -474,6 +491,7 @@ class HierarchyTemplateListView(APIView):
         return success_response(HierarchyTemplateSerializer(template).data, message="Created")
 
 class HierarchyTemplateDetailView(APIView):
+    # Đọc dữ liệu qua HierarchyTemplateDetailView (truy vấn HierarchyTemplate).
     def get(self, request, template_id):
         has_cat = HasPermission('asset_category:read')().has_permission(request, self)
         has_asset = HasPermission('asset:read')().has_permission(request, self)
@@ -487,6 +505,7 @@ class HierarchyTemplateDetailView(APIView):
             
         return success_response(HierarchyTemplateSerializer(template).data)
 
+    # Cập nhật bản ghi qua HierarchyTemplateDetailView (truy vấn HierarchyTemplate).
     @transaction.atomic
     def put(self, request, template_id):
         if not HasPermission('asset_category:update')().has_permission(request, self):
@@ -526,6 +545,7 @@ class HierarchyTemplateDetailView(APIView):
         template.save()
         return success_response(HierarchyTemplateSerializer(template).data)
 
+    # Xử lý yêu cầu xóa qua HierarchyTemplateDetailView (truy vấn HierarchyTemplate).
     @transaction.atomic
     def delete(self, request, template_id):
         if not HasPermission('asset_category:delete')().has_permission(request, self):
@@ -541,6 +561,7 @@ class HierarchyTemplateDetailView(APIView):
         return success_response(None)
 
 class SparePartListView(APIView):
+    # Đọc dữ liệu qua SparePartListView (truy vấn SparePart).
     def get(self, request):
         is_sys_admin = hasattr(request, '_user_permissions_cache') and 'system:admin' in request._user_permissions_cache
         if not (is_sys_admin or HasPermission('inventory:read')().has_permission(request, self)):
@@ -550,6 +571,7 @@ class SparePartListView(APIView):
         serializer = SparePartSerializer(parts, many=True)
         return success_response(serializer.data)
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua SparePartListView (truy vấn SparePart, StockTransaction).
     @transaction.atomic
     def post(self, request):
         is_sys_admin = hasattr(request, '_user_permissions_cache') and 'system:admin' in request._user_permissions_cache
@@ -592,6 +614,7 @@ class SparePartListView(APIView):
 
 
 class SparePartDetailView(APIView):
+    # Cập nhật bản ghi qua SparePartDetailView (truy vấn SparePart, StockTransaction).
     @transaction.atomic
     def put(self, request, part_id):
         is_sys_admin = hasattr(request, '_user_permissions_cache') and 'system:admin' in request._user_permissions_cache
@@ -648,6 +671,7 @@ class SparePartDetailView(APIView):
 
         return success_response(SparePartSerializer(part).data)
 
+    # Xử lý yêu cầu xóa qua SparePartDetailView (truy vấn SparePart).
     @transaction.atomic
     def delete(self, request, part_id):
         is_sys_admin = hasattr(request, '_user_permissions_cache') and 'system:admin' in request._user_permissions_cache
@@ -663,6 +687,7 @@ class SparePartDetailView(APIView):
         return success_response(None)
 
 class AssetListView(APIView):
+    # Đọc dữ liệu qua AssetListView (truy vấn Asset).
     def get(self, request):
         if not HasPermission('asset:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -693,6 +718,7 @@ class AssetListView(APIView):
             "last": is_last
         })
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssetListView (truy vấn Asset).
     @transaction.atomic
     def post(self, request):
         if not HasPermission('asset:create')().has_permission(request, self):
@@ -743,6 +769,7 @@ class AssetListView(APIView):
 
 
 class AssetDetailView(APIView):
+    # Đọc dữ liệu qua AssetDetailView (truy vấn Asset).
     def get(self, request, asset_id):
         if not HasPermission('asset:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -754,6 +781,7 @@ class AssetDetailView(APIView):
             
         return success_response(AssetSerializer(asset).data)
 
+    # Cập nhật bản ghi qua AssetDetailView (truy vấn Asset).
     @transaction.atomic
     def put(self, request, asset_id):
         if not HasPermission('asset:update')().has_permission(request, self):
@@ -829,6 +857,7 @@ class AssetDetailView(APIView):
         asset.save()
         return success_response(AssetSerializer(asset).data)
 
+    # Xử lý yêu cầu xóa qua AssetDetailView (truy vấn Asset).
     @transaction.atomic
     def delete(self, request, asset_id):
         if not HasPermission('asset:delete')().has_permission(request, self):
@@ -844,6 +873,7 @@ class AssetDetailView(APIView):
         return success_response(None)
 
 class MeterReadingListView(APIView):
+    # Đọc dữ liệu qua MeterReadingListView (truy vấn Asset, MeterReading).
     def get(self, request, asset_id):
         if not HasPermission('asset:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -857,6 +887,7 @@ class MeterReadingListView(APIView):
         serializer = MeterReadingSerializer(readings, many=True)
         return success_response(serializer.data)
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua MeterReadingListView (truy vấn Asset, WorkOrder).
     @transaction.atomic
     def post(self, request, asset_id):
         if not (HasPermission('asset:update')().has_permission(request, self) or HasPermission('work_order:execute')().has_permission(request, self)):
@@ -933,6 +964,7 @@ class MeterReadingListView(APIView):
 
 
 class AssetAnomalyHistoryView(APIView):
+    # Đọc dữ liệu qua AssetAnomalyHistoryView (truy vấn Asset, MeterReading, AssetAnomalyAlert).
     def get(self, request, asset_id):
         if not HasPermission('asset:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -989,6 +1021,7 @@ class AssetAnomalyHistoryView(APIView):
 
 
 class ConditionMonitoringAlertFeedbackView(APIView):
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua ConditionMonitoringAlertFeedbackView (truy vấn AssetAnomalyAlert).
     def post(self, request, alert_id):
         if not (HasPermission('asset:update')().has_permission(request, self) or HasPermission('work_order:update')().has_permission(request, self)):
             self.permission_denied(request)
@@ -1029,6 +1062,7 @@ class ConditionMonitoringAlertFeedbackView(APIView):
         return success_response(AssetAnomalyAlertSerializer(alert).data, message="Phản hồi đã được ghi nhận")
 
 class AssetTreeView(APIView):
+    # Đọc dữ liệu qua AssetTreeView (truy vấn Location, Asset).
     def get(self, request):
         if not HasPermission('asset:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1051,6 +1085,7 @@ class AssetTreeView(APIView):
         
         matching_assets = []
         
+        # Ghép đường dẫn đầy đủ theo các cấp cha.
         def get_full_path(l):
             if not l: return ""
             if l.parent_id:
@@ -1159,6 +1194,7 @@ class AssetTreeView(APIView):
         })
 
 class AssetQRCodeView(APIView):
+    # Đọc dữ liệu qua AssetQRCodeView (truy vấn Asset).
     def get(self, request, qr_code):
         if not HasPermission('asset:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1171,6 +1207,7 @@ class AssetQRCodeView(APIView):
         return success_response(AssetSerializer(asset).data)
 
 class AssetImportView(APIView):
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssetImportView (truy vấn AssetCategory, HierarchyTemplate, Location).
     @transaction.atomic
     def post(self, request):
         if not HasPermission('asset:create')().has_permission(request, self):
@@ -1280,6 +1317,7 @@ class AssetImportView(APIView):
         })
 
 class AssetExportView(APIView):
+    # Đọc dữ liệu qua AssetExportView (truy vấn Asset).
     def get(self, request):
         if not HasPermission('asset:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1319,6 +1357,7 @@ class AssetExportView(APIView):
         return response
 
 class AssetImportTemplateView(APIView):
+    # Đọc dữ liệu qua AssetImportTemplateView.
     def get(self, request):
         if not HasPermission('asset:create')().has_permission(request, self):
             self.permission_denied(request)
@@ -1354,6 +1393,7 @@ from algorithms.predictive_rul.constants import COLD_START_MIN_SAMPLES
 from assets.serializers import AssetRulPredictionSerializer
 
 class AssetRulPredictionDetailView(APIView):
+    # Đọc dữ liệu qua AssetRulPredictionDetailView (truy vấn Asset, AssetRulPrediction, MeterReading).
     def get(self, request, asset_id):
         if not HasPermission('asset:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1488,6 +1528,7 @@ class AssetRulPredictionDetailView(APIView):
 
 
 class AssetRulPredictionRunView(APIView):
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssetRulPredictionRunView (truy vấn Asset).
     def post(self, request, asset_id):
         if not HasPermission('asset:update')().has_permission(request, self):
             self.permission_denied(request)
@@ -1518,6 +1559,7 @@ class AssetRulPredictionRunView(APIView):
 
 
 class AssetRulOverridePhantomView(APIView):
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua AssetRulOverridePhantomView (truy vấn Asset, AssetRulPrediction).
     def post(self, request, asset_id):
         if not HasPermission('asset:update')().has_permission(request, self):
             self.permission_denied(request)
@@ -1550,6 +1592,7 @@ class AssetRulOverridePhantomView(APIView):
 
 
 class CriticalAssetsRulListView(APIView):
+    # Đọc dữ liệu qua CriticalAssetsRulListView (truy vấn Asset).
     def get(self, request):
         if not HasPermission('asset:read')().has_permission(request, self):
             self.permission_denied(request)
@@ -1579,6 +1622,7 @@ class IoTSensorAlertView(APIView):
     """
     permission_classes = []
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua IoTSensorAlertView (truy vấn Tenant, Asset, MeterReading).
     def post(self, request):
         data = request.data or {}
         asset_code = str(data.get('asset_code', '')).strip()

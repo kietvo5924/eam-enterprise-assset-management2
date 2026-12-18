@@ -1,7 +1,9 @@
+# Cấu trúc bản ghi và quan hệ dữ liệu về dữ liệu dùng chung.
 import uuid
 from django.db import models
 from core.tenant_context import get_current_tenant
 
+# Đơn vị dùng để tách dữ liệu giữa các doanh nghiệp.
 class Tenant(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
@@ -24,17 +26,22 @@ class Tenant(models.Model):
     class Meta:
         db_table = 'tenants'
 
+    # Tạo nhãn hiển thị từ name.
     def __str__(self):
         return self.name
 
+# Áp dụng phạm vi doanh nghiệp cho truy vấn mặc định.
 class TenantManager(models.Manager):
+    # Giới hạn tập bản ghi dùng cho yêu cầu.
     def get_queryset(self):
         queryset = super().get_queryset()
         tenant_id = get_current_tenant()
+        # Bộ lọc chỉ có hiệu lực khi đã đặt ngữ cảnh. Tác vụ ngoài yêu cầu web cần xác định rõ doanh nghiệp.
         if tenant_id:
             return queryset.filter(tenant_id=tenant_id)
         return queryset
 
+# Các trường dùng chung cho bản ghi thuộc một doanh nghiệp.
 class BaseTenantModel(models.Model):
     # Using a string to refer to 'core.Tenant' prevents circular imports
     # In Java, this is just a raw tenant_id string converted to UUID. We map it nicely using Django ORM.
@@ -51,6 +58,7 @@ class BaseTenantModel(models.Model):
     class Meta:
         abstract = True
 
+    # Ghi thay đổi của bản ghi.
     def save(self, *args, **kwargs):
         is_new = self._state.adding
         if not self.tenant_id:
@@ -58,6 +66,7 @@ class BaseTenantModel(models.Model):
             if current_tenant_id:
                 self.tenant_id = current_tenant_id
         super().save(*args, **kwargs)
+# Bỏ qua bản ghi nhật ký để việc ghi nhật ký không tự gọi lại chính nó.
 
         if self.__class__.__name__ != 'AuditLog':
             from core.models import AuditLog
@@ -73,7 +82,9 @@ class BaseTenantModel(models.Model):
                 entity_id=str(self.pk)
             )
 
+    # Xóa bản ghi.
     def delete(self, *args, **kwargs):
+        # Giữ mã bản ghi trước khi xóa vì Django có thể đặt lại khóa chính sau thao tác này.
         tenant_id = self.tenant_id
         pk = str(self.pk)
         class_name = self.__class__.__name__
@@ -92,12 +103,14 @@ class BaseTenantModel(models.Model):
                 entity_id=pk
             )
 
+# Bản ghi mẫu dùng để thử cơ chế tách dữ liệu.
 class DummyTenantModel(BaseTenantModel):
     name = models.CharField(max_length=50)
 
     class Meta:
         db_table = 'dummy_tenant_models'
 
+# Lưu dấu vết người thao tác và thay đổi đã thực hiện.
 class AuditLog(BaseTenantModel):
     ACTION_CHOICES = (
         ('CREATE', 'Create'),

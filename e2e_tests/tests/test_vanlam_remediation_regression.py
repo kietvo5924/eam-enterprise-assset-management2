@@ -1,3 +1,4 @@
+# Kiểm thử thao tác trên trình duyệt.
 """
 Comprehensive Playwright Regression Test Suite for Van Lam Demo Tenant (VANLAM_DEMO_2026).
 Verifies:
@@ -38,12 +39,14 @@ ROLES = [
 ]
 
 
+# Chụp màn hình để đối chiếu kết quả.
 def take_shot(page, name):
     path = os.path.join(SCREENSHOT_DIR, f"{name}.png")
     page.screenshot(path=path, full_page=False)
     print(f"  [SCREENSHOT] Saved: {path}")
 
 
+# Chạy lại các tình huống đã từng phát sinh lỗi.
 def run_regression():
     print("=" * 80)
     print("[*] STARTING REMEDIATION & REGRESSION TEST SUITE FOR VAN LAM DEMO")

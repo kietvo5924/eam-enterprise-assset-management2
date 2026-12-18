@@ -1,3 +1,4 @@
+# Xử lý yêu cầu quản trị hệ thống.
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -12,6 +13,7 @@ from core.serializers import (
 )
 
 class SystemAdminPermission(IsAuthenticated):
+    # Kiểm tra quyền trước khi cho phép thao tác.
     def has_permission(self, request, view):
         if not super().has_permission(request, view):
             return False
@@ -39,6 +41,7 @@ class SystemAdminPermission(IsAuthenticated):
         has_system_admin = request.user.roles.filter(permissions__id='system:admin').exists()
         return has_system_admin
 
+# Đóng gói phản hồi thành công.
 def success_response(data=None, message="Success"):
     return Response({
         "success": True,
@@ -49,11 +52,13 @@ def success_response(data=None, message="Success"):
 class SystemTenantListView(APIView):
     permission_classes = [SystemAdminPermission]
 
+    # Đọc dữ liệu qua SystemTenantListView (truy vấn Tenant).
     def get(self, request):
         tenants = Tenant.objects.all()
         serializer = TenantSerializer(tenants, many=True)
         return success_response(serializer.data)
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua SystemTenantListView (truy vấn Tenant).
     @transaction.atomic
     def post(self, request):
         serializer = SystemTenantCreateSerializer(data=request.data)
@@ -76,6 +81,7 @@ class SystemTenantListView(APIView):
 class SystemTenantDetailView(APIView):
     permission_classes = [SystemAdminPermission]
 
+    # Cập nhật bản ghi qua SystemTenantDetailView (truy vấn Tenant).
     @transaction.atomic
     def put(self, request, tenant_id):
         try:
@@ -96,6 +102,7 @@ class SystemTenantDetailView(APIView):
 class SystemTenantStatusView(APIView):
     permission_classes = [SystemAdminPermission]
 
+    # Cập nhật bản ghi qua SystemTenantStatusView (truy vấn Tenant).
     @transaction.atomic
     def put(self, request, tenant_id):
         if str(tenant_id) == "00000000-0000-0000-0000-000000000000":
@@ -115,6 +122,7 @@ class SystemTenantStatusView(APIView):
 class SystemTenantAdminListView(APIView):
     permission_classes = [SystemAdminPermission]
 
+    # Đọc dữ liệu qua SystemTenantAdminListView (truy vấn User).
     def get(self, request, tenant_id):
         # Admins for the tenant are those users with role TENANT_ADMIN
         # Using all_objects since we are in a system endpoint with no tenant context
@@ -122,6 +130,7 @@ class SystemTenantAdminListView(APIView):
         serializer = UserSerializer(users, many=True)
         return success_response(serializer.data)
 
+    # Tiếp nhận và xử lý dữ liệu gửi lên qua SystemTenantAdminListView (truy vấn Tenant, User, Role).
     @transaction.atomic
     def post(self, request, tenant_id):
         try:
@@ -189,6 +198,7 @@ class SystemTenantAdminListView(APIView):
 class SystemTenantAdminDetailView(APIView):
     permission_classes = [SystemAdminPermission]
 
+    # Cập nhật bản ghi qua SystemTenantAdminDetailView (truy vấn User).
     @transaction.atomic
     def put(self, request, tenant_id, admin_id):
         try:
@@ -211,6 +221,7 @@ class SystemTenantAdminDetailView(APIView):
 class SystemTenantAdminStatusView(APIView):
     permission_classes = [SystemAdminPermission]
 
+    # Cập nhật bản ghi qua SystemTenantAdminStatusView (truy vấn User).
     @transaction.atomic
     def put(self, request, tenant_id, admin_id):
         if str(admin_id) == "00000000-0000-0000-0000-000000000000":

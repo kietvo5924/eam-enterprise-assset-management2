@@ -1,3 +1,4 @@
+# Định dạng và kiểm tra dữ liệu trao đổi về tài sản và vị trí.
 from rest_framework import serializers
 from assets.models import Location, AssetCategory, HierarchyTemplate, SparePart, Asset, MeterReading, AssetRulPrediction
 
@@ -14,6 +15,7 @@ class LocationSerializer(serializers.ModelSerializer):
     createdAt = serializers.DateTimeField(source='created_at', read_only=True)
     updatedAt = serializers.DateTimeField(source='updated_at', read_only=True)
 
+    # Cho biết vị trí đã có sơ đồ chưa.
     def get_hasFloorplan(self, obj):
         return bool(obj.floorplan_image)
 
@@ -209,6 +211,7 @@ class SingleReadingItemSerializer(serializers.Serializer):
     unit = serializers.CharField(max_length=50, required=False, allow_blank=True, allow_null=True)
     remarks = serializers.CharField(max_length=1000, required=False, allow_blank=True, allow_null=True)
 
+    # Kiểm tra mã chỉ số trước khi nhận số liệu.
     def validate_metricCode(self, value):
         if not value or not str(value).strip():
             return 'VIBRATION'
@@ -218,6 +221,7 @@ class SingleReadingItemSerializer(serializers.Serializer):
             raise serializers.ValidationError("Mã chỉ số đo chỉ được chứa chữ cái, số, dấu gạch dưới hoặc gạch nối (VD: RPM, FLOW_RATE).")
         return cleaned
 
+    # Kiểm tra tính hợp lệ giữa các trường dữ liệu.
     def validate(self, attrs):
         val = attrs.get('value')
         if val is None:
@@ -259,6 +263,7 @@ class MeterReadingCreateSerializer(serializers.Serializer):
     machineState = serializers.CharField(max_length=20, required=False, default='RUNNING')
     ambientTemperature = serializers.FloatField(required=False, allow_null=True)
 
+    # Kiểm tra mã chỉ số trước khi nhận số liệu.
     def validate_metricCode(self, value):
         if not value or not str(value).strip():
             return 'VIBRATION'
@@ -268,6 +273,7 @@ class MeterReadingCreateSerializer(serializers.Serializer):
             raise serializers.ValidationError("Mã chỉ số đo chỉ được chứa chữ cái, số, dấu gạch dưới hoặc gạch nối (VD: RPM, FLOW_RATE).")
         return cleaned
 
+    # Kiểm tra tính hợp lệ giữa các trường dữ liệu.
     def validate(self, attrs):
         readings = attrs.get('readings')
         if not readings:
@@ -304,6 +310,7 @@ class AssetAnomalyAlertSerializer(serializers.ModelSerializer):
     createdAt = serializers.DateTimeField(source='created_at', read_only=True)
     lastDetectedAt = serializers.DateTimeField(source='last_detected_at', read_only=True)
 
+    # Tra tên người phụ trách phiếu.
     def get_assignedTechnicianName(self, obj):
         if obj.draft_work_order and obj.draft_work_order.assigned_to:
             user = obj.draft_work_order.assigned_to

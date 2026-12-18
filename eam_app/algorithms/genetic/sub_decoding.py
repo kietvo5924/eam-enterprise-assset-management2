@@ -1,3 +1,4 @@
+# Chuyển lịch phân công thành thứ tự và mốc giờ từng việc.
 """
 Sub-decoding Routing Heuristics and Timeline Simulation Engine for Task 11.2 GA.
 Implements Rule 1 (Nearest Neighbor + Due Date), Rule 2 (Travel Time Workload),
@@ -14,6 +15,7 @@ from .constants import (
 from algorithms.hungarian.cost_matrix import calculate_zone_penalty, normalize_text_token
 
 
+# Đổi mốc giờ về giờ Việt Nam.
 def to_local_vn_time(dt: Optional[datetime]) -> Optional[datetime]:
     """Converts a timezone-aware or naive datetime to Vietnam local time (UTC+7)."""
     if dt is None:
@@ -27,6 +29,7 @@ def to_local_vn_time(dt: Optional[datetime]) -> Optional[datetime]:
         return dt
 
 
+# Tính khoảng cách trên mặt bằng có xét chênh lệch tầng.
 def calculate_spatial_distance_meters(x1: float, y1: float, f1: int,
                                       x2: float, y2: float, f2: int) -> float:
     """Calculates Multi-Floor Manhattan distance in meters."""
@@ -41,6 +44,7 @@ def calculate_spatial_distance_meters(x1: float, y1: float, f1: int,
     return dx + dy + (FLOOR_PENALTY_METERS * dz)
 
 
+# Ước lượng thời gian đi lại giữa hai vị trí.
 def estimate_transit_minutes(x1: float, y1: float, f1: int, z1: str,
                              x2: float, y2: float, f2: int, z2: str) -> float:
     """Estimates walking transit minutes including spatial distance and zone transitions."""
@@ -57,6 +61,7 @@ def estimate_transit_minutes(x1: float, y1: float, f1: int, z1: str,
     return round(travel_mins, 2)
 
 
+# Tính phần thời gian vượt hạn cam kết.
 def _compute_sla_lateness(task, start_ref_dt: datetime, finish_dt: datetime) -> Tuple[bool, bool, int, int]:
     """Evaluates whether a scheduled task misses its deadline/due_date."""
     if not task.due_date:
@@ -76,6 +81,7 @@ def _compute_sla_lateness(task, start_ref_dt: datetime, finish_dt: datetime) -> 
     return False, False, 0, 0
 
 
+# Tạo nhãn nhận diện lần phân công.
 def _build_assignment_tag(task, tech_user_id: str) -> Tuple[str, bool, str]:
     status = getattr(task, 'status', 'CREATED')
     orig_id = getattr(task, 'original_assignee_id', None)
@@ -91,6 +97,7 @@ def _build_assignment_tag(task, tech_user_id: str) -> Tuple[str, bool, str]:
     return 'DE_XUAT_MOI', False, orig_name
 
 
+# Chọn điểm gần tiếp theo khi dựng lộ trình trong lịch.
 def sub_decode_route_nearest_neighbor(tech, assigned_tasks: List[Any],
                                       current_time=None) -> List[Any]:
     """
@@ -163,6 +170,7 @@ def sub_decode_route_nearest_neighbor(tech, assigned_tasks: List[Any],
     return ordered
 
 
+# Mô phỏng một ca theo cách tính cũ.
 def _simulate_single_shift_legacy(tech, ordered_tasks: List[Any],
                                   warehouse_coords: Optional[Tuple[float, float, int, str]],
                                   shift_start_time,
@@ -319,6 +327,7 @@ def _simulate_single_shift_legacy(tech, ordered_tasks: List[Any],
     }
 
 
+# Ghép thời gian di chuyển và làm việc để kiểm tra lịch của từng người.
 def simulate_technician_timeline(tech, ordered_tasks: List[Any],
                                  warehouse_coords: Optional[Tuple[float, float, int, str]] = None,
                                  shift_start_time=None,
@@ -426,6 +435,7 @@ def simulate_technician_timeline(tech, ordered_tasks: List[Any],
         })
 
     # Helper to place non-interruptible task inside the earliest fitting ShiftWindow
+    # Tìm khoảng trống sớm nhất có thể nhận thêm việc.
     def _place_in_earliest_slot(task, is_fixed_flag: bool) -> None:
         nonlocal total_repair_mins, total_travel_mins, total_warehouse_mins
         nonlocal committed_total_mins, new_assigned_total_mins, total_distance_meters

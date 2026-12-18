@@ -1,3 +1,4 @@
+# Tiếp nhận yêu cầu và trả kết quả về cổng quản lý.
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -6,6 +7,7 @@ from users.decorators import permission_required
 from django.contrib import messages
 import json
 
+# Đối chiếu quyền thao tác trên trang.
 def check_perm(request, perm):
     if not request.user or not request.user.is_authenticated:
         return False
@@ -28,6 +30,7 @@ def check_perm(request, perm):
         return any(p in request._user_permissions_cache for p in perm)
     return perm in request._user_permissions_cache
 
+# Xử lý đăng nhập trang quản lý.
 def portal_login(request):
     if request.user.is_authenticated:
         return redirect('portal_dashboard')
@@ -58,6 +61,7 @@ def portal_login(request):
 
     return render(request, 'login.html')
 
+# Kết thúc phiên quản lý.
 def portal_logout(request):
     logout(request)
     resp = redirect('portal_login')
@@ -66,11 +70,13 @@ def portal_logout(request):
     resp.delete_cookie('googtrans', domain=host, path='/')
     return resp
 
+# Hiển thị trang giới thiệu.
 def portal_landing(request):
     """Public landing page with EAM overview and System Super Admin contact form."""
     return render(request, 'landing.html')
 
 
+# Chọn trang đích khi truy cập cổng quản lý.
 def portal_root(request):
     """
     Serve the public landing page for unauthenticated visitors at `/`,
@@ -83,6 +89,7 @@ def portal_root(request):
     return portal_landing(request)
 
 
+# Tiếp nhận liên hệ từ trang giới thiệu.
 @require_http_methods(['POST'])
 def portal_contact(request):
     """Handle public contact form submissions and forward email to System Super Admin."""
@@ -138,6 +145,7 @@ def portal_contact(request):
     )
 
 
+# Tập hợp số liệu cho trang tổng quan.
 @login_required(login_url='portal_login')
 def portal_dashboard(request):
     from analytics.services import DashboardCacheService
@@ -194,6 +202,7 @@ def portal_dashboard(request):
     }
     return render(request, 'dashboard.html', context)
 
+# Quản lý danh sách doanh nghiệp.
 @login_required(login_url='portal_login')
 @permission_required('system:admin')
 def portal_tenants(request):
@@ -244,6 +253,7 @@ def portal_tenants(request):
     tenants = Tenant.objects.all().order_by('-created_at')
     return render(request, 'tenants.html', {'tenants': tenants})
 
+# Quản lý tài khoản quản trị của từng doanh nghiệp.
 @login_required(login_url='portal_login')
 @permission_required('system:admin')
 def portal_tenant_admins(request):
@@ -334,6 +344,7 @@ def portal_tenant_admins(request):
 
 
 
+# Xử lý cấu hình của doanh nghiệp.
 @login_required(login_url='portal_login')
 @permission_required('tenant:read')
 def portal_settings(request):
@@ -384,6 +395,7 @@ def portal_settings(request):
     return render(request, 'settings.html', {'tenant': tenant})
 
 
+# Tiếp nhận yêu cầu đổi mật khẩu.
 @login_required(login_url='portal_login')
 def portal_change_password(request):
     import json
@@ -408,6 +420,7 @@ def portal_change_password(request):
             return JsonResponse({'success': False, 'error': str(e)}, status=400)
     return JsonResponse({'success': False, 'error': 'Invalid method'}, status=405)
 
+# Khởi tạo quy trình lấy lại mật khẩu.
 def portal_forgot_password(request):
     import json
     import random
@@ -467,6 +480,7 @@ def portal_forgot_password(request):
             return JsonResponse({'success': False, 'error': 'Yêu cầu không hợp lệ. Vui lòng thử lại.'}, status=400)
     return JsonResponse({'success': False, 'error': 'Invalid method'}, status=405)
 
+# Xử lý bước đặt lại mật khẩu.
 def portal_reset_password(request):
     import json
     from django.utils import timezone
@@ -508,6 +522,7 @@ def portal_reset_password(request):
 FIELD_WORKFORCE_PERMISSIONS = {'work_order:execute', 'work_order:update', 'work_order:reassign', 'workforce:read'}
 TECH_ROLE_KEYWORDS = ['TECH', 'OPERATOR', 'MAINTENANCE', 'THO', 'KY_THUAT', 'BAO_TRI', 'VAN_HANH', 'HIEN_TRUONG', 'SUA_CHUA', 'CO_DIEN']
 
+# Xác định vai trò làm việc tại hiện trường.
 def is_field_workforce_role(role):
     name_upper = (getattr(role, 'name', '') or '').upper()
     if name_upper in ['SUPER_ADMIN', 'SYSTEM_ADMIN']:
@@ -516,6 +531,7 @@ def is_field_workforce_role(role):
         return True
     return any(k in name_upper for k in TECH_ROLE_KEYWORDS)
 
+# Quản lý tài khoản và người dùng.
 @login_required(login_url='portal_login')
 @permission_required('user:read')
 def portal_users(request):
@@ -945,6 +961,7 @@ def portal_users(request):
         'pending_users': pending_users
     })
 
+# Đọc ảnh đăng ký khuôn mặt của người dùng.
 @login_required(login_url='portal_login')
 def portal_user_face_photo(request, user_id):
     """
@@ -991,6 +1008,7 @@ def portal_user_face_photo(request, user_id):
         return HttpResponse("Không thể giải mã dữ liệu ảnh sinh trắc học an toàn.", status=500, content_type='text/plain; charset=utf-8')
 
 
+# Quản lý vai trò và các quyền đi kèm.
 @login_required(login_url='portal_login')
 @permission_required('role:read')
 def portal_roles(request):
@@ -1106,6 +1124,7 @@ def portal_roles(request):
     permissions = Permission.objects.exclude(id='system:admin').order_by('name')
     return render(request, 'roles.html', {'roles': roles, 'permissions': permissions})
 
+# Quản lý phân loại tài sản và sơ đồ mặt bằng.
 @login_required(login_url='portal_login')
 @permission_required(('asset_category:read', 'asset:read'))
 def portal_asset_categories(request):
@@ -1331,6 +1350,7 @@ def portal_asset_categories(request):
         'factory_dim_json': factory_dim_json,
     })
 
+# Quản lý mẫu phân cấp tài sản.
 @login_required(login_url='portal_login')
 @permission_required(('asset_category:read', 'asset:read'))
 def portal_hierarchy_templates(request):
@@ -1403,6 +1423,7 @@ def portal_hierarchy_templates(request):
         'category_count': category_count
     })
 
+# Xử lý danh mục vị trí.
 @login_required(login_url='portal_login')
 @permission_required(('asset_category:read', 'asset:read'))
 def portal_locations(request):
@@ -1599,6 +1620,7 @@ def portal_locations(request):
         'isActive': loc.is_active
     } for loc in locations]})
 
+# Quản lý hồ sơ máy và dữ liệu kiểm tra.
 @login_required(login_url='portal_login')
 @permission_required('asset:read')
 def portal_asset_registry(request):
@@ -1740,6 +1762,7 @@ def portal_asset_registry(request):
 
     import unicodedata
     import re
+    # Đổi đường dẫn phân cấp sang dạng ltree.
     def format_to_ltree(input_str):
         if not input_str: return ""
         normalized = unicodedata.normalize('NFD', input_str)
@@ -1757,6 +1780,7 @@ def portal_asset_registry(request):
     zones_data = [{'id': str(z.id), 'name': z.name, 'code': z.code, 'parent_id': str(z.parent_id or ''), 'floor_level': z.floor_level, 'center_x': z.center_x, 'center_y': z.center_y} for z in zones]
 
     # Build 2-Tier Tree Data (Floorplan -> Zones)
+    # Dựng cây vị trí theo quan hệ cha con.
     def build_location_tree(parent_fp_id=None):
         nodes = []
         if parent_fp_id is None:
@@ -1767,6 +1791,7 @@ def portal_asset_registry(request):
                 child_zone_names = {z.name for z in child_zones_of_fp if z.name}
                 child_zone_ids = {str(z.id) for z in child_zones_of_fp}
 
+                # Kiểm tra tài sản thuộc khu vực con.
                 def asset_belongs_to_child(a):
                     if a.location_id and str(a.location_id) in child_zone_ids:
                         return True
@@ -1830,6 +1855,7 @@ def portal_asset_registry(request):
 
     tree_locations = build_location_tree(None)
     assigned_in_tree_ids = set()
+    # Thu thập mã tài sản trong nhánh đang xét.
     def collect_tree_asset_ids(tree_nodes):
         for n in tree_nodes:
             for a in n.get('assets', []):
@@ -1852,6 +1878,7 @@ def portal_asset_registry(request):
     }
     return render(request, 'asset_registry.html', context)
 
+# Điều phối các thao tác trên phiếu từ trang quản lý.
 @login_required(login_url='portal_login')
 @permission_required('work_order:read')
 def portal_work_orders(request):
@@ -1873,7 +1900,7 @@ def portal_work_orders(request):
                 wo_id = data.get('work_order_id') or data.get('id') or data.get('wo_id')
                 wo = WorkOrder.objects.filter(id=wo_id, tenant_id=tenant_id).first()
                 if not wo:
-                    return JsonResponse({'success': False, 'error': 'Work Order không tồn tại'}, status=404)
+                    return JsonResponse({'success': False, 'error': 'Phiếu công việc không tồn tại'}, status=404)
                 description = str(data.get('description', '') or '').strip()
                 if not description:
                     return JsonResponse({'success': False, 'error': 'Vui lòng nhập mô tả chi tiết sự cố phát sinh.'}, status=400)
@@ -1978,7 +2005,7 @@ def portal_work_orders(request):
                     return JsonResponse({'success': False, 'error': 'Permission denied: work_order:create required'}, status=403)
                 asset_id = data.get('asset_id')
                 if not asset_id:
-                    return JsonResponse({'success': False, 'error': 'Vui lòng chọn thiết bị / tài sản cho Work Order.'}, status=400)
+                    return JsonResponse({'success': False, 'error': 'Vui lòng chọn thiết bị cho phiếu công việc.'}, status=400)
                 assigned_to_id = data.get('assigned_to_id')
 
                 # Auto-inherit location from asset if not manually supplied
@@ -2027,6 +2054,7 @@ def portal_work_orders(request):
                     if loc_match:
                         incident_loc_id = loc_match.id
 
+                # Đọc giá trị giờ từ dữ liệu nhập.
                 def parse_time_val(t_val):
                     if not t_val:
                         return None
@@ -2247,12 +2275,14 @@ def portal_work_orders(request):
                         if str(wo.assigned_to_id) != str(request.user.id) and not check_perm(request, 'work_order:update'):
                             raise Exception("Only the assignee can complete the Work Order")
 
+                        # Tách giá trị cần xử lý.
                         def _extract_val(d, *keys, default=None):
                             for k in keys:
                                 if k in d and d[k] is not None:
                                     return d[k]
                             return default
 
+                        # Đọc số thập phân.
                         def _extract_decimal(d, *keys):
                             for k in keys:
                                 if k in d and d[k] is not None:
@@ -2328,7 +2358,7 @@ def portal_work_orders(request):
                     return JsonResponse({'success': False, 'error': 'Permission denied: work_order:update required'}, status=403)
                 asset_id = data.get('asset_id')
                 if not asset_id:
-                    return JsonResponse({'success': False, 'error': 'Vui lòng chọn thiết bị / tài sản cho Work Order.'}, status=400)
+                    return JsonResponse({'success': False, 'error': 'Vui lòng chọn thiết bị cho phiếu công việc.'}, status=400)
                 assigned_to_id = data.get('assigned_to_id')
 
                 wo.title = data.get('title')
@@ -2487,7 +2517,7 @@ def portal_work_orders(request):
                 item = WorkOrderChecklistItem.objects.get(id=data.get('item_id'), tenant_id=tenant_id)
                 wo = item.work_order
                 if item.is_mandatory and (wo.maintenance_action == 'CORE_REPLACEMENT' or getattr(wo, 'severity_level', None) == 'CRITICAL_OVERHAUL'):
-                    return JsonResponse({'success': False, 'error': 'Không thể xóa mục checklist bắt buộc của quy trình đại tu CORE_REPLACEMENT.'}, status=400)
+                    return JsonResponse({'success': False, 'error': 'Không thể xóa bước kiểm tra bắt buộc của quy trình đại tu CORE_REPLACEMENT.'}, status=400)
                 item.delete()
             else:
                 if not check_perm(request, 'work_order:delete'):
@@ -2704,6 +2734,7 @@ def portal_work_orders(request):
         'current_user_id': str(request.user.id),
     })
 
+# Xử lý nghiệp vụ vật tư tại kho.
 @login_required(login_url='portal_login')
 @permission_required('inventory:read')
 def portal_inventory(request):
@@ -2778,6 +2809,7 @@ def portal_inventory(request):
                 return JsonResponse({'success': False, 'error': 'Đơn giá phải lớn hơn hoặc bằng 0.'}, status=400)
 
             with transaction.atomic():
+                # Khóa dòng phụ tùng của đúng doanh nghiệp trong lúc cập nhật tồn kho.
                 sp = SparePart.objects.select_for_update().get(id=data.get('id'), tenant_id=tenant_id)
                 if 'name' in data and data['name']:
                     sp.name = data['name']
@@ -2858,6 +2890,7 @@ def portal_inventory(request):
         'floorplans_json': json.dumps(floorplans_list, default=str),
     })
 
+# Quản lý kế hoạch bảo trì định kỳ.
 @login_required(login_url='portal_login')
 @permission_required('pm_plan:read')
 def portal_pm_plans(request):
@@ -3157,6 +3190,7 @@ def portal_pm_plans(request):
         'user_is_restricted_floorplan': user_is_restricted_floorplan,
     })
 
+# Gắn kế hoạch với tài sản cần bảo trì.
 @login_required(login_url='portal_login')
 @permission_required('pm_plan:read')
 def portal_pm_plan_assignments(request, plan_id=None, assignment_id=None):
@@ -3225,6 +3259,7 @@ def portal_pm_plan_assignments(request, plan_id=None, assignment_id=None):
 
 
 
+# Tra cứu lịch sử thao tác.
 @login_required(login_url='portal_login')
 @permission_required('audit_logs:read')
 def portal_audit_logs(request):
@@ -3242,6 +3277,7 @@ def portal_audit_logs(request):
         'deletes': deletes
     })
 
+# Mở trang báo cáo theo phạm vi được phép.
 @login_required(login_url='portal_login')
 @permission_required('reports:read')
 def portal_reports(request):
@@ -3262,6 +3298,7 @@ def portal_reports(request):
     }
     return render(request, 'reports.html', context)
 
+# Hiển thị phần dự báo chi phí.
 def portal_cost_forecasting(request):
     if not request.user.is_authenticated:
         return redirect('portal_login')
@@ -3292,20 +3329,24 @@ def portal_cost_forecasting(request):
     return render(request, 'cost_forecasting.html', context)
 
 
+# Chuyển tới phiếu được liên kết.
 def portal_work_order_redirect(request, wo_id):
     return redirect(f"/portal/work-orders/?id={wo_id}")
 
 
+# Chuyển tới hồ sơ tài sản.
 def portal_asset_redirect(request, asset_id):
     return redirect(f"/portal/assets/?assetId={asset_id}")
 
 
+# Xử lý thông báo trên cổng quản lý.
 def portal_notifications(request):
     if not request.user.is_authenticated:
         return redirect('portal_login')
     return redirect('/portal/?open_notifications=1')
 
 
+# Hiển thị trang từ chối truy cập.
 def custom_403_view(request, exception=None):
     import re
     error_msg = str(exception) if exception else "Bạn không có quyền truy cập tài nguyên này."
@@ -3313,24 +3354,24 @@ def custom_403_view(request, exception=None):
     required_perm = match.group(1) if match else None
 
     perm_names = {
-        'user:read': 'Xem danh sách người dùng (Read Users)',
-        'user:create': 'Tạo người dùng mới (Create User)',
-        'role:read': 'Xem danh sách vai trò (Read Roles)',
-        'role:create': 'Tạo & phân quyền vai trò (Manage Roles)',
-        'tenant:read': 'Cấu hình hệ thống Tenant (Tenant Settings)',
-        'asset:read': 'Xem danh mục tài sản (Read Assets)',
-        'work_order:read': 'Xem lệnh làm việc (Read Work Orders)',
-        'work_order:execute': 'Thực thi lệnh làm việc (Execute Work Orders)',
-        'pm_plan:read': 'Xem kế hoạch bảo trì PM (Read PM Plans)',
-        'inventory:read': 'Xem kho & phụ tùng (Read Inventory)',
-        'audit_logs:read': 'Xem nhật ký kiểm toán (Read Audit Logs)',
-        'reports:read': 'Xem báo cáo doanh nghiệp (Read Enterprise Reports)',
-        'reports:export': 'Xuất báo cáo doanh nghiệp (Export Enterprise Reports)',
-        'system:admin': 'Quản trị viên toàn hệ thống (Super Admin)',
-        'asset_category:read': 'Cấu hình phân loại tài sản (Asset Config)',
-        'workforce:read': 'Quản lý lực lượng & công cụ (Workforce & Specialized Tools)',
-        'cost_forecast:read': 'Dự báo chi phí & ngân sách (Cost Forecasting & Budgeting)',
-        'assistant:manage_knowledge': 'Quản trị Tri thức AI (AI Knowledge Management)',
+        'user:read': 'Xem danh sách người dùng',
+        'user:create': 'Tạo người dùng mới',
+        'role:read': 'Xem danh sách vai trò',
+        'role:create': 'Tạo & phân quyền vai trò',
+        'tenant:read': 'Cấu hình doanh nghiệp',
+        'asset:read': 'Xem danh mục tài sản',
+        'work_order:read': 'Xem phiếu công việc',
+        'work_order:execute': 'Thực thi phiếu công việc',
+        'pm_plan:read': 'Xem kế hoạch bảo trì PM',
+        'inventory:read': 'Xem kho & phụ tùng',
+        'audit_logs:read': 'Xem nhật ký kiểm toán',
+        'reports:read': 'Xem báo cáo doanh nghiệp',
+        'reports:export': 'Xuất báo cáo doanh nghiệp',
+        'system:admin': 'Quản trị viên toàn hệ thống',
+        'asset_category:read': 'Cấu hình phân loại tài sản',
+        'workforce:read': 'Quản lý lực lượng & công cụ',
+        'cost_forecast:read': 'Dự báo chi phí & ngân sách',
+        'assistant:manage_knowledge': 'Quản trị Tri thức AI',
     }
 
     context = {
@@ -3346,6 +3387,7 @@ def custom_403_view(request, exception=None):
 # WORKFORCE & TOOLS (MAINTENANCE RESOURCES MANAGEMENT)
 # ==============================================================================
 
+# Quản lý nhân lực và dụng cụ.
 @login_required(login_url='portal_login')
 def portal_workforce_tools(request):
     """
@@ -3566,6 +3608,7 @@ def portal_workforce_tools(request):
     return render(request, 'workforce_tools.html', context)
 
 
+# Xử lý dữ liệu kỹ năng.
 @login_required(login_url='portal_login')
 def portal_workforce_skills_api(request):
     """API for Managing Skills (Create, Update, Toggle Active)"""
@@ -3632,6 +3675,7 @@ def portal_workforce_skills_api(request):
 
 
 
+# Quản lý loại chứng chỉ.
 @login_required(login_url='portal_login')
 def portal_cert_types_api(request):
     """API for Managing Certification Types"""
@@ -3689,6 +3733,7 @@ def portal_cert_types_api(request):
 
 
 
+# Quản lý mẫu ca trực.
 @login_required(login_url='portal_login')
 def portal_shift_templates_api(request):
     """API for Managing Shift Templates"""
@@ -3747,6 +3792,7 @@ def portal_shift_templates_api(request):
 
 
 
+# Xử lý lịch làm việc.
 @login_required(login_url='portal_login')
 def portal_schedules_api(request):
     """API for Updating Technician Schedules on Specific Dates"""
@@ -3885,6 +3931,7 @@ def portal_schedules_api(request):
 
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
 
+# Tính trước các thay đổi khi xếp ca hàng loạt.
 def _compute_batch_schedule_plan(tenant_id, data):
     """
     Shared validator and planner for Batch Technician Shift Scheduling (Preview & Atomic Save).
@@ -4033,6 +4080,7 @@ def _compute_batch_schedule_plan(tenant_id, data):
     WEEKDAY_LABELS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật']
     VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
+    # Tính mốc bắt đầu và kết thúc ca.
     def _shift_interval(d, tmpl):
         if not tmpl:
             return None, None
@@ -4245,6 +4293,7 @@ def _compute_batch_schedule_plan(tenant_id, data):
     }, None, 200
 
 
+# Trả kết quả xếp ca để kiểm tra trước khi lưu.
 @login_required(login_url='portal_login')
 def portal_schedules_batch_preview_api(request):
     """POST /portal/workforce-tools/api/schedules/batch-preview/"""
@@ -4266,6 +4315,7 @@ def portal_schedules_batch_preview_api(request):
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
+# Lưu lịch phân ca hàng loạt.
 @login_required(login_url='portal_login')
 def portal_schedules_batch_save_api(request):
     """POST /portal/workforce-tools/api/schedules/batch-save/ — Atomic multi-day schedule persistence."""
@@ -4408,6 +4458,7 @@ def portal_schedules_batch_save_api(request):
 
 
 
+# Cung cấp dữ liệu vị trí.
 @login_required(login_url='portal_login')
 def portal_locations_api(request):
     """API for Managing Locations / Zones with Floorplan & Spatial Coordinates"""
@@ -4824,6 +4875,7 @@ def portal_locations_api(request):
 
 
 
+# Xử lý danh mục dụng cụ.
 @login_required(login_url='portal_login')
 def portal_tools_api(request):
     """API for Managing Specialized Tools"""
@@ -4878,6 +4930,7 @@ def portal_tools_api(request):
 
 
 
+# Quản lý từng dụng cụ vật lý.
 @login_required(login_url='portal_login')
 def portal_tool_instances_api(request):
     """API for Managing Tool Instances (Serial Numbers & Calibration)"""
@@ -4949,6 +5002,7 @@ def portal_tool_instances_api(request):
 
 
 
+# Xử lý lượt giữ chỗ dụng cụ.
 @login_required(login_url='portal_login')
 def portal_tool_reservations_api(request):
     """API for Managing Tool Reservations (Mark Returned, Cancel)"""
@@ -4969,6 +5023,7 @@ def portal_tool_reservations_api(request):
             action = data.get('action', 'RETURN')  # 'RETURN' or 'CANCEL'
 
             with transaction.atomic():
+                # Đọc lại lượt giữ chỗ có khóa trước khi ghi nhận trả dụng cụ.
                 res = ToolReservation.objects.select_for_update().filter(id=res_id, tenant_id=tenant_id).first()
                 if not res:
                     return JsonResponse({'success': False, 'error': 'Bản ghi giữ chỗ không tồn tại.'}, status=404)
@@ -4997,6 +5052,7 @@ def portal_tool_reservations_api(request):
 
 
 
+# Quản lý tài liệu dùng cho trợ lý kỹ thuật.
 @login_required(login_url='portal_login')
 def portal_rag_knowledge(request):
     """

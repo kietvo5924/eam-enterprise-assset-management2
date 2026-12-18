@@ -1,3 +1,4 @@
+# Đăng ký phân hệ dữ liệu dùng chung.
 from django.apps import AppConfig
 
 

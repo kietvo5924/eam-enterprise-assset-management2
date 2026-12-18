@@ -1,3 +1,4 @@
+# Khai báo kết nối và tham số cho cấu hình hệ thống.
 """
 Django settings for config project.
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# Điểm vào để chạy các lệnh quản trị Django.
 """
 Workspace root forwarder for Django management tasks.
 Allows running 'python manage.py <command>' directly from the repository root.
@@ -6,6 +7,7 @@ Allows running 'python manage.py <command>' directly from the repository root.
 import os
 import sys
 
+# Chuyển các tham số dòng lệnh cho Django.
 def main():
     repo_dir = os.path.dirname(os.path.abspath(__file__))
     app_dir = os.path.join(repo_dir, "eam_app")

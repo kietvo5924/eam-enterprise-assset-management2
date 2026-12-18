@@ -1,6 +1,8 @@
+{# Giao diện tài khoản và phân quyền. #}
 {% extends "base.html" %}
+{% load portal_labels %}
 
-{% block title %}Quản Lý Người Dùng - EAM System{% endblock %}
+{% block title %}Quản Lý Người Dùng - Hệ thống EAM{% endblock %}
 {% block breadcrumb %}Người dùng hệ thống{% endblock %}
 
 {% block content %}
@@ -33,7 +35,7 @@
         <button onclick="openInviteModal()" class="rounded-lg h-8 sm:h-9 px-3 border border-neutral-200/80 font-bold hover:border-primary hover:text-primary transition shadow-xs bg-white hover:bg-primary-50/50 flex items-center justify-center gap-1.5 text-xs text-neutral-700">
           <i class="ph ph-envelope-simple text-sm font-bold"></i> Mời Thành Viên
         </button>
-        <button onclick="openUserModal()" aria-label="Add User" class="rounded-lg h-8 sm:h-9 px-4 bg-gradient-to-r from-primary to-primary-600 hover:from-primary-500 hover:to-primary-700 shadow-xs border-0 transition font-bold text-white flex items-center justify-center gap-1.5 text-xs hover:scale-102">
+        <button onclick="openUserModal()" aria-label="Thêm người dùng" class="rounded-lg h-8 sm:h-9 px-4 bg-gradient-to-r from-primary to-primary-600 hover:from-primary-500 hover:to-primary-700 shadow-xs border-0 transition font-bold text-white flex items-center justify-center gap-1.5 text-xs hover:scale-102">
           <i class="ph ph-user-plus text-sm font-bold"></i> Thêm Người Dùng <span class="sr-only">Add User</span>
         </button>
         {% endif %}
@@ -130,7 +132,7 @@
             <th class="px-4 py-2.5 font-bold cursor-pointer select-none" onclick="setSort('username')">Tên tài khoản <i id="sort-icon-username" class="ph-bold ph-arrows-down-up text-[10px] ml-1 opacity-50 sort-icon"></i></th>
             <th class="px-4 py-2.5 font-bold cursor-pointer select-none" onclick="setSort('email')">Email <i id="sort-icon-email" class="ph-bold ph-arrows-down-up text-[10px] ml-1 opacity-50 sort-icon"></i></th>
             {% if is_system_admin or user.tenant.tenant_code == 'SYSTEM' %}
-            <th class="px-4 py-2.5 font-bold cursor-pointer select-none" onclick="setSort('tenant')">Đơn vị (Tenant) <i id="sort-icon-tenant" class="ph-bold ph-arrows-down-up text-[10px] ml-1 opacity-50 sort-icon"></i></th>
+            <th class="px-4 py-2.5 font-bold cursor-pointer select-none" onclick="setSort('tenant')">Đơn vị <i id="sort-icon-tenant" class="ph-bold ph-arrows-down-up text-[10px] ml-1 opacity-50 sort-icon"></i></th>
             {% endif %}
             <th class="px-4 py-2.5 font-bold relative group">
                 <div class="flex items-center cursor-pointer select-none" onclick="toggleFilterDropdown(event, 'user-status-filter')">
@@ -185,7 +187,7 @@
             <td class="px-4 py-3">
               <div class="flex flex-wrap gap-1 items-center">
                 {% for role in u.roles.all %}
-                  <span class="px-2 py-0.5 bg-blue-50 border border-blue-200 text-blue-700 rounded-md text-xs">{{ role.name }}</span>
+                  <span class="px-2 py-0.5 bg-blue-50 border border-blue-200 text-blue-700 rounded-md text-xs">{{ role.name|role_label }}</span>
                 {% endfor %}
                 {% if u.can_execute_wo %}
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-md text-xs font-bold shadow-xs" title="Kỹ thuật viên thực thi công việc: work_order:execute">
@@ -196,15 +198,15 @@
             </td>
             <td class="px-4 py-3 text-right">
               {% if 'user:update' in user_permissions %}
-              <button onclick="openUserModal('{{ u.id }}', '{{ u.username }}', '{{ u.email|default:'' }}', '{{ u.status }}', [{% for r in u.roles.all %}'{{ r.id }}',{% endfor %}])" class="text-gray-500 hover:text-primary transition-colors p-1" title="Edit User">
+              <button onclick="openUserModal('{{ u.id }}', '{{ u.username }}', '{{ u.email|default:'' }}', '{{ u.status }}', [{% for r in u.roles.all %}'{{ r.id }}',{% endfor %}])" class="text-gray-500 hover:text-primary transition-colors p-1" title="Chỉnh sửa người dùng">
                 <i class="ph ph-pencil-simple text-lg font-bold"></i>
               </button>
               {% if u.status == 'INACTIVE' %}
-                <button onclick="enableUser('{{ u.id }}')" class="text-gray-500 hover:text-green-500 transition-colors p-1 ml-2" title="Unblock User">
+                <button onclick="enableUser('{{ u.id }}')" class="text-gray-500 hover:text-green-500 transition-colors p-1 ml-2" title="Mở khóa tài khoản">
                   <i class="ph-fill ph-check-circle text-lg"></i>
                 </button>
               {% else %}
-                <button onclick="disableUser('{{ u.id }}')" class="text-gray-500 hover:text-danger transition-colors p-1 ml-2" title="Block User">
+                <button onclick="disableUser('{{ u.id }}')" class="text-gray-500 hover:text-danger transition-colors p-1 ml-2" title="Khóa tài khoản">
                   <i class="ph ph-prohibit text-lg font-bold"></i>
                 </button>
               {% endif %}
@@ -280,17 +282,17 @@
           <div id="status-field" class="hidden">
             <label class="block text-xs font-bold text-neutral-700 mb-1">Trạng thái tài khoản</label>
             <select id="user-status" class="w-full px-3.5 h-10 bg-neutral-50 border border-neutral-300 rounded-lg text-xs focus:outline-none focus:border-primary focus:bg-white hover:border-primary transition">
-              <option value="ACTIVE">Đang hoạt động (ACTIVE)</option>
-              <option value="PENDING">Chờ duyệt (PENDING)</option>
-              <option value="INACTIVE">Vô hiệu hóa (INACTIVE)</option>
+              <option value="ACTIVE">Đang hoạt động</option>
+              <option value="PENDING">Chờ duyệt</option>
+              <option value="INACTIVE">Vô hiệu hóa</option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-neutral-700 mb-1">Gán vai trò (Roles)</label>
-            <select id="user-roles" multiple placeholder="Select roles..." autocomplete="off">
+            <label class="block text-xs font-bold text-neutral-700 mb-1">Gán vai trò</label>
+            <select id="user-roles" multiple placeholder="Chọn vai trò…" autocomplete="off">
                 {% for r in roles %}
-                <option value="{{ r.id }}">{{ r.name }}{% if r.tenant and r.tenant.name != 'EAM System (Host Tenant)' %} ({{ r.tenant.name }}){% endif %}</option>
+                <option value="{{ r.id }}">{{ r.name|role_label }}{% if r.tenant and r.tenant.name != 'EAM System (Host Tenant)' %} ({{ r.tenant.name }}){% endif %}</option>
                 {% endfor %}
             </select>
           </div>
@@ -485,10 +487,10 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-neutral-700 mb-1">Vai trò (Roles)</label>
+          <label class="block text-xs font-bold text-neutral-700 mb-1">Vai trò</label>
           <select id="invite-roles" multiple placeholder="Chọn vai trò..." autocomplete="off">
               {% for r in roles %}
-              <option value="{{ r.id }}">{{ r.name }}</option>
+              <option value="{{ r.id }}">{{ r.name|role_label }}</option>
               {% endfor %}
           </select>
         </div>
@@ -521,8 +523,8 @@
             <i class="ph-fill ph-file-xls text-3xl drop-shadow-sm"></i>
           </div>
           <div>
-            <h3 class="text-2xl font-black text-white m-0 tracking-tight drop-shadow-sm">Bulk Import Users</h3>
-            <p class="text-primary-100 font-medium m-0 mt-1 text-[13px] opacity-90">Onboard members via spreadsheet</p>
+            <h3 class="text-2xl font-black text-white m-0 tracking-tight drop-shadow-sm">Nhập danh sách người dùng</h3>
+            <p class="text-primary-100 font-medium m-0 mt-1 text-[13px] opacity-90">Thêm thành viên từ bảng tính</p>
           </div>
         </div>
       </div>
@@ -534,10 +536,10 @@
           <i class="ph-fill ph-info text-info text-xl mt-0.5 shrink-0"></i>
           <div>
             <p class="text-[13px] font-bold text-neutral-800 m-0 mb-1 flex items-center gap-2">
-              Format: <span class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-neutral-200 text-info font-bold tracking-wide">username, email, password, role1...</span>
+              Định dạng: <span class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-neutral-200 text-info font-bold tracking-wide">username, email, password, role1...</span>
             </p>
             <p class="text-[12px] text-neutral-500 m-0 leading-relaxed font-medium">
-              First row is header. Extra columns map to roles automatically. Upload a CSV file.
+              Tải tệp CSV có hàng đầu tiên là tiêu đề. Các cột bổ sung dùng để gán vai trò.
             </p>
           </div>
         </div>
@@ -552,16 +554,16 @@
                 <i class="ph ph-upload-simple text-3xl drop-shadow-sm"></i>
               </div>
             </div>
-            <h4 class="text-lg font-black text-neutral-800 m-0 mb-1 relative z-10" id="upload-text">Select or drop file</h4>
+            <h4 class="text-lg font-black text-neutral-800 m-0 mb-1 relative z-10" id="upload-text">Chọn hoặc thả tệp</h4>
             <p class="text-neutral-500 font-medium text-[13px] text-center max-w-[250px] relative z-10" id="upload-subtext">
-              Upload <span class="font-bold text-info">.CSV</span> files.
+              Tải tệp <span class="font-bold text-info">.CSV</span> lên.
             </p>
           </div>
         </div>
 
         <div class="mt-4 flex flex-wrap justify-end gap-3 hidden" id="import-actions">
-           <button type="button" onclick="document.getElementById('import-file').value = ''; resetImportUI();" class="px-4 py-2 text-sm font-bold text-neutral-600 bg-neutral-100 rounded-lg">Clear</button>
-           <button type="button" onclick="submitImport()" id="btn-submit-import" class="px-6 py-2 bg-primary text-white text-sm font-bold rounded-lg shadow-md shadow-primary/20">Upload & Import</button>
+           <button type="button" onclick="document.getElementById('import-file').value = ''; resetImportUI();" class="px-4 py-2 text-sm font-bold text-neutral-600 bg-neutral-100 rounded-lg">Xóa lựa chọn</button>
+           <button type="button" onclick="submitImport()" id="btn-submit-import" class="px-6 py-2 bg-primary text-white text-sm font-bold rounded-lg shadow-md shadow-primary/20">Tải lên và nhập dữ liệu</button>
         </div>
       </div>
     </div>
@@ -595,6 +597,7 @@
     
     let currentSort = { col: null, dir: 'asc' };
 
+    // Chọn cách sắp xếp.
     function setSort(colName) {
         if (currentSort.col === colName) {
             currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
@@ -612,6 +615,7 @@
         filterUsers();
     }
     
+    // Bật hoặc ẩn menu bộ lọc.
     function toggleFilterDropdown(event, id) {
         event.stopPropagation();
         const dropdown = document.getElementById(id);
@@ -625,6 +629,7 @@
         document.querySelectorAll('[id$="-filter"]').forEach(el => el.classList.add('hidden'));
     });
     
+    // Lọc danh sách người dùng.
     function filterUsers() {
         const query = document.getElementById('searchInput').value.toLowerCase();
         
@@ -678,8 +683,8 @@
         const paged = filtered.slice(startIdx, endIdx);
         paged.forEach(row => row.style.display = '');
         
-        document.getElementById('userCount').innerText = `${filtered.length} Users Found`;
-        document.getElementById('page-info').innerText = `Page ${currentPage} of ${totalPages} (${filtered.length} items)`;
+        document.getElementById('userCount').innerText = `${filtered.length} người dùng`;
+        document.getElementById('page-info').innerText = `Trang ${currentPage}/${totalPages} (${filtered.length} mục)`;
         document.getElementById('btn-prev').disabled = currentPage === 1;
         document.getElementById('btn-next').disabled = currentPage === totalPages;
         
@@ -697,11 +702,13 @@
         window.history.replaceState({}, '', `${window.location.pathname}?${urlParams}`);
     }
     
+    // Chuyển trang danh sách.
     function changePage(delta) {
         currentPage += delta;
         filterUsers();
     }
 
+    // Mở hồ sơ tài khoản.
     function openUserModal(id='', username='', email='', status='ACTIVE', roleIds=[]) {
         document.getElementById('user-modal').classList.remove('hidden');
         document.getElementById('user-id').value = id;
@@ -716,17 +723,17 @@
         const pwdLabel = document.getElementById('pwd-label');
 
         if (id) {
-            title.innerText = 'Edit User';
-            subtitle.innerText = 'Update the details of the existing user.';
-            btn.innerText = 'Save Changes';
+            title.innerText = 'Chỉnh sửa người dùng';
+            subtitle.innerText = 'Cập nhật thông tin tài khoản.';
+            btn.innerText = 'Lưu thay đổi';
             icon.innerHTML = '<i class="ph-fill ph-pencil-simple text-xl"></i>';
             document.getElementById('user-password').required = false;
             pwdLabel.innerHTML = 'Password <span class="text-neutral-400 font-normal text-xs">- Để trống nếu không đổi</span>';
             document.getElementById('status-field').classList.remove('hidden');
         } else {
-            title.innerText = 'Add New User';
-            subtitle.innerText = 'Fill in the details to create a new user account.';
-            btn.innerText = 'Create User';
+            title.innerText = 'Thêm người dùng';
+            subtitle.innerText = 'Điền thông tin để tạo tài khoản mới.';
+            btn.innerText = 'Tạo tài khoản';
             icon.innerHTML = '<i class="ph-fill ph-user-plus text-xl"></i>';
             document.getElementById('user-password').required = true;
             pwdLabel.innerHTML = 'Initial Password <span class="text-danger">*</span>';
@@ -828,6 +835,7 @@
         document.getElementById('user-msg').classList.add('hidden');
     }
 
+    // Đóng hồ sơ tài khoản.
     function closeUserModal() {
         document.getElementById('user-modal').classList.add('hidden');
         document.getElementById('user-form').reset();
@@ -905,6 +913,7 @@
 
         btn.disabled = true;
 
+        // Gửi thông tin tài khoản.
         function submitUserForm(payload) {
             fetch('{% url "portal_users" %}', {
                 method: method,
@@ -936,6 +945,7 @@
 
         if (hasFaceFile) {
             const reader = new FileReader();
+            // Xử lý sau khi đọc xong dữ liệu.
             reader.onload = function(evt) {
                 data.faceImage = evt.target.result;
                 submitUserForm(data);
@@ -951,6 +961,7 @@
         const file = e.target.files[0];
         if (file) {
             const reader = new FileReader();
+            // Xử lý sau khi đọc xong dữ liệu.
             reader.onload = function(evt) {
                 const img = document.getElementById('face-preview-img');
                 img.src = evt.target.result;
@@ -965,6 +976,7 @@
         }
     });
 
+    // Bỏ ảnh khuôn mặt đã chọn.
     function clearFacePhotoSelection() {
         const faceInput = document.getElementById('user-face-file');
         if (faceInput) faceInput.value = '';
@@ -1004,8 +1016,9 @@
         }
     }
 
+    // Vô hiệu hóa tài khoản.
     function disableUser(id) {
-        if(confirm('Are you sure you want to block this user? This user will no longer be able to log in.')) {
+        if(confirm('Bạn muốn khóa tài khoản này? Người dùng sẽ không thể đăng nhập.')) {
             fetch(`{% url "portal_users" %}?action=disable&id=${id}`, {
                 method: 'PUT',
                 headers: {
@@ -1024,8 +1037,9 @@
         }
     }
 
+    // Kích hoạt lại tài khoản.
     function enableUser(id) {
-        if(confirm('Are you sure you want to unblock this user? This user will regain access.')) {
+        if(confirm('Bạn muốn mở khóa để người dùng có thể đăng nhập lại?')) {
             fetch(`{% url "portal_users" %}?action=enable&id=${id}`, {
                 method: 'PUT',
                 headers: {
@@ -1044,6 +1058,7 @@
         }
     }
 
+    // Mở hộp mời người dùng.
     function openInviteModal() {
         document.getElementById('invite-modal').classList.remove('hidden');
         document.getElementById('invite-form').reset();
@@ -1053,6 +1068,7 @@
         }
     }
 
+    // Đóng hộp mời người dùng.
     function closeInviteModal() {
         document.getElementById('invite-modal').classList.add('hidden');
         if (window.inviteRolesSelect) {
@@ -1099,24 +1115,28 @@
         });
     });
 
+    // Mở hộp nhập dữ liệu.
     function openImportModal() {
         document.getElementById('import-modal').classList.remove('hidden');
         resetImportUI();
     }
 
+    // Đóng hộp nhập dữ liệu.
     function closeImportModal() {
         document.getElementById('import-modal').classList.add('hidden');
     }
 
+    // Đặt lại biểu mẫu nhập tệp.
     function resetImportUI() {
-        document.getElementById('upload-text').innerText = 'Select or drop file';
-        document.getElementById('upload-subtext').innerHTML = 'Upload <span class="font-bold text-info">.CSV</span> files.';
+        document.getElementById('upload-text').innerText = 'Chọn hoặc thả tệp';
+        document.getElementById('upload-subtext').innerHTML = 'Tải tệp <span class="font-bold text-info">.CSV</span> lên.';
         document.getElementById('import-actions').classList.add('hidden');
         const iconContainer = document.getElementById('upload-icon-container');
         iconContainer.className = "w-16 h-16 bg-white rounded-2xl shadow-[0_8px_20px_rgba(0,160,226,0.12)] border border-primary/10 flex items-center justify-center text-primary relative z-10 rotate-3 transition-transform duration-300";
         iconContainer.innerHTML = '<i class="ph ph-upload-simple text-3xl drop-shadow-sm"></i>';
     }
 
+    // Nhận tệp vừa chọn.
     function handleFileSelect(event) {
         const file = event.target.files[0];
         if (file) {
@@ -1130,6 +1150,7 @@
         }
     }
 
+    // Gửi yêu cầu nhập dữ liệu.
     function submitImport() {
         const fileInput = document.getElementById('import-file');
         if (!fileInput.files || fileInput.files.length === 0) return;
@@ -1140,7 +1161,7 @@
         
         const btn = document.getElementById('btn-submit-import');
         btn.disabled = true;
-        btn.innerText = 'Uploading...';
+        btn.innerText = 'Đang tải lên…';
         
         fetch('{% url "portal_users" %}?action=import', {
             method: 'POST',
@@ -1162,7 +1183,7 @@
         })
         .finally(() => {
             btn.disabled = false;
-            btn.innerText = 'Upload & Import';
+            btn.innerText = 'Tải lên và nhập dữ liệu';
         });
     }
 </script>
@@ -1222,6 +1243,7 @@
     window.USER_PROFILES = {};
   }
 
+  // Kiểm tra vai trò kỹ thuật viên.
   function checkTechnicianRoles() {
       if (!window.userRolesSelect) return false;
       const selected = window.userRolesSelect.getValue();
@@ -1247,6 +1269,7 @@
           create: false,
           maxItems: null,
           hideSelected: true,
+          // Xử lý thay đổi lựa chọn.
           onChange: function() {
               checkTechnicianRoles();
           }

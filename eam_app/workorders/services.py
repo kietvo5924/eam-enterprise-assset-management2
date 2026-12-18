@@ -1,3 +1,4 @@
+# Các thao tác nghiệp vụ về phiếu công việc.
 import uuid
 import logging
 from django.db import transaction
@@ -21,6 +22,7 @@ class WorkOrderTransitionService:
     bảo toàn số đo nghiệm thu sau sửa chữa (POST_REPAIR_ACCEPTANCE).
     """
 
+    # Xử lý các cập nhật liên quan khi hoàn tất phiếu.
     @classmethod
     @transaction.atomic
     def complete_work_order(
@@ -43,6 +45,7 @@ class WorkOrderTransitionService:
         if performed_by is not None and user is None:
             user = performed_by
 
+        # Khóa phiếu khi đọc trong giao dịch để các yêu cầu hoàn tất đồng thời được xử lý lần lượt.
         query = WorkOrder.objects.select_for_update()
         if tenant_id:
             query = query.filter(tenant_id=tenant_id)
@@ -88,6 +91,7 @@ class WorkOrderTransitionService:
             raise ValidationError("Chi phí bảo hiểm (insurance_covered_amount) không được là số âm.")
 
         # 1. Idempotency Check: Nếu đã COMPLETED trước đó
+        # Khi nhận lại một phiếu đã hoàn thành, xử lý riêng để tránh ghi nhận hai lần.
         if wo.status == 'COMPLETED':
             # Cơ chế tự phục hồi (self-healing): nếu snapshot chi phí bị thiếu do lỗi trước đó, đóng băng ngay
             cost_obj = CostForecastingService.freeze_work_order_cost(
@@ -117,6 +121,7 @@ class WorkOrderTransitionService:
         import math
 
         for item in wo.checklists.all():
+            # Kiểm tra ở máy chủ vì trạng thái đánh dấu trên điện thoại có thể chưa đồng bộ đầy đủ.
             if item.is_mandatory:
                 if not item.is_completed:
                     raise ValidationError(f"Không thể hoàn thành: Chưa hoàn thành bước bắt buộc '{item.item_name}'")
@@ -188,6 +193,7 @@ class WorkOrderTransitionService:
 
         now = timezone.now()
         wo.completed_at = now
+        # Dấu thời gian này phân biệt phiếu đã xử lý các nghiệp vụ khi hoàn thành với phiếu chỉ mới đổi trạng thái.
         wo.completion_processed_at = now
         wo.status = 'COMPLETED'
         if resolution_notes:
@@ -339,6 +345,7 @@ class WorkOrderTransitionService:
         logger.info(f"[KAFKA MOCK] work_orders_topic - work_order.completed: wo_id={wo.id}, action={wo.maintenance_action}")
         return wo
 
+    # Kiểm tra điều kiện chuyển trạng thái của phiếu.
     @classmethod
     def transition(cls, work_order, new_status, user, **kwargs):
         """
@@ -350,6 +357,7 @@ class WorkOrderTransitionService:
         work_order.save(update_fields=['status', 'updated_at'])
         return work_order
 
+    # Lưu kết quả kiểm tra sau sửa chữa.
     @classmethod
     def _record_post_repair_acceptance(cls, wo, post_repair_data, user, recorded_at):
         from algorithms.anomaly_detection.physical_bounds import validate_physical_bounds
@@ -415,6 +423,7 @@ class WorkOrderTransitionService:
                 remarks=f"Nghiệm thu sau sửa chữa cho phiếu {wo.code or wo.title}"
             )
 
+    # Giải phóng dụng cụ đã giữ cho phiếu.
     @classmethod
     def _release_tool_reservations(cls, wo, returned_at):
         try:
@@ -436,6 +445,7 @@ class WorkOrderTransitionService:
         except Exception as ex:
             logger.warning(f"Lỗi hoàn trả dụng cụ cho WO {wo.id}: {ex}")
 
+    # Cập nhật vị trí kỹ thuật viên sau khi hoàn tất.
     @classmethod
     def _position_technician_on_complete(cls, wo, technician_user, now):
         try:
@@ -467,6 +477,7 @@ class WorkOrderTransitionService:
         except Exception as ex:
             logger.warning(f"Lỗi định vị kỹ thuật viên sau hoàn thành WO {wo.id}: {ex}")
 
+    # Hoàn vật tư đã xuất, đối chiếu lượng đã trả để tránh cộng trùng.
     @classmethod
     @transaction.atomic
     def restore_work_order_inventory(cls, wo):
@@ -489,6 +500,7 @@ class WorkOrderTransitionService:
         all_part_ids = part_ids | issue_part_ids
 
         for pid in all_part_ids:
+            # Khóa đúng dòng vật tư của doanh nghiệp trước khi cộng trả, tránh ghi đè một lần xuất kho khác.
             part = SparePart.objects.select_for_update().filter(id=pid, tenant=wo.tenant).first()
             if not part:
                 continue
@@ -554,6 +566,7 @@ class WorkOrderTransitionService:
                     part.quantity_in_stock += remaining
                     part.save(update_fields=['quantity_in_stock'])
 
+    # Hủy các lượt giữ chỗ theo phiếu.
     @classmethod
     def cancel_work_order_reservations(cls, wo):
         """

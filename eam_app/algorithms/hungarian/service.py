@@ -1,3 +1,4 @@
+# Điều phối các bước xử lý về ghép kỹ thuật viên với vị trí trên phiếu.
 """
 Facade Service for Task 11.1 Hungarian Assignment Optimization
 """
@@ -25,6 +26,7 @@ from .cost_matrix import (
 from .solver import solve_kuhn_munkres
 
 
+# Chọn tên hiển thị của tài khoản.
 def get_user_display_name(user) -> str:
     if not user:
         return ""
@@ -35,6 +37,7 @@ def get_user_display_name(user) -> str:
     return getattr(user, 'username', str(user))
 
 
+# Xác định ai đang trong ca tại thời điểm điều phối.
 def resolve_instant_shift_statuses(tech_profiles: List[TechnicianProfile], tenant, current_time) -> Dict[Any, Dict[str, Any]]:
     """
     Resolves exact active shift window & status for each technician at `current_time`
@@ -77,6 +80,7 @@ def resolve_instant_shift_statuses(tech_profiles: List[TechnicianProfile], tenan
     except Exception:
         pass
 
+    # Dựng khoảng thời gian kiểm tra ca.
     def _build_window(work_date, sh_tmpl):
         st = sh_tmpl.start_time
         et = sh_tmpl.end_time
@@ -182,6 +186,7 @@ class HungarianAssignmentService:
     in Enterprise Asset Management (Instant 1-1 Emergency Dispatch).
     """
 
+    # Tính phương án để quản lý xem trước khi ghi.
     @classmethod
     def preview(cls, tenant, work_order_ids: Optional[List[str]] = None, current_time=None) -> Dict[str, Any]:
         """
@@ -333,6 +338,7 @@ class HungarianAssignmentService:
             effective_tech = tech
             if active_loc:
                 class EffectiveTechProxy:
+                    # Khởi tạo EffectiveTechProxy từ base, loc.
                     def __init__(self, base, loc):
                         self._base = base
                         self.user = base.user
@@ -348,6 +354,7 @@ class HungarianAssignmentService:
                         self.floor_level = loc['floor_level'] if loc.get('floor_level') is not None else base.floor_level
                         self.zone_id = loc['zone_id'] if loc.get('zone_id') else base.zone_id
 
+                    # Tra thuộc tính chưa được tìm thấy trực tiếp trên đối tượng.
                     def __getattr__(self, name):
                         return getattr(self._base, name)
 
@@ -393,6 +400,7 @@ class HungarianAssignmentService:
         infeasible_crew_wo_ids = set()
         for c_idx, (r_idx, cost_val) in raw_pair_lookup.items():
             slot = active_slots[c_idx]
+            # Nếu thiếu người đủ điều kiện ở một vai trò bắt buộc, phải xét lại cả nhóm của phiếu.
             if cost_val >= (BIG_M / 2.0) and getattr(slot, 'slot_role', 'SOLO') in ('LEAD', 'ASSIST'):
                 infeasible_crew_wo_ids.add(slot.original_id)
 
@@ -524,6 +532,7 @@ class HungarianAssignmentService:
             "costMatrix": raw_matrix
         }
 
+    # Áp dụng phương án đã xác nhận.
     @classmethod
     @transaction.atomic
     def apply(cls, tenant, assignments_data: List[Dict[str, Any]], current_user=None, current_time=None) -> Dict[str, Any]:
@@ -642,6 +651,7 @@ class HungarianAssignmentService:
                 workload_info=wl_info,
                 shift_status_info=s_info
             )
+            # Kiểm tra lại lúc ghi vì dữ liệu kỹ năng, ca trực hoặc vị trí có thể đã đổi sau lần xem trước.
             if bdown.get('isHardViolation') or pair_cost >= (BIG_M / 2.0):
                 raise ValidationError(
                     f"Không thể phân công phiếu {wo.code} cho {tech_name}: {bdown.get('violationReason') or 'Vi phạm ràng buộc cứng Big-M'}."

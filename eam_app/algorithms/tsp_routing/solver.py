@@ -1,3 +1,4 @@
+# Tìm phương án cho bài toán sắp xếp lộ trình.
 """
 Tiered ATSP & TSPTW Solver for Task 11.3 Technician Routing Optimization.
 Implements:
@@ -20,6 +21,7 @@ from .constants import (
 from .distance_matrix import RoutingNode
 
 
+# Đổi giờ sang phút để so sánh.
 def time_to_minutes(t: Optional[time]) -> Optional[float]:
     """Converts a datetime.time object to minutes from midnight."""
     if t is None:
@@ -27,6 +29,7 @@ def time_to_minutes(t: Optional[time]) -> Optional[float]:
     return float(t.hour * 60 + t.minute + (t.second / 60.0))
 
 
+# Đổi tổng số phút sang giờ hiển thị.
 def minutes_to_time_str(mins: float) -> str:
     """Converts minutes from midnight to HH:MM string."""
     normalized_mins = int(mins) % 1440
@@ -35,6 +38,7 @@ def minutes_to_time_str(mins: float) -> str:
     return f"{hours:02d}:{minutes:02d}"
 
 
+# Kiểm tra lộ trình còn đúng thứ tự bắt buộc.
 def is_precedence_valid(tour: List[int], precedence_map: Optional[Dict[int, Set[int]]]) -> bool:
     """Checks whether the tour visits all prerequisite nodes before their dependent nodes."""
     if not precedence_map:
@@ -51,6 +55,7 @@ def is_precedence_valid(tour: List[int], precedence_map: Optional[Dict[int, Set[
 
 
 class TourEvaluation:
+    # Khởi tạo TourEvaluation từ total_distance, total_time_minutes, total_waiting_minutes.
     def __init__(
         self,
         total_distance: float = 0.0,
@@ -65,6 +70,7 @@ class TourEvaluation:
         self.total_penalty = total_penalty
         self.schedule = schedule or []
 
+    # Tổng hợp chi phí của hành trình.
     @property
     def total_cost(self) -> float:
         """Combined objective cost: distance + waiting cost + late penalties."""
@@ -80,11 +86,13 @@ class TieredATSPSolver:
     Solves multi-tier asymmetric routing with time windows, precedence constraints, and Or-opt local search.
     """
 
+    # Khởi tạo TieredATSPSolver từ walking_speed, default_start_time.
     def __init__(self, walking_speed: float = WALKING_SPEED_METERS_PER_MIN, default_start_time: float = 480.0):
         # Default start time: 08:00 AM (480 minutes from midnight)
         self.walking_speed = walking_speed or WALKING_SPEED_METERS_PER_MIN
         self.default_start_time = default_start_time
 
+    # Tính quãng đường và độ trễ của một thứ tự ghé thăm.
     def evaluate_tour(
         self,
         tour: List[int],
@@ -200,6 +208,7 @@ class TieredATSPSolver:
             schedule=schedule,
         )
 
+    # Dựng lộ trình ban đầu từ điểm gần nhất có thể đến.
     def _nearest_neighbor_construct(
         self,
         start_idx: int,
@@ -226,6 +235,7 @@ class TieredATSPSolver:
 
             for cand in unvisited:
                 # Precedence check: candidate can only be visited if all its prerequisites are already visited
+                # Chỉ so quãng đường giữa các điểm đã thỏa điều kiện đi trước, chẳng hạn đã ghé kho lấy dụng cụ.
                 if precedence_map:
                     prereqs = precedence_map.get(cand, set())
                     unvisited_prereqs = [p for p in prereqs if p not in all_visited and (p in candidates or p in all_visited)]
@@ -279,6 +289,7 @@ class TieredATSPSolver:
 
         return tour
 
+    # Thử di chuyển cụm điểm để giảm chi phí mà vẫn giữ quan hệ trước sau.
     def _or_opt_improve(
         self,
         tour: List[int],
@@ -319,6 +330,7 @@ class TieredATSPSolver:
                     # Try inserting segment into every position j >= 1
                     for j in range(1, len(remaining) + 1):
                         new_tour = remaining[:j] + segment + remaining[j:]
+                        # Sau khi dời cụm điểm, kiểm tra lại thứ tự bắt buộc trước khi tính chi phí tuyến mới.
                         if not is_precedence_valid(new_tour, precedence_map):
                             continue
 
@@ -326,6 +338,7 @@ class TieredATSPSolver:
                         new_cost = new_eval.total_cost
 
                         # Epsilon threshold for improvement
+                        # Bỏ qua cải thiện nhỏ hơn sai số so sánh để tránh lặp vì làm tròn số thực.
                         if new_cost < best_cost - 1e-4:
                             best_tour = new_tour
                             best_cost = new_cost
@@ -338,6 +351,7 @@ class TieredATSPSolver:
 
         return best_tour
 
+    # Tìm thứ tự trong một nhóm điểm có chi phí đi và về khác nhau.
     def solve_atsp_cluster(
         self,
         start_idx: int,
@@ -365,6 +379,7 @@ class TieredATSPSolver:
         )
         return optimized_tour
 
+    # Xếp nhóm ưu tiên trước khi tối ưu đường đi trong nhóm.
     def solve_tiered_tsp(
         self,
         start_node_idx: int,
@@ -440,6 +455,7 @@ class TieredATSPSolver:
         )
         return final_evaluation
 
+    # Xếp theo quy tắc nghiệp vụ khi không dùng được tọa độ.
     def solve_pure_business_ordering(
         self,
         start_node_idx: int,
@@ -463,6 +479,7 @@ class TieredATSPSolver:
             'LOW': 4,
         }
 
+        # Tạo khóa xếp thứ tự công việc.
         def sort_key(idx: int):
             node = nodes[idx]
             rank = priority_ranks.get(node.priority, 5)

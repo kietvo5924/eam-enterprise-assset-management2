@@ -1,3 +1,4 @@
+# Cung cấp ứng dụng Django cho máy chủ ASGI.
 """
 ASGI config for config project.
 
