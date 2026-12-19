@@ -1,4 +1,4 @@
-# Chuyển lịch phân công thành thứ tự và mốc giờ từng việc.
+# [Lập lịch di truyền GA] Chuyển lịch phân công thành thứ tự và mốc giờ từng việc.
 """
 Sub-decoding Routing Heuristics and Timeline Simulation Engine for Task 11.2 GA.
 Implements Rule 1 (Nearest Neighbor + Due Date), Rule 2 (Travel Time Workload),
@@ -328,6 +328,7 @@ def _simulate_single_shift_legacy(tech, ordered_tasks: List[Any],
 
 
 # Ghép thời gian di chuyển và làm việc để kiểm tra lịch của từng người.
+# TRA CỨU | Mô phỏng lịch kỹ thuật viên qua các ca để tính thời gian thực hiện và di chuyển.
 def simulate_technician_timeline(tech, ordered_tasks: List[Any],
                                  warehouse_coords: Optional[Tuple[float, float, int, str]] = None,
                                  shift_start_time=None,

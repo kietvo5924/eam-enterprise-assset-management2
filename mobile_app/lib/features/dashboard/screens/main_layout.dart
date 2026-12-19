@@ -70,7 +70,7 @@ class _MainLayoutState extends State<MainLayout> {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: () {
-            // Scan-to-Work Entry Point
+            // Quét mã để vào công việc
             context.push('/qr-scanner');
           },
           child: Center(
@@ -638,7 +638,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
             else if (_profileData?['technicianProfile'] != null)
               _buildTechnicianProfileSection(_profileData!['technicianProfile']),
 
-            // Actions
+            // Thao tác
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(

@@ -238,7 +238,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
             ),
           ),
 
-          // Loading Overlay
+          // Lớp phủ khi tải
           if (_isLoading)
             Container(
               color: Colors.white.withValues(alpha: 0.72),
@@ -408,7 +408,7 @@ class BorderPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    // Top Left
+    // Trên trái
     canvas.drawArc(
       Rect.fromCircle(center: const Offset(radius, radius), radius: radius),
       -3.14,
@@ -419,7 +419,7 @@ class BorderPainter extends CustomPainter {
     canvas.drawLine(const Offset(0, radius), Offset(0, borderLength), paint);
     canvas.drawLine(const Offset(radius, 0), Offset(borderLength, 0), paint);
 
-    // Top Right
+    // Trên phải
     canvas.drawArc(
       Rect.fromCircle(center: Offset(width - radius, radius), radius: radius),
       -1.57,
@@ -434,7 +434,7 @@ class BorderPainter extends CustomPainter {
     );
     canvas.drawLine(Offset(width, radius), Offset(width, borderLength), paint);
 
-    // Bottom Left
+    // Dưới trái
     canvas.drawArc(
       Rect.fromCircle(center: Offset(radius, height - radius), radius: radius),
       1.57,
@@ -453,7 +453,7 @@ class BorderPainter extends CustomPainter {
       paint,
     );
 
-    // Bottom Right
+    // Dưới phải
     canvas.drawArc(
       Rect.fromCircle(
         center: Offset(width - radius, height - radius),

@@ -6,11 +6,12 @@ logger = logging.getLogger(__name__)
 
 
 # Chạy lập lịch nhiều ca trong tác vụ nền.
+# TRA CỨU | Lập lịch di truyền GA. Tác vụ Celery chạy bộ giải ở nền.
 @shared_task(bind=True, name='workorders.run_ga_optimization_task', queue='optimization')
 def run_ga_optimization_task(self, job_id: str, population_size: int = None, planning_config: dict = None):
     """
-    Celery background worker task executing Genetic Algorithm scheduling.
-    Dispatched on 'optimization' queue.
+    Tác vụ nền Celery chạy thuật toán di truyền để lập lịch.
+    Tác vụ được đưa vào hàng đợi 'optimization'.
     """
     logger.info(f"Celery worker received GA task for job {job_id}")
     from algorithms.genetic.service import GASchedulingService

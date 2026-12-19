@@ -1,4 +1,4 @@
-# Kiểm thử thao tác trên trình duyệt.
+# Kiểm thử kế hoạch bảo trì định kỳ trên trình duyệt.
 import re
 import pytest
 from playwright.sync_api import expect
@@ -24,17 +24,17 @@ def test_pm_plans_crud(auth_page, base_url, pm_data):
     auth_page.wait_for_url(re.compile(r".*\/pm-plans\/.*"))
     page.switch_to_plans_view()
     
-    # Check if PM plan appears
+    # Kiểm tra kế hoạch bảo trì định kỳ đã xuất hiện
     expect(auth_page.locator(f'tr:has-text("{pm_data["title"]}")').first).to_be_visible()
 
-    # Edit PM plan
+    # Sửa kế hoạch bảo trì định kỳ
     page.edit_pm_plan(pm_data["title"], f"{pm_data['title']} Edited")
     auth_page.reload()
     page.switch_to_plans_view()
     
     expect(auth_page.locator(f'tr:has-text("{pm_data["title"]} Edited")').first).to_be_visible()
 
-    # Delete PM plan
+    # Xóa kế hoạch bảo trì định kỳ
     page.delete_pm_plan(f"{pm_data['title']} Edited")
     auth_page.reload()
     page.switch_to_plans_view()

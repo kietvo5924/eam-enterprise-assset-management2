@@ -103,7 +103,7 @@ class ChatBubble extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // AI Robot Avatar
+          // Ảnh đại diện trợ lý AI
           Container(
             width: 32,
             height: 32,
@@ -125,7 +125,7 @@ class ChatBubble extends StatelessWidget {
           ),
           const SizedBox(width: 10),
 
-          // Message Card Content
+          // Nội dung thẻ tin nhắn
           Expanded(
             child: Container(
               padding: const EdgeInsets.all(12),
@@ -149,7 +149,7 @@ class ChatBubble extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. Semantic Relevance Badge
+                  // 1. Nhãn độ liên quan ngữ nghĩa
                   if (message.semanticRelevance != null) ...[
                     SemanticRelevanceBadge(relevance: message.semanticRelevance!),
                     const SizedBox(height: 8),
@@ -162,12 +162,12 @@ class ChatBubble extends StatelessWidget {
                     OemTacitContentCard(content: message.content),
                   ],
 
-                  // 3. Diagram Anchors
+                  // 3. Điểm tham chiếu sơ đồ
                   if (message.diagramAnchors.isNotEmpty) ...[
                     DiagramAnchorCard(anchors: message.diagramAnchors),
                   ],
 
-                  // 4. Live Inventory Interlock Card
+                  // 4. Thẻ đối chiếu tồn kho hiện tại
                   if (message.inventoryAvailability.isNotEmpty) ...[
                     InventoryInterlockCard(items: message.inventoryAvailability),
                   ],
@@ -177,7 +177,7 @@ class ChatBubble extends StatelessWidget {
                     WorkOrderDraftCard(message: message),
                   ],
 
-                  // 6. Cited Sources
+                  // 6. Nguồn trích dẫn
                   if (message.citedSources.isNotEmpty) ...[
                     _buildCitedSources(message.citedSources),
                   ],

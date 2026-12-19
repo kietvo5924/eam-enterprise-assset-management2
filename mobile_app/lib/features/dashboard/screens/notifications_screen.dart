@@ -72,7 +72,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   // Mở mục vừa chạm.
   Future<void> _handleItemTap(NotificationItem item) async {
-    // If unread, mark read immediately
+    // Đánh dấu đã đọc ngay khi mở thông báo mới
     if (!item.isRead) {
       await _notificationService.markAsRead(item.id);
       setState(() {
@@ -156,7 +156,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              // Category & Severity row
+              // Dòng phân loại và mức độ nghiêm trọng
               Row(
                 children: [
                   Container(
@@ -212,7 +212,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ],
               ),
               const SizedBox(height: 14),
-              // Title
+              // Tiêu đề
               Text(
                 item.title,
                 style: const TextStyle(
@@ -223,7 +223,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              // Timestamp
+              // Mốc thời gian
               Text(
                 DateFormat('dd/MM/yyyy HH:mm').format(item.createdAt),
                 style: const TextStyle(
@@ -232,7 +232,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              // Message Box
+              // Khung nội dung
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -267,7 +267,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
               ],
               const SizedBox(height: 20),
-              // Action Buttons
+              // Các nút thao tác
               if (item.isActionable && item.actionStatus == 'PENDING')
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -371,7 +371,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ),
       body: Column(
         children: [
-          // Filter Tabs
+          // Các thẻ bộ lọc
           Container(
             color: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -387,7 +387,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
           const Divider(height: 1, color: AppTheme.neutral200),
 
-          // Main List
+          // Danh sách chính
           Expanded(
             child: _isLoading
                 ? const Center(
@@ -550,7 +550,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Category Icon
+            // Biểu tượng theo loại
             Container(
               width: 44,
               height: 44,
@@ -565,12 +565,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            // Body
+            // Nội dung
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title + Unread dot
+                  // Tiêu đề và chấm chưa đọc
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -602,7 +602,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ],
                   ),
                   const SizedBox(height: 5),
-                  // Short Message preview
+                  // Xem trước tin nhắn
                   Text(
                     item.message,
                     maxLines: 2,
@@ -614,7 +614,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  // Bottom Row: Badges and Timestamp
+                  // Dòng cuối gồm nhãn và thời gian
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -622,7 +622,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         spacing: 6,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          // Severity badge
+                          // Nhãn mức độ nghiêm trọng
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
@@ -638,7 +638,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               ),
                             ),
                           ),
-                          // Action badge
+                          // Nhãn thao tác
                           if (item.isActionable)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -658,7 +658,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             ),
                         ],
                       ),
-                      // Time
+                      // Thời gian
                       Text(
                         _formatTime(item.createdAt),
                         style: const TextStyle(

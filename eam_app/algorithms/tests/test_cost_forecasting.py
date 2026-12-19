@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử dự báo chi phí bảo trì.
 """
 Unit & Integration Test Suite cho Task 11.6: Maintenance Cost & Budget Forecasting.
 Bao gồm trọn vẹn 12 Test Cases (TC-COST-01 -> TC-COST-12) phủ kín 100% quy tắc nghiệp vụ.

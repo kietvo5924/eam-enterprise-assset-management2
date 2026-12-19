@@ -31,6 +31,7 @@ def check_perm(request, perm):
     return perm in request._user_permissions_cache
 
 # Xử lý đăng nhập trang quản lý.
+# TRA CỨU | Đăng nhập trên web. Theo dõi cách xử lý biểu mẫu và phiên làm việc.
 def portal_login(request):
     if request.user.is_authenticated:
         return redirect('portal_dashboard')
@@ -146,6 +147,7 @@ def portal_contact(request):
 
 
 # Tập hợp số liệu cho trang tổng quan.
+# TRA CỨU | Bảng tổng quan trên web. Tìm DashboardSummaryView để xem API chỉ số.
 @login_required(login_url='portal_login')
 def portal_dashboard(request):
     from analytics.services import DashboardCacheService
@@ -421,6 +423,7 @@ def portal_change_password(request):
     return JsonResponse({'success': False, 'error': 'Invalid method'}, status=405)
 
 # Khởi tạo quy trình lấy lại mật khẩu.
+# TRA CỨU | Quên mật khẩu trên web. Bước yêu cầu mã xác nhận.
 def portal_forgot_password(request):
     import json
     import random
@@ -481,6 +484,7 @@ def portal_forgot_password(request):
     return JsonResponse({'success': False, 'error': 'Invalid method'}, status=405)
 
 # Xử lý bước đặt lại mật khẩu.
+# TRA CỨU | Đặt lại mật khẩu trên web sau khi nhận mã.
 def portal_reset_password(request):
     import json
     from django.utils import timezone
@@ -532,6 +536,7 @@ def is_field_workforce_role(role):
     return any(k in name_upper for k in TECH_ROLE_KEYWORDS)
 
 # Quản lý tài khoản và người dùng.
+# TRA CỨU | Quản lý tài khoản người dùng trên web.
 @login_required(login_url='portal_login')
 @permission_required('user:read')
 def portal_users(request):
@@ -1009,6 +1014,7 @@ def portal_user_face_photo(request, user_id):
 
 
 # Quản lý vai trò và các quyền đi kèm.
+# TRA CỨU | Quản lý vai trò và phân quyền trên web.
 @login_required(login_url='portal_login')
 @permission_required('role:read')
 def portal_roles(request):
@@ -1621,6 +1627,7 @@ def portal_locations(request):
     } for loc in locations]})
 
 # Quản lý hồ sơ máy và dữ liệu kiểm tra.
+# TRA CỨU | Sổ tài sản trên web. Đối chiếu với asset_registry.html để theo dõi thao tác trên từng máy.
 @login_required(login_url='portal_login')
 @permission_required('asset:read')
 def portal_asset_registry(request):
@@ -1879,6 +1886,7 @@ def portal_asset_registry(request):
     return render(request, 'asset_registry.html', context)
 
 # Điều phối các thao tác trên phiếu từ trang quản lý.
+# TRA CỨU | Trang phiếu công việc. Đối chiếu với work_orders.html để tìm các nút trên giao diện.
 @login_required(login_url='portal_login')
 @permission_required('work_order:read')
 def portal_work_orders(request):
@@ -2230,7 +2238,7 @@ def portal_work_orders(request):
                         else:
                             wo.actual_start_time = timezone.now()
 
-                        # Event-based technician positioning: snap tech coords & zone to machine
+                        # Cập nhật tọa độ và khu vực của kỹ thuật viên theo vị trí máy khi có sự kiện
                         assigned_user = wo.assigned_to or request.user
                         if hasattr(assigned_user, 'technician_profile'):
                             tp = assigned_user.technician_profile
@@ -2245,7 +2253,7 @@ def portal_work_orders(request):
                             tp.availability_status = 'BUSY'
                             tp.save()
 
-                        # Dispatch real-time notification to supervisor / creator
+                        # Thông báo ngay cho giám sát viên hoặc người tạo phiếu
                         try:
                             from notifications.services import notify_work_order_started
                             notify_work_order_started(wo, technician=request.user)
@@ -2594,7 +2602,7 @@ def portal_work_orders(request):
             'coords_y': wo.coords_y if wo.coords_y is not None else 0.0,
             'tool_pickup_location_id': str(wo.tool_pickup_location_id) if wo.tool_pickup_location_id else '',
             'tool_pickup_location_name': wo.tool_pickup_location.name if wo.tool_pickup_location else '',
-            # Phase 11.8 fields
+            # Các trường của giai đoạn 11.8
             'severity_level': wo.severity_level or 'NORMAL_MAINTENANCE',
             'marginal_boundary_warning': bool(wo.marginal_boundary_warning),
             'decision_path_explanation': wo.decision_path_explanation or '',
@@ -2735,6 +2743,7 @@ def portal_work_orders(request):
     })
 
 # Xử lý nghiệp vụ vật tư tại kho.
+# TRA CỨU | Kho vật tư trên web. Tìm RECEIPT để xem nhập kho, WorkOrderListView để xem xuất kho theo phiếu.
 @login_required(login_url='portal_login')
 @permission_required('inventory:read')
 def portal_inventory(request):
@@ -2891,6 +2900,7 @@ def portal_inventory(request):
     })
 
 # Quản lý kế hoạch bảo trì định kỳ.
+# TRA CỨU | Trang kế hoạch bảo trì định kỳ. Tìm evaluate_triggers để xem điều kiện sinh phiếu.
 @login_required(login_url='portal_login')
 @permission_required('pm_plan:read')
 def portal_pm_plans(request):
@@ -3260,6 +3270,7 @@ def portal_pm_plan_assignments(request, plan_id=None, assignment_id=None):
 
 
 # Tra cứu lịch sử thao tác.
+# TRA CỨU | Tra cứu nhật ký thao tác trên web.
 @login_required(login_url='portal_login')
 @permission_required('audit_logs:read')
 def portal_audit_logs(request):
@@ -3932,6 +3943,7 @@ def portal_schedules_api(request):
     return JsonResponse({'success': False, 'error': 'Method not allowed'}, status=405)
 
 # Tính trước các thay đổi khi xếp ca hàng loạt.
+# TRA CỨU | Xếp lịch trực hàng loạt. Tính phương án dùng cho cả xem trước và lưu lịch.
 def _compute_batch_schedule_plan(tenant_id, data):
     """
     Shared validator and planner for Batch Technician Shift Scheduling (Preview & Atomic Save).
@@ -4316,6 +4328,7 @@ def portal_schedules_batch_preview_api(request):
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 # Lưu lịch phân ca hàng loạt.
+# TRA CỨU | Lưu lịch trực hàng loạt sau khi xem trước.
 @login_required(login_url='portal_login')
 def portal_schedules_batch_save_api(request):
     """POST /portal/workforce-tools/api/schedules/batch-save/ — Atomic multi-day schedule persistence."""
@@ -5003,6 +5016,7 @@ def portal_tool_instances_api(request):
 
 
 # Xử lý lượt giữ chỗ dụng cụ.
+# TRA CỨU | Đặt và hoàn trả dụng cụ cho công việc.
 @login_required(login_url='portal_login')
 def portal_tool_reservations_api(request):
     """API for Managing Tool Reservations (Mark Returned, Cancel)"""
@@ -5053,6 +5067,7 @@ def portal_tool_reservations_api(request):
 
 
 # Quản lý tài liệu dùng cho trợ lý kỹ thuật.
+# TRA CỨU | Quản trị kho tri thức cho chatbot RAG trên web.
 @login_required(login_url='portal_login')
 def portal_rag_knowledge(request):
     """

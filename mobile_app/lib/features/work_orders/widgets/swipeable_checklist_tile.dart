@@ -115,7 +115,7 @@ class _SwipeableChecklistTileState extends State<SwipeableChecklistTile> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.transparent),
-              // Left border effect
+              // Hiệu ứng viền trái
               boxShadow: [
                 BoxShadow(
                   color: _isCompleted ? AppTheme.successColor : AppTheme.primaryColor,
@@ -131,7 +131,7 @@ class _SwipeableChecklistTileState extends State<SwipeableChecklistTile> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Checkbox
+                // Ô đánh dấu
                 GestureDetector(
                   onTap: widget.onChanged == null ? null : _toggleComplete,
                   behavior: HitTestBehavior.opaque,
@@ -153,7 +153,7 @@ class _SwipeableChecklistTileState extends State<SwipeableChecklistTile> {
                         : null,
                   ),
                 ),
-                // Content
+                // Nội dung
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,7 +305,7 @@ class _SwipeableChecklistTileState extends State<SwipeableChecklistTile> {
                       ],
                     ),
                   ),
-                  // Badge
+                  // Nhãn
                   if (_isCompleted)
                     Row(
                       children: [

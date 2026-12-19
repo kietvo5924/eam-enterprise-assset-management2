@@ -1,4 +1,4 @@
-# Chuyển kinh nghiệm xử lý phiếu thành nội dung có thể tra cứu.
+# [Chatbot RAG] Chuyển kinh nghiệm xử lý phiếu thành nội dung có thể tra cứu.
 """
 Tacit Work Order Knowledge Ingestion & Structure-Aware Chunking (Rule 3, Rule 5, TC-RAG-05).
 Filters historical Work Orders to ingest high-value field maintenance experience:

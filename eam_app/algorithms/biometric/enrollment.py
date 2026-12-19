@@ -1,4 +1,4 @@
-# Đăng ký và lưu mẫu đối chiếu khuôn mặt.
+# [Chấm công sinh trắc học] Đăng ký và lưu mẫu đối chiếu khuôn mặt.
 """
 Web Face Enrollment & Deep Feature Extraction Pipeline (Phase 11.7).
 Căn cứ Đề cương Đồ án Tốt nghiệp & Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.
@@ -90,6 +90,7 @@ def _get_face_pipeline():
 
 
 # Chuyển ảnh thành vectơ đặc trưng dùng để đối chiếu.
+# TRA CỨU | Trích xuất vectơ đặc trưng khuôn mặt từ ảnh.
 def extract_face_embedding_from_image(image_bytes: bytes, user_id: str = None) -> list[float]:
     """
     Trích xuất vector 128 chiều từ ảnh chân dung khuôn mặt thực tế bằng mạng nơ-ron sâu (Deep Learning).
@@ -353,6 +354,7 @@ def save_audit_snapshot(
 
 
 # Đăng ký mẫu khuôn mặt gắn với tài khoản.
+# TRA CỨU | Đăng ký khuôn mặt làm mẫu đối chiếu khi chấm công.
 def enroll_user_face(
     user,
     image_bytes: Optional[bytes] = None,

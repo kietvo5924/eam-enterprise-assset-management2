@@ -1,4 +1,4 @@
-# Tra tồn kho hiện tại cho phụ tùng được nhắc đến.
+# [Chatbot RAG] Tra tồn kho hiện tại cho phụ tùng được nhắc đến.
 """
 Live Inventory & Tool Availability Interlock (Rule 7, TC-RAG-07).
 Scans response/chunk texts for referenced spare parts and tools,
@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 # Tra tồn kho hiện tại cho phụ tùng được nhắc đến.
+# TRA CỨU | Đối chiếu phụ tùng trong câu trả lời với tồn kho hiện tại.
 def check_live_inventory(text: str, tenant_id: Optional[str] = None) -> List[Dict[str, Any]]:
     """
     Scans the given text for part numbers or names in the SparePart database.

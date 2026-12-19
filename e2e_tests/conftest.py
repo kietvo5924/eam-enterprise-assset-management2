@@ -5,7 +5,7 @@ from playwright.sync_api import Browser, Page
 # Chuẩn bị tài khoản quản trị để chạy thử.
 @pytest.fixture(scope="session")
 def admin_user():
-    # Credentials from the seed_core script
+    # Thông tin đăng nhập do seed_core tạo
     return {
         "username": "superadmin@eam.local",
         "password": "admin123"
@@ -26,8 +26,8 @@ def browser_context_args(browser_context_args):
 @pytest.fixture
 def auth_page(page: Page, base_url: str, admin_user: dict):
     """
-    Logs in the user and returns the authenticated page.
-    This fixture ensures we start from the dashboard for tests requiring auth.
+    Đăng nhập và trả về trang đã xác thực.
+    Các ca kiểm thử cần đăng nhập bắt đầu ở bảng tổng quan.
     """
     page.goto(f"{base_url}/login/")
     page.fill('input[name="username"]', admin_user["username"])

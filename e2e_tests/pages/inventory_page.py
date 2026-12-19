@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử inventory.
+# Thao tác trình duyệt dùng lại khi kiểm thử kho vật tư.
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
 

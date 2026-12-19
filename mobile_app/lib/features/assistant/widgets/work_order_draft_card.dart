@@ -82,7 +82,7 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header
+          // Phần đầu
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
@@ -133,7 +133,7 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Title
+                // Tiêu đề
                 Text(
                   draft.suggestedTitle,
                   style: const TextStyle(
@@ -156,7 +156,7 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
                 ),
                 const SizedBox(height: 10),
 
-                // Guarantee Notice
+                // Lưu ý về bảo đảm
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                   decoration: BoxDecoration(
@@ -179,7 +179,7 @@ class _WorkOrderDraftCardState extends State<WorkOrderDraftCard> {
                 ),
                 const SizedBox(height: 12),
 
-                // Action Buttons
+                // Các nút thao tác
                 if (isAlreadyCreated) ...[
                   Row(
                     children: [

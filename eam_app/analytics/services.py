@@ -1,5 +1,6 @@
 # Các thao tác nghiệp vụ về báo cáo và thống kê.
 import logging
+from uuid import UUID
 import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -127,6 +128,7 @@ class AssetHealthService:
     ]
 
     # Đánh giá tình trạng tài sản.
+    # TRA CỨU | Tính chỉ số sức khỏe tài sản trên bảng tổng quan.
     @classmethod
     def calculate_health(cls, tenant) -> dict:
         qs = Asset.all_objects.filter(tenant=tenant, is_trackable=True)
@@ -185,6 +187,7 @@ class ReliabilityMetricsService:
     FAILURE_TYPES = ['CORRECTIVE', 'EMERGENCY', 'BREAKDOWN']
 
     # Tổng hợp độ tin cậy của thiết bị.
+    # TRA CỨU | Độ tin cậy thiết bị. Tính thời gian trung bình giữa hai lần hỏng MTBF và thời gian sửa chữa trung bình MTTR.
     @classmethod
     def calculate_reliability(cls, tenant, total_active_assets: int, period_days: int = 30, start_date=None, end_date=None) -> dict:
         now = timezone.now()
@@ -283,6 +286,7 @@ class PMComplianceService:
     """
 
     # Tính mức tuân thủ kế hoạch.
+    # TRA CỨU | Tính tỷ lệ tuân thủ kế hoạch bảo trì định kỳ PM.
     @classmethod
     def calculate_compliance(cls, tenant, period_days: int = 30, start_date=None, end_date=None) -> dict:
         now = timezone.now()
@@ -334,6 +338,7 @@ class TrendAnalyticsService:
     """
 
     # Tổng hợp biến động trong 30 ngày.
+    # TRA CỨU | Tổng hợp dữ liệu biểu đồ xu hướng 30 ngày.
     @classmethod
     def get_30_day_trends(cls, tenant) -> dict:
         tz_name = getattr(tenant, 'timezone', None) or 'Asia/Ho_Chi_Minh'
@@ -430,12 +435,34 @@ class ActivityFeedService:
         logs = AuditLog.all_objects.filter(tenant=tenant).order_by('-timestamp')[:100]
 
         activities = []
+        updates = {}
         for log in logs:
+            if log.entity_type == 'WorkOrder' and log.action_type == 'UPDATE':
+                if log.entity_id in updates:
+                    continue
             event_info = cls._classify_and_format_log(log, now)
             if event_info:
+                if event_info["eventType"] == "WO_UPDATED":
+                    updates[log.entity_id] = event_info
                 activities.append(event_info)
                 if len(activities) >= limit:
                     break
+
+        # Audit logs store IDs only. Read current details in one tenant-scoped query.
+        ids = {}
+        for key, event in updates.items():
+            try:
+                ids[UUID(key)] = event
+            except ValueError:
+                continue
+        statuses = {
+            "CREATED": "Mới tạo", "ASSIGNED": "Đã phân công",
+            "IN_PROGRESS": "Đang thực hiện", "ON_HOLD": "Tạm dừng",
+            "COMPLETED": "Đã hoàn tất", "CANCELLED": "Đã hủy",
+        }
+        for wo in WorkOrder.all_objects.filter(tenant=tenant, pk__in=ids).only("title", "status"):
+            status = statuses.get(wo.status, wo.get_status_display())
+            ids[wo.pk]["description"] = f"Hiện tại: {status} · {wo.title}"
 
         # If no audit logs match whitelist, also synthesize from recent WorkOrders / Assets if available
         if not activities:
@@ -507,9 +534,9 @@ class ActivityFeedService:
             elif action == 'UPDATE':
                 return {
                     "id": str(log.id),
-                    "eventType": "WO_COMPLETED",
-                    "title": f"Phiếu WO-{entity_id[:8]} cập nhật",
-                    "description": f"Tiến độ công việc đã được ghi nhận.",
+                    "eventType": "WO_UPDATED",
+                    "title": f"Đã cập nhật phiếu WO-{entity_id[:8]}",
+                    "description": "Không tìm thấy thông tin phiếu hiện tại.",
                     "timeAgo": cls._format_relative_time(ts, now),
                     "timestamp": ts.isoformat(),
                     "link": f"/portal/work-orders/?id={entity_id}"
@@ -579,7 +606,7 @@ class DashboardCacheService:
     # Tạo khóa lưu tạm dòng hoạt động.
     @classmethod
     def get_activity_cache_key(cls, tenant_id) -> str:
-        return f"eam:dashboard:activity:{tenant_id}"
+        return f"eam:dashboard:activity:v2:{tenant_id}"
 
     # Tạo khóa điều phối các lần tính đồng thời.
     @classmethod
@@ -825,7 +852,7 @@ class DashboardCacheService:
 
         data = ActivityFeedService.get_recent_activities(tenant)
         try:
-            cache.set(cache_key, data, timeout=CACHE_TTL)
+            cache.set(cache_key, data, timeout=15)
         except Exception as e:
             logger.warning(f"Cache set error: {e}")
         return data

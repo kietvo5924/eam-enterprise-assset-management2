@@ -1,23 +1,23 @@
-# Kiểm thử thao tác trên trình duyệt.
+# Kiểm thử hồi quy dữ liệu mẫu VANLAM_DEMO_2026 trên trình duyệt.
 """
-Comprehensive Playwright Regression Test Suite for Van Lam Demo Tenant (VANLAM_DEMO_2026).
-Verifies:
-  1. Multi-role authentication (Admin, Manager, Tech, Viewer).
-  2. Dashboard KPIs & Drilldown URLs.
-  3. Asset Registry:
-     - DOWN status filter: precisely returns 2 DOWN assets (Miura Boiler, Amada Saw).
-     - OPERATIONAL and MAINTENANCE filters return expected counts.
-     - Maintenance history tab in detail drawer.
-  4. Work Orders:
-     - CANCELLED filter: verifies 2 cancelled WOs display properly.
-     - Deep-link normal WO (?id=...): modal opens with correct UUID & details.
-     - Deep-link CANCELLED WO (?id=52a7f943...): modal opens with correct cancelled data.
-     - Deep-link ON_HOLD WO (?id=c7082b55...): modal opens with ON_HOLD data.
-  5. PM Plans & Calendar.
-  6. Workforce & Tools (Skills, Roster, 25 Tools, 37 Reservations).
-  7. Inventory (38 spare parts, stock levels).
-  8. RAG Chatbot & Cost Forecasting.
-Saves screenshots and full logs.
+Bộ kiểm thử hồi quy Playwright cho doanh nghiệp mẫu VANLAM_DEMO_2026.
+Các nội dung kiểm tra
+  1. Đăng nhập theo vai trò quản trị, quản lý, kỹ thuật viên và người xem.
+  2. KPI tổng quan và liên kết đến trang chi tiết.
+  3. Sổ tài sản
+     - Bộ lọc DOWN trả đúng hai máy dừng (Miura Boiler, Amada Saw).
+     - OPERATIONAL và MAINTENANCE trả đúng số lượng dự kiến.
+     - Thẻ lịch sử bảo trì trong bảng chi tiết.
+  4. Phiếu công việc
+     - Bộ lọc CANCELLED hiển thị đúng hai phiếu đã hủy.
+     - Liên kết phiếu thường (?id=...) mở đúng UUID và chi tiết.
+     - Liên kết phiếu đã hủy (?id=52a7f943...) mở đúng dữ liệu CANCELLED.
+     - Liên kết phiếu tạm dừng (?id=c7082b55...) mở đúng dữ liệu ON_HOLD.
+  5. Kế hoạch bảo trì định kỳ và lịch.
+  6. Nhân lực và dụng cụ gồm kỹ năng, lịch trực, 25 dụng cụ và 37 lượt đặt.
+  7. Kho vật tư gồm 38 phụ tùng và số lượng tồn.
+  8. Trợ lý RAG và dự báo chi phí.
+Lưu ảnh màn hình và nhật ký đầy đủ.
 """
 
 import os
@@ -60,7 +60,7 @@ def run_regression():
         page = context.new_page()
 
         # -------------------------------------------------------------
-        # 1. MULTI-ROLE AUTHENTICATION
+        # 1. Đăng nhập với nhiều vai trò
         # -------------------------------------------------------------
         print("\n--- 1. MULTI-ROLE AUTHENTICATION ---")
         login_success = True
@@ -73,7 +73,7 @@ def run_regression():
                 page.wait_for_url(lambda u: "/portal" in u or u.endswith("/"), timeout=10000)
                 print(f"  [PASS] Logged in successfully: {username} ({role})")
                 take_shot(page, f"role_login_{username}")
-                # Logout
+                # Đăng xuất
                 page.goto(f"{BASE_URL}/logout/", timeout=8000)
                 page.wait_for_timeout(500)
             except Exception as e:
@@ -81,7 +81,7 @@ def run_regression():
                 login_success = False
         summary["Multi-role Login"] = "PASS" if login_success else "FAIL"
 
-        # Login as vanlam_admin for rest of tests
+        # Đăng nhập bằng vanlam_admin để chạy các bước còn lại
         page.goto(f"{BASE_URL}/login/", timeout=15000)
         page.fill('input[name="username"]', "vanlam_admin")
         page.fill('input[name="password"]', PASSWORD_DEMO)
@@ -89,7 +89,7 @@ def run_regression():
         page.wait_for_url(lambda u: "/portal" in u, timeout=10000)
 
         # -------------------------------------------------------------
-        # 2. DASHBOARD & DRILLDOWNS
+        # 2. Bảng tổng quan và liên kết xem chi tiết
         # -------------------------------------------------------------
         print("\n--- 2. DASHBOARD & DRILLDOWNS ---")
         try:
@@ -106,18 +106,18 @@ def run_regression():
             summary["Dashboard"] = f"FAIL: {e}"
 
         # -------------------------------------------------------------
-        # 3. ASSET REGISTRY & STATUS FILTER (DOWN vs BROKEN FIX)
+        # 3. Sổ tài sản và bộ lọc trạng thái DOWN thay cho BROKEN
         # -------------------------------------------------------------
         print("\n--- 3. ASSET REGISTRY & STATUS FILTER ---")
         try:
             page.goto(f"{BASE_URL}/portal/assets/", timeout=10000)
             page.wait_for_timeout(2000)
 
-            # Open filter dropdown
+            # Mở danh sách bộ lọc
             page.evaluate("if (typeof toggleAssetFilter === 'function') toggleAssetFilter();")
             page.wait_for_timeout(500)
 
-            # Check that dropdown has option DOWN (not BROKEN)
+            # Kiểm tra lựa chọn DOWN thay cho BROKEN
             select_el = page.locator('#filter-status')
             options_text = select_el.inner_text()
             print(f"  [DEBUG] Status options text: {options_text.strip().replace(chr(10), ' | ')}")
@@ -129,17 +129,17 @@ def run_regression():
             assert option_broken.count() == 0, "Option value='BROKEN' must NOT exist"
             print("  [PASS] HTML Option verified: value='DOWN' present, value='BROKEN' eliminated")
 
-            # Select DOWN status
+            # Chọn trạng thái DOWN
             select_el.select_option(value="DOWN")
             page.wait_for_timeout(1000)
             take_shot(page, "asset_filter_down")
 
-            # Count visible asset items
+            # Đếm tài sản đang hiển thị
             visible_assets = page.locator('.asset-item:visible')
             count_down = visible_assets.count()
             print(f"  [CHECK] Visible assets with status=DOWN: {count_down}")
             
-            # Verify the 2 specific DOWN machines are visible
+            # Kiểm tra hai máy đang dừng DOWN xuất hiện
             amada_visible = page.locator('.asset-item:visible:has-text("Amada"), .asset-item:visible:has-text("HA-250")').count() > 0
             miura_visible = page.locator('.asset-item:visible:has-text("Miura"), .asset-item:visible:has-text("LX-1000")').count() > 0
             
@@ -149,7 +149,7 @@ def run_regression():
             assert amada_visible and miura_visible, "Both Amada and Miura must be visible when filtering DOWN"
             print("  [PASS] Asset Status Filter (DOWN): exactly 2 assets displayed, perfectly matching DB!")
 
-            # Verify other statuses unaffected (OPERATIONAL)
+            # Kiểm tra bộ lọc OPERATIONAL vẫn hoạt động
             select_el.select_option(value="OPERATIONAL")
             page.wait_for_timeout(1000)
             op_count = page.locator('.asset-item:visible').count()
@@ -157,7 +157,7 @@ def run_regression():
             assert op_count == 48, f"Expected 48 OPERATIONAL assets, got {op_count}"
             print("  [PASS] Asset Status Filter (OPERATIONAL): 48 assets displayed correctly")
 
-            # Reset filter
+            # Đặt lại bộ lọc
             select_el.select_option(value="")
             page.wait_for_timeout(1000)
             all_count = page.locator('.asset-item:visible').count()
@@ -165,7 +165,7 @@ def run_regression():
             assert all_count == 55, f"Expected 55 assets, got {all_count}"
             print("  [PASS] Asset Status Filter reset: all 55 assets visible")
 
-            # Test Maintenance History tab on detail pane
+            # Kiểm tra thẻ lịch sử bảo trì trong bảng chi tiết
             tab_hist = page.locator('#tab-btn-history')
             if tab_hist.is_visible():
                 tab_hist.click()
@@ -180,21 +180,21 @@ def run_regression():
             take_shot(page, "error_asset_registry")
 
         # -------------------------------------------------------------
-        # 4. WORK ORDERS: CANCELLED FILTER & DEEP-LINKING
+        # 4. Bộ lọc phiếu đã hủy và liên kết trực tiếp
         # -------------------------------------------------------------
         print("\n--- 4. WORK ORDERS: CANCELLED FILTER & DEEP-LINKING ---")
         try:
             page.goto(f"{BASE_URL}/portal/work-orders/", timeout=10000)
             page.wait_for_timeout(2000)
 
-            # Check that checkbox has value CANCELLED (not CANCELED)
+            # Kiểm tra ô chọn dùng CANCELLED với hai chữ L
             cb_cancelled = page.locator('.status-cb[value="CANCELLED"]')
             assert cb_cancelled.count() > 0, "Checkbox value='CANCELLED' MUST exist"
             cb_canceled = page.locator('.status-cb[value="CANCELED"]')
             assert cb_canceled.count() == 0, "Checkbox value='CANCELED' must NOT exist"
             print("  [PASS] Work Orders filter checkbox value='CANCELLED' verified")
 
-            # Test CANCELLED filter isolation: uncheck all except CANCELLED
+            # Chỉ chọn CANCELLED để kiểm tra riêng bộ lọc đã hủy
             page.evaluate("""
                 document.querySelectorAll('.status-cb').forEach(cb => {
                     cb.checked = (cb.value === 'CANCELLED');
@@ -204,7 +204,7 @@ def run_regression():
             page.wait_for_timeout(1000)
             take_shot(page, "wo_filter_cancelled_only")
 
-            # Verify both cancelled WOs are in visible rows
+            # Kiểm tra cả hai phiếu đã hủy đều xuất hiện
             visible_wo_rows = page.locator('.wo-row:visible')
             count_cancelled = visible_wo_rows.count()
             print(f"  [CHECK] Visible CANCELLED work orders: {count_cancelled}")
@@ -223,7 +223,7 @@ def run_regression():
             page.wait_for_timeout(2000)
             take_shot(page, "deeplink_onhold_modal")
 
-            # Verify modal is open and shows correct WO
+            # Kiểm tra hộp thoại mở đúng phiếu
             modal = page.locator('#wo-detail-modal')
             assert modal.is_visible(), "Work Order Detail Modal MUST be open via deep-link"
             detail_title = page.locator('#detail-title-large').inner_text()
@@ -233,11 +233,11 @@ def run_regression():
             assert detail_status == "ON_HOLD", f"Expected ON_HOLD status, got {detail_status}"
             print("  [PASS] Deep-link to ON_HOLD work order verified!")
 
-            # Close modal
+            # Đóng hộp thoại
             page.click('#wo-detail-modal button:has(.ph-x)')
             page.wait_for_timeout(500)
 
-            # Test Deep-Link: CANCELLED Work Order
+            # Mở trực tiếp phiếu đã hủy CANCELLED
             cancelled_id = "52a7f943-fe0a-47aa-8116-0ee4e47fed64"
             print(f"\n  [*] Testing deep-link to CANCELLED WO: {cancelled_id}")
             page.goto(f"{BASE_URL}/portal/work-orders/?id={cancelled_id}", timeout=10000)
@@ -252,7 +252,7 @@ def run_regression():
             assert c_status == "CANCELLED", f"Expected CANCELLED status, got {c_status}"
             print("  [PASS] Deep-link to CANCELLED work order verified!")
 
-            # Close modal
+            # Đóng hộp thoại
             page.click('#wo-detail-modal button:has(.ph-x)')
             page.wait_for_timeout(500)
 
@@ -263,7 +263,7 @@ def run_regression():
             take_shot(page, "error_work_orders")
 
         # -------------------------------------------------------------
-        # 5. PM PLANS & CALENDAR
+        # 5. Kế hoạch bảo trì định kỳ và lịch
         # -------------------------------------------------------------
         print("\n--- 5. PM PLANS & CALENDAR ---")
         try:
@@ -279,7 +279,7 @@ def run_regression():
             summary["PM Plans & Calendar"] = f"FAIL: {e}"
 
         # -------------------------------------------------------------
-        # 6. WORKFORCE & TOOLS
+        # 6. Nhân lực và dụng cụ
         # -------------------------------------------------------------
         print("\n--- 6. WORKFORCE & TOOLS ---")
         try:
@@ -295,7 +295,7 @@ def run_regression():
             summary["Workforce & Tools"] = f"FAIL: {e}"
 
         # -------------------------------------------------------------
-        # 7. INVENTORY
+        # 7. Kho vật tư
         # -------------------------------------------------------------
         print("\n--- 7. INVENTORY ---")
         try:
@@ -311,11 +311,11 @@ def run_regression():
             summary["Inventory"] = f"FAIL: {e}"
 
         # -------------------------------------------------------------
-        # 8. RAG CHATBOT & COST FORECASTING
+        # 8. Trợ lý RAG và dự báo chi phí
         # -------------------------------------------------------------
         print("\n--- 8. RAG CHATBOT & COST FORECASTING ---")
         try:
-            # Test Cost Forecasting page
+            # Kiểm tra trang dự báo chi phí
             page.goto(f"{BASE_URL}/portal/cost-forecasting/", timeout=10000)
             page.wait_for_timeout(2000)
             take_shot(page, "cost_forecasting_view")
@@ -328,7 +328,7 @@ def run_regression():
             summary["Cost Forecasting"] = f"FAIL: {e}"
 
         try:
-            # Test AI Chatbot FAB Drawer
+            # Kiểm tra khung trò chuyện mở bằng nút nổi
             page.goto(f"{BASE_URL}/portal/", timeout=10000)
             page.wait_for_timeout(1500)
             fab_btn = page.locator('#btn-ai-fab, #ai-assistant-btn, button[title*="AI"], button:has(.ph-cpu)')

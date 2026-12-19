@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử phân công Hungarian.
 """
 Automated Test Suite for Task 11.1 - Hungarian Assignment Optimization
 (Kuhn-Munkres Algorithm with 10 Enterprise Guardrails)

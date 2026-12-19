@@ -263,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Stats Row
+              // Dòng thống kê
               Row(
                 children: [
                   Expanded(
@@ -538,7 +538,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
               const SizedBox(height: 18),
 
-              // Section Title
+              // Tiêu đề mục
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -596,7 +596,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 10),
 
-              // WO Cards
+              // Thẻ phiếu công việc
               if (isLoading)
                 const Center(child: CircularProgressIndicator())
               else if (workOrders.isEmpty)

@@ -44,15 +44,15 @@ def error_response(message="Error", status_code=status.HTTP_400_BAD_REQUEST, err
 def format_to_ltree(input_str):
     if not input_str:
         return None
-    # Strip diacritics
+    # Bỏ dấu tiếng Việt
     normalized = unicodedata.normalize('NFD', input_str)
     no_diacritics = ''.join(c for c in normalized if unicodedata.category(c) != 'Mn')
-    # Replace non-alphanumeric (except dots) with underscore
+    # Đổi ký tự ngoài chữ, số và dấu chấm thành gạch dưới
     ltree = re.sub(r'[^a-zA-Z0-9\.]', '_', no_diacritics)
-    # Remove consecutive underscores and dots
+    # Gộp dấu gạch dưới và dấu chấm liên tiếp
     ltree = re.sub(r'_+', '_', ltree)
     ltree = re.sub(r'\.+', '.', ltree)
-    # Strip trailing/leading dots or underscores
+    # Bỏ dấu chấm và gạch dưới ở hai đầu
     ltree = re.sub(r'^[\._]+|[\._]+$', '', ltree)
     return ltree
 
@@ -177,6 +177,7 @@ class LocationDetailView(APIView):
         return success_response(None)
 
 
+# TRA CỨU | API sơ đồ mặt bằng theo vị trí.
 class LocationFloorplanDetailView(APIView):
     """
     API Mobile & Web: Xem Sơ đồ Mặt bằng Chi tiết của Phân xưởng/Doanh nghiệp kèm danh sách máy móc đã lắp đặt
@@ -201,7 +202,7 @@ class LocationFloorplanDetailView(APIView):
                 location = None
 
             if not location:
-                # Fallback search by location code within tenant
+                # Tìm theo mã vị trí trong doanh nghiệp nếu chưa có kết quả
                 tenant = getattr(request.user, 'tenant', None)
                 location = Location.objects.filter(code=str(target_loc_id).strip(), is_active=True)
                 if tenant:
@@ -209,7 +210,7 @@ class LocationFloorplanDetailView(APIView):
                 location = location.first()
 
         if not location:
-            # Fallback search by asset's location (tenant-scoped unless superuser)
+            # Tìm theo vị trí tài sản trong doanh nghiệp, trừ tài khoản siêu quản trị
             asset_id = request.query_params.get('focusAssetId') or request.query_params.get('asset_id') or request.query_params.get('assetId')
             if asset_id and str(asset_id).strip():
                 is_super = getattr(request.user, 'is_superuser', False)
@@ -229,7 +230,7 @@ class LocationFloorplanDetailView(APIView):
                     location = asset.location
 
         if not location:
-            # Fallback to tenant primary active location
+            # Dùng vị trí chính đang hoạt động của doanh nghiệp nếu chưa tìm thấy
             tenant = getattr(request.user, 'tenant', None)
             if tenant:
                 location = Location.objects.filter(tenant=tenant, is_active=True).first() or Location.all_objects.filter(tenant=tenant).first()
@@ -240,7 +241,7 @@ class LocationFloorplanDetailView(APIView):
         if not location:
             raise ValidationError("Location not found")
 
-        # Determine Vector Preset based on code/name if enterprise hasn't uploaded CAD floorplan_image
+        # Chọn mẫu đồ họa theo mã hoặc tên khi doanh nghiệp chưa tải bản vẽ CAD lên
         code_upper = (location.code or '').upper()
         name_upper = (location.name or '').upper()
         vector_preset = 'STANDARD'
@@ -251,7 +252,7 @@ class LocationFloorplanDetailView(APIView):
         elif any(k in code_upper or k in name_upper for k in ['KHO', 'WAREHOUSE', 'STORAGE', 'PALLET', 'DOCK']):
             vector_preset = 'WAREHOUSE'
 
-        # Query all active assets situated in this location or zone
+        # Lấy các tài sản đang hoạt động trong vị trí hoặc vùng này
         from workorders.models import WorkOrder
         from django.db.models import Q
 
@@ -262,7 +263,7 @@ class LocationFloorplanDetailView(APIView):
         if location.tenant:
             assets_qs = assets_qs.filter(tenant=location.tenant)
 
-        # Preload active work orders targeting these assets
+        # Nạp trước các phiếu đang mở của nhóm tài sản vừa tìm
         active_wo_qs = WorkOrder.objects.filter(
             status__in=['CREATED', 'ASSIGNED', 'IN_PROGRESS']
         )
@@ -560,6 +561,7 @@ class HierarchyTemplateDetailView(APIView):
         template.save()
         return success_response(None)
 
+# TRA CỨU | API danh mục phụ tùng và vật tư.
 class SparePartListView(APIView):
     # Đọc dữ liệu qua SparePartListView (truy vấn SparePart).
     def get(self, request):
@@ -686,6 +688,7 @@ class SparePartDetailView(APIView):
         part.delete()
         return success_response(None)
 
+# TRA CỨU | API danh sách tài sản và tạo tài sản.
 class AssetListView(APIView):
     # Đọc dữ liệu qua AssetListView (truy vấn Asset).
     def get(self, request):
@@ -768,6 +771,7 @@ class AssetListView(APIView):
         return success_response(AssetSerializer(asset).data, message="Created")
 
 
+# TRA CỨU | API xử lý một tài sản theo mã định danh.
 class AssetDetailView(APIView):
     # Đọc dữ liệu qua AssetDetailView (truy vấn Asset).
     def get(self, request, asset_id):
@@ -872,6 +876,7 @@ class AssetDetailView(APIView):
         asset.save()
         return success_response(None)
 
+# TRA CỨU | API số đo cảm biến của tài sản.
 class MeterReadingListView(APIView):
     # Đọc dữ liệu qua MeterReadingListView (truy vấn Asset, MeterReading).
     def get(self, request, asset_id):
@@ -1020,6 +1025,7 @@ class AssetAnomalyHistoryView(APIView):
         return success_response(data)
 
 
+# TRA CỨU | API phản hồi cảnh báo bất thường cảm biến.
 class ConditionMonitoringAlertFeedbackView(APIView):
     # Tiếp nhận và xử lý dữ liệu gửi lên qua ConditionMonitoringAlertFeedbackView (truy vấn AssetAnomalyAlert).
     def post(self, request, alert_id):
@@ -1061,6 +1067,7 @@ class ConditionMonitoringAlertFeedbackView(APIView):
 
         return success_response(AssetAnomalyAlertSerializer(alert).data, message="Phản hồi đã được ghi nhận")
 
+# TRA CỨU | API cây phân cấp tài sản và vị trí.
 class AssetTreeView(APIView):
     # Đọc dữ liệu qua AssetTreeView (truy vấn Location, Asset).
     def get(self, request):
@@ -1193,6 +1200,7 @@ class AssetTreeView(APIView):
             "unassignedAssets": unassigned_assets
         })
 
+# TRA CỨU | API tạo mã QR tài sản.
 class AssetQRCodeView(APIView):
     # Đọc dữ liệu qua AssetQRCodeView (truy vấn Asset).
     def get(self, request, qr_code):
@@ -1206,6 +1214,7 @@ class AssetQRCodeView(APIView):
             
         return success_response(AssetSerializer(asset).data)
 
+# TRA CỨU | API nhập danh sách tài sản từ tệp.
 class AssetImportView(APIView):
     # Tiếp nhận và xử lý dữ liệu gửi lên qua AssetImportView (truy vấn AssetCategory, HierarchyTemplate, Location).
     @transaction.atomic
@@ -1316,6 +1325,7 @@ class AssetImportView(APIView):
             "errors": errors
         })
 
+# TRA CỨU | API xuất danh sách tài sản.
 class AssetExportView(APIView):
     # Đọc dữ liệu qua AssetExportView (truy vấn Asset).
     def get(self, request):
@@ -1376,7 +1386,7 @@ class AssetImportTemplateView(APIView):
         ]
         writer.writerow(header)
         
-        # Sample row to help user understand the format
+        # Dòng mẫu minh họa định dạng nhập liệu
         sample_row = [
             "Sample Asset", "Category Name", "Template Name", "SN-12345", "Model-X",
             "Manufacturer Y", "2023-01-01", "1000.50", "OPERATIONAL", "Location Z",
@@ -1527,6 +1537,7 @@ class AssetRulPredictionDetailView(APIView):
         return success_response(data)
 
 
+# TRA CỨU | API chạy dự đoán tuổi thọ còn lại RUL cho một tài sản.
 class AssetRulPredictionRunView(APIView):
     # Tiếp nhận và xử lý dữ liệu gửi lên qua AssetRulPredictionRunView (truy vấn Asset).
     def post(self, request, asset_id):
@@ -1613,6 +1624,7 @@ class CriticalAssetsRulListView(APIView):
 
 
 
+# TRA CỨU | API cảnh báo cảm biến IoT.
 class IoTSensorAlertView(APIView):
     """
     Endpoint tiếp nhận dữ liệu đo đạc và cảnh báo từ thiết bị IoT (ESP32).

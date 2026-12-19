@@ -71,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Premium Background
+          // Nền trang trí
           Positioned.fill(
             child: Container(
               decoration: const BoxDecoration(
@@ -83,7 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
-          // Decorative Blobs
+          // Họa tiết nền
           Positioned(
             top: -100,
             right: -50,
@@ -179,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 28),
 
-                      // Username Field
+                      // Ô tên đăng nhập
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -232,7 +232,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Password Field
+                      // Ô mật khẩu
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

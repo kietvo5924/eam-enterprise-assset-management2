@@ -31,6 +31,7 @@ def apply_ai_toggles_filter(qs, tenant):
     return qs
 
 
+# TRA CỨU | API danh sách thông báo.
 class NotificationListView(APIView):
     """
     List notifications for authenticated user with multi-tenant isolation,
@@ -107,7 +108,7 @@ class NotificationListView(APIView):
         unread_qs = apply_ai_toggles_filter(unread_qs, tenant)
         unread_count = unread_qs.count()
 
-        # Pagination
+        # Phân trang
         try:
             page = max(0, int(request.query_params.get('page', 0)))
             size = max(1, int(request.query_params.get('size', 20)))
@@ -140,6 +141,7 @@ class NotificationListView(APIView):
         })
 
 
+# TRA CỨU | API đếm thông báo chưa đọc.
 class NotificationUnreadCountView(APIView):
     """
     Lightweight polling endpoint returning unread count and critical alert indicator.
@@ -317,6 +319,7 @@ class NotificationPreferenceView(APIView):
         return success_response(serializer.data, message="Notification preferences updated")
 
 
+# TRA CỨU | API đăng ký thiết bị nhận thông báo đẩy.
 class DevicePushTokenView(APIView):
     """
     Register or refresh a mobile FCM / APNs device push token (Section 4.1 C & 4.2).

@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử assets.
+# Thao tác trình duyệt dùng lại khi kiểm thử tài sản.
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
 
@@ -52,15 +52,15 @@ class AssetsPage(BasePage):
         self.page.fill('#asset-name', name)
         self.page.fill('#asset-model', model)
         self.page.fill('#asset-serial', serial)
-        # Assuming we can just save it directly
+        # Giả định có thể lưu trực tiếp
         self.page.click('#btn-save-asset')
         
     # Ghi số đo cho tài sản đang chọn.
     def add_meter_reading(self, asset_name, reading_value):
-        # Select the asset in the left tree
+        # Chọn tài sản trong cây bên trái
         self.page.locator(f'.tree-node:has-text("{asset_name}")').first.click()
         
-        # Click Add Reading in the Details Panel
+        # Nhấn thêm số đo trong bảng chi tiết
         self.page.click('button[title="Add Meter Reading"]')
         self.page.fill('#meter-reading-value', str(reading_value))
         self.page.fill('#meter-reading-unit', "Hours")

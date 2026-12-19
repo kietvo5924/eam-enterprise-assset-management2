@@ -7,7 +7,7 @@
 {% block content %}
 <div class="flex-1 flex flex-col h-full overflow-hidden">
   
-  <!-- Page Header (Compact) -->
+  <!-- Đầu trang -->
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
     <div>
       <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-[0.18em] mb-0.5">QUẢN LÝ KHO</p>
@@ -25,7 +25,7 @@
     {% endif %}
   </div>
   
-  <!-- Filter Row -->
+  <!-- Dòng bộ lọc -->
   <div class="flex flex-wrap gap-2.5 mb-3.5 items-center">
     <div class="relative w-full sm:w-72">
       <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-base"></i>
@@ -39,9 +39,9 @@
     </select>
   </div>
 
-  <!-- Table & Pagination Container -->
+  <!-- Bảng và phân trang -->
   <div class="flex-1 flex flex-col bg-white border border-neutral-200 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden">
-    <!-- Table Area -->
+    <!-- Vùng bảng -->
     <div class="flex-1 overflow-x-auto overflow-y-auto p-3 sm:p-4 custom-scrollbar">
       <table class="w-full min-w-[700px] text-xs sm:text-sm text-left custom-beautiful-table" id="inventoryTable">
       <thead class="text-xs text-neutral-500 bg-neutral-50 border-b border-neutral-200">
@@ -106,7 +106,7 @@
     </table>
     </div>
     
-    <!-- Pagination UI -->
+    <!-- Điều khiển phân trang -->
     <div class="p-3 sm:p-4 border-t border-neutral-100 flex items-center justify-between bg-white shrink-0">
       <div class="text-xs text-neutral-500 font-medium" id="page-info">
       Trang 1 / 1
@@ -118,7 +118,7 @@
   </div>
 </div>
 
-<!-- Modal -->
+<!-- Hộp thoại -->
 <div id="inventory-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-3 sm:p-4">
   <div class="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" onclick="closeInventoryModal()"></div>
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col relative z-10">
@@ -230,7 +230,7 @@
       return matchSearch && matchStock;
     });
     
-    // Paginate
+    // Phân trang
     const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
     if (currentPage > totalPages) currentPage = totalPages;
     if (currentPage < 1) currentPage = 1;
@@ -250,7 +250,7 @@
     const emptyRow = document.getElementById('empty-row');
     if (emptyRow) emptyRow.style.display = filtered.length === 0 ? '' : 'none';
     
-    // Save URL State
+    // Lưu trạng thái vào URL
     const urlParams = new URLSearchParams(window.location.search);
     urlParams.set('page', currentPage);
     if(searchVal) urlParams.set('q', searchVal); else urlParams.delete('q');
@@ -368,7 +368,7 @@
 
   // Lưu thông tin phụ tùng.
   function saveInventory() {
-      // Basic validation
+      // Kiểm tra dữ liệu cơ bản
       const name = document.getElementById('inv-name').value;
       const partNum = document.getElementById('inv-part-number').value;
       const qty = document.getElementById('inv-quantity').value;

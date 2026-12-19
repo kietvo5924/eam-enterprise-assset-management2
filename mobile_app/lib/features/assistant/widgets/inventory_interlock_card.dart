@@ -28,7 +28,7 @@ class InventoryInterlockCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header
+          // Phần đầu
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: const BoxDecoration(
@@ -56,7 +56,7 @@ class InventoryInterlockCard extends StatelessWidget {
             ),
           ),
 
-          // Items list
+          // Danh sách các mục
           Padding(
             padding: const EdgeInsets.all(10),
             child: Column(

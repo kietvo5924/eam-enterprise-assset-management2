@@ -1,4 +1,4 @@
-# Phân tích số đo và cập nhật cảnh báo theo mức nghiêm trọng.
+# [Bất thường cảm biến] Phân tích số đo và cập nhật cảnh báo theo mức nghiêm trọng.
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
 from django.utils import timezone
@@ -32,6 +32,7 @@ class ConditionMonitoringEngine:
     """
 
     # Kiểm tra lô số đo trước khi phân tích và cập nhật cảnh báo.
+    # TRA CỨU | Phát hiện bất thường cảm biến. Điểm vào để lần theo cách xử lý từng kênh đo.
     @classmethod
     @transaction.atomic
     def process_readings(

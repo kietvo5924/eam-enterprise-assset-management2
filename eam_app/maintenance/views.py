@@ -58,7 +58,7 @@ class PmPlanListView(APIView):
             assignee_id=data.get('assigneeId')
         )
         
-        # Checklists
+        # Danh sách kiểm tra
         checklists = data.get('checklists', [])
         for pc in checklists:
             PmPlanChecklistItem.objects.create(
@@ -69,7 +69,7 @@ class PmPlanListView(APIView):
                 is_mandatory=pc.get('isMandatory', False)
             )
             
-        # Materials
+        # Vật tư
         materials = data.get('materials', [])
         for pm in materials:
             part = get_object_or_404(SparePart, id=pm.get('sparePartId'), tenant_id=plan.tenant_id)
@@ -189,6 +189,7 @@ class PmPlanKpiView(APIView):
             "complianceRate": compliance_rate
         })
 
+# TRA CỨU | API phân công kế hoạch bảo trì định kỳ.
 class PmPlanAssignmentView(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -220,7 +221,7 @@ class PmPlanAssignmentView(APIView):
         for asset_id in data['assetIds']:
             asset = get_object_or_404(Asset, id=asset_id, tenant_id=plan.tenant_id)
             
-            # Check if already assigned
+            # Kiểm tra đã phân công chưa
             if PmPlanAssignment.objects.filter(pm_plan=plan, asset=asset).exists():
                 continue
                 

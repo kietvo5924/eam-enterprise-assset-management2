@@ -1,4 +1,4 @@
-# Điều phối các bước xử lý về ghép kỹ thuật viên với vị trí trên phiếu.
+# [Phân công Hungarian] Điều phối các bước xử lý về ghép kỹ thuật viên với vị trí trên phiếu.
 """
 Facade Service for Task 11.1 Hungarian Assignment Optimization
 """
@@ -180,6 +180,7 @@ def resolve_instant_shift_statuses(tech_profiles: List[TechnicianProfile], tenan
     return statuses
 
 
+# TRA CỨU | Phân công Hungarian. Xem trước bằng preview và ghi phương án được duyệt bằng apply.
 class HungarianAssignmentService:
     """
     Main Orchestration Service for Linear Sum Assignment Problem (LSAP)

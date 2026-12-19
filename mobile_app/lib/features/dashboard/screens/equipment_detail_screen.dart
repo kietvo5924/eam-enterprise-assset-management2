@@ -122,7 +122,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Header Card
+            // Thẻ tiêu đề
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(24),

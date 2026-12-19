@@ -50,7 +50,7 @@ class LifeSafetyBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top Red Header
+          // Tiêu đề đỏ phía trên
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: const BoxDecoration(
@@ -81,7 +81,7 @@ class LifeSafetyBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Emergency Hazard Title
+                // Tiêu đề cảnh báo nguy hiểm khẩn cấp
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -125,7 +125,7 @@ class LifeSafetyBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // High Contrast Action Summary Box
+                // Khung tóm tắt hành động có độ tương phản cao
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -157,7 +157,7 @@ class LifeSafetyBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // Step-by-step instructions
+                // Hướng dẫn từng bước
                 Text(
                   message.content,
                   style: const TextStyle(

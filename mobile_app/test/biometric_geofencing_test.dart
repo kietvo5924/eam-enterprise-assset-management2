@@ -60,7 +60,7 @@ void main() {
     test('TC-BLE-07: Scan simulation detects beacon in range and handles missing', () async {
       final service = BleBeaconService();
 
-      // In-range scan
+      // Quét trong phạm vi
       BleBeaconService.simulatedBeaconFound = true;
       BleBeaconService.simulatedRssi = -65;
       final res1 = await service.scanForBeacon(timeout: const Duration(milliseconds: 10));
@@ -84,13 +84,13 @@ void main() {
       expect(res2.isFound, isTrue);
       expect(res2.isWithinRange, isFalse);
 
-      // Not found scan
+      // Quét không tìm thấy thiết bị
       BleBeaconService.simulatedBeaconFound = false;
       final res3 = await service.scanForBeacon(timeout: const Duration(milliseconds: 10));
       expect(res3.isFound, isFalse);
       expect(res3.isWithinRange, isFalse);
 
-      // Reset test hooks
+      // Đặt lại các điểm can thiệp khi kiểm thử
       BleBeaconService.simulatedBeaconFound = null;
       BleBeaconService.simulatedRssi = null;
     });

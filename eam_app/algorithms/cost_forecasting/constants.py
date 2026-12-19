@@ -1,4 +1,4 @@
-# Các tham số và giới hạn dùng trong dự báo chi phí.
+# [Dự báo chi phí QRF] Các tham số và giới hạn dùng trong dự báo chi phí.
 """
 Hằng số và siêu tham số cho Module Dự báo Chi phí & Ngân sách Bảo trì (Task 11.6).
 """

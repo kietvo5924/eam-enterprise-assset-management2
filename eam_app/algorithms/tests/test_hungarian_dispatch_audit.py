@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử điều phối kỹ thuật viên bằng Hungarian.
 """
 Comprehensive Audit Test Suite for Upgraded Hungarian Dispatch (1-1 Instant Dispatch).
 Covers all 10 business cases in Section 7.1:

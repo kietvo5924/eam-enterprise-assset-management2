@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử cây quyết định và máy trạng thái HSM.
 """
 Unit & Integration Test Suite for Phase 11.8:
 Complex Maintenance Workflow & Facility Management - Decision Tree & HSM Checklist.

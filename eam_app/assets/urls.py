@@ -39,7 +39,7 @@ urlpatterns = [
     re_path(r'^assets/(?P<asset_id>[0-9a-fA-F-]+)/anomaly-history/?$', AssetAnomalyHistoryView.as_view(), name='asset_anomaly_history'),
     re_path(r'^condition-monitoring/alerts/(?P<alert_id>[0-9a-fA-F-]+)/feedback/?$', ConditionMonitoringAlertFeedbackView.as_view(), name='condition_monitoring_alert_feedback'),
 
-    # Phase 11.5: RUL Predictive Maintenance Endpoints
+    # 11.5. API bảo trì dự đoán theo RUL
     re_path(r'^assets/(?P<asset_id>[0-9a-fA-F-]+)/rul-prediction/?$', AssetRulPredictionDetailView.as_view(), name='asset_rul_prediction_detail'),
     re_path(r'^assets/(?P<asset_id>[0-9a-fA-F-]+)/rul-prediction/run/?$', AssetRulPredictionRunView.as_view(), name='asset_rul_prediction_run'),
     re_path(r'^assets/(?P<asset_id>[0-9a-fA-F-]+)/rul-prediction/override-phantom/?$', AssetRulOverridePhantomView.as_view(), name='asset_rul_override_phantom'),

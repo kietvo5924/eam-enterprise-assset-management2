@@ -59,6 +59,7 @@ def async_send_notification(recipient_id, tenant_id, title, message, link=None):
 
 
 # Phân phối thông báo qua các kênh đã chọn.
+# TRA CỨU | Phân phối thông báo qua các kênh bằng tác vụ nền.
 @shared_task(
     bind=True,
     max_retries=3,
@@ -178,6 +179,7 @@ def async_dispatch_notification_channels(self, notification_id):
 
 
 # Rà soát định kỳ các trường hợp cần chuyển cấp.
+# TRA CỨU | Quét định kỳ để chuyển cảnh báo quá hạn SLA lên cấp quản lý.
 @shared_task(name="notifications.periodic_escalation_scan")
 def periodic_escalation_scan():
     """

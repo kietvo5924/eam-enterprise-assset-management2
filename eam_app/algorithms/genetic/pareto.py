@@ -1,4 +1,4 @@
-# Chọn phương án đại diện theo các nhóm trọng số.
+# [Lập lịch di truyền GA] Chọn phương án đại diện theo các nhóm trọng số.
 """
 Pareto Front Strategy Alternatives & Managerial Strategy Synthesis for Task 11.2 GA.
 Implements Rule 9: Synthesizes Top 3 Multi-Objective Strategy Alternatives
@@ -94,6 +94,7 @@ def format_solution_response(strategy_code: str, label: str,
 
 
 # Chọn các lịch đại diện cho từng cách đặt trọng số ở vòng cuối.
+# TRA CỨU | Lọc các phương án không bị phương án khác lấn át trên biên Pareto.
 def extract_pareto_front_solutions(population,
                                   tasks: List[Any],
                                   technicians: List[Any],

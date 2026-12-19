@@ -32,6 +32,7 @@ from algorithms.rag_chatbot.constants import (
 )
 
 
+# TRA CỨU | API trò chuyện với trợ lý kỹ thuật. Tìm process_rag_query để xem thuật toán.
 class AssistantChatView(APIView):
     """
     POST /api/v1/assistant/chat/
@@ -99,6 +100,7 @@ class AssistantFeedbackView(APIView):
             }, status=status.HTTP_200_OK)
 
 
+# TRA CỨU | API tạo phiếu công việc nháp từ cuộc trò chuyện với trợ lý.
 class AssistantCreateWorkOrderDraftView(APIView):
     """
     POST /api/v1/assistant/create-work-order-draft/
@@ -179,6 +181,7 @@ class AssistantCreateWorkOrderDraftView(APIView):
         }, status=status.HTTP_201_CREATED)
 
 
+# TRA CỨU | API tải gói tri thức ngoại tuyến cho điện thoại.
 class AssistantOfflinePackView(APIView):
     """
     GET /api/v1/assistant/offline-pack/<asset_id>/
@@ -516,6 +519,7 @@ class AssistantAdminCurationApproveView(APIView):
         }, status=status.HTTP_200_OK)
 
 
+# TRA CỨU | API tải tài liệu kỹ thuật vào kho tri thức RAG.
 class AssistantAdminUploadDocumentView(APIView):
     """
     POST /api/v1/assistant/admin/upload-document/
@@ -750,6 +754,7 @@ class AssistantAdminDocumentDetailView(APIView):
         })
 
 
+# TRA CỨU | API lập lại chỉ mục kho tri thức.
 class AssistantAdminReindexView(APIView):
     """
     POST /api/v1/assistant/admin/reindex/

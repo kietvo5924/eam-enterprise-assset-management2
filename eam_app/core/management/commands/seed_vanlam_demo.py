@@ -937,7 +937,7 @@ class Command(BaseCommand):
                     }
                 )
 
-                # Checklists
+                # Danh sách kiểm tra
                 for c_name, is_m, inp_type in pmspec["checklists"]:
                     PmPlanChecklistItem.all_objects.update_or_create(
                         tenant=tenant,
@@ -950,7 +950,7 @@ class Command(BaseCommand):
                         }
                     )
 
-                # Materials
+                # Vật tư
                 for sp_obj, qty in pmspec["materials"]:
                     if sp_obj:
                         PmPlanMaterial.all_objects.update_or_create(
@@ -1158,7 +1158,7 @@ class Command(BaseCommand):
                 )
                 seeded_wos.append(wo)
 
-                # Checklists
+                # Danh sách kiểm tra
                 for item in wspec.get("checklists", []):
                     cname = item[0]
                     is_m = item[1]
@@ -1175,7 +1175,7 @@ class Command(BaseCommand):
                         }
                     )
 
-                # Materials
+                # Vật tư
                 for sp_obj, mqty, mcost in wspec.get("materials", []):
                     if sp_obj:
                         WorkOrderMaterial.all_objects.update_or_create(

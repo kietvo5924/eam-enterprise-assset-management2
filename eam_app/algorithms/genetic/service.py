@@ -1,4 +1,4 @@
-# Điều phối các bước xử lý về lập lịch nhiều ca.
+# [Lập lịch di truyền GA] Điều phối các bước xử lý về lập lịch nhiều ca.
 """
 Facade Orchestration Service for Task 11.2 Genetic Algorithm Optimization.
 Handles Job Lifecycle, Multi-Floorplan Scoping, Background Dispatch (Celery/Thread),

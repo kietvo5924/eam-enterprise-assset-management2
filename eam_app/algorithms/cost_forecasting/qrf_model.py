@@ -1,4 +1,4 @@
-# Dự báo chi phí theo phân vị và đối chiếu kỳ trước.
+# [Dự báo chi phí QRF] Dự báo chi phí theo phân vị và đối chiếu kỳ trước.
 """
 Mô hình Rừng Hồi Quy Phân Vị (Quantile Regression Forests - QRF) (Task 11.6).
 Dự báo đồng thời 3 phân vị P10 (kịch bản tốt), P50 (trung vị cơ sở) và P90 (rủi ro xấu nhất)
@@ -89,6 +89,7 @@ class QuantileRegressionForestEngine:
         return self
 
     # Ước tính nhiều mức chi phí theo phân vị thay vì một giá trị duy nhất.
+    # TRA CỨU | Dự báo chi phí theo phân vị bằng rừng hồi quy QRF.
     def predict_quantiles(
         self,
         X_test: np.ndarray,

@@ -7,7 +7,7 @@
 
 {% block content %}
 <div class="bg-transparent h-full flex flex-col space-y-4">
-  <!-- Header Banner (Compact) -->
+  <!-- Tiêu đề thu gọn -->
   <div class="bg-white backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-neutral-200/80 shadow-xs relative overflow-hidden shrink-0 group">
     <div class="absolute top-0 right-0 -mr-32 -mt-32 w-[500px] h-[500px] rounded-full bg-gradient-to-bl from-info/20 via-primary-100/30 to-transparent blur-3xl opacity-70 pointer-events-none group-hover:scale-105 transition-transform duration-1000"></div>
     <div class="absolute bottom-0 left-0 -ml-40 -mb-40 w-80 h-80 rounded-full bg-gradient-to-tr from-primary-200/20 to-transparent blur-3xl opacity-60 pointer-events-none"></div>
@@ -37,9 +37,9 @@
     </div>
   </div>
 
-  <!-- KPI Header (Compact) -->
+  <!-- Chỉ số KPI đầu trang -->
   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 shrink-0">
-    <!-- Total Roles -->
+    <!-- Tổng số vai trò -->
     <div class="bg-gradient-to-br from-white to-neutral-50/80 rounded-xl p-3.5 sm:p-4 border border-neutral-200/80 shadow-xs hover:shadow-sm transition relative overflow-hidden group">
       <div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
       <div class="flex justify-between items-center relative z-10">
@@ -53,7 +53,7 @@
       </div>
     </div>
 
-    <!-- System Roles -->
+    <!-- Vai trò hệ thống -->
     <div class="bg-gradient-to-br from-white to-info/5 rounded-xl p-3.5 sm:p-4 border border-info/20 shadow-xs hover:shadow-sm transition relative overflow-hidden group">
       <div class="absolute top-0 right-0 w-24 h-24 bg-info/10 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
       <div class="flex justify-between items-center relative z-10">
@@ -67,7 +67,7 @@
       </div>
     </div>
 
-    <!-- Custom Roles -->
+    <!-- Vai trò tùy chỉnh -->
     <div class="bg-gradient-to-br from-white to-success/5 rounded-xl p-3.5 sm:p-4 border border-success/20 shadow-xs hover:shadow-sm transition relative overflow-hidden group">
       <div class="absolute top-0 right-0 w-24 h-24 bg-success/10 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
       <div class="flex justify-between items-center relative z-10">
@@ -82,11 +82,11 @@
     </div>
   </div>
 
-  <!-- Main Table Container -->
+  <!-- Khung bảng chính -->
   <div class="bg-white rounded-2xl border border-neutral-200/60 shadow-xs flex-1 flex flex-col overflow-hidden relative">
     <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-300 via-primary-500 to-primary-600"></div>
     
-    <!-- Search Bar (Compact) -->
+    <!-- Ô tìm kiếm -->
     <div class="p-3 sm:p-4 border-b border-neutral-100/80 bg-white/40 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 relative z-10">
       <div class="relative w-full sm:max-w-md">
         <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 text-base"></i>
@@ -155,7 +155,7 @@
   </div>
 </div>
 
-<!-- Modal Create/Edit -->
+<!-- Thêm hoặc sửa -->
 <div id="role-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-3 sm:p-4">
   <div class="absolute inset-0 bg-neutral-900/60 backdrop-blur-sm" onclick="closeRoleModal()"></div>
   <div class="bg-white rounded-[24px] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col relative z-10 transition-transform transform scale-95" id="role-modal-content">
@@ -227,7 +227,7 @@
   </div>
 </div>
 
-<!-- Reassign Modal (Delete Fallback) -->
+<!-- Chuyển vai trò trước khi xóa -->
 <div id="reassign-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-3 sm:p-4">
   <div class="absolute inset-0 bg-neutral-900/60 backdrop-blur-sm" onclick="closeReassignModal()"></div>
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col relative z-10 transition-transform transform scale-95" id="reassign-modal-content">
@@ -456,7 +456,7 @@
       document.getElementById('delete-role-id').value = id;
       document.getElementById('delete-role-name').innerText = name;
       
-      // Disable current role in select
+      // Khóa vai trò hiện tại trong danh sách chọn
       const select = document.getElementById('fallback-role-id');
       select.value = '';
       Array.from(select.options).forEach(opt => {

@@ -34,7 +34,7 @@ class OemTacitContentCard extends StatelessWidget {
     String oemText = '';
     String tacitText = '';
 
-    // Split text into OEM and Tacit
+    // Tách tài liệu hãng và kinh nghiệm thực tế
     if (content.contains('### 2.')) {
       final parts = content.split('### 2.');
       oemText = parts[0].replaceAll('### 1.', '').trim();
@@ -47,14 +47,14 @@ class OemTacitContentCard extends StatelessWidget {
       oemText = content;
     }
 
-    // Clean up header lines
+    // Làm sạch các dòng tiêu đề
     oemText = oemText.replaceFirst(RegExp(r'^[#\s\d\.📖]*(HƯỚNG DẪN CHUẨN TỪ HÃNG \(OEM MANUAL\)|OEM MANUAL)[:\s]*', caseSensitive: false), '').trim();
     tacitText = tacitText.replaceFirst(RegExp(r'^[#\s\d\.💡]*(MẸO THỰC TẾ TẠI NHÀ MÁY|MẸO THỰC TẾ TẠI XƯỞNG|TACIT KNOWLEDGE)[^:\n]*[:\s]*', caseSensitive: false), '').trim();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. OEM Manual Card
+        // 1. Thẻ hướng dẫn của hãng OEM
         if (oemText.isNotEmpty) ...[
           Container(
             decoration: BoxDecoration(
@@ -97,7 +97,7 @@ class OemTacitContentCard extends StatelessWidget {
           const SizedBox(height: 10),
         ],
 
-        // 2. Tacit Knowledge Card
+        // 2. Thẻ kinh nghiệm thực tế
         if (tacitText.isNotEmpty) ...[
           Container(
             decoration: BoxDecoration(
@@ -245,7 +245,7 @@ class OemTacitContentCard extends StatelessWidget {
         continue;
       }
 
-      // Bullet points or numbered items
+      // Danh sách đánh dấu hoặc đánh số
       if (trimmed.startsWith('•') || trimmed.startsWith('-') || RegExp(r'^\d+\.').hasMatch(trimmed)) {
         widgets.add(
           Padding(

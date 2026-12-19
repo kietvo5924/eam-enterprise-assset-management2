@@ -1,4 +1,4 @@
-# Biểu diễn một lịch và các khoảng thời gian của ca.
+# [Lập lịch di truyền GA] Biểu diễn một lịch và các khoảng thời gian của ca.
 """
 Chromosome Representation and Individual Abstractions for GA Scheduling.
 """

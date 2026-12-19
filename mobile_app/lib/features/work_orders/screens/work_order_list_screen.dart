@@ -110,7 +110,7 @@ class _WorkOrderListScreenState extends State<WorkOrderListScreen> {
         ? const Center(child: CircularProgressIndicator())
         : Column(
             children: [
-              // Search & Filter
+              // Tìm kiếm và lọc
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: const BoxDecoration(
@@ -119,7 +119,7 @@ class _WorkOrderListScreenState extends State<WorkOrderListScreen> {
                 ),
                 child: Column(
                   children: [
-                    // Search bar
+                    // Thanh tìm kiếm
                     Container(
                       decoration: BoxDecoration(
                         color: AppTheme.neutral100,
@@ -139,7 +139,7 @@ class _WorkOrderListScreenState extends State<WorkOrderListScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // Status filters
+                    // Lọc theo trạng thái
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -173,7 +173,7 @@ class _WorkOrderListScreenState extends State<WorkOrderListScreen> {
                   ],
                 ),
               ),
-              // List
+              // Danh sách
               Expanded(
                 child: filteredWorkOrders.isEmpty
                   ? const Center(

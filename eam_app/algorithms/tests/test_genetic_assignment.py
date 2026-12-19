@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử phân công bằng thuật toán di truyền GA.
 """
 Automated Test Suite for Task 11.2 - Genetic Algorithm (GA) Multi-Objective
 Task Assignment & Schedule Optimization Engine.

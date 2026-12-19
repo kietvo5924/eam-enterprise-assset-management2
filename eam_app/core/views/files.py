@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from minio import Minio
 from users.permissions import HasPermission
 
+# TRA CỨU | API tải tệp lên máy chủ.
 class FileUploadView(APIView):
     # Tiếp nhận và xử lý dữ liệu gửi lên qua FileUploadView.
     def post(self, request):

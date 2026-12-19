@@ -1,4 +1,4 @@
-# Các tham số và giới hạn dùng trong phân loại can thiệp và tiến độ đại tu.
+# [Cây quyết định và HSM] Các tham số và giới hạn dùng trong phân loại can thiệp và tiến độ đại tu.
 """
 Constants for Task 11.8: Decision Tree Classifier & HSM Checklist Engine.
 """

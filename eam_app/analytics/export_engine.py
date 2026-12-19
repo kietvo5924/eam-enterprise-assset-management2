@@ -76,6 +76,7 @@ class MinIOStorageService:
         return file_size
 
     # Cấp đường dẫn tải có hạn sử dụng.
+    # TRA CỨU | Tạo liên kết tải tệp có thời hạn từ MinIO.
     @classmethod
     def generate_presigned_url(cls, object_name: str, expires_hours: int = 24, response_filename: Optional[str] = None) -> str:
         client = cls.get_client()

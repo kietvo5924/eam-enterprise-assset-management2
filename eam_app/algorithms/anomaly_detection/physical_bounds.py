@@ -1,4 +1,4 @@
-# Giới hạn vật lý và trường hợp tài sản tĩnh.
+# [Bất thường cảm biến] Giới hạn vật lý và trường hợp tài sản tĩnh.
 from rest_framework.exceptions import ValidationError
 
 # Giới hạn vật lý khả thi cho các chỉ số đo đạc công nghiệp (Quy Tắc 10 & TC-ANOM-09)
@@ -30,6 +30,7 @@ STATIC_CATEGORY_KEYWORDS = [
 
 
 # Loại giá trị vô lý về mặt vật lý trước khi xét bất thường.
+# TRA CỨU | Kiểm tra giới hạn vật lý để nhận diện số đo vô lý.
 def validate_physical_bounds(metric_code: str, value: float) -> bool:
     """
     Kiểm tra tính hợp lệ về mặt vật lý của giá trị đo (Quy Tắc 10).

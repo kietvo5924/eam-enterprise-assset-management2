@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử pm plans.
+# Thao tác trình duyệt dùng lại khi kiểm thử kế hoạch bảo trì định kỳ.
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
 

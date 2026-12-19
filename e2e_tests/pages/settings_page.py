@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử settings.
+# Thao tác trình duyệt dùng lại khi kiểm thử cài đặt hệ thống.
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
 

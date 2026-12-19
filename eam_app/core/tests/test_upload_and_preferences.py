@@ -82,7 +82,7 @@ class UserPreferencesAndFileUploadTestCase(TestCase):
         self.assertIn('googtrans', login_res.cookies)
         self.assertEqual(login_res.cookies['googtrans'].value, '/vi/ja')
 
-        # Logout
+        # Đăng xuất
         logout_res = self.client.get('/logout/')
         self.assertEqual(logout_res.status_code, 302)
         # Cookie googtrans should be deleted

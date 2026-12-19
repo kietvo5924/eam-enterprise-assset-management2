@@ -1,4 +1,4 @@
-# So sánh số đo mới với lịch sử gần nhất, dùng ngưỡng tĩnh nếu thiếu mẫu.
+# [Bất thường cảm biến] So sánh số đo mới với lịch sử gần nhất, dùng ngưỡng tĩnh nếu thiếu mẫu.
 import numpy as np
 from typing import List, Optional, Dict, Any
 
@@ -17,6 +17,7 @@ OEM_STATIC_LIMITS = {
 
 
 # So sánh số đo mới với lịch sử gần nhất, dùng ngưỡng tĩnh nếu thiếu mẫu.
+# TRA CỨU | Phát hiện bất thường bằng Z-score. So sánh số đo với mức dao động thông thường.
 def detect_z_score_anomaly(
     historical_readings: List[Any],
     current_reading_value: float,

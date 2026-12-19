@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 # Điểm vào để chạy các lệnh quản trị Django.
 """
-Workspace root forwarder for Django management tasks.
-Allows running 'python manage.py <command>' directly from the repository root.
+Chuyển lệnh quản trị Django từ thư mục gốc dự án.
+Cho phép chạy 'python manage.py <command>' ngay tại thư mục gốc.
 """
 import os
 import sys

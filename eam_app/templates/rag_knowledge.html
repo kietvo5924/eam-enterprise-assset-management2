@@ -7,7 +7,7 @@
 
 {% block content %}
 <div class="h-full flex flex-col overflow-hidden bg-neutral-50" id="rag-knowledge-app">
-  <!-- Top Header Banner -->
+  <!-- Tiêu đề đầu trang -->
   <div class="bg-white border-b border-neutral-200 px-6 py-4 shrink-0 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
       <div class="flex items-center gap-2 text-xs text-neutral-500 font-medium mb-1">
@@ -24,7 +24,7 @@
       </p>
     </div>
 
-    <!-- Quick action buttons -->
+    <!-- Nút thao tác nhanh -->
     <div class="flex items-center gap-2 shrink-0">
       {% if can_manage %}
       <button onclick="openAddQAModal()" class="px-3.5 py-1.5 bg-primary hover:bg-primary-600 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs">
@@ -35,7 +35,7 @@
     </div>
   </div>
 
-  <!-- 4 Business Navigation Tabs -->
+  <!-- Bốn thẻ nghiệp vụ -->
   <div class="bg-white border-b border-neutral-200 px-6 shrink-0 flex gap-6 text-sm font-medium">
     {% if can_manage %}
     <button onclick="switchTab('qa')" id="tab-btn-qa" class="py-3 border-b-2 text-primary border-primary font-bold flex items-center gap-2 cursor-pointer transition-colors">
@@ -64,11 +64,11 @@
     {% endif %}
   </div>
 
-  <!-- Tab Contents Area -->
+  <!-- Nội dung từng thẻ -->
   <div class="flex-1 overflow-y-auto p-6">
 
     {% if can_manage %}
-    <!-- TAB 1: CURATED Q&A -->
+    <!-- Thẻ 1. Hỏi đáp đã kiểm duyệt -->
     <div id="tab-content-qa" class="space-y-4">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-3.5 rounded-xl border border-neutral-200">
         <div class="flex items-center gap-2">
@@ -141,7 +141,7 @@
             {% endfor %}
           </tbody>
         </table>
-        <!-- Tab 1 Pagination Toolbar -->
+        <!-- Phân trang thẻ 1 -->
         <div class="px-4 py-3 bg-neutral-50 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-600">
           <div id="qa-pagination-info">Đang tải phân trang...</div>
           <div class="flex items-center gap-1" id="qa-pagination-controls"></div>
@@ -149,7 +149,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: CURATION QUEUE -->
+    <!-- Thẻ 2. Hàng chờ kiểm duyệt -->
     <div id="tab-content-queue" class="hidden space-y-4">
       <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
         <i class="ph ph-info text-amber-600 text-xl shrink-0 mt-0.5"></i>
@@ -290,7 +290,7 @@
             {% endfor %}
           </tbody>
         </table>
-        <!-- Tab 3 Pagination Toolbar -->
+        <!-- Phân trang thẻ 3 -->
         <div class="px-4 py-3 bg-neutral-50 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-600">
           <div id="docs-pagination-info">Đang tải phân trang...</div>
           <div class="flex items-center gap-1" id="docs-pagination-controls"></div>
@@ -302,7 +302,7 @@
     {% if can_configure_safety %}
     <!-- TAB 4: SAFETY CONFIG & SLANG DICTIONARY -->
     <div id="tab-content-safety" class="hidden space-y-6">
-      <!-- Section 1: Emergency Hazards -->
+      <!-- Mục 1. Nguy hiểm khẩn cấp -->
       <div class="bg-white p-5 rounded-xl border border-neutral-200 shadow-xs space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-neutral-100 pb-3">
           <div>
@@ -345,7 +345,7 @@
             <p class="text-xs text-neutral-500">Ánh xạ ngôn ngữ hiện trường của kỹ thuật viên sang thuật ngữ kỹ thuật tiếng Anh để đối chiếu tài liệu hãng.</p>
           </div>
         </div>
-        <!-- Form to add new slang -->
+        <!-- Thêm tiếng lóng -->
         <form id="add-slang-form" onsubmit="submitCustomSlang(event)" class="flex flex-col sm:flex-row gap-3 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
           <input type="text" id="new-slang-term" placeholder="Từ lóng (ví dụ: 'kêu rột rột', 'bó bạc')" class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary" required>
           <input type="text" id="new-slang-meaning" placeholder="Thuật ngữ kỹ thuật (ví dụ: 'bearing race spalling mechanical abrasion')" class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary" required>
@@ -466,7 +466,7 @@
       </button>
     </div>
     <div class="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto custom-scrollbar">
-      <!-- File Selector Dropzone -->
+      <!-- Vùng thả tệp -->
       <div>
         <label class="block text-xs font-bold text-neutral-700 mb-1">Chọn Tệp Đính Kèm (PDF, Word, Markdown, Text)</label>
         <div class="border-2 border-dashed border-neutral-300 hover:border-primary rounded-xl p-4 text-center cursor-pointer transition-colors bg-neutral-50/50 hover:bg-primary-50/20 relative" onclick="document.getElementById('modal-doc-file').click()">
@@ -541,7 +541,7 @@
 <!-- Modal: Xem Chi Tiết Nội Dung Tài Liệu Kỹ Thuật (Tab 3) -->
 <div id="view-doc-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-3 sm:p-4">
   <div class="bg-white rounded-2xl border border-neutral-200 shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
-    <!-- Header -->
+    <!-- Phần đầu -->
     <div class="px-6 py-4 border-b border-neutral-200 flex justify-between items-center bg-neutral-50 shrink-0">
       <div class="min-w-0 pr-4">
         <h3 class="font-bold text-sm text-neutral-900 truncate flex items-center gap-2">
@@ -555,14 +555,14 @@
       </button>
     </div>
     
-    <!-- Body Scrollable Chunks Content -->
+    <!-- Cuộn xem các đoạn tài liệu -->
     <div class="p-6 overflow-y-auto space-y-4 flex-1 bg-neutral-50/50" id="detail-doc-content-body">
       <div class="flex items-center justify-center py-16 text-neutral-400">
         <i class="ph ph-spinner animate-spin text-2xl mr-2 text-primary"></i> Đang tải dữ liệu đoạn tri thức...
       </div>
     </div>
 
-    <!-- Footer -->
+    <!-- Phần cuối -->
     <div class="px-6 py-3 bg-neutral-50 border-t border-neutral-200 flex justify-between items-center shrink-0">
       <span class="text-xs font-semibold text-neutral-600" id="detail-chunks-count">0 đoạn chunks</span>
       <button onclick="closeDocDetailModal()" class="px-4 py-1.5 bg-neutral-200 hover:bg-neutral-300 text-neutral-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer">Đóng</button>
@@ -571,7 +571,7 @@
 </div>
 
 <script>
-// Tab Switching
+// Chuyển thẻ
 // Chuyển thẻ đang xem.
 function switchTab(tabName) {
   const tabs = ['qa', 'queue', 'docs', 'safety'];
@@ -636,7 +636,7 @@ async function submitCustomSlang(e) {
   }
 }
 
-// Modal open/close
+// Mở và đóng hộp thoại
 // Mở biểu mẫu hỏi đáp.
 function openAddQAModal() {
   document.getElementById('add-qa-modal').classList.remove('hidden');
@@ -658,7 +658,7 @@ function closeDocDetailModal() {
   document.getElementById('view-doc-detail-modal').classList.add('hidden');
 }
 
-// Model dropdown synchronizer
+// Đồng bộ danh sách chọn mô hình
 // Đồng bộ lựa chọn mô hình.
 function syncModelSelection(selectId, inputId) {
   const sel = document.getElementById(selectId);
@@ -682,7 +682,7 @@ function toggleModalFields() {
   }
 }
 
-// File Selection Handler
+// Xử lý khi chọn tệp
 // Nhận tệp tài liệu.
 function handleDocFileSelected(input) {
   if (input.files && input.files[0]) {
@@ -699,13 +699,13 @@ function handleDocFileSelected(input) {
     emptyState.classList.add('hidden');
     activeState.classList.remove('hidden');
 
-    // Auto set title if empty
+    // Tự đặt tiêu đề nếu bỏ trống
     if (!titleInput.value.trim()) {
       const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' ');
       titleInput.value = cleanName;
     }
 
-    // Set appropriate icon
+    // Chọn biểu tượng phù hợp
     const ext = file.name.split('.').pop().toLowerCase();
     if (ext === 'pdf') {
       iconElem.className = 'ph-fill ph-file-pdf text-2xl text-red-500 shrink-0';
@@ -715,7 +715,7 @@ function handleDocFileSelected(input) {
       iconElem.className = 'ph-fill ph-file-text text-2xl text-emerald-500 shrink-0';
     }
 
-    // If text file, preview content
+    // Xem trước nội dung tệp văn bản
     if (ext === 'txt' || ext === 'md') {
       const reader = new FileReader();
       // Xử lý sau khi đọc xong dữ liệu.
@@ -744,7 +744,7 @@ function formatFileSize(bytes) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
 }
 
-// Upload Document with File / Text
+// Tải tài liệu từ tệp hoặc văn bản
 // Gửi tài liệu lên máy chủ.
 async function uploadDocument() {
   const title = document.getElementById('modal-doc-title').value.trim();
@@ -798,7 +798,7 @@ async function uploadDocument() {
   }
 }
 
-// View Document Details Modal
+// Xem chi tiết tài liệu
 // Mở nội dung tài liệu.
 async function viewDocDetail(docId) {
   const modal = document.getElementById('view-doc-detail-modal');
@@ -874,7 +874,7 @@ async function viewDocDetail(docId) {
   }
 }
 
-// Save Curated Q&A
+// Lưu hỏi đáp đã kiểm duyệt
 // Lưu cặp hỏi đáp đã kiểm duyệt.
 async function saveCuratedQA() {
   const category = document.getElementById('modal-qa-category').value;
@@ -918,7 +918,7 @@ async function saveCuratedQA() {
   }
 }
 
-// Delete QA
+// Xóa hỏi đáp
 // Xóa cặp hỏi đáp.
 async function deleteQA(id) {
   if (!confirm('Bạn có chắc chắn muốn xóa câu hỏi tri thức này?')) return;
@@ -938,7 +938,7 @@ async function deleteQA(id) {
   }
 }
 
-// Approve Curation Queue
+// Duyệt nội dung đang chờ
 // Phê duyệt nội dung đang chờ.
 async function approveQueueItem(id) {
   const curatedText = document.getElementById(`curated-text-${id}`).value.trim();
@@ -966,7 +966,7 @@ async function approveQueueItem(id) {
   }
 }
 
-// Reindex Work Orders
+// Lập lại chỉ mục phiếu công việc
 // Yêu cầu tạo lại chỉ mục tra cứu.
 async function triggerReindex() {
   if (!confirm('Kích hoạt quét toàn bộ phiếu công việc hoàn thành để nạp tri thức ngầm vào PGVector?')) return;
@@ -987,7 +987,7 @@ async function triggerReindex() {
   }
 }
 
-// CSRF & Utilities
+// Mã CSRF và tiện ích
 // Đọc mã xác thực yêu cầu của Django.
 function getCsrfToken() {
   const cookieValue = document.cookie
@@ -1027,23 +1027,23 @@ function renderQAPagination() {
   if (qaCurrentPage > totalPages) qaCurrentPage = totalPages;
   if (qaCurrentPage < 1) qaCurrentPage = 1;
 
-  // Hide all rows first
+  // Ẩn hết các dòng trước khi phân trang
   rows.forEach(r => r.style.display = 'none');
 
-  // Show page slice
+  // Hiện các dòng thuộc trang
   const startIdx = (qaCurrentPage - 1) * qaPageSize;
   const endIdx = Math.min(startIdx + qaPageSize, total);
   for (let i = startIdx; i < endIdx; i++) {
     filteredRows[i].style.display = '';
   }
 
-  // Update empty row
+  // Cập nhật dòng báo trống
   const emptyRow = document.getElementById('qa-empty-row');
   if (emptyRow) {
     emptyRow.style.display = total === 0 ? '' : 'none';
   }
 
-  // Info label
+  // Nhãn thông tin
   const infoElem = document.getElementById('qa-pagination-info');
   if (total === 0) {
     infoElem.innerText = 'Không tìm thấy câu hỏi phù hợp.';
@@ -1051,7 +1051,7 @@ function renderQAPagination() {
     infoElem.innerText = `Hiển thị ${startIdx + 1} - ${endIdx} trong tổng số ${total} câu hỏi`;
   }
 
-  // Controls
+  // Điều khiển
   const controlsElem = document.getElementById('qa-pagination-controls');
   if (totalPages <= 1) {
     controlsElem.innerHTML = '';
@@ -1096,7 +1096,7 @@ function filterQACategory(cat) {
   qaCurrentFilterCat = cat;
   qaCurrentPage = 1;
 
-  // Active button styling
+  // Định dạng nút đang chọn
   const btns = { 'ALL': 'filter-all', 'EQUIPMENT_MAINTENANCE': 'filter-equip', 'SYSTEM_FEATURE_GUIDE': 'filter-sys' };
   Object.keys(btns).forEach(k => {
     const b = document.getElementById(btns[k]);
@@ -1119,7 +1119,7 @@ function filterQATable() {
   renderQAPagination();
 }
 
-// Docs Table Pagination
+// Phân trang bảng tài liệu
 // Dựng phân trang tài liệu.
 function renderDocsPagination() {
   const rows = Array.from(document.querySelectorAll('.docs-row'));
@@ -1179,7 +1179,7 @@ function changeDocsPage(page) {
   renderDocsPagination();
 }
 
-// Initial Run
+// Chạy lần đầu
 document.addEventListener('DOMContentLoaded', function() {
   {% if can_manage %}
   renderQAPagination();

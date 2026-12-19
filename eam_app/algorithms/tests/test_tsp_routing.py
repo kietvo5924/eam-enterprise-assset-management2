@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử tối ưu lộ trình TSP.
 """
 Automated Test Suite for Task 11.3 - Technician Routing Optimization (TSP).
 Covers all 13 Acceptance Criteria & Edge Cases (TC-TSP-01 through TC-TSP-13).

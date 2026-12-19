@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử dự đoán tuổi thọ còn lại RUL.
 """
 Unit & Integration Test Suite for Phase 11.5: Deep Learning LSTM Predictive Maintenance RUL.
 Bao gồm trọn vẹn 12 Test Cases (TC-RUL-01 -> TC-RUL-12) phủ kín 100% nghiệp vụ phòng thủ.

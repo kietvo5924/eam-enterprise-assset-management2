@@ -112,6 +112,7 @@ def check_report_permission(user, report_type: str) -> bool:
     return False
 
 
+# TRA CỨU | API tổng hợp chỉ số KPI trên bảng điều khiển.
 class DashboardSummaryView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
@@ -126,6 +127,7 @@ class DashboardSummaryView(APIView):
         return success_response(summary_data)
 
 
+# TRA CỨU | API dữ liệu biểu đồ xu hướng.
 class DashboardTrendsView(APIView):
     authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
@@ -243,6 +245,7 @@ class ReportPreviewView(APIView):
             return error_response("PREVIEW_ERROR", f"Lỗi tạo bản xem trước: {str(e)}")
 
 
+# TRA CỨU | API yêu cầu xuất báo cáo. Tìm generate_export_report để theo dõi tác vụ nền.
 class ReportExportView(APIView):
     """
     POST /api/v1/reports/export/
@@ -417,6 +420,7 @@ class ReportExportJobDetailView(APIView):
         })
 
 
+# TRA CỨU | API tải tệp báo cáo đã xuất.
 class ReportExportJobDownloadView(APIView):
     """
     GET /api/v1/reports/export-jobs/<uuid:id>/download/

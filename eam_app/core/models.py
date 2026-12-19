@@ -31,6 +31,7 @@ class Tenant(models.Model):
         return self.name
 
 # Áp dụng phạm vi doanh nghiệp cho truy vấn mặc định.
+# TRA CỨU | Lọc dữ liệu theo doanh nghiệp hiện tại để cách ly dữ liệu nhiều khách hàng.
 class TenantManager(models.Manager):
     # Giới hạn tập bản ghi dùng cho yêu cầu.
     def get_queryset(self):
@@ -111,6 +112,7 @@ class DummyTenantModel(BaseTenantModel):
         db_table = 'dummy_tenant_models'
 
 # Lưu dấu vết người thao tác và thay đổi đã thực hiện.
+# TRA CỨU | Nhật ký thao tác. Cấu trúc bản ghi dùng để truy vết thay đổi.
 class AuditLog(BaseTenantModel):
     ACTION_CHOICES = (
         ('CREATE', 'Create'),

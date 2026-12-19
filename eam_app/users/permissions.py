@@ -1,10 +1,11 @@
 # Kiểm tra quyền thực hiện thao tác theo vai trò.
 from rest_framework.permissions import BasePermission
 
+# TRA CỨU | Phân quyền API theo vai trò của người dùng.
 class HasPermission:
     """
-    Factory function that returns a BasePermission class 
-    checking if the user has the specified permission via their roles.
+    Tạo lớp BasePermission để kiểm tra
+    người dùng có quyền yêu cầu thông qua các vai trò hay không.
     """
     # Tạo đối tượng trước khi khởi tạo thuộc tính.
     def __new__(cls, required_permission):
@@ -14,11 +15,11 @@ class HasPermission:
                 if not request.user or not request.user.is_authenticated:
                     return False
                 
-                # Superusers or users with system:admin permission can bypass
+                # Cho phép siêu quản trị hoặc tài khoản có quyền system:admin bỏ qua bước kiểm tra
                 if request.user.is_superuser:
                     return True
                     
-                # Cache permissions on the request object for the duration of the request
+                # Lưu tạm danh sách quyền trên request đến khi xử lý xong yêu cầu
                 if not hasattr(request, '_user_permissions_cache'):
                     perms = set()
                     for role in request.user.roles.prefetch_related('permissions').all():
@@ -29,14 +30,14 @@ class HasPermission:
                 if 'system:admin' in request._user_permissions_cache:
                     return True
                     
-                # Explicit permission grant
+                # Quyền được cấp trực tiếp
                 if required_permission in request._user_permissions_cache:
                     return True
 
-                # Assistant RBAC matrix mappings (Section 5 Harmonized RBAC Matrix)
+                # Ánh xạ phân quyền theo vai trò RBAC của trợ lý (mục 5)
                 user_roles = [r.name.upper() for r in request.user.roles.all()]
                 if required_permission == 'assistant:chat':
-                    # All authenticated users have access to field assistant chat
+                    # Mọi người dùng đã đăng nhập đều có thể trò chuyện với trợ lý hiện trường
                     return True
                 elif required_permission == 'assistant:manage_knowledge':
                     if 'tenant:update' in request._user_permissions_cache:

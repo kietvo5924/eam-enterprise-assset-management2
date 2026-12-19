@@ -73,6 +73,7 @@ class AssetValuationEngine:
     """
 
     # Tập hợp dữ liệu định giá máy.
+    # TRA CỨU | Báo cáo định giá tài sản.
     @classmethod
     def get_asset_valuation_data(
         cls,
@@ -619,6 +620,7 @@ class CostSummaryEngine:
     """
 
     # Tổng hợp chi phí theo phạm vi báo cáo.
+    # TRA CỨU | Báo cáo tổng hợp chi phí bảo trì.
     @classmethod
     def get_cost_summary_data(
         cls,

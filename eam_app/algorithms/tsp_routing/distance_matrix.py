@@ -1,4 +1,4 @@
-# Chọn cách đo và lập bảng khoảng cách giữa các điểm dừng.
+# [Lộ trình TSP] Chọn cách đo và lập bảng khoảng cách giữa các điểm dừng.
 """
 Multi-Tier Distance Matrix Engine for Task 11.3 Technician Routing Optimization (TSP).
 Supports 4 modes:
@@ -437,6 +437,7 @@ class MultiTierDistanceEngine:
         return float(base_distance + asymmetric_penalty)
 
     # Lập bảng khoảng cách giữa từng cặp điểm.
+    # TRA CỨU | Tối ưu lộ trình TSP. Tạo ma trận khoảng cách giữa các điểm dừng.
     def build_distance_matrix(self, nodes: List[RoutingNode], forced_mode: Optional[str] = None) -> Tuple[List[List[float]], str]:
         """
         Builds an N x N distance matrix for the given list of nodes.

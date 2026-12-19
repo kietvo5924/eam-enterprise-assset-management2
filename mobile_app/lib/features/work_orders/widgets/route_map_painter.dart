@@ -424,7 +424,7 @@ class RouteMapPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(path, mainPaint);
 
-    // C. Animated Dash Flow
+    // C. Nét đứt chuyển động
     _drawAnimatedPathDash(canvas, path);
 
     // D. Mũi tên chỉ hướng di chuyển

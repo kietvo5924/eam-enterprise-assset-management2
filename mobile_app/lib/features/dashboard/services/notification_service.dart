@@ -69,7 +69,7 @@ class NotificationService {
     }
   }
 
-  /// Get real-time unread count
+  /// Lấy số thông báo chưa đọc hiện tại
   // Đọc số mục chưa xem.
   Future<int> getUnreadCount() async {
     try {
@@ -82,7 +82,7 @@ class NotificationService {
     return 0;
   }
 
-  /// Mark single notification as read
+  /// Đánh dấu đã đọc một thông báo
   // Đánh dấu một mục đã đọc.
   Future<bool> markAsRead(String id) async {
     try {
@@ -93,7 +93,7 @@ class NotificationService {
     }
   }
 
-  /// Mark all notifications as read
+  /// Đánh dấu đã đọc tất cả thông báo
   // Đánh dấu mọi mục đã đọc.
   Future<bool> markAllAsRead() async {
     try {
@@ -104,7 +104,7 @@ class NotificationService {
     }
   }
 
-  /// Resolve actionable notification
+  /// Xử lý thông báo yêu cầu thao tác
   // Gửi quyết định lên máy chủ.
   Future<bool> resolveAction(String id) async {
     try {
@@ -133,16 +133,16 @@ class NotificationService {
       );
       debugPrint('User notification permission status: ${settings.authorizationStatus}');
 
-      // Register device token
+      // Đăng ký mã thiết bị
       await registerDeviceToken();
 
-      // Listen to token refresh
+      // Theo dõi khi mã thiết bị thay đổi
       messaging.onTokenRefresh.listen((newToken) {
         debugPrint('FCM Token refreshed: $newToken');
         _syncDeviceToken(newToken);
       });
 
-      // Listen for foreground messages
+      // Nhận tin khi ứng dụng đang mở
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('Foreground FCM notification: ${message.notification?.title}');
         if (onMessageReceived != null) {
@@ -204,7 +204,7 @@ class NotificationService {
     String? deviceToken;
 
     try {
-      // 1. Try to get native FCM token
+      // 1. Thử lấy mã FCM từ nền tảng
       deviceToken = await FirebaseMessaging.instance.getToken();
       if (deviceToken != null && deviceToken.isNotEmpty) {
         debugPrint('Retrieved native FCM Token: $deviceToken');

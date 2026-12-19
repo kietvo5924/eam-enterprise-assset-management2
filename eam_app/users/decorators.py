@@ -6,11 +6,12 @@ from django.http import JsonResponse
 from functools import wraps
 
 # Yêu cầu quyền tương ứng trước khi xử lý.
+# TRA CỨU | Phân quyền trang web. Kiểm tra quyền trước khi chạy hàm xử lý.
 def permission_required(perm):
     """
-    Decorator for views that checks whether a user has a particular permission.
-    `perm` can be a single string or an iterable of strings (in which case ANY permission is sufficient).
-    Returns a JsonResponse for AJAX requests, otherwise raises PermissionDenied.
+    Kiểm tra quyền người dùng trước khi gọi hàm xử lý.
+    Nếu perm là danh sách, chỉ cần có một trong các quyền đã nêu. Cũng có thể truyền một chuỗi.
+    Trả JsonResponse cho AJAX, còn các yêu cầu khác sẽ phát sinh PermissionDenied.
     """
     # Gắn bước kiểm tra vào hàm xử lý.
     def decorator(view_func):
@@ -27,7 +28,7 @@ def permission_required(perm):
             if request.user.is_superuser:
                 return view_func(request, *args, **kwargs)
 
-            # Cache permissions on the request object for the duration of the request
+            # Lưu tạm danh sách quyền trên request đến khi xử lý xong yêu cầu
             if not hasattr(request, '_user_permissions_cache'):
                 perms = set()
                 roles = list(request.user.roles.prefetch_related('permissions').all())

@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 # Chạy tác vụ tạo tệp báo cáo.
+# TRA CỨU | Xuất báo cáo bằng tác vụ nền và cập nhật tiến độ.
 @shared_task(name='analytics.tasks.generate_export_report', queue='reports_export')
 def generate_export_report(job_id: str):
     """

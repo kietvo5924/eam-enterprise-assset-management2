@@ -1,4 +1,4 @@
-# Tạo chuỗi số đo để ước tính thời gian sử dụng còn lại.
+# [Tuổi thọ còn lại RUL] Tạo chuỗi số đo để ước tính thời gian sử dụng còn lại.
 """
 Industrial Dataset Pipeline & Sliding-Window 4-Feature Sequence Generator (Phase 11.5).
 Tích hợp mẫu suy thoái công nghiệp thực tế:
@@ -80,6 +80,7 @@ class DegradationFeaturePipeline:
         return np.array([norm_vib, norm_delta_t, norm_press, norm_load], dtype=np.float32)
 
     # Gom các lần đo liên tiếp thành cửa sổ thời gian.
+    # TRA CỨU | Ghép các số đo liên tiếp thành cửa sổ trượt đầu vào cho LSTM.
     @classmethod
     def construct_sliding_window(
         cls,

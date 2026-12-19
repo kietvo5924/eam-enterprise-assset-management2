@@ -7,7 +7,7 @@ class RunnerTests: XCTestCase {
 
   // Điểm đặt kiểm thử tích hợp với hệ điều hành.
   func testExample() {
-    // If you add code to the Runner application, consider adding tests here.
+    // Khi thêm mã vào ứng dụng Runner, cân nhắc bổ sung kiểm thử tại đây.
     // See https://developer.apple.com/documentation/xctest for more information about using XCTest.
   }
 

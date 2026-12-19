@@ -16,13 +16,14 @@ logger = logging.getLogger(__name__)
 
 class WorkOrderTransitionService:
     """
-    Canonical State Transition Service for WorkOrder.
+    Đầu mối chuyển trạng thái phiếu công việc.
     Đảm bảo tính Idempotent, chống race-condition qua select_for_update,
     phân loại chính xác bảo dưỡng vi mô (MICRO_MAINTENANCE) và đại tu (CORE_REPLACEMENT),
     bảo toàn số đo nghiệm thu sau sửa chữa (POST_REPAIR_ACCEPTANCE).
     """
 
     # Xử lý các cập nhật liên quan khi hoàn tất phiếu.
+    # TRA CỨU | Hoàn thành phiếu công việc. Điểm kiểm tra nghiệm thu và cập nhật trạng thái liên quan.
     @classmethod
     @transaction.atomic
     def complete_work_order(
@@ -54,7 +55,7 @@ class WorkOrderTransitionService:
         if not wo:
             raise NotFound("Work Order not found")
 
-        # Resolve vendor_cost from existing pre-configured cost breakdown if not explicitly supplied
+        # Lấy vendor_cost từ chi phí đã cấu hình khi yêu cầu không truyền giá trị này
         from decimal import Decimal
         from algorithms.cost_forecasting import CostForecastingService
         if vendor_cost is None:
@@ -110,7 +111,7 @@ class WorkOrderTransitionService:
         if wo.status != 'IN_PROGRESS':
             raise ValidationError("Work Order can only be completed from IN_PROGRESS state")
 
-        # 3. Check mandatory checklist items & number validation
+        # 3. Kiểm tra mục bắt buộc và giá trị số trong danh sách kiểm tra
         is_hsm_overhaul = (
             wo.severity_level == 'CRITICAL_OVERHAUL' or
             (wo.maintenance_action == 'CORE_REPLACEMENT' and wo.checklists.filter(stage__isnull=False).exists())
@@ -187,7 +188,7 @@ class WorkOrderTransitionService:
                             except (ValueError, TypeError):
                                 pass
 
-        # 4. Check attachment requirement
+        # 4. Kiểm tra yêu cầu đính kèm minh chứng
         if not wo.attachments.exists():
             raise ValidationError("Bắt buộc phải tải lên ít nhất một hình ảnh minh chứng trước khi hoàn thành công việc.")
 
@@ -204,7 +205,7 @@ class WorkOrderTransitionService:
             net_sec = max(0, int((now - wo.actual_start_time).total_seconds()) - (wo.hold_accumulated_seconds or 0))
             wo.actual_duration_minutes = int(round(net_sec / 60.0))
         
-        # Validate & set maintenance action: preserve existing wo.maintenance_action if not provided
+        # Kiểm tra loại bảo trì và giữ nguyên wo.maintenance_action nếu không truyền giá trị mới
         if maintenance_action in ('GENERAL', 'MICRO_MAINTENANCE', 'CORE_REPLACEMENT'):
             wo.maintenance_action = maintenance_action
         elif not wo.maintenance_action:
@@ -215,7 +216,7 @@ class WorkOrderTransitionService:
         elif wo.severity_level == 'CRITICAL_OVERHAUL':
             wo.maintenance_action = 'CORE_REPLACEMENT'
 
-        # Auto-extract post-repair telemetry from Stage 4 checklist items if not directly provided in payload
+        # Lấy số đo sau sửa chữa từ bước 4 nếu yêu cầu không gửi số đo trực tiếp
         if not post_repair_data or not isinstance(post_repair_data, dict):
             post_repair_data = {}
         if 'vibration' not in post_repair_data or post_repair_data['vibration'] is None:
@@ -233,7 +234,7 @@ class WorkOrderTransitionService:
                 except Exception:
                     pass
 
-        # Set post repair telemetry if supplied
+        # Ghi nhận số đo sau sửa chữa nếu có
         if post_repair_data and isinstance(post_repair_data, dict):
             if 'vibration' in post_repair_data and post_repair_data['vibration'] is not None:
                 vib_f = float(post_repair_data['vibration'])
@@ -264,7 +265,7 @@ class WorkOrderTransitionService:
         if post_repair_data and isinstance(post_repair_data, dict) and wo.asset:
             cls._record_post_repair_acceptance(wo, post_repair_data, user, now)
 
-        # 6. Post-Repair Window Reset Guardrail:
+        # 6. Điều kiện đặt lại cửa sổ số đo sau sửa chữa
         # CHỈ KHI CORE_REPLACEMENT mới đóng băng dữ liệu cũ và reset baseline RUL!
         if wo.maintenance_action == 'CORE_REPLACEMENT' and wo.asset_id:
             # Đóng băng các số đo cũ trước thời điểm hoàn thành (loại trừ nghiệm thu)
@@ -293,7 +294,7 @@ class WorkOrderTransitionService:
         # 7. Tự động hoàn trả dụng cụ (Auto-return ToolReservations)
         cls._release_tool_reservations(wo, now)
 
-        # 8. Technician positioning logic
+        # 8. Xác định vị trí kỹ thuật viên
         assigned_user = wo.assigned_to or user
         if assigned_user:
             cls._position_technician_on_complete(wo, assigned_user, now)
@@ -349,7 +350,7 @@ class WorkOrderTransitionService:
     @classmethod
     def transition(cls, work_order, new_status, user, **kwargs):
         """
-        Generic state transition helper.
+        Hàm dùng chung để chuyển trạng thái.
         """
         if new_status == 'COMPLETED':
             return cls.complete_work_order(work_order=work_order, user=user, **kwargs)

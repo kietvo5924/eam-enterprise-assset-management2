@@ -7,7 +7,7 @@
 {% block content %}
 <div class="bg-transparent h-full flex flex-col space-y-4">
 
-  <!-- Header Banner (Compact) -->
+  <!-- Tiêu đề thu gọn -->
   <div class="bg-white backdrop-blur-2xl p-4 sm:p-5 rounded-2xl border border-neutral-200/80 shadow-xs relative overflow-hidden shrink-0 group">
     <div class="absolute top-0 right-0 -mr-32 -mt-32 w-[500px] h-[500px] rounded-full bg-gradient-to-bl from-info/20 via-primary-100/30 to-transparent blur-3xl opacity-70 pointer-events-none group-hover:scale-105 transition-transform duration-1000"></div>
     <div class="absolute bottom-0 left-0 -ml-40 -mb-40 w-80 h-80 rounded-full bg-gradient-to-tr from-primary-200/20 to-transparent blur-3xl opacity-60 pointer-events-none"></div>
@@ -28,7 +28,7 @@
         </div>
       </div>
 
-      <!-- Quick Action Buttons -->
+      <!-- Nút thao tác nhanh -->
       <div class="flex flex-wrap items-center gap-2">
         {% if can_manage_workforce %}
         <button onclick="openSkillModal()" class="rounded-lg h-8 sm:h-9 px-3 bg-white hover:bg-neutral-50 border border-neutral-300 font-bold text-neutral-700 flex items-center gap-1.5 text-xs shadow-xs transition hover:scale-102">
@@ -47,9 +47,9 @@
     </div>
   </div>
 
-  <!-- Metric Overview Cards -->
+  <!-- Thẻ tổng quan chỉ số -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 shrink-0">
-    <!-- Card 1: Skills & Certs -->
+    <!-- Thẻ 1. Kỹ năng và chứng chỉ -->
     <div class="bg-gradient-to-br from-white to-sky-50/50 rounded-2xl p-5 border border-sky-100 shadow-sm hover:shadow-md transition group">
       <div class="flex justify-between items-center">
         <div>
@@ -65,7 +65,7 @@
       </p>
     </div>
 
-    <!-- Card 2: Shifts & Roster -->
+    <!-- Thẻ 2. Ca và lịch trực -->
     <div class="bg-gradient-to-br from-white to-indigo-50/50 rounded-2xl p-5 border border-indigo-100 shadow-sm hover:shadow-md transition group">
       <div class="flex justify-between items-center">
         <div>
@@ -81,7 +81,7 @@
       </p>
     </div>
 
-    <!-- Card 3: Specialized Tools -->
+    <!-- Thẻ 3. Dụng cụ chuyên dụng -->
     <div class="bg-gradient-to-br from-white to-emerald-50/50 rounded-2xl p-5 border border-emerald-100 shadow-sm hover:shadow-md transition group">
       <div class="flex justify-between items-center">
         <div>
@@ -117,7 +117,7 @@
     </div>
   </div>
 
-  <!-- Unified Tab Bar -->
+  <!-- Thanh thẻ dùng chung -->
   <div class="bg-white rounded-2xl p-2 border border-neutral-200/80 shadow-sm flex items-center gap-2 overflow-x-auto whitespace-nowrap shrink-0">
     <button onclick="switchTab('skills')" id="tab-btn-skills" class="tab-btn px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2.5 transition-all duration-200 {% if active_tab == 'skills' %}bg-primary text-white shadow-md shadow-primary/25{% else %}text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900{% endif %}">
       <i class="ph ph-graduation-cap text-lg"></i>
@@ -542,7 +542,7 @@
         </div>
       </div>
 
-      <!-- Table Tool Instances -->
+      <!-- Bảng từng chiếc dụng cụ -->
       <div class="overflow-x-auto flex-1">
         <table class="w-full text-left text-sm min-w-[850px]">
           <thead class="bg-neutral-50 text-neutral-500 font-bold text-xs uppercase border-b border-neutral-200">
@@ -572,9 +572,9 @@
                   {% endif %}
                 </div>
               </td>
-              <!-- Serial -->
+              <!-- Số sê-ri -->
               <td class="py-3.5 px-4 font-mono font-bold text-neutral-800">{{ inst.serial_number }}</td>
-              <!-- Asset Tag -->
+              <!-- Mã tài sản -->
               <td class="py-3.5 px-4 text-xs text-neutral-500">{{ inst.asset_tag|default:"—" }}</td>
               <!-- Ngày hiệu chuẩn -->
               <td class="py-3.5 px-4 text-xs text-neutral-600">{{ inst.calibration_date|date:"d/m/Y"|default:"Chưa ghi nhận" }}</td>
@@ -770,7 +770,7 @@
 </div>
 
 <!-- ============================================================================== -->
-<!-- MODALS -->
+<!-- Các hộp thoại -->
 <!-- ============================================================================== -->
 
 <!-- 1. Modal Kỹ Năng -->
@@ -1049,7 +1049,7 @@
           </div>
         </div>
 
-        <!-- Mode A Panel -->
+        <!-- Khung chế độ A -->
         <div id="batch-mode-a-panel" class="p-4 rounded-2xl border border-neutral-200 bg-white space-y-4">
           <div>
             <div class="flex items-center justify-between mb-2">
@@ -1101,7 +1101,7 @@
           </div>
         </div>
 
-        <!-- Mode B Panel -->
+        <!-- Khung chế độ B -->
         <div id="batch-mode-b-panel" class="hidden p-4 rounded-2xl border border-neutral-200 bg-white space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-neutral-700">Thiết lập mẫu ca trực từ Thứ 2 → Chủ nhật (áp dụng lặp cho mọi tuần trong khoảng ngày):</span>
@@ -1126,7 +1126,7 @@
         </div>
       </div>
 
-      <!-- Preview Results Panel -->
+      <!-- Xem trước kết quả -->
       <div id="batch-preview-panel" class="hidden space-y-3 bg-neutral-50 p-4 rounded-2xl border border-neutral-200">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h4 class="font-bold text-sm text-neutral-900 m-0 flex items-center gap-2">
@@ -1286,7 +1286,7 @@
   </div>
 </div>
 
-<!-- Scripts for Tabs & Modals -->
+<!-- Xử lý thẻ và hộp thoại -->
 <script>
 const LOCATIONS_DATA = {{ locations_json|default:'[]'|safe }};
 const FLOORPLANS_DATA = {{ floorplans_json|default:'[]'|safe }};
@@ -1375,7 +1375,7 @@ function switchTab(tabId) {
     activeBtn.classList.add('bg-primary', 'text-white', 'shadow-md', 'shadow-primary/25');
   }
 
-  // Update URL without reload
+  // Cập nhật URL không tải lại trang
   const url = new URL(window.location);
   url.searchParams.set('tab', tabId);
   window.history.replaceState({}, '', url);
@@ -1401,7 +1401,7 @@ function closeModal(id) {
   if (m) m.classList.add('hidden');
 }
 
-// 1. Skill Actions
+// 1. Quản lý kỹ năng
 // Mở biểu mẫu kỹ năng.
 function openSkillModal() {
   document.getElementById('form-skill').reset();
@@ -1448,7 +1448,7 @@ async function submitSkill(e) {
   }
 }
 
-// 2. Cert Actions
+// 2. Quản lý chứng chỉ
 // Mở biểu mẫu chứng chỉ.
 function openCertModal() {
   document.getElementById('form-cert').reset();
@@ -1493,7 +1493,7 @@ async function submitCert(e) {
   }
 }
 
-// 3. Shift Actions
+// 3. Quản lý ca
 // Mở mẫu ca.
 function openShiftModal() {
   document.getElementById('form-shift').reset();
@@ -1542,7 +1542,7 @@ async function submitShift(e) {
   }
 }
 
-// 4. Schedule Actions
+// 4. Quản lý lịch trực
 // Mở biểu mẫu xếp lịch.
 function openScheduleModal(userId, techName, dateStr, shiftId, status, dutyZoneId, assignedFpId = '', assignedFpName = '', requiresDutyZone = false) {
   document.getElementById('sched-user-id').value = userId;
@@ -2040,7 +2040,7 @@ async function saveBatchSchedule() {
   }
 }
 
-// 5. Tool & Tool Instance Actions
+// 5. Quản lý loại dụng cụ và từng chiếc
 // Lọc vị trí dụng cụ.
 function filterToolLocations(targetLocId = '') {
   const fpId = document.getElementById('tool-floorplan')?.value;
@@ -2169,7 +2169,7 @@ async function submitToolInstance(e) {
   }
 }
 
-// 6. Tool Reservation Return
+// 6. Hoàn trả dụng cụ đã đặt
 // Ghi nhận trả dụng cụ đã giữ chỗ.
 async function returnToolReservation(resId) {
   if (!confirm('Xác nhận thu hồi và hoàn trả công cụ này về kho?')) return;

@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử điều kiện về phiếu và số đo thiết bị.
 import uuid
 from decimal import Decimal
 from datetime import timedelta

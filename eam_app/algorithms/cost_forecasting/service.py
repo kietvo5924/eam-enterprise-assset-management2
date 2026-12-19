@@ -1,4 +1,4 @@
-# Điều phối các bước xử lý về dự báo chi phí.
+# [Dự báo chi phí QRF] Điều phối các bước xử lý về dự báo chi phí.
 """
 Orchestrator Service cho Phân hệ Quản lý & Dự báo Chi phí Bảo trì (Task 11.6).
 Tích hợp ORM, đóng băng chi phí bất biến, liên kết cảnh báo bội chi và thông báo Real-time.
@@ -37,6 +37,7 @@ class CostForecastingService:
     """
 
     # Chốt chi phí tại thời điểm xử lý phiếu để giá thay đổi sau này không làm lệch lịch sử.
+    # TRA CỨU | Chốt chi phí phiếu công việc làm dữ liệu lịch sử.
     @classmethod
     @transaction.atomic
     def freeze_work_order_cost(

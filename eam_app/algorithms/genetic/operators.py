@@ -1,4 +1,4 @@
-# Khởi tạo, chọn lọc và biến đổi các phương án lịch.
+# [Lập lịch di truyền GA] Khởi tạo, chọn lọc và biến đổi các phương án lịch.
 """
 Adaptive Genetic Operators: Tournament Selection, Uniform Crossover,
 Adaptive Cataclysmic Mutation, Heuristic Seeding, and Multi-Floorplan Repair Operator.
@@ -42,6 +42,7 @@ def _is_tech_qualified_for_task(task, tech, catalog=None) -> bool:
 
 
 # Sửa những vị trí phân công không hợp lệ sau khi thay đổi lịch.
+# TRA CỨU | Sửa phương án vi phạm ràng buộc sau khi thay đổi nhiễm sắc thể.
 def repair_individual_constraints(individual: GAIndividual,
                                   tasks: List[Any],
                                   technicians: List[Any],
@@ -140,6 +141,7 @@ def generate_greedy_seed(tasks: List[Any], technicians: List[Any], catalog=None)
 
 
 # Tạo tập lịch ban đầu gồm cả lịch dựng theo quy tắc và lịch ngẫu nhiên.
+# TRA CỨU | Thuật toán di truyền GA. Khởi tạo quần thể lịch làm việc.
 def initialize_population(pop_size: int,
                           tasks: List[Any],
                           technicians: List[Any],
@@ -179,6 +181,7 @@ def initialize_population(pop_size: int,
 
 
 # Chọn lịch tốt trong một nhóm ứng viên để tạo thế hệ sau.
+# TRA CỨU | Chọn lọc bằng đấu giải để chọn cá thể cha mẹ.
 def tournament_select(population: List[GAIndividual], k: int = TOURNAMENT_SIZE) -> GAIndividual:
     """Tournament Selection: Samples k candidates and returns the one with highest fitness."""
     candidates = random.sample(population, min(k, len(population)))
@@ -186,6 +189,7 @@ def tournament_select(population: List[GAIndividual], k: int = TOURNAMENT_SIZE) 
 
 
 # Kết hợp lựa chọn từ hai lịch cha mẹ theo từng vị trí.
+# TRA CỨU | Lai ghép đồng đều để tạo lịch con từ hai lịch cha mẹ.
 def uniform_crossover(parent1: GAIndividual, parent2: GAIndividual,
                       crossover_rate: float = DEFAULT_CROSSOVER_RATE) -> Tuple[GAIndividual, GAIndividual]:
     """Uniform Crossover with probability Pc."""
@@ -206,6 +210,7 @@ def uniform_crossover(parent1: GAIndividual, parent2: GAIndividual,
 
 
 # Thử thay đổi một số vị trí để tìm lịch khác.
+# TRA CỨU | Đột biến nhiễm sắc thể để thử phương án phân công khác.
 def mutate(individual: GAIndividual,
            mutation_rate: float,
            num_techs: int,

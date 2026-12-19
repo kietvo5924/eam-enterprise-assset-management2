@@ -1,10 +1,10 @@
 # Cung cấp ứng dụng Django cho máy chủ WSGI.
 """
-WSGI config for config project.
+Cấu hình WSGI của dự án.
 
-It exposes the WSGI callable as a module-level variable named ``application``.
+Máy chủ WSGI gọi biến cấp mô-đun ``application``.
 
-For more information on this file, see
+Xem thêm tài liệu tại
 https://docs.djangoproject.com/en/6.1/howto/deployment/wsgi/
 """
 

@@ -61,7 +61,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
       ),
       body: Column(
         children: [
-          // Search Bar & Filters
+          // Tìm kiếm và lọc
           Container(
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
@@ -125,7 +125,7 @@ class _EquipmentScreenState extends State<EquipmentScreen> {
             ),
           ),
 
-          // Equipment List
+          // Danh sách thiết bị
           Expanded(
             child: FutureBuilder<List<Map<String, dynamic>>>(
               future: _assetsFuture,

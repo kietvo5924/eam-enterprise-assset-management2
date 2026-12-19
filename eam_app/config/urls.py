@@ -1,19 +1,19 @@
 # Ánh xạ đường dẫn tới hàm tiếp nhận yêu cầu về cấu hình hệ thống.
 """
-URL configuration for config project.
+Cấu hình định tuyến URL của dự án.
 
-The `urlpatterns` list routes URLs to views. For more information please see:
+Danh sách `urlpatterns` nối đường dẫn với hàm xử lý. Xem thêm tại
     https://docs.djangoproject.com/en/6.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+Ví dụ
+Xử lý bằng hàm
+    1. Nhập mô-đun bằng from my_app import views
+    2. Thêm vào urlpatterns bằng path('', views.home, name='home')
+Xử lý bằng lớp
+    1. Nhập lớp bằng from other_app.views import Home
+    2. Thêm vào urlpatterns bằng path('', Home.as_view(), name='home')
+Gắn bộ định tuyến khác
+    1. Nhập hàm include() bằng from django.urls import include, path
+    2. Thêm vào urlpatterns bằng path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
 """

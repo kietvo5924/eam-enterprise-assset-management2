@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử tái hiện lỗi trợ lý RAG.
 """
 Audit Phase 11.9 Reproduction Test Suite.
 Tests the 7 suspected issues identified in the audit:
@@ -73,7 +73,7 @@ class AuditPhase119ReproductionTests(TestCase):
         self.role_safety_officer = Role.objects.create(name='SAFETY_OFFICER', tenant=self.tenant_a)
         self.role_safety_officer.permissions.add(self.perm_configure_safety)
 
-        # Users
+        # Người dùng
         self.user_a = User.objects.create_user(
             username=f'user_a_{uuid.uuid4().hex[:6]}',
             email='user_a@test.local',

@@ -1,4 +1,4 @@
-# Chọn mức can thiệp và kiểm tra chuyển bước đại tu.
+# [Cây quyết định và HSM] Chọn mức can thiệp và kiểm tra chuyển bước đại tu.
 import logging
 import numpy as np
 from datetime import timedelta
@@ -32,6 +32,7 @@ from .constants import (
 logger = logging.getLogger(__name__)
 
 
+# TRA CỨU | Cây quyết định chọn quy trình bảo trì và các bước kiểm tra.
 class DecisionTreeChecklistEngine:
     """
     Task 11.8: Explainable Decision Tree Classifier & HSM Checklist Engine.
@@ -508,6 +509,7 @@ class DecisionTreeChecklistEngine:
         return created_items
 
     # Đưa phiếu về bước sửa chữa, giữ kết quả khảo sát và chuẩn bị vật tư.
+    # TRA CỨU | Quay lại bước trước trong máy trạng thái phân cấp HSM.
     @classmethod
     def rollback_work_order(
         cls,

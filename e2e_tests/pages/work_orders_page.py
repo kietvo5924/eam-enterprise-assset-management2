@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử work orders.
+# Thao tác trình duyệt dùng lại khi kiểm thử phiếu công việc.
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
 
@@ -17,8 +17,8 @@ class WorkOrdersPage(BasePage):
         expect(self.page.locator('#wo-modal')).to_be_visible()
         self.page.fill('#wo-title', title)
         
-        # Select asset (assuming it's a select element or searchable dropdown)
-        # Using a simple select for now, adjust based on actual DOM
+        # Chọn tài sản từ danh sách hoặc ô tìm kiếm
+        # Tạm dùng danh sách chọn đơn giản, cần khớp cấu trúc DOM thực tế
         self.page.select_option('#wo-asset', index=1)
         self.page.select_option('#wo-priority', value=priority)
         
@@ -27,13 +27,13 @@ class WorkOrdersPage(BasePage):
     # Chuyển trạng thái phiếu.
     def change_status(self, title, new_status):
         row = self.page.locator(f'tr:has-text("{title}")').first
-        # Click the edit button
+        # Nhấn nút sửa
         row.locator('button[title="Chỉnh sửa"]').click()
         
         expect(self.page.locator('#wo-modal')).to_be_visible()
         
-        # Depending on the UI, status change might be a button or dropdown
-        # Example: a direct button for status transition
+        # Tùy giao diện, có thể đổi trạng thái bằng nút hoặc danh sách chọn
+        # Ví dụ dùng nút chuyển trạng thái trực tiếp
         status_btn = self.page.locator(f'button:has-text("{new_status}")').first
         if status_btn.is_visible():
             status_btn.click()

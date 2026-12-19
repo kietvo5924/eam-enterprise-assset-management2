@@ -91,7 +91,7 @@ class WorkOrderService {
 
       var assets = await AppDatabase.instance.assetDao.getAllAssets(tenantId);
 
-      // If empty, force sync and wait
+      // Nếu trống thì yêu cầu đồng bộ và chờ
       if (assets.isEmpty) {
         await syncAssetsInBackground();
         assets = await AppDatabase.instance.assetDao.getAllAssets(tenantId);
@@ -102,19 +102,20 @@ class WorkOrderService {
 
       return assets.map((e) => DatabaseMapper.fromAssetEntity(e)).toList();
     } catch (e) {
-      // Fallback
+      // Phương án dự phòng
     }
     return [];
   }
 
   // Tra máy theo mã vừa quét.
+  // TRA CỨU | Tra cứu tài sản bằng mã QR.
   Future<Map<String, dynamic>?> getAssetByQrCode(String qrCode) async {
     if (qrCode.trim().isEmpty) return null;
     try {
       final prefs = await SharedPreferences.getInstance();
       final tenantId = prefs.getString('tenantId') ?? '';
 
-      // Try local cache first
+      // Thử đọc bộ nhớ đệm cục bộ trước
       if (tenantId.isNotEmpty) {
         final localAsset = await AppDatabase.instance.assetDao.getAssetByQrCode(
           qrCode,
@@ -141,14 +142,14 @@ class WorkOrderService {
         }
       }
 
-      // Fallback API
+      // API dự phòng
       final encodedQr = Uri.encodeComponent(qrCode);
       final response = await _dio.get('/api/v1/assets/qr/$encodedQr');
       if (response.statusCode == 200 && response.data['success'] == true) {
         final assetData = response.data['data'] as Map<String, dynamic>?;
         if (assetData == null) return null;
 
-        // Cache it
+        // Lưu vào bộ nhớ đệm
         if (tenantId.isNotEmpty && assetData.isNotEmpty) {
           final entity = DatabaseMapper.toAssetEntity(assetData, tenantId);
           if (entity != null) {
@@ -162,14 +163,15 @@ class WorkOrderService {
         if (e.response?.statusCode == 404 || e.response?.statusCode == 400) {
           return null;
         }
-        // Fallthrough
+        // Tiếp tục sang bước sau
       }
-      // Fallthrough
+      // Tiếp tục sang bước sau
     }
     return null;
   }
 
   // Tạo phiếu từ điện thoại.
+  // TRA CỨU | Tạo phiếu công việc trên điện thoại.
   Future<bool> createWorkOrder(Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('/api/v1/work-orders', data: data);
@@ -272,7 +274,7 @@ class WorkOrderService {
         }
       }
 
-      // Cleanup stale WOs
+      // Dọn các phiếu công việc đã cũ
       if (!isTruncated) {
         await AppDatabase.instance.workOrderDao.deleteStaleWorkOrders(
           remoteIds,
@@ -336,7 +338,7 @@ class WorkOrderService {
               .map((e) => DatabaseMapper.fromWorkOrderEntity(e))
               .toList();
 
-          // Apply pagination locally
+          // Phân trang trên thiết bị
           int start = page * size;
           int end = start + size;
           if (start >= wos.length) return {'data': <WorkOrder>[], 'last': true};
@@ -345,7 +347,7 @@ class WorkOrderService {
           return {'data': wos.sublist(start, end), 'last': end >= wos.length};
         }
       } catch (dbError) {
-        // Ignore DB error
+        // Bỏ qua lỗi cơ sở dữ liệu
       }
       return {'data': <WorkOrder>[], 'last': true};
     }
@@ -399,7 +401,7 @@ class WorkOrderService {
         if (entity != null) return DatabaseMapper.fromWorkOrderEntity(entity);
       }
 
-      // Priority 2: Fetch from server
+      // Ưu tiên 2. Lấy từ máy chủ
       final response = await _dio.get('/api/v1/work-orders/$id');
       if (response.statusCode == 200 && response.data['success'] == true) {
         final wo = WorkOrder.fromJson(response.data['data']);
@@ -413,7 +415,7 @@ class WorkOrderService {
       }
       return null;
     } catch (e) {
-      // Priority 3: Offline fallback
+      // Ưu tiên 3. Dùng dữ liệu ngoại tuyến
       try {
         final entity = await AppDatabase.instance.workOrderDao.getWorkOrderById(
           id,
@@ -422,7 +424,7 @@ class WorkOrderService {
           return DatabaseMapper.fromWorkOrderEntity(entity);
         }
       } catch (dbError) {
-        // Ignore DB error
+        // Bỏ qua lỗi cơ sở dữ liệu
       }
       return null;
     }
@@ -443,11 +445,12 @@ class WorkOrderService {
         }
       }
     } catch (e) {
-      // Ignore
+      // Bỏ qua
     }
   }
 
   // Cập nhật một bước kiểm tra.
+  // TRA CỨU | Cập nhật một bước kiểm tra của phiếu công việc.
   Future<bool> updateChecklist(
     String woId,
     String itemName,
@@ -604,6 +607,7 @@ class WorkOrderService {
   }
 
   // Gửi tệp đính kèm phiếu.
+  // TRA CỨU | Tải tệp minh chứng lên phiếu công việc.
   Future<bool> uploadAttachment(String woId, String filePath) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -659,7 +663,7 @@ class WorkOrderService {
       if (apiSuccess) {
         return true;
       } else {
-        // Safe File Caching
+        // Lưu tệp an toàn vào bộ nhớ đệm
         final appDir = await getApplicationDocumentsDirectory();
         final fileName = '${const Uuid().v4()}_${p.basename(filePath)}';
         final localFile = File(filePath);
@@ -1045,6 +1049,7 @@ class WorkOrderService {
   }
 
   // Ghi nhận có mặt tại hiện trường.
+  // TRA CỨU | Chấm công tại hiện trường trên điện thoại.
   Future<Map<String, dynamic>?> checkIn({
     required String workOrderId,
     String? faceImageBase64,
@@ -1078,6 +1083,7 @@ class WorkOrderService {
     }
   }
   // Kiểm tra hiện diện trước khi tiếp tục.
+  // TRA CỨU | Xác minh hiện diện của kỹ thuật viên.
   Future<Map<String, dynamic>?> verifyPresence({
     required String workOrderId,
     int? rssi,

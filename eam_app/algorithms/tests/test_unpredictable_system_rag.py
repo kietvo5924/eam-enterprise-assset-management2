@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử trợ lý RAG trước các câu hỏi ngoài dự kiến.
 """
 Comprehensive Acceptance Test Suite:
 Unpredictable Chaos System RAG Testing (Bộ Kiểm Thử Bất Quy Tắc).
@@ -41,7 +41,7 @@ class UnpredictableSystemRagComprehensiveTests(TestCase):
     def test_unpredictable_chaos_rag_queries_batch(self):
         """
         Executes 24 unpredictable, diverse, and colloquial queries asked by technicians.
-        Verifies:
+        Các nội dung kiểm tra
         1. Query is recognized as system guide (is_system_guide == True).
         2. Semantic similarity score >= 0.75 (HIGH_CONFIDENCE tier).
         3. Never falls back to SAFE_FALLBACK_MESSAGE.

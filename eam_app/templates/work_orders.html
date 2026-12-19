@@ -70,7 +70,7 @@
     </div>
   </div>
 
-  <!-- KPI Grid (Compact) -->
+  <!-- Lưới KPI thu gọn -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 shrink-0">
     <div class="bg-white p-3.5 rounded-xl border border-neutral-200/80 shadow-xs hover:shadow-sm transition relative overflow-hidden group">
       <div class="flex items-center justify-between">
@@ -121,11 +121,11 @@
     </div>
   </div>
 
-  <!-- Main Table Container -->
+  <!-- Khung bảng chính -->
   <div class="bg-white rounded-2xl border border-neutral-200/80 shadow-xs flex-1 flex flex-col overflow-hidden relative min-h-0">
     <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-300 via-primary-500 to-primary-600"></div>
     
-    <!-- Search Bar -->
+    <!-- Thanh tìm kiếm -->
     <div class="p-3 sm:p-3.5 border-b border-neutral-100 bg-white/60 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 relative z-10">
       <div class="relative w-full sm:max-w-md">
           <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-base"></i>
@@ -147,7 +147,7 @@
             <th class="px-4 py-3 font-semibold">Tiêu đề</th>
             <th class="px-4 py-3 font-semibold">Thiết bị / Tài sản</th>
             <th class="px-4 py-3 font-semibold relative group">
-                <div class="flex items-center cursor-pointer select-none" onclick="toggleFilterDropdown(event, 'priority-filter')">
+                <div class="whitespace-nowrap flex items-center cursor-pointer select-none" onclick="toggleFilterDropdown(event, 'priority-filter')">
                     Độ ưu tiên <i class="ph-bold ph-funnel text-[10px] ml-1 opacity-50 group-hover:opacity-100 transition-opacity"></i>
                 </div>
                 <div id="priority-filter" class="hidden absolute top-full left-0 mt-1 bg-white border border-neutral-200 shadow-xl rounded-lg p-3 z-50 w-36" onclick="event.stopPropagation()">
@@ -158,7 +158,7 @@
                 </div>
             </th>
             <th class="px-4 py-3 font-semibold relative group">
-                <div class="flex items-center cursor-pointer select-none" onclick="toggleFilterDropdown(event, 'status-filter')">
+                <div class="whitespace-nowrap flex items-center cursor-pointer select-none" onclick="toggleFilterDropdown(event, 'status-filter')">
                     Trạng thái <i class="ph-bold ph-funnel text-[10px] ml-1 opacity-50 group-hover:opacity-100 transition-opacity"></i>
                 </div>
                 <div id="status-filter" class="hidden absolute top-full left-0 mt-1 bg-white border border-neutral-200 shadow-xl rounded-lg p-3 z-50 w-44" onclick="event.stopPropagation()">
@@ -204,7 +204,7 @@
               <td class="px-4 py-3 max-w-[150px]">
                 <div class="truncate text-neutral-600 font-medium" title="{{ wo.asset.name|default:'-' }}">{{ wo.asset.name|default:'-' }}</div>
               </td>
-              <td class="px-4 py-3">
+              <td class="whitespace-nowrap px-4 py-3">
                 {% if wo.priority == 'CRITICAL' or wo.priority == 'URGENT' %}
                     <span class="px-3 py-0.5 bg-fuchsia-50 text-fuchsia-600 border border-fuchsia-200 rounded-full text-xs font-bold">Khẩn cấp</span>
                 {% elif wo.priority == 'HIGH' %}
@@ -215,7 +215,7 @@
                     <span class="px-3 py-0.5 bg-green-50 text-green-600 border border-green-200 rounded-full text-xs font-bold">Thấp</span>
                 {% endif %}
               </td>
-              <td class="px-4 py-3">
+              <td class="whitespace-nowrap px-4 py-3">
                 {% if wo.status == 'CREATED' %}
                     <span class="px-3 py-0.5 bg-blue-50 text-blue-600 border border-blue-200 rounded-full text-xs font-bold">Mới tạo</span>
                 {% elif wo.status == 'ASSIGNED' %}
@@ -312,7 +312,7 @@
         </table>
       </div>
       
-      <!-- Pagination UI -->
+      <!-- Điều khiển phân trang -->
       <div class="p-4 border-t border-neutral-100 flex items-center justify-between bg-white shrink-0 rounded-b-3xl">
         <div class="text-sm text-neutral-500 font-medium" id="page-info">
           Trang 1/1
@@ -352,7 +352,7 @@
         <input type="hidden" id="wo-override-reason" value="" />
         <div id="wo-msg" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
 
-        <!-- Follow-up Work Order Indicator -->
+        <!-- Dấu hiệu nhận biết phiếu công việc tiếp nối -->
         <div id="wo-parent-indicator" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium flex items-center justify-between">
           <div class="flex items-center gap-2">
             <i class="ph-fill ph-arrow-elbow-down-right text-base text-amber-600"></i>
@@ -759,7 +759,7 @@
 
             <!-- Container for dynamic checklist rows in Modal -->
             <div id="wo-modal-checklists-container" class="space-y-2.5">
-              <!-- Populated dynamically by JS -->
+              <!-- JavaScript điền dữ liệu -->
             </div>
             
             <div id="wo-modal-checklists-empty" class="text-xs text-neutral-400 italic text-center py-2 bg-white rounded-xl border border-dashed border-neutral-200">
@@ -778,7 +778,7 @@
   </div>
 </div>
 
-<!-- Assign Modal -->
+<!-- Hộp thoại phân công -->
 <div id="assign-modal" class="fixed inset-0 z-[150] hidden flex items-center justify-center p-3 sm:p-4">
   <div class="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" onclick="closeAssignModal()"></div>
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col relative z-10 max-h-[90vh]">
@@ -863,14 +863,14 @@
 
     <!-- Danh sách nhân viên có thể chọn -->
     <div class="flex-1 overflow-y-auto p-4 space-y-2 bg-neutral-50/50 min-h-[220px] max-h-[340px]" id="assign-tech-list">
-      <!-- Populated dynamically by JS -->
+      <!-- JavaScript điền dữ liệu -->
     </div>
 
     <!-- Hidden input để giữ giá trị cho submitAssign() -->
     <input type="hidden" id="assign-wo-id" />
     <input type="hidden" id="assign-user" />
 
-    <!-- Footer modal -->
+    <!-- Cuối hộp thoại -->
     <div class="p-4 border-t border-neutral-100 flex items-center justify-between bg-white">
       <div class="text-xs text-neutral-600 truncate max-w-[260px] sm:max-w-xs">
         <span class="font-bold text-neutral-800">Đang chọn: </span>
@@ -886,7 +886,7 @@
   </div>
 </div>
 
-<!-- Detail Modal/Drawer -->
+<!-- Xem chi tiết -->
 <div id="wo-detail-modal" class="fixed inset-0 z-[100] hidden">
   <div class="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" onclick="closeWoDetailModal()"></div>
   <div class="absolute right-0 top-0 bottom-0 w-[880px] max-w-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300">
@@ -1018,7 +1018,7 @@
           <i class="ph-fill ph-check-square-offset text-primary"></i> Các bước thực hiện
         </h4>
         <div class="bg-white border border-neutral-200 rounded-2xl p-2 mb-4 space-y-1" id="detail-checklists">
-          <!-- Populated by JS -->
+          <!-- JavaScript điền dữ liệu -->
         </div>
         {% if 'work_order:update' in user_permissions %}
         <div class="bg-neutral-50 border border-neutral-200/80 rounded-2xl p-3.5 space-y-2.5">
@@ -1026,7 +1026,7 @@
             <span class="text-xs font-bold text-neutral-700 flex items-center gap-1.5">
               <i class="ph-bold ph-plus-circle text-primary"></i> Thêm bước kiểm tra / đo lường
             </span>
-            <!-- Quick Presets -->
+            <!-- Mẫu thiết lập nhanh -->
             <div class="flex items-center gap-1 flex-wrap">
               <span class="text-[10px] text-neutral-400 font-semibold mr-0.5">Mẫu:</span>
               <button type="button" onclick="setDrawerChecklistPreset('VIBRATION')" class="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/60 rounded-md text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1">
@@ -1098,7 +1098,7 @@
       </button>
     </div>
     <div class="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto custom-scrollbar">
-      <!-- Presets for fast testing -->
+      <!-- Mẫu thử nhanh -->
       <div class="p-3 bg-neutral-50 rounded-xl border border-neutral-200/60">
         <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2">Mẫu số đo thử nghiệm nhanh:</div>
         <div class="flex flex-wrap gap-2">
@@ -1424,7 +1424,7 @@
 <!-- Modal Thông Báo Kiểm Tra Điều Kiện Thuật Toán -->
 <div id="algo-condition-modal" class="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm z-[110] flex items-center justify-center p-3 sm:p-4 hidden">
   <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-neutral-200/80 transform transition-all animate-in fade-in zoom-in-95 duration-200">
-    <!-- Header -->
+    <!-- Phần đầu -->
     <div class="p-4 sm:p-6 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border-b border-amber-100 flex items-start gap-4 shrink-0">
       <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0 border border-amber-200 shadow-sm">
         <i class="ph-fill ph-warning-circle"></i>
@@ -1442,14 +1442,14 @@
       </button>
     </div>
 
-    <!-- Body -->
+    <!-- Nội dung -->
     <div class="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto custom-scrollbar">
-      <!-- Issues List -->
+      <!-- Danh sách vấn đề -->
       <div class="space-y-2.5" id="algo-condition-issues-list">
-        <!-- Rendered by JS -->
+        <!-- JavaScript dựng nội dung -->
       </div>
 
-      <!-- Resource Summary Stats -->
+      <!-- Thống kê nguồn lực -->
       <div class="bg-neutral-50 rounded-2xl p-4 border border-neutral-100">
         <div class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2.5">Tổng quan tài nguyên hiện tại</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1464,7 +1464,7 @@
         </div>
       </div>
 
-      <!-- Actionable Tips -->
+      <!-- Gợi ý xử lý -->
       <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900 flex items-start gap-3">
         <i class="ph-fill ph-lightbulb text-indigo-600 text-lg shrink-0 mt-0.5"></i>
         <div class="leading-relaxed" id="algo-condition-guidance">
@@ -1473,7 +1473,7 @@
       </div>
     </div>
 
-    <!-- Footer -->
+    <!-- Phần cuối -->
     <div class="p-4 bg-neutral-50 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-3 shrink-0">
       <span class="text-xs text-neutral-400">Kiểm tra tự động theo thời gian thực</span>
       <div class="flex items-center gap-2">
@@ -1485,10 +1485,10 @@
   </div>
 </div>
 
-<!-- Hungarian Assignment Modal -->
+<!-- Hộp thoại phân công Hungarian -->
 <div id="hungarian-modal" class="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
   <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-neutral-200">
-    <!-- Modal Header -->
+    <!-- Tiêu đề hộp thoại -->
     <div class="p-6 bg-gradient-to-r from-neutral-900 via-neutral-800 to-indigo-950 text-white flex justify-between items-center relative overflow-hidden shrink-0">
       <div class="absolute right-0 top-0 -mr-16 -mt-16 w-64 h-64 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none"></div>
       <div class="flex items-center gap-4 relative z-10">
@@ -1508,16 +1508,16 @@
       </button>
     </div>
 
-    <!-- Modal Body -->
+    <!-- Nội dung hộp thoại -->
     <div class="p-6 overflow-y-auto flex-1 space-y-6" id="hungarian-modal-body">
-      <!-- Loading State -->
+      <!-- Trạng thái đang tải -->
       <div id="hungarian-loading" class="py-16 flex flex-col items-center justify-center">
         <div class="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
         <p class="text-base font-bold text-neutral-700">Đang khởi tạo ma trận chi phí và tính toán nghiệm tối ưu...</p>
         <p class="text-xs text-neutral-400 mt-1">Đang đánh giá khoảng cách Manhattan giữa các tầng, ma trận kỹ năng, ràng buộc ca trực và công cụ...</p>
       </div>
 
-      <!-- Error State -->
+      <!-- Trạng thái lỗi -->
       <div id="hungarian-error" class="hidden p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 flex items-start gap-3">
         <i class="ph-fill ph-warning-circle text-2xl text-red-500 shrink-0 mt-0.5"></i>
         <div class="flex-1">
@@ -1526,9 +1526,9 @@
         </div>
       </div>
 
-      <!-- Content Container -->
+      <!-- Khung nội dung -->
       <div id="hungarian-content" class="hidden space-y-6">
-        <!-- KPI Summary Cards -->
+        <!-- Thẻ tổng hợp KPI -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div class="bg-indigo-50/60 border border-indigo-100 p-4 rounded-2xl">
             <span class="text-[11px] font-bold text-indigo-700 uppercase tracking-wider block mb-1">Tổng Chi Phí Tối Ưu Z*</span>
@@ -1561,7 +1561,7 @@
           <div class="text-xs text-amber-800 space-y-1" id="hungarian-tool-conflicts-list"></div>
         </div>
 
-        <!-- Tab Navigation -->
+        <!-- Điều hướng theo thẻ -->
         <div class="flex border-b border-neutral-200 gap-4">
           <button type="button" id="tab-btn-pairs" onclick="switchHungarianTab('pairs')" class="pb-3 px-1 border-b-2 border-indigo-600 font-bold text-sm text-indigo-600 flex items-center gap-2 cursor-pointer">
             <i class="ph-bold ph-list-checks"></i> Đề Xuất Phân Công & Điều Chỉnh Thủ Công
@@ -1571,7 +1571,7 @@
           </button>
         </div>
 
-        <!-- Tab 1: Proposed Assignments -->
+        <!-- Thẻ 1. Đề xuất phân công -->
         <div id="tab-content-pairs" class="space-y-4">
           <div class="border border-neutral-200 rounded-2xl overflow-x-auto shadow-sm max-h-[460px]">
             <table class="min-w-[980px] w-full text-left text-xs border-collapse">
@@ -1589,14 +1589,14 @@
             </table>
           </div>
 
-          <!-- Unassigned & Blocked Section -->
+          <!-- Phiếu chưa phân công hoặc bị chặn -->
           <div id="hungarian-unassigned-section" class="hidden space-y-3">
             <h5 class="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Phiếu Chưa Thể Phân Công Đợt Này</h5>
             <div id="hungarian-unassigned-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
           </div>
         </div>
 
-        <!-- Tab 2: Full 2D Cost Matrix Table -->
+        <!-- Thẻ 2. Ma trận chi phí hai chiều -->
         <div id="tab-content-matrix" class="hidden space-y-4">
           <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 text-xs text-indigo-950 space-y-2">
             <div class="font-bold flex items-center gap-2 text-indigo-900">
@@ -1633,7 +1633,7 @@
       </div>
     </div>
 
-    <!-- Modal Footer -->
+    <!-- Cuối hộp thoại -->
     <div class="p-4 bg-neutral-50 border-t border-neutral-200 flex justify-between items-center shrink-0">
       <span class="text-xs text-neutral-500" id="hungarian-status-text">Chọn các phiếu công việc ở bảng ngoài hoặc phân công tự động toàn bộ phiếu mới.</span>
       <div class="flex gap-3">
@@ -1646,12 +1646,12 @@
   </div>
 </div>
 
-<!-- GA Scheduler Drawer Backdrop -->
+<!-- Nền che phía sau bảng lập lịch GA -->
 <div id="ga-drawer-backdrop" onclick="closeGASchedulerDrawer()" class="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm z-[110] hidden transition-opacity"></div>
 
-<!-- GA Scheduler Drawer Container -->
+<!-- Khung lập lịch GA -->
 <div id="ga-scheduler-drawer" class="fixed inset-y-0 right-0 w-full max-w-4xl bg-white shadow-2xl z-[115] flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out border-l border-neutral-200">
-  <!-- Drawer Header -->
+  <!-- Tiêu đề bảng bên -->
   <div class="p-5 bg-gradient-to-r from-neutral-900 via-neutral-800 to-emerald-950 text-white flex justify-between items-center relative overflow-hidden shrink-0">
     <div class="flex items-center gap-3 relative z-10">
       <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 text-xl font-bold">
@@ -1670,9 +1670,9 @@
     </button>
   </div>
 
-  <!-- Drawer Body -->
+  <!-- Nội dung bảng bên -->
   <div class="flex-1 overflow-y-auto p-5 space-y-5 bg-neutral-50" id="ga-drawer-body">
-    <!-- Controls Bar -->
+    <!-- Thanh điều khiển -->
     <div class="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm space-y-3">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex-1 min-w-[200px]">
@@ -1753,7 +1753,7 @@
         </div>
       </div>
 
-      <!-- Progress bar -->
+      <!-- Thanh tiến độ -->
       <div class="w-full bg-neutral-100 rounded-full h-2 overflow-hidden">
         <div id="ga-progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
       </div>
@@ -1778,15 +1778,15 @@
 
     <!-- Pareto Strategies & Detailed Schedules Workspace (Hidden until results available) -->
     <div id="ga-results-workspace" class="hidden space-y-5">
-      <!-- 3 Strategy Cards -->
+      <!-- Ba phương án lập lịch -->
       <div>
         <h4 class="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Chọn Phương Án Mặt Biên Pareto</h4>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="ga-pareto-cards-container">
-          <!-- Populated dynamically via JS -->
+          <!-- JavaScript điền dữ liệu -->
         </div>
       </div>
 
-      <!-- Active Strategy KPI Summary -->
+      <!-- KPI của phương án đang chọn -->
       <div class="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
         <div class="p-2 rounded-xl bg-neutral-50">
           <span class="text-[10px] uppercase font-bold text-neutral-400 block">Độ Khớp Kỹ Năng</span>
@@ -1828,7 +1828,7 @@
           </span>
         </div>
         <div id="ga-strategy-summary-chips" class="flex flex-wrap gap-2 text-[11px]"></div>
-        <!-- Legend bar -->
+        <!-- Thanh chú giải -->
         <div class="flex flex-wrap items-center gap-3 px-3.5 py-2 bg-neutral-100/90 rounded-xl text-[11px] text-neutral-600 border border-neutral-200/60">
           <span class="font-bold text-neutral-700"><i class="ph-bold ph-info text-emerald-600"></i> Chú thích thông số:</span>
           <span class="flex items-center gap-1" title="Thời gian thao tác sửa chữa, bảo dưỡng thực tế tại thiết bị"><i class="ph-bold ph-wrench text-emerald-600"></i> <b>Sửa:</b> Thời gian sửa máy</span>
@@ -1837,7 +1837,7 @@
           <span class="flex items-center gap-1" title="Khung giờ bắt đầu làm và dự kiến hoàn thành theo giờ ca trực"><i class="ph-bold ph-clock text-neutral-500"></i> <b>Khung giờ:</b> Bắt đầu → Kết thúc</span>
         </div>
         <div id="ga-technicians-schedules" class="space-y-3">
-          <!-- Populated dynamically -->
+          <!-- Điền theo dữ liệu -->
         </div>
       </div>
 
@@ -1852,13 +1852,13 @@
         </div>
         <p class="text-[11px] text-amber-700">Các phiếu công việc được GA đề xuất hoãn sang ca tiếp theo do vượt tổng năng lực ca hoặc ưu tiên thấp.</p>
         <div id="ga-backlog-list" class="space-y-1.5 pt-1">
-          <!-- Populated dynamically -->
+          <!-- Điền theo dữ liệu -->
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Drawer Footer -->
+  <!-- Cuối bảng bên -->
   <div class="p-4 bg-white border-t border-neutral-200 flex justify-between items-center shrink-0">
     <span class="text-xs text-neutral-500" id="ga-drawer-status">Sẵn sàng lập lịch phân bổ ca.</span>
     <div class="flex gap-2">
@@ -1874,7 +1874,7 @@
 <!-- Modal Trình Ghim Vị Trí Mặt Bằng Trực Quan Cho Work Order -->
 <div id="modal-floorplan-picker" class="fixed inset-0 bg-neutral-950/80 backdrop-blur-md hidden z-[120] flex items-center justify-center p-2 sm:p-4">
   <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[96vh] flex flex-col shadow-2xl overflow-hidden border border-neutral-200">
-    <!-- Modal Header -->
+    <!-- Tiêu đề hộp thoại -->
     <div class="px-6 py-4 bg-gradient-to-r from-neutral-900 via-slate-900 to-sky-950 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shrink-0 border-b border-slate-800">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 text-xl font-bold">
@@ -1889,7 +1889,7 @@
         </div>
       </div>
 
-      <!-- Controls & Blueprint Preset -->
+      <!-- Điều khiển và mẫu bản vẽ -->
       <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
         <select id="floorplan-preset-select" onchange="changeFloorplanPreset(this.value)" class="bg-slate-800 border border-slate-700 text-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-sky-400">
           {% for fp in floorplans_list %}
@@ -1910,7 +1910,7 @@
 
     <!-- Interactive Canvas / Viewport Area -->
     <div class="relative flex-1 bg-slate-950 overflow-hidden flex items-center justify-center select-none" id="floorplan-viewport" style="min-height: 480px; max-height: 65vh;">
-      <!-- Coordinate Ruler / HUD Header -->
+      <!-- Thước tọa độ và thông tin đầu màn hình -->
       <div class="absolute top-3 left-3 z-20 flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 px-3 py-1.5 rounded-xl text-xs backdrop-blur-sm text-slate-200 font-mono shadow-lg">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
         <span>Tọa độ ghim:</span>
@@ -1921,7 +1921,7 @@
         <span class="text-amber-400 font-bold" id="hud-coord-floor">Tầng 1</span>
       </div>
 
-      <!-- Zoom Controls Overlay -->
+      <!-- Nút thu phóng nổi -->
       <div class="absolute top-3 right-3 z-20 flex flex-col gap-1.5 bg-slate-900/90 border border-slate-700/80 p-1.5 rounded-xl backdrop-blur-sm shadow-lg">
         <button onclick="adjustFloorplanZoom(0.15)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-sm font-bold" title="Phóng to">
           <i class="ph ph-plus"></i>
@@ -1934,10 +1934,10 @@
         </button>
       </div>
 
-      <!-- Zoomable Container -->
+      <!-- Khung thu phóng -->
       <div id="floorplan-container" class="relative w-full h-full max-w-[880px] max-h-[520px] transition-transform duration-100 cursor-crosshair"
            onclick="handleFloorplanContainerClick(event)">
-        <!-- Background SVG Blueprint Canvas -->
+        <!-- Mặt bằng nền dạng SVG -->
         <svg id="floorplan-svg" class="w-full h-full rounded-2xl border border-slate-800 shadow-2xl" viewBox="0 0 1000 700" preserveAspectRatio="none">
           <defs>
             <pattern id="wo-fp-grid-major" width="200" height="175" patternUnits="userSpaceOnUse">
@@ -1966,7 +1966,7 @@
           <g id="floorplan-preset-content"></g>
         </svg>
 
-        <!-- Interactive Pin Marker -->
+        <!-- Ghim tương tác -->
         <div id="floorplan-pin" class="absolute z-30 transform -translate-x-1/2 -translate-y-full transition-all duration-150 pointer-events-none" style="left: 25%; top: 25%;">
           <div class="relative flex flex-col items-center">
             <div class="absolute -bottom-1 w-6 h-6 rounded-full bg-rose-500/40 animate-ping"></div>
@@ -1983,7 +1983,7 @@
       </div>
     </div>
 
-    <!-- Modal Footer / Action Bar -->
+    <!-- Thanh thao tác cuối hộp thoại -->
     <div class="px-6 py-4 bg-white border-t border-neutral-100 flex flex-col sm:flex-row justify-between items-center gap-3 shrink-0">
       <div class="flex items-center gap-3 w-full sm:w-auto">
         <div class="flex items-center gap-2">
@@ -2016,7 +2016,7 @@
 <!-- Modal Tối Ưu Hóa Lộ Trình Di Chuyển (TSP / TSPTW Route Visualizer) -->
 <div id="modal-tsp-routing" class="fixed inset-0 bg-neutral-950/80 backdrop-blur-md hidden z-[120] flex items-center justify-center p-1.5 sm:p-3 md:p-5">
   <div class="bg-white rounded-2xl md:rounded-3xl max-w-[96vw] xl:max-w-7xl w-full max-h-[94vh] h-[94vh] flex flex-col shadow-2xl overflow-hidden border border-neutral-200">
-    <!-- Modal Header -->
+    <!-- Tiêu đề hộp thoại -->
     <div class="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-slate-900 via-neutral-900 to-amber-950 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 shrink-0 border-b border-slate-800">
       <div class="flex items-center gap-2.5 flex-wrap">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-400 text-base sm:text-lg font-bold">
@@ -2036,7 +2036,7 @@
       <!-- Employee & Facility Context Chips -->
       <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <!-- Logged-in Technician Chip -->
+          <!-- Nhãn kỹ thuật viên đang đăng nhập -->
           <div class="px-2.5 py-1 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-xs">
             <div class="w-4 h-4 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px]">
               <i class="ph-fill ph-user"></i>
@@ -2057,7 +2057,7 @@
       </div>
     </div>
 
-    <!-- Controls & Action Toolbar -->
+    <!-- Thanh công cụ và thao tác -->
     <div class="px-4 sm:px-6 py-2 bg-neutral-50 border-b border-neutral-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
       <div class="flex flex-wrap items-center gap-2.5 sm:gap-4">
         <div class="flex items-center gap-1.5">
@@ -2143,7 +2143,7 @@
 
     <!-- Main Dual Panel View (Flexible Height & Responsive Layout) -->
     <div class="flex-1 flex flex-col lg:flex-row overflow-hidden bg-neutral-100">
-      <!-- Left Panel: Stops Timeline -->
+      <!-- Bên trái hiển thị các điểm dừng theo thời gian -->
       <div class="w-full lg:w-[38%] xl:w-[35%] bg-white border-r border-neutral-200 flex flex-col overflow-hidden shrink-0 h-1/2 lg:h-full">
         <div class="p-2.5 sm:p-3 bg-neutral-50/80 border-b border-neutral-200 flex items-center justify-between shrink-0">
           <span class="text-xs font-black text-neutral-800 uppercase tracking-wide flex items-center gap-1.5">
@@ -2161,7 +2161,7 @@
 
       <!-- Right Panel: Dual Visualizer (Map / Stepper Tree) -->
       <div class="w-full lg:w-[62%] xl:w-[65%] flex flex-col overflow-hidden bg-slate-950 h-1/2 lg:h-full">
-        <!-- Tab Bar & Controls Header -->
+        <!-- Thanh thẻ và điều khiển -->
         <div class="px-3 sm:px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 flex-wrap">
           <div class="flex items-center gap-1.5 sm:gap-2">
             <button type="button" id="tab-btn-tsp-map" onclick="switchTSPTab('map')" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 flex items-center gap-1.5 transition cursor-pointer">
@@ -2171,7 +2171,7 @@
               <i class="ph-bold ph-tree-structure"></i> <span>Cây Tô-pô</span>
             </button>
 
-            <!-- Dimension Switcher: 2D vs 3D -->
+            <!-- Chuyển giữa 2D và 3D -->
             <div id="tsp-dim-switcher" class="flex items-center bg-slate-950/90 border border-slate-700/80 rounded-lg p-0.5 ml-1 shadow-xs">
               <button type="button" id="tab-btn-tsp-2d" onclick="switchTSPDimension('2d')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500 text-slate-950 flex items-center gap-1.5 transition cursor-pointer shadow-xs" title="Chế độ sơ đồ mặt phẳng 2D CAD">
                 <i class="ph-bold ph-square"></i> <span>2D</span>
@@ -2182,7 +2182,7 @@
               </button>
             </div>
 
-            <!-- Stepper Navigation & Playback -->
+            <!-- Chuyển bước và phát lại -->
             <div id="tsp-stepper-control" class="hidden sm:flex items-center gap-0.5 bg-slate-950/80 border border-slate-800 rounded-lg p-0.5 ml-1 shadow-xs">
               <button type="button" onclick="stepTSPStop(-1)" class="w-6 h-6 flex items-center justify-center rounded text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer" title="Chặng trước">
                 <i class="ph-bold ph-caret-left text-xs"></i>
@@ -2199,7 +2199,7 @@
 
           <!-- Dynamic Floor Switcher, Machine Layer Toggle & View Info -->
           <div class="flex items-center gap-2">
-            <!-- Toggle Machine Layer -->
+            <!-- Bật tắt lớp máy móc -->
             <button type="button" id="btn-toggle-tsp-machines" onclick="toggleTSPMachines()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700/80 flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Bật/Tắt hiển thị vị trí thiết bị máy móc trên sơ đồ">
               <i class="ph-bold ph-cube"></i> <span class="hidden md:inline">Hiện máy móc</span>
             </button>
@@ -2211,9 +2211,9 @@
           </div>
         </div>
 
-        <!-- Tab 1: Map View -->
+        <!-- Thẻ 1. Xem bản đồ -->
         <div id="tsp-tab-content-map" class="relative flex-1 bg-slate-950 overflow-hidden flex items-center justify-center p-2 sm:p-3 select-none">
-          <!-- Floating Step HUD Card -->
+          <!-- Thẻ nổi hiển thị bước hiện tại -->
           <div id="tsp-map-hud" class="hidden absolute top-4 left-4 right-4 sm:left-auto sm:right-4 max-w-sm z-20 bg-slate-900/95 backdrop-blur-md border border-amber-500/50 text-slate-200 px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center justify-between gap-3 text-xs pointer-events-auto transition">
             <div class="flex items-center gap-2.5 min-w-0">
               <span id="tsp-hud-num" class="w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 shadow-xs">0</span>
@@ -2233,7 +2233,7 @@
               <pattern id="tsp-fp-grid-minor" width="50" height="43.75" patternUnits="userSpaceOnUse">
                 <path d="M 50 0 L 0 0 0 43.75" fill="none" stroke="#0f172a" stroke-width="0.6"/>
               </pattern>
-              <!-- Arrow marker for directed edges -->
+              <!-- Mũi tên chỉ chiều di chuyển -->
               <marker id="tsp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
               </marker>
@@ -2260,7 +2260,7 @@
             <!-- 3D Camera & View Controls Toolbar -->
             <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
               <div class="flex flex-wrap items-center gap-2">
-                <!-- Preset Camera Angles -->
+                <!-- Góc nhìn có sẵn -->
                 <div class="flex items-center bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-xl p-1 shadow-2xl gap-1">
                   <button type="button" id="btn-cam-iso" onclick="setTSP3DCameraView('iso')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-400 hover:bg-slate-700 transition flex items-center gap-1 cursor-pointer" title="Góc nhìn đẳng cự Isometric (45°)">
                     <i class="ph-bold ph-perspective"></i> <span>Góc nhìn trục đo</span>
@@ -2292,12 +2292,12 @@
                   </button>
                 </div>
 
-                <!-- Exploded View Toggle -->
+                <!-- Bật tắt chế độ tách lớp -->
                 <button type="button" id="btn-tsp-3d-exploded" onclick="toggleTSP3DExplodedView()" class="px-3 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700/80 text-[11px] font-bold text-sky-400 hover:bg-slate-800 transition flex items-center gap-1.5 shadow-2xl cursor-pointer" title="Kéo tách các tầng trong không gian 3D để quan sát các tầng bên dưới">
                   <i class="ph-bold ph-arrows-out-line-vertical"></i> <span id="label-tsp-3d-exploded">Tách tầng 3D</span>
                 </button>
 
-                <!-- Reset / Center Camera -->
+                <!-- Đặt lại hoặc căn giữa góc nhìn -->
                 <button type="button" onclick="resetTSP3DCamera()" class="px-2.5 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700/80 text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1 text-[11px] font-bold shadow-2xl cursor-pointer" title="Đặt lại góc nhìn camera về trung tâm">
                   <i class="ph-bold ph-arrows-clockwise text-xs"></i> <span>Căn giữa</span>
                 </button>
@@ -2312,7 +2312,7 @@
               </div>
             </div>
 
-            <!-- 3D Legend & Interaction Guide -->
+            <!-- Chú giải và hướng dẫn tương tác 3D -->
             <div class="absolute bottom-3 left-3 z-20 hidden md:flex items-center gap-3 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 px-3 py-1.5 rounded-xl text-[10px] text-slate-300 shadow-2xl pointer-events-none">
               <span class="flex items-center gap-1.5 text-amber-400 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-xs"></span> Tuyến hành trình</span>
               <span class="flex items-center gap-1.5 text-emerald-400 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs"></span> Thiết bị bình thường</span>
@@ -2320,7 +2320,7 @@
               <span class="text-slate-400 ml-1 border-l border-slate-700 pl-2">Chuột trái: Xoay • Chuột phải / W,A,S,D: Di chuyển • Cuộn: Zoom • Click máy: Căn tâm</span>
             </div>
 
-            <!-- 3D Live Factory Telemetry HUD -->
+            <!-- Thông số trực tiếp của nhà xưởng 3D -->
             <div id="tsp-3d-telemetry-hud" class="absolute bottom-16 right-16 z-20 hidden lg:flex flex-col gap-1.5 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 p-2.5 rounded-xl shadow-2xl text-[10px] text-slate-300 pointer-events-none w-56">
               <div class="flex items-center justify-between">
                 <span class="text-sky-400 font-bold tracking-wider flex items-center gap-1.5">
@@ -2393,13 +2393,13 @@
             </div>
           </div>
           <div id="tsp-tree-group-container" class="space-y-3">
-            <!-- Populated dynamically -->
+            <!-- Điền theo dữ liệu -->
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal Footer -->
+    <!-- Cuối hộp thoại -->
     <div class="px-4 sm:px-6 py-2.5 sm:py-3 bg-white border-t border-neutral-200 flex flex-col sm:flex-row justify-between items-center gap-2.5 shrink-0">
       <div class="flex items-center gap-2 text-xs text-neutral-600 font-medium truncate w-full sm:w-auto" id="tsp-footer-status">
         <i class="ph-fill ph-check-circle text-emerald-500 text-base shrink-0"></i>
@@ -2564,11 +2564,11 @@
           const tCerts = (t.certifications || []).map(c => String(c).toUpperCase());
 
           let ok = true;
-          // Filter 1: Min skill level
+          // Lọc theo bậc kỹ năng tối thiểu
           if (minLevel > 0 && tLevel < minLevel) ok = false;
-          // Filter 2: Required skill
+          // Lọc theo kỹ năng yêu cầu
           if (reqSkill && !tSkills.includes(reqSkill) && !tSkills.some(s => s.includes(reqSkill) || reqSkill.includes(s))) ok = false;
-          // Filter 3: Required certification
+          // Lọc theo chứng chỉ yêu cầu
           if (reqCert && !tCerts.includes(reqCert) && !tCerts.some(c => c.includes(reqCert) || reqCert.includes(c))) ok = false;
 
           if (ok) {
@@ -3098,7 +3098,7 @@
           d.setDate(d.getDate() + targetDays);
           const deadlineStr = d.toISOString().split('T')[0];
 
-          // Determine skill based on metric
+          // Suy ra kỹ năng từ chỉ số đo
           let requiredSkill = 'Cơ khí';
           if (metric.toUpperCase().includes('CURRENT') || metric.toUpperCase().includes('VOLTAGE') || metric.toUpperCase().includes('AMPERE') || metric.toUpperCase().includes('ĐIỆN')) {
               requiredSkill = 'Điện';
@@ -3119,7 +3119,7 @@
                   alertId // alertId
               );
 
-              // Set skill and skill level
+              // Đặt kỹ năng và cấp độ
               const skillSelect = document.getElementById('wo-required-skill');
               if (skillSelect) {
                   for (let opt of skillSelect.options) {
@@ -3319,7 +3319,7 @@
       document.getElementById('wo-modal-title').innerText = id ? 'Sửa phiếu công việc' : (parentId ? 'Tạo Phiếu Sửa Chữa Tiếp Theo' : (alertId ? 'Tạo Phiếu Bảo Trì Dự Phòng - AI Đề Xuất' : 'Tạo phiếu công việc'));
       document.getElementById('wo-msg').classList.add('hidden');
 
-      // Clear any previous error styling
+      // Xóa định dạng báo lỗi cũ
       const titleInput = document.getElementById('wo-title');
       const assetSelect = document.getElementById('wo-asset');
       if (titleInput) titleInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
@@ -3656,6 +3656,7 @@
   }
 
   // Gửi phiếu để lưu.
+  // TRA CỨU | Gửi dữ liệu tạo hoặc sửa phiếu công việc.
   function saveWo() {
       const id = document.getElementById('wo-id').value;
       const title = document.getElementById('wo-title').value;
@@ -3700,7 +3701,7 @@
           asset_id: asset_id,
           assigned_to_id: document.getElementById('wo-assignee').value,
           deadline: document.getElementById('wo-deadline').value,
-          // Technical & Optimization fields
+          // Thông số kỹ thuật và tối ưu
           min_skill_level: document.getElementById('wo-min-skill-level')?.value ? parseInt(document.getElementById('wo-min-skill-level').value) : 1,
           required_skill: document.getElementById('wo-required-skill')?.value || '',
           required_certification: document.getElementById('wo-required-cert')?.value || '',
@@ -3715,7 +3716,7 @@
           checklists: getModalChecklistsData(),
           alert_id: document.getElementById('wo-alert-id')?.value || '',
           vendor_cost: parseFloat(document.getElementById('wo-vendor-cost')?.value) || 0,
-          // Phase 11.8 fields
+          // Các trường của giai đoạn 11.8
           severity_level: document.getElementById('wo-severity-level')?.value || 'NORMAL_MAINTENANCE',
           marginal_boundary_warning: document.getElementById('wo-marginal-warning')?.value === '1',
           decision_path_explanation: document.getElementById('wo-decision-explanation')?.value || '',
@@ -4240,6 +4241,7 @@
   }
 
   // Gửi lựa chọn phân công.
+  // TRA CỨU | Phân công kỹ thuật viên thủ công.
   function submitAssign() {
       const id = document.getElementById('assign-wo-id').value;
       const assigned_to_id = document.getElementById('assign-user').value;
@@ -4685,6 +4687,7 @@
   }
 
   // Xác nhận hoàn thành phiếu.
+  // TRA CỨU | Xác nhận hoàn thành phiếu công việc trên web.
   function confirmCompleteWo() {
       if (!currentWo) return;
       const notes = document.getElementById('wo-complete-notes').value.trim();
@@ -5341,7 +5344,7 @@
           payload.actual_value = actualValue;
       }
       
-      // Auto-check if input has value
+      // Tự đánh dấu khi có dữ liệu
       if (isFromBlur && actualValue.trim() !== '') {
           payload.is_completed = true;
           isCompleted = true;
@@ -5747,7 +5750,7 @@
 
   // Hiện phương án trước khi ghi.
   function renderHungarianPreview(data) {
-      // 1. KPIs
+      // 1. Chỉ số KPI
       document.getElementById('kpi-total-cost').innerText = Number(data.totalOptimalCost || 0).toFixed(2);
       document.getElementById('kpi-assigned-count').innerText = data.assignmentsCount || 0;
       document.getElementById('kpi-unassigned-count').innerText = data.unassignedCount || 0;
@@ -5769,7 +5772,7 @@
           toolList.innerHTML = '';
       }
 
-      // 3. Proposed Assignments Table
+      // 3. Bảng đề xuất phân công
       const tbody = document.getElementById('hungarian-assignments-tbody');
       tbody.innerHTML = '';
 
@@ -5842,7 +5845,7 @@
           });
       }
 
-      // 4. Unassigned & Blocked Section
+      // 4. Phiếu chưa phân công hoặc bị chặn
       const unassignedSec = document.getElementById('hungarian-unassigned-section');
       const unassignedList = document.getElementById('hungarian-unassigned-list');
       const unassignedItems = [...(data.unassignedSlots || []), ...(data.blockedWorkOrders || [])];
@@ -5895,7 +5898,7 @@
           unassignedSec.classList.add('hidden');
       }
 
-      // 5. 2D Cost Matrix Table
+      // 5. Ma trận chi phí hai chiều
       renderCostMatrixTable(data);
   }
 
@@ -5927,7 +5930,7 @@
           `;
       }
 
-      // Normal optimal assignment
+      // Phân công tối ưu thông thường
       const b = item.breakdown || {};
       const tags = [];
 
@@ -6008,7 +6011,7 @@
           return;
       }
 
-      // Build Thead
+      // Dựng tiêu đề bảng
       let headHtml = '<tr><th class="p-2.5 bg-neutral-200 text-neutral-800 font-bold text-xs sticky left-0 z-30 border-b border-r border-neutral-300 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.15)] whitespace-nowrap">Kỹ Thuật Viên</th>';
       woNames.forEach((name, idx) => {
           const isBlockedCol = idx >= (matrix[0] ? matrix[0].length : 9999);
@@ -6020,7 +6023,7 @@
       headHtml += '</tr>';
       thead.innerHTML = headHtml;
 
-      // Build Tbody
+      // Dựng nội dung bảng
       matrix.forEach((row, rIdx) => {
           const tName = techNames[rIdx] || `Tech ${rIdx + 1}`;
           let rowHtml = `<tr class="hover:bg-neutral-50/80">
@@ -6051,7 +6054,7 @@
 
                   rowHtml += `<td class="${cellClass}" title="Điểm chi phí: ${cost}">${cellContent}</td>`;
               } else {
-                  // Blocked work order column
+                  // Cột phiếu công việc bị chặn
                   rowHtml += `<td class="p-2.5 text-center border-b border-r border-neutral-100 bg-neutral-50/70 text-neutral-400 whitespace-nowrap" title="Chưa thể giao việc vì đang chờ hoàn thành phiếu tiền đề trước">
                       <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">🔒 Chờ tiền đề</span>
                   </td>`;
@@ -6093,7 +6096,7 @@
           btnApply.innerHTML = '<i class="ph-bold ph-check"></i> Xác Nhận & Áp Dụng';
 
           if (status === 409) {
-              // Concurrency conflict (Rule 10)
+              // Xung đột cập nhật đồng thời (quy tắc 10)
               errBox.classList.remove('hidden');
               document.getElementById('hungarian-error-title').innerText = 'Xung đột điều phối đồng thời (409 Conflict)';
               document.getElementById('hungarian-error-message').innerHTML = `
@@ -6114,7 +6117,7 @@
               return;
           }
 
-          // Success
+          // Thành công
           alert(`Đã áp dụng thành công ${body.data.appliedCount} phân công công việc tối ưu!`);
           closeHungarianModal();
           window.location.reload();
@@ -6319,7 +6322,7 @@
                   return;
               }
 
-              // Reset UI states
+              // Đặt lại giao diện
               btnRun.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Đang khởi tạo...';
               evoPanel.classList.remove('hidden');
               resultsWorkspace.classList.add('hidden');
@@ -6419,7 +6422,7 @@
           const bestFit = data.bestFitness || 0.0;
           const history = data.convergenceHistory || [];
 
-          // Update header counters
+          // Cập nhật bộ đếm trên tiêu đề
           document.getElementById('ga-gen-counter').innerText = `${currentGen} / ${maxGen}`;
           document.getElementById('ga-best-fitness').innerText = bestFit.toFixed(1);
           const pct = Math.min(100, Math.round((currentGen / maxGen) * 100));
@@ -6505,7 +6508,7 @@
       // Tính tung độ trên biểu đồ.
       const getY = (fitness) => padTop + chartH - (((Math.min(yMax, Math.max(yMin, fitness)) - yMin) / (yMax - yMin || 1)) * chartH);
 
-      // Generate paths
+      // Tạo đường vẽ
       let bestPath = '';
       let avgPath = '';
       let areaPath = '';
@@ -6537,23 +6540,23 @@
             <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
           </linearGradient>
         </defs>
-        <!-- Grid lines -->
+        <!-- Đường lưới -->
         <line x1="${padLeft}" y1="${getY(yMin)}" x2="${width - padRight}" y2="${getY(yMin)}" stroke="#334155" stroke-width="1"/>
         <line x1="${padLeft}" y1="${getY(yMid)}" x2="${width - padRight}" y2="${getY(yMid)}" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
         <line x1="${padLeft}" y1="${getY(yMax)}" x2="${width - padRight}" y2="${getY(yMax)}" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2"/>
         
-        <!-- Y-axis labels -->
+        <!-- Nhãn trục Y -->
         <text x="${padLeft - 6}" y="${getY(yMin) + 3}" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace">${yMin}</text>
         <text x="${padLeft - 6}" y="${getY(yMid) + 3}" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace">${yMid}</text>
         <text x="${padLeft - 6}" y="${getY(yMax) + 3}" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace">${yMax}</text>
         
-        <!-- Area gradient under Best Fitness -->
+        <!-- Tô chuyển màu dưới đường thích nghi tốt nhất -->
         <path d="${areaPath}" fill="url(#ga-gradient-area)"/>
 
-        <!-- Avg Fitness (Sky dashed) -->
+        <!-- Độ thích nghi trung bình nét đứt xanh lam -->
         <path d="${avgPath}" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4,4"/>
 
-        <!-- Best Fitness (Emerald solid) -->
+        <!-- Độ thích nghi tốt nhất nét liền xanh lục -->
         <path d="${bestPath}" fill="none" stroke="#10b981" stroke-width="2.5"/>
 
         <!-- Data Point Circles and Value Labels -->
@@ -6568,7 +6571,7 @@
             `;
         }).join('')}
 
-        <!-- X-axis start & end labels -->
+        <!-- Nhãn hai đầu trục X -->
         <text x="${padLeft}" y="${height - 6}" fill="#64748b" font-size="9" text-anchor="start" font-family="monospace">Thế hệ 1</text>
         <text x="${width - padRight}" y="${height - 6}" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace">Gen ${maxG}</text>
       `;
@@ -6647,7 +6650,7 @@
           `;
       }).join('');
 
-      // Render active strategy details
+      // Hiện chi tiết phương án đang chọn
       const activeSolution = gaCurrentParetoSolutions.find(s => s.strategy === gaActiveStrategy) || gaCurrentParetoSolutions[0];
       if (activeSolution) {
           gaActiveScheduleData = JSON.parse(JSON.stringify(activeSolution)); // deep copy
@@ -6665,7 +6668,7 @@
 
   // Hiện chi tiết phương án đang xem.
   function renderActiveGASolutionDetails(sol) {
-      // Update top KPIs
+      // Cập nhật KPI đầu trang
       document.getElementById('kpi-skill-score').innerText = `${sol.skillScore}%`;
       document.getElementById('kpi-workload-score').innerText = `${sol.workloadScore}%`;
       document.getElementById('kpi-travel-score').innerText = `${sol.travelScore}%`;
@@ -7228,7 +7231,7 @@
 
   // Hiện kết quả xếp điểm dừng.
   function renderTSPResult(data) {
-      // Update KPIs
+      // Cập nhật KPI
       const kpiTime = document.getElementById('tsp-kpi-time');
       const kpiDistance = document.getElementById('tsp-kpi-distance');
       const kpiStops = document.getElementById('tsp-kpi-stops');
@@ -7259,7 +7262,7 @@
           }
       }
 
-      // Time Window check
+      // Kiểm tra khung thời gian
       const twStops = (data.orderedStops || []).filter(s => s.timeWindow);
       if (kpiTw) {
           if (twStops.length > 0) {
@@ -7278,7 +7281,7 @@
           `;
       }
 
-      // Update employee & facility chips
+      // Cập nhật nhãn nhân viên và cơ sở
       const chipTech = document.getElementById('tsp-chip-tech-name');
       const chipFacility = document.getElementById('tsp-chip-facility-name');
       if (chipTech && data.technicianName) {
@@ -7294,7 +7297,7 @@
           window.tspActiveFloorLevel = parseInt(data.detectedFloorLevel) || 1;
       }
 
-      // Render Timeline & Views
+      // Vẽ dòng thời gian và các khung nhìn
       renderTSPTimeline(data.orderedStops || []);
       renderTSPSvgRoute(data.orderedStops || []);
       renderTSPTree(data.orderedStops || []);
@@ -7395,7 +7398,7 @@
 
           html += `
               <div id="tsp-stop-card-${index}" data-stop-index="${index}" onclick="focusTSPStop(${index})" class="relative pl-6 pb-2 border-l-2 cursor-pointer transition-all duration-200 group ${index === stops.length - 1 ? 'border-transparent' : 'border-neutral-200'}">
-                  <!-- Step Marker -->
+                  <!-- Dấu bước -->
                   <div class="absolute -left-3.5 top-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black transition-transform group-hover:scale-110 ${badgeBg}">
                       ${index}
                   </div>
@@ -7512,7 +7515,7 @@
               } catch (_) {}
           }
       }
-      // Check DIM
+      // Kiểm tra DIM
       let w = 36.0, h = 26.0;
       if (zone.description) {
           const dimMatch = zone.description.match(/\[DIM:(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)\]/);
@@ -7732,7 +7735,7 @@
           adjustTSPSvgZoom(delta, e.clientX, e.clientY);
       }, { passive: false });
 
-      // Mouse Drag / Pan
+      // Kéo chuột để dịch khung nhìn
       svg.addEventListener('mousedown', (e) => {
           if (e.button !== 0) return;
           const s = window.tspSvgZoomState;
@@ -7936,7 +7939,7 @@
 
       if (!stops || stops.length === 0) return;
 
-      // 1. Resolve Active Floorplan
+      // 1. Xác định mặt bằng đang xem
       let activeFpId = window.tspActiveFloorplanId;
       let activeFp = null;
       if (activeFpId && Array.isArray(FLOORPLANS_LIST)) {
@@ -8018,14 +8021,14 @@
               for (let mx = 0; mx <= mapper.factoryW; mx += stepM) {
                   const ptX = mapper.originX + mx * mapper.scale;
                   gridSvg += `<line x1="${ptX.toFixed(1)}" y1="${mapper.originY.toFixed(1)}" x2="${ptX.toFixed(1)}" y2="${(mapper.originY + mapper.renderedH).toFixed(1)}" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/>`;
-                  // Top scale ruler tick & text
+                  // Vạch và nhãn thước trên
                   gridSvg += `<line x1="${ptX.toFixed(1)}" y1="${(mapper.originY - 6).toFixed(1)}" x2="${ptX.toFixed(1)}" y2="${mapper.originY.toFixed(1)}" stroke="#475569" stroke-width="1"/>`;
                   gridSvg += `<text x="${ptX.toFixed(1)}" y="${(mapper.originY - 9).toFixed(1)}" fill="#64748b" font-size="8" font-family="monospace" font-weight="bold" text-anchor="middle">${mx}m</text>`;
               }
               for (let my = 0; my <= mapper.factoryH; my += stepM) {
                   const ptY = mapper.originY + my * mapper.scale;
                   gridSvg += `<line x1="${mapper.originX.toFixed(1)}" y1="${ptY.toFixed(1)}" x2="${(mapper.originX + mapper.renderedW).toFixed(1)}" y2="${ptY.toFixed(1)}" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/>`;
-                  // Left scale ruler tick & text
+                  // Vạch và nhãn thước trái
                   gridSvg += `<line x1="${(mapper.originX - 6).toFixed(1)}" y1="${ptY.toFixed(1)}" x2="${mapper.originX.toFixed(1)}" y2="${ptY.toFixed(1)}" stroke="#475569" stroke-width="1"/>`;
                   gridSvg += `<text x="${(mapper.originX - 9).toFixed(1)}" y="${(ptY + 3).toFixed(1)}" fill="#64748b" font-size="8" font-family="monospace" font-weight="bold" text-anchor="end">${my}m</text>`;
               }
@@ -8038,9 +8041,9 @@
           if (floorplanLayer) {
               floorplanLayer.innerHTML += `
                   <polygon points="${bPtsStr}" fill="#080e1a" fill-opacity="0.95" stroke="#0284c7" stroke-width="2.5" pointer-events="none" filter="drop-shadow(0 0 12px rgba(2,132,199,0.35))"/>
-                  <!-- Corner Handles -->
+                  <!-- Tay nắm ở góc -->
                   ${bPxPts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>`).join('')}
-                  <!-- Outer Title Badge -->
+                  <!-- Nhãn tiêu đề bên ngoài -->
                   <g pointer-events="none">
                       <rect x="${(mapper.originX + mapper.renderedW / 2 - 190).toFixed(1)}" y="${Math.max(12, mapper.originY - 32).toFixed(1)}" width="380" height="20" rx="4" fill="#0f172a" fill-opacity="0.9" stroke="#0284c7" stroke-width="1"/>
                       <text x="${(mapper.originX + mapper.renderedW / 2).toFixed(1)}" y="${Math.max(26, mapper.originY - 18).toFixed(1)}" fill="#38bdf8" font-size="9.5" font-family="monospace" font-weight="900" text-anchor="middle" letter-spacing="1">🏢 ${activeFp.name.toUpperCase()}${availableFloors.length > 1 ? ` - TẦNG ${currentFloor}` : ''}</text>
@@ -8124,7 +8127,7 @@
               assetsLayer.innerHTML = assetsSvg;
           }
 
-          // E. Hallway / Aisle guide line
+          // E. Đường dẫn hành lang và lối đi
           if (corridorsLayer) {
               const leftHallX = mapper.mToPx(12, 62).x;
               const rightHallX = mapper.mToPx(mapper.factoryW - 12, 62).x;
@@ -8141,7 +8144,7 @@
           if (viewInfo) viewInfo.innerText = 'Tỉ lệ chuẩn CAD 220m × 130m';
       }
 
-      // 3. Map Stops to Coordinates
+      // 3. Gắn tọa độ cho các điểm dừng
       const points = stops.map((stop, i) => {
           let x = 120 + ((i % 5) * 160);
           let y = 140 + (Math.floor(i / 5) * 180);
@@ -8198,7 +8201,7 @@
                       x = pt.x; y = pt.y;
                   }
               }
-              // Priority 5: Start / Depot stop
+              // Ưu tiên 5. Điểm xuất phát hoặc kho
               else if (stop.type === 'DEPOT' || stop.type === 'CURRENT_LOCATION') {
                   const pt = mapper.mToPx(140, 95);
                   x = pt.x; y = pt.y;
@@ -8241,7 +8244,7 @@
           });
       });
 
-      // Stair node at (110m, 62m)
+      // Nút cầu thang tại (110 m, 62 m)
       let stairPt = { x: 507, y: midHallY };
       if (mapper) {
           let stairSpatial = null;
@@ -8272,7 +8275,7 @@
               pathD = `M ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} L ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)}`;
           }
 
-          // A. Glow Underlay
+          // A. Lớp sáng nền
           const glow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           glow.setAttribute('d', pathD);
           glow.setAttribute('fill', 'none');
@@ -8283,7 +8286,7 @@
           glow.setAttribute('stroke-linecap', 'round');
           routesLayer.appendChild(glow);
 
-          // B. Main Route Line
+          // B. Đường đi chính
           const mainLine = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           mainLine.setAttribute('d', pathD);
           mainLine.setAttribute('fill', 'none');
@@ -8294,7 +8297,7 @@
           mainLine.setAttribute('marker-end', markerUrl);
           routesLayer.appendChild(mainLine);
 
-          // C. Animated Flowing Dash Overlay
+          // C. Nét đứt chuyển động theo hướng đi
           const dashFlow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           dashFlow.setAttribute('d', pathD);
           dashFlow.setAttribute('fill', 'none');
@@ -8356,7 +8359,7 @@
           });
 
           stairG.innerHTML = `
-              <!-- CAD Architectural Staircase Box -->
+              <!-- Khung cầu thang trên bản vẽ CAD -->
               <rect x="-26" y="-18" width="52" height="36" rx="3" fill="#0f172a" fill-opacity="0.95" stroke="#94a3b8" stroke-width="1.8" filter="drop-shadow(0 4px 12px rgba(0,0,0,0.7))"/>
               <rect x="-24" y="-16" width="12" height="32" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
               <text x="-18" y="2" fill="#64748b" font-size="6" font-family="monospace" text-anchor="middle">CN</text>
@@ -8419,14 +8422,14 @@
               else if (isStart) fillColor = '#10b981';
               else if (isWh) fillColor = '#f97316';
 
-              // Tooltip on Hover
+              // Chú thích khi rê chuột
               const tooltip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
               const arrTime = p.stop.estimatedArrival ? ` [Dự kiến: ${p.stop.estimatedArrival}]` : '';
               const woCode = p.stop.workOrderCode ? ` (${p.stop.workOrderCode})` : '';
               tooltip.textContent = `Trạm #${p.index}: ${p.stop.name}${woCode}${arrTime}\n👉 Bấm vào số để xem thông tin chi tiết ở danh sách bên trái`;
               g.appendChild(tooltip);
 
-              // Outer subtle halo
+              // Quầng sáng ngoài
               const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
               halo.setAttribute('r', (radius + 5).toFixed(1));
               halo.setAttribute('fill', fillColor);
@@ -8443,7 +8446,7 @@
               activeRing.setAttribute('class', 'hidden tsp-pulse-ring');
               g.appendChild(activeRing);
 
-              // Inner solid circle pin
+              // Ghim tròn đặc bên trong
               const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
               circle.setAttribute('r', radius.toFixed(1));
               circle.setAttribute('fill', fillColor);
@@ -8452,7 +8455,7 @@
               circle.setAttribute('filter', 'drop-shadow(0 2px 6px rgba(0,0,0,0.6))');
               g.appendChild(circle);
 
-              // Clean Centered Stop Number
+              // Căn giữa số thứ tự điểm dừng
               const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
               text.setAttribute('text-anchor', 'middle');
               text.setAttribute('dominant-baseline', 'central');
@@ -8478,7 +8481,7 @@
           return;
       }
 
-      // Group stops by Floor / Hierarchy
+      // Nhóm điểm dừng theo tầng hoặc cấp vị trí
       const floorGroups = {};
       stops.forEach((stop, idx) => {
           const floorKey = `Tầng ${stop.floorNumber || 1}`;
@@ -8794,7 +8797,7 @@
       skirtMesh.position.set(0, 0.25, 0);
       group.add(skirtMesh);
 
-      // 4 Wheels
+      // Bốn bánh xe
       const wheelGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.3, 16);
       wheelGeo.rotateZ(Math.PI / 2);
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
@@ -8809,7 +8812,7 @@
           group.add(wheel);
       });
 
-      // Top Lidar Turret (Rotating)
+      // Đầu quét LiDAR xoay
       const turretGroup = new THREE.Group();
       turretGroup.name = 'agvTurret';
       const turretBaseGeo = new THREE.CylinderGeometry(0.5, 0.6, 0.4, 16);
@@ -8826,7 +8829,7 @@
 
       group.add(turretGroup);
 
-      // Headlights (Front white LED)
+      // Đèn trước LED trắng
       const hlGeo = new THREE.BoxGeometry(0.15, 0.2, 0.5);
       const hlMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const hlLeft = new THREE.Mesh(hlGeo, hlMat);
@@ -8836,7 +8839,7 @@
       group.add(hlLeft);
       group.add(hlRight);
 
-      // Taillights (Rear red LED)
+      // Đèn sau LED đỏ
       const tlMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
       const tlLeft = new THREE.Mesh(hlGeo, tlMat);
       tlLeft.position.set(-bodyW / 2 - 0.05, 0.65, -0.7);
@@ -8986,7 +8989,7 @@
       const segH = 0.22;
       const segGeo = new THREE.CylinderGeometry(segRadius, segRadius, segH, 12);
 
-      // Red Tier (Top)
+      // Tầng trên màu đỏ
       const redMat = new THREE.MeshStandardMaterial({
           color: hasIssue ? 0xef4444 : 0x450a0a,
           emissive: hasIssue ? 0xef4444 : 0x000000,
@@ -9000,7 +9003,7 @@
       }
       group.add(redLightMesh);
 
-      // Amber Tier (Middle)
+      // Tầng giữa màu hổ phách
       const amberMat = new THREE.MeshStandardMaterial({
           color: 0x78350f,
           roughness: 0.2
@@ -9009,7 +9012,7 @@
       amberLightMesh.position.set(poleX, plinthH + bodyH + poleH + 0.35, poleZ);
       group.add(amberLightMesh);
 
-      // Green Tier (Bottom)
+      // Tầng dưới màu xanh lá
       const greenMat = new THREE.MeshStandardMaterial({
           color: !hasIssue ? 0x10b981 : 0x064e3b,
           emissive: !hasIssue ? 0x10b981 : 0x000000,
@@ -9258,7 +9261,7 @@
               floorGroup.add(wEdge);
           });
 
-          // 4. Floor Badge
+          // 4. Nhãn tầng
           const floorBadge = createTSP3DTextSprite(`TẦNG ${F} ${F === 1 ? '• XƯỞNG SẢN XUẤT' : '• KHU LẮP RÁP & VĂN PHÒNG'}`, {
               bgColor: 'rgba(15, 23, 42, 0.94)',
               borderColor: '#38bdf8',
@@ -9339,7 +9342,7 @@
               roomEdges.position.copy(roomMesh.position);
               floorGroup.add(roomEdges);
 
-              // 3D Room label sprite
+              // Nhãn phòng trong cảnh 3D
               const roomLabel = createTSP3DTextSprite(zone.name || zone.code, {
                   textColor: hexColor,
                   bgColor: 'rgba(10, 15, 30, 0.9)',

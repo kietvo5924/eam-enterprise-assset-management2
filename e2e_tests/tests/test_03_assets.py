@@ -1,4 +1,4 @@
-# Kiểm thử thao tác trên trình duyệt.
+# Kiểm thử tài sản trên trình duyệt.
 import pytest
 from playwright.sync_api import expect
 from faker import Faker
@@ -23,7 +23,7 @@ def test_hierarchy_templates(auth_page, base_url, asset_data):
     page.go_to()
     page.create_template(asset_data["template_name"], "E2E Test Template")
     
-    # Form does standard post and reload
+    # Biểu mẫu gửi POST và tải lại trang
     auth_page.wait_for_url(f"{base_url}/hierarchy-templates/")
     
 # Kiểm tra danh mục tài sản.
@@ -40,5 +40,5 @@ def test_asset_registry(auth_page, base_url, asset_data):
     page.create_asset(asset_data["asset_name"], asset_data["asset_model"], asset_data["asset_serial"])
     auth_page.wait_for_url(f"{base_url}/assets/")
     
-    # Verify the asset appears in the tree view
+    # Kiểm tra tài sản xuất hiện trong cây
     expect(auth_page.locator(f'.tree-node:has-text("{asset_data["asset_name"]}")').first).to_be_visible()

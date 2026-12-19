@@ -78,7 +78,7 @@ h1, h2, h3, h4, h5, h6 {
   scrollbar-width: none;
 }
 
-/* Custom Scrollbar - Visible, clean, and modern */
+/* Tùy chỉnh thanh cuộn để dễ nhận biết */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;

@@ -7,7 +7,7 @@
 
 {% block content %}
 <div class="space-y-4 sm:space-y-5 h-full flex flex-col relative z-0">
-  <!-- Page Header (Compact) -->
+  <!-- Đầu trang -->
   <div class="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200/60 shadow-[0_4px_20px_rgb(0,0,0,0.03)] relative overflow-hidden shrink-0 group">
     <div class="absolute top-0 right-0 -mr-32 -mt-32 w-[400px] h-[400px] rounded-full bg-gradient-to-bl from-primary-200/40 via-primary-50/20 to-transparent blur-3xl opacity-60 pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
     
@@ -29,7 +29,7 @@
     </div>
   </div>
 
-  <!-- Metrics Dashboard (Compact) -->
+  <!-- Tổng hợp chỉ số -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 shrink-0">
     <div class="bg-white rounded-xl p-3.5 sm:p-4 border border-neutral-200/60 shadow-sm hover:shadow-md transition relative overflow-hidden group">
       <div class="absolute top-0 right-0 w-20 h-20 bg-primary-50/50 rounded-bl-full -mr-3 -mt-3 transition-transform group-hover:scale-110"></div>
@@ -87,7 +87,7 @@
   <div class="bg-white rounded-2xl border border-neutral-200/60 shadow-[0_4px_25px_rgb(0,0,0,0.03)] flex-1 flex flex-col overflow-hidden relative">
     <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-300 via-primary-500 to-primary-600"></div>
     
-    <!-- Filter Bar (Compact) -->
+    <!-- Thanh lọc -->
     <div class="p-3 sm:p-4 border-b border-neutral-100/80 bg-white/40 backdrop-blur-md shrink-0 relative z-10 flex flex-wrap gap-2.5 items-center">
       <select id="filter-action" onchange="applyFilters()" class="w-full sm:w-[170px] h-9 px-3 rounded-lg border border-neutral-300 bg-white text-xs font-medium focus:outline-none focus:border-primary">
         <option value="">Tất cả thao tác</option>
@@ -107,7 +107,7 @@
       </div>
     </div>
 
-    <!-- Data Table -->
+    <!-- Bảng dữ liệu -->
     <div class="flex-1 flex flex-col p-2 overflow-x-auto overflow-y-auto relative custom-scrollbar">
       <table class="w-full min-w-[700px] text-xs text-left whitespace-nowrap" id="auditTable">
         <thead class="text-[11px] text-neutral-500 uppercase bg-neutral-50/80 backdrop-blur-sm border-b border-neutral-200 sticky top-0 z-10">
@@ -158,7 +158,7 @@
       </table>
     </div>
 
-    <!-- Pagination UI -->
+    <!-- Điều khiển phân trang -->
     <div class="p-3 sm:p-4 border-t border-neutral-100 flex items-center justify-between bg-white shrink-0 rounded-b-2xl">
       <div class="text-xs text-neutral-500 font-medium" id="page-info">
         Trang 1 / 1
@@ -171,7 +171,7 @@
   </div>
 </div>
 
-<!-- Details Drawer -->
+<!-- Bảng chi tiết bên cạnh -->
 <div id="details-drawer" class="fixed inset-y-0 right-0 w-full max-w-lg bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col hidden">
   <div class="p-6 border-b border-neutral-100 flex justify-between items-center bg-white">
     <h3 class="text-lg font-bold text-neutral-800 m-0">Chi tiết Sự kiện</h3>
@@ -228,7 +228,7 @@
     </div>
   </div>
 </div>
-<!-- Overlay -->
+<!-- Lớp phủ -->
 <div id="drawer-overlay" class="fixed inset-0 bg-neutral-900/20 backdrop-blur-sm z-40 hidden" onclick="closeDetails()"></div>
 
 <script>
@@ -260,7 +260,7 @@
     const entityFilter = document.getElementById('filter-entity').value.toUpperCase();
     const userFilter = document.getElementById('filter-user').value.toUpperCase();
     
-    // Filter
+    // Lọc
     let filtered = allRows.filter(row => {
       const action = (row.cells[2].dataset.action || row.cells[2].innerText).trim().toUpperCase();
       const entity = [row.cells[3].dataset.entity, row.cells[3].innerText].join(' ').toUpperCase();
@@ -273,7 +273,7 @@
       return matchAction && matchEntity && matchUser;
     });
     
-    // Sort
+    // Sắp xếp
     if (sortCol >= 0) {
       filtered.sort((a, b) => {
           const aVal = a.cells[sortCol].innerText.trim();
@@ -284,7 +284,7 @@
     
     currentFilteredRows = filtered;
     
-    // Paginate
+    // Phân trang
     const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
     if (currentPage > totalPages) currentPage = totalPages;
     if (currentPage < 1) currentPage = 1;
@@ -292,19 +292,19 @@
     const startIdx = (currentPage - 1) * rowsPerPage;
     const endIdx = startIdx + rowsPerPage;
     
-    // Hide all
+    // Ẩn tất cả
     allRows.forEach(row => row.style.display = 'none');
     
-    // Show paginated
+    // Hiện trang đã chọn
     const paged = filtered.slice(startIdx, endIdx);
     paged.forEach(row => row.style.display = '');
     
-    // Update pagination UI
+    // Cập nhật phân trang
     document.getElementById('page-info').innerText = `Trang ${currentPage} / ${totalPages} (${filtered.length} bản ghi)`;
     document.getElementById('btn-prev').disabled = currentPage === 1;
     document.getElementById('btn-next').disabled = currentPage === totalPages;
     
-    // Update empty state
+    // Cập nhật thông báo khi trống
     const emptyRow = document.getElementById('empty-row');
     if (emptyRow) {
         emptyRow.style.display = filtered.length === 0 ? '' : 'none';
@@ -314,7 +314,7 @@
     const tbody = document.getElementById("auditTbody");
     paged.forEach(row => tbody.appendChild(row));
     
-    // Save state
+    // Lưu trạng thái
     const urlParams = new URLSearchParams(window.location.search);
     urlParams.set('page', currentPage);
     if(actionFilter) urlParams.set('action', actionFilter); else urlParams.delete('action');

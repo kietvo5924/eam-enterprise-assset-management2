@@ -212,7 +212,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
             // Active Equipment Context Banner (if set)
             if (assetContext != null) _buildAssetContextBanner(assetContext, provider),
 
-            // Chat Message List
+            // Danh sách tin nhắn
             Expanded(
               child: ListView.builder(
                 controller: _scrollController,
@@ -224,10 +224,10 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
               ),
             ),
 
-            // Quick Prompt Suggestion Chips
+            // Gợi ý câu hỏi nhanh
             if (!isGenerating) _buildSuggestionChips(provider),
 
-            // Input Bar
+            // Thanh nhập liệu
             _buildInputBar(isGenerating),
           ],
         ),

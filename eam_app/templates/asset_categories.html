@@ -6,7 +6,7 @@
 
 {% block content %}
 <div class="bg-transparent h-full flex flex-col space-y-4 sm:space-y-5">
-  <!-- Page Header (Compact) -->
+  <!-- Đầu trang -->
   <div class="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.03)] relative overflow-hidden shrink-0 group">
     <div class="absolute top-0 right-0 -mr-32 -mt-32 w-[500px] h-[500px] rounded-full bg-gradient-to-bl from-info/20 via-primary-100/30 to-transparent blur-3xl opacity-70 pointer-events-none group-hover:scale-105 transition-transform duration-1000"></div>
     <div class="absolute bottom-0 left-0 -ml-40 -mb-40 w-80 h-80 rounded-full bg-gradient-to-tr from-primary-200/20 to-transparent blur-3xl opacity-60 pointer-events-none"></div>
@@ -40,7 +40,7 @@
     </div>
   </div>
 
-  <!-- Metrics Dashboard (Compact) -->
+  <!-- Tổng hợp chỉ số -->
   <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 shrink-0">
     <div class="bg-gradient-to-br from-white to-neutral-50/80 rounded-xl p-3.5 sm:p-4 border border-neutral-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden group">
       <div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
@@ -82,11 +82,11 @@
     </div>
   </div>
 
-  <!-- Main Table Container -->
+  <!-- Khung bảng chính -->
   <div class="bg-white rounded-2xl border border-neutral-200/60 shadow-[0_4px_25px_rgb(0,0,0,0.03)] flex-1 flex flex-col overflow-hidden relative">
     <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-300 via-primary-500 to-primary-600"></div>
     
-    <!-- Search Bar (Compact) -->
+    <!-- Ô tìm kiếm -->
     <div class="p-3 sm:p-4 border-b border-neutral-100/80 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 relative z-10">
       <div class="relative w-full sm:max-w-md">
         <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 text-base"></i>
@@ -98,17 +98,17 @@
       </div>
     </div>
 
-    <!-- Tabs Header -->
+    <!-- Tiêu đề các thẻ -->
     <div class="flex gap-4 border-b border-neutral-200 px-4 pt-3 overflow-x-auto whitespace-nowrap custom-scrollbar">
         <button onclick="switchTab('categories')" id="tab-categories" class="px-4 py-2 text-xs font-bold border-b-2 transition-colors border-primary text-primary">Phân Loại Tài Sản</button>
         <button onclick="switchTab('templates')" id="tab-templates" class="px-4 py-2 text-xs font-bold border-b-2 transition-colors border-transparent text-neutral-500 hover:text-primary">Mẫu Cây Phân Cấp</button>
         <button onclick="switchTab('locations')" id="tab-locations" class="px-4 py-2 text-xs font-bold border-b-2 transition-colors border-transparent text-neutral-500 hover:text-primary">Khu Vực & Mặt Bằng</button>
     </div>
 
-    <!-- Tabs Content -->
+    <!-- Nội dung các thẻ -->
     <div class="p-2 flex-1 flex flex-col overflow-x-auto relative custom-scrollbar">
         
-        <!-- Categories Tab -->
+        <!-- Danh mục -->
         <div id="content-categories" class="tab-content block">
             <table id="categories-table" class="w-full text-left border-collapse custom-beautiful-table min-w-[650px]">
                 <thead class="text-xs text-neutral-500 uppercase bg-neutral-50/50">
@@ -170,7 +170,7 @@
             </table>
         </div>
 
-        <!-- Templates Tab -->
+        <!-- Mẫu phân cấp -->
         <div id="content-templates" class="tab-content hidden">
             <table id="templates-table" class="w-full text-left border-collapse custom-beautiful-table min-w-[650px]">
                 <thead class="text-xs text-neutral-500 uppercase bg-neutral-50/50">
@@ -234,9 +234,9 @@
             </table>
         </div>
 
-        <!-- Locations Tab -->
+        <!-- Vị trí -->
         <div id="content-locations" class="tab-content hidden flex-1 flex flex-col">
-            <!-- View Mode Switcher Header -->
+            <!-- Chuyển chế độ xem -->
             <div class="p-3 bg-white/70 border-b border-neutral-200/70 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-2 bg-neutral-100/80 p-1 rounded-xl border border-neutral-200/60">
                     <button type="button" id="btn-loc-mode-table" onclick="switchLocationViewMode('table')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all bg-white text-neutral-800 shadow-sm">
@@ -262,7 +262,7 @@
                 </div>
             </div>
 
-            <!-- SUB-VIEW 1: Hierarchical Table -->
+            <!-- Bảng phân cấp -->
             <div id="locations-view-table" class="flex-1 flex flex-col overflow-x-auto custom-scrollbar">
                 <table class="w-full text-left border-collapse custom-beautiful-table min-w-[750px]">
                     <thead class="text-xs text-neutral-500 uppercase bg-neutral-50/50">
@@ -288,7 +288,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-100 text-sm font-medium" id="locations-tbody">
-                        <!-- Tree rendered by JS -->
+                        <!-- JavaScript dựng cây -->
                     </tbody>
                 </table>
             </div>
@@ -437,11 +437,11 @@
             </style>
             <div id="locations-view-studio" class="hidden flex flex-col bg-slate-50 rounded-none overflow-hidden border border-slate-300 m-2 shadow-xl relative select-none transition-all duration-300 h-[calc(100vh-220px)] min-h-[680px]">
                 
-                <!-- 1. DRAW.IO TOP RIBBON TOOLBAR -->
+                <!-- Thanh công cụ vẽ sơ đồ -->
                 <div class="px-3 py-2 bg-white border-b border-slate-300 flex flex-wrap items-center justify-between gap-2.5 text-slate-900 shrink-0 z-30 shadow-sm">
                     <!-- Left: Brand, Mặt Bằng & Tầng Combined, và Tool Selector -->
                     <div class="flex items-center gap-2.5 flex-wrap">
-                        <!-- Brand -->
+                        <!-- Thương hiệu -->
                         <div class="flex items-center gap-2">
                             <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-primary-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20 font-black">
                                 <i class="ph ph-blueprint text-lg"></i>
@@ -538,12 +538,12 @@
                             <span id="text-toggle-machines" class="hidden md:inline">Hiện tài sản</span>
                         </button>
 
-                        <!-- Grid Toggle -->
+                        <!-- Bật tắt lưới -->
                         <button type="button" id="btn-toggle-grid" onclick="toggleStudioGrid()" class="w-8 h-8 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 rounded-lg transition shadow-sm" title="Bật/Tắt đường lưới">
                             <i class="ph ph-grid-four font-bold"></i>
                         </button>
 
-                        <!-- Zoom Controls -->
+                        <!-- Thu phóng -->
                         <div class="flex items-center bg-slate-800/90 rounded-lg border border-slate-700/80 p-0.5 shadow-sm">
                             <button type="button" onclick="adjustStudioZoom(-0.15)" class="w-6 h-6 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-700 rounded transition" title="Thu nhỏ (Ctrl + Scroll)">
                                 <i class="ph ph-minus text-xs font-bold"></i>
@@ -557,7 +557,7 @@
                             </button>
                         </div>
 
-                        <!-- Fullscreen Toggle -->
+                        <!-- Bật tắt toàn màn hình -->
                         <button type="button" onclick="toggleStudioFullscreen()" class="w-8 h-8 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 rounded-lg transition shadow-sm" title="Toàn màn hình Workspace">
                             <i id="studio-fullscreen-icon" class="ph ph-corners-out font-bold"></i>
                         </button>
@@ -593,7 +593,7 @@
                             </button>
                         </div>
 
-                        <!-- Palette Search Box -->
+                        <!-- Tìm trong bảng công cụ -->
                         <div class="p-2.5 border-b border-slate-800/80 bg-slate-900/60 shrink-0">
                             <div class="relative">
                                 <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
@@ -601,7 +601,7 @@
                             </div>
                         </div>
 
-                        <!-- Pane 1: Zones List -->
+                        <!-- Danh sách khu vực -->
                         <div id="studio-sidebar-pane-zones" class="flex-1 flex flex-col overflow-hidden min-h-0 p-3">
                             <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 shrink-0">
                                 <span class="flex items-center gap-1 text-sky-400 font-semibold truncate">
@@ -610,12 +610,12 @@
                                 </span>
                                 <span class="text-[10px] text-slate-500 font-mono shrink-0">Kéo vào sơ đồ</span>
                             </div>
-                            <!-- Quick Floor Filter for Zones -->
+                            <!-- Lọc khu vực theo tầng -->
                             <div id="studio-sidebar-floor-filters" class="flex items-center gap-1 mb-2 pb-1 border-b border-slate-800 text-[10px] shrink-0 overflow-x-auto">
-                                <!-- Injected via JS -->
+                                <!-- JavaScript điền nội dung -->
                             </div>
                             <div id="studio-zones-list" class="flex-1 studio-stealth-scroll space-y-2 pr-0.5">
-                                <!-- Injected via JS -->
+                                <!-- JavaScript điền nội dung -->
                             </div>
                         </div>
 
@@ -626,7 +626,7 @@
                                 <span>Kéo các khối không gian vào mặt bằng</span>
                             </p>
                             <div id="studio-spaces-list" class="flex-1 studio-stealth-scroll space-y-2 pr-0.5">
-                                <!-- Injected via JS -->
+                                <!-- JavaScript điền nội dung -->
                             </div>
                         </div>
                     </div>
@@ -668,7 +668,7 @@
                                     <span class="text-[9px] font-bold [writing-mode:vertical-lr] tracking-widest uppercase">Thông Số</span>
                                 </button>
                                 
-                                <!-- Floating Status & Coordinate HUD -->
+                                <!-- Trạng thái và tọa độ -->
                                 <div class="absolute top-3 left-3 z-30 flex items-center gap-2 bg-white/95 border border-slate-300 px-3 py-1.5 rounded text-xs text-slate-800 font-mono shadow-md pointer-events-none">
                                     <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     <span id="studio-hud-status" class="pointer-events-auto">Sẵn sàng kéo thả tài sản</span>
@@ -684,11 +684,11 @@
                                     <!-- Base SVG Blueprint with Draw.io Major & Minor Grids (Square corners) -->
                                     <svg id="studio-svg-blueprint" class="w-full h-full rounded-none border border-slate-300 shadow-lg block" style="overflow: visible;" viewBox="0 0 1000 700" preserveAspectRatio="none">
                                         <defs>
-                                            <!-- Major Grid (10m = 100px) -->
+                                            <!-- Lưới chính (10 m = 100 px) -->
                                             <pattern id="studio-grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
                                                 <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
                                             </pattern>
-                                            <!-- Minor Grid (2m = 20px) -->
+                                            <!-- Lưới phụ (2 m = 20 px) -->
                                             <pattern id="studio-grid-minor" width="20" height="20" patternUnits="userSpaceOnUse">
                                                 <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.75"/>
                                             </pattern>
@@ -716,29 +716,29 @@
                                         <!-- Chốt góc và cạnh uốn bẻ góc tòa nhà lớn nhất -->
                                         <g id="studio-building-handles-group" class="pointer-events-auto"></g>
 
-                                        <!-- Vector Preset Lines & Aisles -->
+                                        <!-- Mẫu đường kẻ và lối đi -->
                                         <g id="studio-preset-svg-content">
-                                            <!-- Rendered dynamically -->
+                                            <!-- Dựng theo dữ liệu -->
                                         </g>
 
                                         <!-- Smart Alignment Guidelines (Draw.io Smart Guides) -->
                                         <g id="studio-alignment-guides" class="pointer-events-none"></g>
                                     </svg>
 
-                                    <!-- INTERACTIVE HTML OVERLAY LAYERS -->
+                                    <!-- Các lớp HTML tương tác -->
                                     <!-- 1. Workshop Zones Layer (Draggable / Resizable Zones) -->
                                     <div id="studio-zones-layer" class="studio-zones-overlay absolute inset-0 pointer-events-none">
-                                        <!-- Injected via JS -->
+                                        <!-- JavaScript điền nội dung -->
                                     </div>
 
                                     <!-- 2. Equipment / Machine Nodes Layer (Draggable Nodes) -->
                                     <div id="studio-nodes-layer" class="absolute inset-0 pointer-events-none">
-                                        <!-- Injected via JS -->
+                                        <!-- JavaScript điền nội dung -->
                                     </div>
 
-                                    <!-- 3. Technician Duty Pins Layer -->
+                                    <!-- Ghim vị trí trực của kỹ thuật viên -->
                                     <div id="studio-pins-layer" class="absolute inset-0 pointer-events-none">
-                                        <!-- Injected via JS -->
+                                        <!-- JavaScript điền nội dung -->
                                     </div>
 
                                     <!-- 4. Active Dragging Float Indicator Tooltip -->
@@ -753,7 +753,7 @@
 
                     <!-- RIGHT: DRAW.IO FORMAT / PROPERTY INSPECTOR -->
                     <div class="w-80 md:w-88 bg-slate-900/95 border-l border-slate-800 flex flex-col shrink-0 z-20 p-4 studio-stealth-scroll shadow-2xl relative transition-all duration-200" id="studio-inspector">
-                        <!-- Top Inspector Close Row -->
+                        <!-- Nút đóng bảng thuộc tính -->
                         <div class="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-800 text-slate-400 shrink-0">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
                                 <i class="ph ph-sliders text-sky-400"></i> Bảng Thuộc Tính & Thông Số
@@ -772,17 +772,17 @@
 
                         <!-- 2. Zone Inspector View (When a zone is selected) -->
                         <div id="inspector-zone" class="hidden space-y-4">
-                            <!-- Injected via JS -->
+                            <!-- JavaScript điền nội dung -->
                         </div>
 
                         <!-- 3. Asset Inspector View (When a machine node is selected) -->
                         <div id="inspector-asset" class="hidden space-y-4">
-                            <!-- Injected via JS -->
+                            <!-- JavaScript điền nội dung -->
                         </div>
 
                         <!-- 4. Spatial Architectural Element Inspector View (When a spatial item is selected) -->
                         <div id="inspector-spatial" class="hidden space-y-4">
-                            <!-- Injected via JS -->
+                            <!-- JavaScript điền nội dung -->
                         </div>
                     </div>
                 </div>
@@ -791,7 +791,7 @@
 
     </div>
     
-    <!-- Pagination UI (Shared) -->
+    <!-- Phân trang dùng chung -->
     <div class="p-4 border-t border-neutral-100 flex items-center justify-between bg-white shrink-0 rounded-b-3xl">
       <div class="text-sm text-neutral-500 font-medium" id="page-info">
         Trang 1/1
@@ -804,7 +804,7 @@
   </div>
 </div>
 
-<!-- Unified Modal -->
+<!-- Hộp thoại dùng chung -->
 <div id="unified-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3 sm:p-4">
   <div class="bg-white rounded-[24px] shadow-2xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col fancy-modal">
     <div class="px-5 sm:px-6 py-4 border-b border-neutral-100 flex justify-between items-center bg-white shrink-0">
@@ -832,7 +832,7 @@
                 <p class="text-xs text-neutral-500 mt-1 mb-0">Thêm các cấp bậc từ cao xuống thấp (Ví dụ: Nhà máy &gt; Khu vực / Phòng &gt; Máy móc)</p>
             </div>
             <div id="path-tags-container" class="space-y-2">
-                <!-- Injected via JS -->
+                <!-- JavaScript điền nội dung -->
             </div>
             <button type="button" onclick="addPathTag('')" class="w-full mt-2 h-10 border border-dashed border-primary/30 text-primary font-semibold rounded-xl bg-primary/5 hover:bg-primary/10 transition-colors flex items-center justify-center gap-2">
                 <i class="ph-bold ph-plus"></i> Thêm cấp con
@@ -843,7 +843,7 @@
             <label class="block text-sm font-extrabold text-neutral-700 uppercase mb-1.5">Vị trí cấp trên</label>
             <select id="item-parent" class="w-full h-12 px-4 bg-white border border-neutral-200 rounded-xl text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none">
                 <option value="">-- Cấp cao nhất (Top-level) --</option>
-                <!-- Injected via JS -->
+                <!-- JavaScript điền nội dung -->
             </select>
           </div>
 
@@ -935,7 +935,7 @@
   </div>
 </div>
 
-<!-- Create Floorplan Modal -->
+<!-- Tạo sơ đồ mặt bằng -->
 <div id="modal-create-floorplan" class="hidden fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-3 sm:p-4">
   <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col border border-neutral-200">
     <div class="px-5 sm:px-6 py-4 sm:py-5 border-b border-neutral-100 flex justify-between items-center bg-gradient-to-r from-sky-50 to-white shrink-0">
@@ -1064,7 +1064,7 @@
             if (woEl) activeWosData = JSON.parse(woEl.textContent || '[]');
         } catch(e) { console.error('Error parsing active-wos-data', e); }
 
-        // Parse spatials data from backend
+        // Đọc dữ liệu không gian từ máy chủ
         try {
             const spEl = document.getElementById('spatials-data');
             if (spEl) {
@@ -1113,7 +1113,7 @@
             localStorage.removeItem('studio_zone_sizes');
         } catch(e) { console.error('Error parsing factory-dim-data', e); }
 
-        // Parse floorplans data
+        // Đọc dữ liệu mặt bằng
         try {
             const fpEl = document.getElementById('floorplans-data');
             if (fpEl) floorplansData = JSON.parse(fpEl.textContent || '[]');
@@ -1190,7 +1190,7 @@
             captureLastSavedStudioSnapshot();
         }
         
-        // Restore Sorting State
+        // Khôi phục thứ tự sắp xếp
         const urlParams = new URLSearchParams(window.location.search);
         ['categories-table', 'templates-table'].forEach(tableId => {
             const sortCol = urlParams.get(`${tableId}-sortCol`);
@@ -1221,7 +1221,7 @@
 
         rows.forEach(row => tbody.appendChild(row));
         
-        // Save state
+        // Lưu trạng thái
         const urlParams = new URLSearchParams(window.location.search);
         urlParams.set(`${tableId}-sortCol`, colIdx);
         urlParams.set(`${tableId}-sortDir`, sortDir);
@@ -1412,7 +1412,7 @@
             map.set(String(l.id), l);
         });
 
-        // Floorplans are Level 1 (Roots)
+        // Mặt bằng là nút gốc cấp 1
         locationsData.forEach(l => {
             if (l.zone_type === 'FLOORPLAN') {
                 roots.push(l);
@@ -1624,7 +1624,7 @@
             return matchSearch && matchStatus;
         });
         
-        // Paginate
+        // Phân trang
         const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
         if (currentPage > totalPages) currentPage = totalPages;
         if (currentPage < 1) currentPage = 1;
@@ -1632,10 +1632,10 @@
         const startIdx = (currentPage - 1) * rowsPerPage;
         const endIdx = startIdx + rowsPerPage;
         
-        // Hide all rows in THIS tab
+        // Ẩn mọi dòng trong thẻ hiện tại
         allRows.forEach(row => row.style.display = 'none');
         
-        // Show only the page's rows
+        // Chỉ hiện các dòng thuộc trang đang chọn
         const paged = filtered.slice(startIdx, endIdx);
         paged.forEach(row => row.style.display = '');
         
@@ -1645,7 +1645,7 @@
         document.getElementById('btn-prev').disabled = currentPage === 1;
         document.getElementById('btn-next').disabled = currentPage === totalPages;
         
-        // Handle empty state
+        // Xử lý khi không có dữ liệu
         const tbody = document.querySelector(`#content-${activeTab} tbody`);
         if(tbody) {
             let emptyRow = tbody.querySelector('.empty-state-row');
@@ -1664,7 +1664,7 @@
         event.stopPropagation();
         const dropdown = document.getElementById(id);
         
-        // Hide other dropdowns
+        // Đóng các danh sách khác
         ['categories-status-filter', 'templates-status-filter', 'locations-status-filter'].forEach(dId => {
             if (dId !== id) {
                 const d = document.getElementById(dId);
@@ -2421,7 +2421,7 @@
                 { x: 0, y: hBar }
             ];
         } else {
-            // Default: Rect
+            // Mặc định hình chữ nhật
             currentBuildingPreset = 'rect';
             newPts = [
                 { x: 0, y: 0 },
@@ -2946,7 +2946,7 @@
             { targetSnapY: 35.0, guideY: 35.0, label: 'Tâm sàn 35m', diff: Math.abs(currY - 35.0) }
         ];
 
-        // Other zones on current floor
+        // Các vùng khác cùng tầng
         const floorLocations = getStudioFloorLocations().filter(l => String(l.id) !== String(currentId) && isZonePlaced(l));
         floorLocations.forEach(l => {
             const pts = getZonePoints(l);
@@ -2993,7 +2993,7 @@
                 diff: Math.abs(currX - oCx)
             });
 
-            // Y candidates:
+            // Tọa độ Y có thể chọn
             // Sát vách trên/dưới
             candidatesY.push({
                 targetSnapY: oBottom + curHalfH,
@@ -3898,7 +3898,7 @@
         const scaleY = (stageRect.height - 60) / CANVAS_HEIGHT_PX;
         studioZoom = Math.min(1.2, Math.max(0.05, Math.min(scaleX, scaleY)));
 
-        // Center canvas
+        // Căn giữa vùng vẽ
         panX = (stageRect.width - CANVAS_WIDTH_PX * studioZoom) / 2;
         panY = (stageRect.height - CANVAS_HEIGHT_PX * studioZoom) / 2;
 
@@ -4158,7 +4158,7 @@
         }, { passive: false });
 
         // Pan via Mouse Dragging (Inside & Outside Floorplan)
-        // Supports:
+        // Hỗ trợ
         // 1. Pan Tool (studioTool === 'pan' / 'H' mode) -> drag anywhere including over zones, nodes, spatials, grid
         // 2. Spacebar held (isSpacePressed) -> drag anywhere
         // 3. Middle button (e.button === 1) or Right button (e.button === 2) -> drag anywhere
@@ -4175,7 +4175,7 @@
                 return;
             }
 
-            // In Select mode with Left Click:
+            // Nhấp chuột trái trong chế độ chọn
             // If user clicked on an interactive entity or resize handle, let that element's handler process it
             if (e.target.closest('.canvas-interactive-node') || 
                 e.target.closest('.canvas-interactive-zone') || 
@@ -4838,7 +4838,7 @@
 
         let zones = locationsData.filter(l => l.is_active && l.zone_type !== 'FLOORPLAN' && isLocationInCurrentFloorplan(l));
 
-        // Filter by floor
+        // Lọc theo tầng
         if (studioZoneSidebarFilter === 'current') {
             zones = zones.filter(l => (parseInt(l.floor_level) || 1) === currentFloor || l.center_x === null || l.center_y === null);
         } else if (studioZoneSidebarFilter !== 'all') {
@@ -5010,11 +5010,11 @@
             quickStats.innerText = `${floorLocations.length} Khu vực | ${assignedAssets.length} Máy trên Tầng ${currentFloor}`;
         }
 
-        // Render Left Stencils & Spaces
+        // Vẽ bảng hình mẫu và không gian bên trái
         renderStudioSpaces();
         renderStudioZonesSidebar(floorLocations);
 
-        // Render Canvas Layers
+        // Vẽ các lớp trên sơ đồ
         renderStudioBuilding();
         renderStudioSvgPreset();
         renderStudioZonesLayer(floorLocations);
@@ -5026,10 +5026,10 @@
             nodesLayer.style.display = showMachineLayer ? 'block' : 'none';
         }
 
-        // Refresh Inspector
+        // Cập nhật bảng thuộc tính
         renderInspector();
 
-        // Canvas events & rulers
+        // Sự kiện vùng vẽ và thước đo
         initStudioCanvasEvents();
         renderStudioRulers();
         updateMinimap();
@@ -5270,7 +5270,7 @@
             });
             const polyPointsStr = pxPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 
-            // Theme colors
+            // Màu chủ đề
             const themeMap = {
                 'PRODUCTION': { stroke: '#0284c7', fill: 'rgba(14, 165, 233, 0.16)' },
                 'CLEANROOM':  { stroke: '#0d9488', fill: 'rgba(20, 184, 166, 0.16)' },
@@ -6909,7 +6909,7 @@
                 </div>
             </div>
 
-            <!-- Resize Controls -->
+            <!-- Điều chỉnh kích thước -->
             <div class="p-3 bg-slate-800/80 rounded-none border border-slate-700/80 space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
@@ -6923,7 +6923,7 @@
                     </button>
                 </div>
 
-                <!-- Width X -->
+                <!-- Chiều rộng theo X -->
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-slate-400 text-[11px]">Chiều dài X:</span>
@@ -6940,7 +6940,7 @@
                     </div>
                 </div>
 
-                <!-- Height Y -->
+                <!-- Chiều cao theo Y -->
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-slate-400 text-[11px]">Chiều rộng Y:</span>
@@ -6958,7 +6958,7 @@
                 </div>
             </div>
 
-            <!-- Position Coordinates -->
+            <!-- Tọa độ vị trí -->
             <div class="p-3 bg-slate-800/80 rounded-none border border-slate-700/80 space-y-2 font-mono">
                 <span class="text-xs font-bold text-slate-300 block font-sans">Toạ độ tâm vị trí</span>
                 <div class="grid grid-cols-2 gap-2 text-xs">
@@ -6977,7 +6977,7 @@
                 </div>
             </div>
 
-            <!-- Actions -->
+            <!-- Thao tác -->
             <div class="space-y-2 pt-2 border-t border-slate-800">
                 <button type="button"
                         onclick="deleteStudioSpatial('${el.id}')"
@@ -7147,7 +7147,7 @@
                     </div>
                 </div>
 
-                <!-- Quick Presets -->
+                <!-- Mẫu thiết lập nhanh -->
                 <div class="pt-1.5 border-t border-slate-700/60">
                     <span class="text-[10px] text-slate-400 block mb-1">Mẫu nhanh:</span>
                     <div class="grid grid-cols-3 gap-1 text-[10px] font-mono">
@@ -7242,7 +7242,7 @@
                 </div>
             </div>
 
-            <!-- Floor Equipment Breakdown -->
+            <!-- Thống kê thiết bị trên tầng -->
             <div class="space-y-2">
                 <span class="text-xs font-bold text-slate-300 block">Thống kê Tài sản trên Tầng ${currentFloor}</span>
                 <div class="grid grid-cols-2 gap-2">
@@ -7257,7 +7257,7 @@
                 </div>
             </div>
 
-            <!-- Draw.io Tips -->
+            <!-- Mẹo dùng Draw.io -->
             <div class="p-3 bg-sky-950/30 border border-sky-800/40 rounded-none text-xs space-y-1.5 text-slate-300">
                 <div class="flex items-center gap-1.5 font-bold text-sky-300">
                     <i class="ph ph-lightbulb"></i>
@@ -7579,7 +7579,7 @@
 
             <!-- Quản lý mật độ & Danh mục thiết bị trong khu vực -->
             <div class="space-y-2 pt-2 border-t border-slate-800">
-                <!-- Density mode switcher -->
+                <!-- Đổi mật độ hiển thị -->
                 <div class="p-2.5 bg-slate-800/80 rounded-none border border-slate-700/80 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-bold text-slate-300">Chế độ hiển thị trên sơ đồ:</span>
@@ -7894,7 +7894,7 @@
                 </div>
             </div>
 
-            <!-- Assigned Zone -->
+            <!-- Khu vực được phân công -->
             <div class="p-3 bg-slate-800/80 rounded-none border border-slate-700/80 space-y-1.5 text-xs">
                 <div class="flex items-center justify-between">
                     <span class="text-slate-400 font-semibold">Khu vực trực thuộc:</span>
@@ -7908,7 +7908,7 @@
                 </p>
             </div>
 
-            <!-- Active Work Order Info -->
+            <!-- Phiếu công việc đang xử lý -->
             ${activeWo ? `
                 <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-none space-y-1.5 text-xs">
                     <div class="flex items-center gap-1.5 font-bold text-amber-300">
@@ -7920,7 +7920,7 @@
                 </div>
             ` : ''}
 
-            <!-- Specs & Actions -->
+            <!-- Thông số và thao tác -->
             <div class="pt-2 border-t border-slate-800">
                 <a href="{% url 'portal_asset_registry' %}?search=${encodeURIComponent(ast.qr_code || ast.name)}"
                    class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 rounded-none text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
@@ -8131,11 +8131,11 @@
         const sx = canvas.width / CANVAS_WIDTH_PX;
         const sy = canvas.height / CANVAS_HEIGHT_PX;
 
-        // Background
+        // Nền
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Zones
+        // Khu vực
         const floorLocations = getStudioFloorLocations();
         floorLocations.forEach(loc => {
             const cx = loc.center_x != null ? parseFloat(loc.center_x) : 25;
@@ -8149,7 +8149,7 @@
             ctx.strokeRect(px * sx, py * sy, wPx * sx, hPx * sy);
         });
 
-        // Machines
+        // Máy móc
         const floorAssets = assetsData.filter(a => (parseInt(a.floor_level) || 1) === currentFloor && a.coords_x > 0);
         floorAssets.forEach(a => {
             const { px, py } = metersToCanvasPx(parseFloat(a.coords_x), parseFloat(a.coords_y));
@@ -8159,7 +8159,7 @@
             ctx.fill();
         });
 
-        // Viewport Box
+        // Khung nhìn
         if (box) {
             const stage = document.getElementById('studio-canvas-stage');
             if (stage) {
@@ -8178,7 +8178,7 @@
     }
 
     // =========================================================================
-    // DIRTY CHANGES & BATCH SAVING
+    // Theo dõi thay đổi chưa lưu và lưu hàng loạt
     // =========================================================================
 
     let savedStudioBaseline = new Map();
@@ -8187,7 +8187,7 @@
     function captureStudioBaseline() {
         savedStudioBaseline.clear();
 
-        // 1. Zones
+        // 1. Khu vực
         if (Array.isArray(locationsData)) {
             locationsData.forEach(loc => {
                 const dims = typeof getZoneDimensions === 'function' ? getZoneDimensions(loc) : { w: 36, h: 26 };
@@ -8204,7 +8204,7 @@
             });
         }
 
-        // 2. Assets
+        // 2. Tài sản
         if (Array.isArray(assetsData)) {
             assetsData.forEach(ast => {
                 const dims = typeof getAssetDimensions === 'function' ? getAssetDimensions(ast) : { w: 4, h: 4 };
@@ -8221,7 +8221,7 @@
             });
         }
 
-        // 3. Spatials
+        // 3. Đối tượng không gian
         if (Array.isArray(studioSpatialElements)) {
             studioSpatialElements.forEach(sp => {
                 savedStudioBaseline.set(`spatial_${sp.id}`, {
@@ -8234,7 +8234,7 @@
             });
         }
 
-        // 4. Factory Dimensions
+        // 4. Kích thước nhà xưởng
         savedStudioBaseline.set('factory_dim_global', {
             width: Math.round(parseFloat(FACTORY_WIDTH_METERS) * 10) / 10,
             height: Math.round(parseFloat(FACTORY_HEIGHT_METERS) * 10) / 10,

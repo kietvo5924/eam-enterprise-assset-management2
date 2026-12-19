@@ -1,4 +1,4 @@
-# Tiếp nhận yêu cầu và trả kết quả về sắp xếp lộ trình.
+# [Lộ trình TSP] Tiếp nhận yêu cầu và trả kết quả về sắp xếp lộ trình.
 """
 REST API Views for Task 11.3 Technician Routing Optimization (TSP).
 """
@@ -45,6 +45,7 @@ def resolve_tenant(request):
     return Tenant.objects.first()
 
 
+# TRA CỨU | API tối ưu lộ trình TSP.
 class OptimizeRouteView(APIView):
     """
     POST /api/v1/routing/optimize-route/
@@ -146,6 +147,7 @@ class OptimizeRouteView(APIView):
         return Response(result, status=status.HTTP_200_OK)
 
 
+# TRA CỨU | API tính lại lộ trình giữa ca.
 class ReRouteMidShiftView(APIView):
     """
     POST /api/v1/routing/re-route-mid-shift/
@@ -323,6 +325,7 @@ class MyDailyRouteView(APIView):
         return Response(result, status=status.HTTP_200_OK)
 
 
+# TRA CỨU | API định vị lại bằng mã quét.
 class ScanToRelocateView(APIView):
     """
     POST /api/v1/routing/scan-to-relocate/

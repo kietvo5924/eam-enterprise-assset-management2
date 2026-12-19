@@ -137,7 +137,7 @@ class SyncQueues extends Table {
   TextColumn get idempotencyKey => text().nullable()(); // Anti-duplicate
 }
 
-// DAO for Assets
+// Truy cập dữ liệu tài sản
 @DriftAccessor(tables: [Assets])
 class AssetDao extends DatabaseAccessor<AppDatabase> with _$AssetDaoMixin {
   // Khởi tạo lớp truy cập dữ liệu tài sản.
@@ -163,6 +163,7 @@ class AssetDao extends DatabaseAccessor<AppDatabase> with _$AssetDaoMixin {
           .getSingleOrNull();
 
   // Tra máy theo mã vừa quét.
+  // TRA CỨU | Tra cứu tài sản bằng mã QR.
   Future<AssetEntity?> getAssetByQrCode(String qrCode, String tenantId) =>
       (select(assets)..where(
             (t) =>
@@ -205,7 +206,7 @@ class AssetDao extends DatabaseAccessor<AppDatabase> with _$AssetDaoMixin {
   }
 }
 
-// DAO for WorkOrders
+// Truy cập dữ liệu phiếu công việc
 @DriftAccessor(tables: [WorkOrders])
 class WorkOrderDao extends DatabaseAccessor<AppDatabase>
     with _$WorkOrderDaoMixin {
@@ -299,7 +300,7 @@ class WorkOrderDao extends DatabaseAccessor<AppDatabase>
   }
 }
 
-// DAO for SyncQueue
+// Truy cập hàng đợi đồng bộ
 @DriftAccessor(tables: [SyncQueues])
 class SyncQueueDao extends DatabaseAccessor<AppDatabase>
     with _$SyncQueueDaoMixin {
@@ -339,6 +340,7 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
   }
 
   // Đưa tác vụ lỗi vào diện gửi lại.
+  // TRA CỨU | Đồng bộ ngoại tuyến. Thử lại các thao tác bị lỗi.
   Future<int> retryFailedTasks([String? tenantId]) {
     return (update(syncQueues)..where((t) {
           final cond = t.status.equals('FAILED');
@@ -396,7 +398,7 @@ class AppDatabase extends _$AppDatabase {
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 5) {
-          // Add idempotencyKey to SyncQueues
+          // Thêm khóa chống gửi trùng idempotencyKey vào SyncQueues
           await m.addColumn(syncQueues, syncQueues.idempotencyKey);
         }
         if (from < 6) {

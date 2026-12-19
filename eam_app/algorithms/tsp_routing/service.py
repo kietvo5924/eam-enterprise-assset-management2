@@ -1,4 +1,4 @@
-# Điều phối các bước xử lý về sắp xếp lộ trình.
+# [Lộ trình TSP] Điều phối các bước xử lý về sắp xếp lộ trình.
 """
 Service Layer for Task 11.3 Technician Routing Optimization (TSP).
 Coordinates distance matrix computation, tiered ATSP/TSPTW solving,
@@ -230,6 +230,7 @@ class TSPRoutingService:
         return self._build_response(eval_result, nodes, resolved_mode, routing_enabled=True, extra_data=recent_machine_info)
 
     # Tính lại phần lộ trình còn lại giữa ca.
+    # TRA CỨU | Tính lại lộ trình khi công việc thay đổi giữa ca.
     def re_route_mid_shift(
         self,
         technician: Any,
@@ -375,6 +376,7 @@ class TSPRoutingService:
         return self._build_response(eval_result, nodes, resolved_mode, routing_enabled=True)
 
     # Cập nhật điểm xuất phát theo vị trí vừa quét.
+    # TRA CỨU | Quét mã để cập nhật vị trí xuất phát cho tuyến đường.
     def scan_to_relocate(
         self,
         qr_code_or_asset_id: str,

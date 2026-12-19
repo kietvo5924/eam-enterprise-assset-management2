@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử lập lịch GA nhiều ngày.
 """
 Comprehensive Audit Test Suite for Multi-Day / Multi-Shift Genetic Algorithm (Section 7.2).
 Covers all 15 scenarios:

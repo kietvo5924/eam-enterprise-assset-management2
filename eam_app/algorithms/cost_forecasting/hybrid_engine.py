@@ -1,4 +1,4 @@
-# Ghép chi phí đã có kế hoạch với phần ước tính.
+# [Dự báo chi phí QRF] Ghép chi phí đã có kế hoạch với phần ước tính.
 """
 Động cơ Lập Ngân Sách Lai Ghép Hai Nhịp (Two-Step Hybrid Budgeting Engine) (Task 11.6).
 Tách bạch ngân sách bảo trì định kỳ xác định (Deterministic PM) và ngân sách sự cố (Stochastic CM QRF),
@@ -46,6 +46,7 @@ class HybridBudgetingEngine:
     """
 
     # Tính phần ngân sách có thể xác định từ kế hoạch bảo trì.
+    # TRA CỨU | Tính phần ngân sách đã biết từ kế hoạch bảo trì định kỳ.
     @classmethod
     def calculate_deterministic_pm_budget(
         cls,
@@ -149,6 +150,7 @@ class HybridBudgetingEngine:
         return round_vnd(total_pm_cost)
 
     # Kết hợp chi phí đã lên kế hoạch với phần sửa chữa ước tính.
+    # TRA CỨU | Dự báo chi phí bảo trì. Ghép ngân sách định kỳ với phần chi phí dự đoán.
     @classmethod
     def execute_forecast(
         cls,

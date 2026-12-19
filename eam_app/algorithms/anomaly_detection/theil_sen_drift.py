@@ -1,4 +1,4 @@
-# Ước lượng xu hướng từ trung vị độ dốc giữa các lần đo.
+# [Bất thường cảm biến] Ước lượng xu hướng từ trung vị độ dốc giữa các lần đo.
 from datetime import datetime, timedelta
 from typing import List, Tuple, Optional, Any
 import numpy as np
@@ -39,6 +39,7 @@ def _calculate_theil_sen_slope(x_days: np.ndarray, y_vals: np.ndarray) -> float:
 
 
 # Ước tính mức thay đổi theo thời gian thực giữa các lần đo.
+# TRA CỨU | Phát hiện xu hướng trôi bằng độ dốc Theil–Sen.
 def compute_theil_sen_drift(
     timestamps: List[Any],
     values: List[float],

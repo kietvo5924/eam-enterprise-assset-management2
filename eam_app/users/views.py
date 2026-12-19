@@ -24,7 +24,7 @@ class RoleListView(APIView):
     def get(self, request):
         roles = Role.objects.all()
         
-        # Check if user is super admin
+        # Kiểm tra tài khoản siêu quản trị
         is_super_admin = False
         if hasattr(request, '_user_permissions_cache') and 'system:admin' in request._user_permissions_cache:
             is_super_admin = True
@@ -38,7 +38,7 @@ class RoleListView(APIView):
     # Tiếp nhận và xử lý dữ liệu gửi lên qua RoleListView (truy vấn Role, Permission).
     @transaction.atomic
     def post(self, request):
-        # Check permission manually for POST
+        # Kiểm tra quyền riêng cho yêu cầu POST
         checker = HasPermission('role:create')()
         if not checker.has_permission(request, self):
             self.permission_denied(request)
@@ -145,8 +145,8 @@ class UserListView(APIView):
         role_name = request.query_params.get('roleName')
         permission_id = request.query_params.get('permissionId')
         
-        # We need to implement pagination if we strictly follow Java (pageable).
-        # For simplicity, returning all filtered matching Java logic for filtering.
+        # Bản Java dùng pageable để phân trang.
+        # Ở đây trả tất cả kết quả sau khi áp dụng các bộ lọc tương ứng.
         users = User.objects.all()
         
         if role_name:
@@ -154,21 +154,21 @@ class UserListView(APIView):
         if permission_id:
             users = users.filter(roles__permissions__id=permission_id)
             
-        # Distinct since a user can have multiple roles
+        # Loại bản ghi trùng do một người có thể có nhiều vai trò
         users = users.distinct()
         
-        # Determine if super admin
+        # Xác định tài khoản siêu quản trị
         is_super_admin = False
         if hasattr(request, '_user_permissions_cache') and 'system:admin' in request._user_permissions_cache:
             is_super_admin = True
             
         if not is_super_admin:
-            # Exclude super admin users (users that have SUPER_ADMIN role)
-            # Actually, `SUPER_ADMIN` is across all tenants if tenant_id = 0...0
-            # Java says: findAllExcludingSuperAdmin(UUID systemTenantId)
+            # Loại tài khoản mang vai trò SUPER_ADMIN
+            # SUPER_ADMIN dùng chung giữa các doanh nghiệp nếu tenant_id toàn số 0
+            # Hàm tương ứng bên Java là findAllExcludingSuperAdmin(UUID systemTenantId)
             users = users.exclude(roles__name='SUPER_ADMIN')
             
-        # Pagination
+        # Phân trang
         try:
             page = int(request.query_params.get('page', 0))
             size = int(request.query_params.get('size', 20))
@@ -358,7 +358,7 @@ class UserInviteView(APIView):
                     
                 user.roles.add(role)
                 
-        # Sending email
+        # Gửi thư điện tử
         from django.core.mail import send_mail
         from django.conf import settings
         
@@ -391,8 +391,8 @@ class UserImportView(APIView):
         if not checker.has_permission(request, self):
             self.permission_denied(request)
             
-        # In a real scenario we'd parse the multipart CSV/Excel here.
-        # Following Java's behavior, it returns a UserImportResultDto.
+        # Vị trí dự kiến đọc tệp CSV hoặc Excel từ biểu mẫu tải lên.
+        # Trả UserImportResultDto theo quy ước của bản Java.
         return success_response({
             "totalProcessed": 0,
             "successCount": 0,
@@ -401,7 +401,7 @@ class UserImportView(APIView):
         })
 
 class ChangePasswordView(APIView):
-    # Only authenticated users can change their password
+    # Chỉ tài khoản đã xác thực mới được đổi mật khẩu
     permission_classes = [IsAuthenticated]
 
     # Tiếp nhận và xử lý dữ liệu gửi lên qua ChangePasswordView.
@@ -421,6 +421,7 @@ class ChangePasswordView(APIView):
         user.save()
         return success_response(None)
 
+# TRA CỨU | API quên mật khẩu. Tìm OTP để xem cách tạo mã xác nhận.
 class ForgotPasswordView(APIView):
     permission_classes = []
 
@@ -439,13 +440,13 @@ class ForgotPasswordView(APIView):
             from django.utils import timezone
             import datetime
 
-            # Cryptographically secure 6-digit OTP code
+            # Sinh mã OTP sáu chữ số bằng bộ sinh số ngẫu nhiên an toàn
             code = f"{secrets.randbelow(1000000):06d}"
             user.reset_token = code
             user.reset_token_expiry = timezone.now() + datetime.timedelta(minutes=15)
             user.save(update_fields=['reset_token', 'reset_token_expiry'])
 
-            # Sending email
+            # Gửi thư điện tử
             from django.core.mail import send_mail
             from django.conf import settings
             
@@ -463,9 +464,10 @@ class ForgotPasswordView(APIView):
                 fail_silently=False,
             )
 
-        # Always return success for security (don't reveal if email exists)
+        # Luôn báo thành công để tránh tiết lộ địa chỉ email có tồn tại hay không
         return success_response(None)
 
+# TRA CỨU | API đặt lại mật khẩu sau bước xác nhận.
 class ResetPasswordView(APIView):
     permission_classes = []
 
@@ -487,7 +489,7 @@ class ResetPasswordView(APIView):
 
         from django.utils import timezone
 
-        # Anti-brute force: Verify against specific email if provided
+        # Nếu có địa chỉ email, đối chiếu theo địa chỉ đó để hạn chế dò mã
         if email:
             user = User.all_objects.filter(email=email.strip().lower(), reset_token=code).first()
         else:
@@ -506,6 +508,7 @@ class ResetPasswordView(APIView):
         return Response({"success": False, "message": "Mã xác thực không hợp lệ hoặc không khớp."}, status=400)
 
 
+# TRA CỨU | API hồ sơ cá nhân của tài khoản đăng nhập.
 class UserMeProfileView(APIView):
     """
     API Mobile & Web: Lấy hồ sơ cá nhân của người dùng hiện tại, bao gồm quyền hạn,
@@ -520,14 +523,14 @@ class UserMeProfileView(APIView):
         from django.utils import timezone
         today = timezone.now().date()
 
-        # Collect roles and permissions
+        # Tổng hợp vai trò và quyền hạn
         roles = list(user.roles.values_list('name', flat=True))
         permissions = set()
         for role in user.roles.prefetch_related('permissions'):
             for perm in role.permissions.all():
                 permissions.add(perm.id)
 
-        # Check today's schedule for duty zone
+        # Tra lịch trực hôm nay để tìm khu vực phụ trách
         from users.models import TechnicianSchedule, TechnicianProfile, UserCertification
         schedule_today = TechnicianSchedule.objects.filter(
             tenant=tenant,
@@ -580,7 +583,7 @@ class UserMeProfileView(APIView):
                     "description": ""
                 }
 
-        # User certifications with valid status and countdown days
+        # Chứng chỉ người dùng, trạng thái hiệu lực và số ngày còn lại
         certs_data = []
         user_certs = UserCertification.objects.filter(
             tenant=tenant,
@@ -733,6 +736,7 @@ class UserPreferencesView(APIView):
         return self.post(request)
 
 
+# TRA CỨU | API lịch trực của tài khoản đăng nhập.
 class UserMeScheduleView(APIView):
     """
     API Mobile & Web: Lấy danh sách lịch trực ca cá nhân của Kỹ thuật viên
@@ -777,7 +781,7 @@ class UserMeScheduleView(APIView):
             work_date__lte=end_date
         ).select_related('shift_template').order_by('work_date')
 
-        # Cache location details for duty zones
+        # Lưu tạm chi tiết vị trí của các khu vực trực
         locations_by_code = {}
         for loc in Location.objects.filter(tenant=tenant, is_active=True):
             if loc.code:

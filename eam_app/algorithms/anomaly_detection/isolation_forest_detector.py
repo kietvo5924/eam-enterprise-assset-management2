@@ -1,4 +1,4 @@
-# Phát hiện tổ hợp chỉ số khác biệt so với dữ liệu nền.
+# [Bất thường cảm biến] Phát hiện tổ hợp chỉ số khác biệt so với dữ liệu nền.
 from typing import List, Optional, Dict, Any
 import numpy as np
 from sklearn.ensemble import IsolationForest
@@ -19,6 +19,7 @@ def compute_delta_t(machine_temp: float, ambient_temp: Optional[float]) -> float
     return float(machine_temp) - float(t_amb)
 
 
+# TRA CỨU | Isolation Forest phát hiện bất thường khi kết hợp nhiều chỉ số cảm biến.
 class MultivariateIsolationForestDetector:
     """
     Cấp độ 2: Multivariate Isolation Forest Detector trên vector hiệu số Delta T.

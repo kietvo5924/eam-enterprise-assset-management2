@@ -10,6 +10,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 # Xét điều kiện đến hạn để quyết định tạo phiếu bảo trì.
+# TRA CỨU | Bảo trì định kỳ. Kiểm tra điều kiện đến hạn để sinh phiếu công việc.
 @shared_task
 def evaluate_triggers():
     active_assignments = PmPlanAssignment.objects.filter(status='ACTIVE')
@@ -87,7 +88,7 @@ def evaluate_triggers():
                     if has_pending:
                         continue
 
-                # Update assignment
+                # Cập nhật phân công
                 assignment.last_triggered_at = next_due_date
                 if pm_plan.trigger_type in ['METER', 'USAGE']:
                     latest_reading = MeterReading.objects.filter(asset_id=assignment.asset_id).order_by('-reading_date').first()
@@ -95,7 +96,7 @@ def evaluate_triggers():
                         assignment.last_triggered_meter = latest_reading.reading_value
                 assignment.save()
                 
-                # Resolve spatial coordinates and zone from asset or asset location
+                # Xác định tọa độ và khu vực từ tài sản hoặc vị trí đặt máy
                 target_asset = assignment.asset
                 asset_loc = getattr(target_asset, 'location', None)
                 coords_x = target_asset.coords_x if target_asset.coords_x is not None else (float(asset_loc.center_x) if asset_loc and asset_loc.center_x is not None else 0.0)
@@ -103,10 +104,10 @@ def evaluate_triggers():
                 floor_level = int(target_asset.floor_level if target_asset.floor_level is not None else (asset_loc.floor_level if asset_loc and asset_loc.floor_level is not None else 1))
                 zone_id = target_asset.zone_id or (asset_loc.code if asset_loc else '')
                 
-                # Gather required spare part IDs for GA logistics & warehouse routing
+                # Lấy mã phụ tùng cần dùng để GA tính lộ trình qua kho
                 spare_part_ids = [str(m.spare_part_id) for m in pm_plan.materials.all()]
 
-                # Create Work Order
+                # Tạo phiếu công việc
                 wo = WorkOrder.objects.create(
                     tenant_id=assignment.tenant_id,
                     asset_id=assignment.asset_id,
@@ -130,11 +131,11 @@ def evaluate_triggers():
                     required_spare_parts=spare_part_ids
                 )
                 
-                # Dispatch PM generation notification
+                # Gửi thông báo sinh phiếu bảo trì định kỳ
                 from notifications.services import notify_pm_work_order_generated, notify_spare_part_low_stock
                 notify_pm_work_order_generated(pm_plan, wo, asset=target_asset)
                 
-                # Create Checklists
+                # Tạo danh sách kiểm tra
                 for pc in pm_plan.checklists.all():
                     WorkOrderChecklistItem.objects.create(
                         tenant_id=assignment.tenant_id,
@@ -146,7 +147,7 @@ def evaluate_triggers():
                         is_completed=False
                     )
                     
-                # Create Materials
+                # Tạo danh sách vật tư
                 from decimal import Decimal
                 from assets.models import StockTransaction
                 for pm in pm_plan.materials.all():
@@ -159,7 +160,7 @@ def evaluate_triggers():
 
                     deducted_qty = Decimal('0')
                     if part.quantity_in_stock is not None:
-                        # Prevent negative stock: only deduct when sufficient stock is available
+                        # Chống âm kho bằng cách chỉ trừ khi đủ vật tư
                         if part.quantity_in_stock >= req_qty:
                             part.quantity_in_stock -= req_qty
                             part.save(update_fields=['quantity_in_stock'])
@@ -167,7 +168,7 @@ def evaluate_triggers():
                         else:
                             logger.warning(f"Not enough stock for {part.name} in PM {pm_plan.name} (available={part.quantity_in_stock}, required={req_qty})")
 
-                        # Check low-stock warning
+                        # Kiểm tra cảnh báo tồn kho thấp
                         notify_spare_part_low_stock(part)
                     else:
                         deducted_qty = req_qty

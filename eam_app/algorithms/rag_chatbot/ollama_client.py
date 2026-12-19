@@ -1,4 +1,4 @@
-# Gọi Ollama để tổng hợp nội dung trả lời.
+# [Chatbot RAG] Gọi Ollama để tổng hợp nội dung trả lời.
 """
 Handwritten Local Ollama HTTP Client & Deterministic Fallback Synthesizer (Rule 1, Rule 10).
 TUYỆT ĐỐI KHÔNG dùng LangChain, LlamaIndex hay Flowise.

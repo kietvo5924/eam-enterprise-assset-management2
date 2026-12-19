@@ -14,7 +14,7 @@
   <h3 class="sr-only">Asset Downtime by Category</h3>
   <h3 class="sr-only">Maintenance Cost Trend</h3>
 
-  <!-- Top Action Bar (Compact) -->
+  <!-- Thanh thao tác trên cùng -->
   <div class="px-4 pt-3.5 pb-2.5 shrink-0">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
       <div>
@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <!-- 4 Subsystem Navigation Tabs -->
+    <!-- Bốn thẻ phân hệ -->
     <div class="flex border-b border-slate-200 mt-6 gap-2 overflow-x-auto no-scrollbar">
       <button onclick="switchTab('ASSET_VALUATION')" id="tab-ASSET_VALUATION" class="report-tab px-4 py-3 font-bold text-xs rounded-t-xl transition-all flex items-center gap-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800">
         <i class="ph-bold ph-money text-base"></i>
@@ -64,11 +64,11 @@
     </div>
   </div>
 
-  <!-- Smart Filter Bar -->
+  <!-- Thanh lọc nhanh -->
   <div class="px-6 py-3 bg-white border-y border-slate-200 shadow-sm shrink-0">
     <div class="flex flex-wrap items-center justify-between gap-3">
       
-      <!-- Date Presets & Inputs -->
+      <!-- Mốc ngày có sẵn và ô nhập -->
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Bộ Lọc:</span>
         <div class="inline-flex bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
@@ -85,7 +85,7 @@
         </div>
       </div>
 
-      <!-- Specific Filters (Dropdowns) -->
+      <!-- Danh sách bộ lọc riêng -->
       <div class="flex flex-wrap items-center gap-2">
         <select id="filterLocation" class="px-3 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:ring-1 focus:ring-primary focus:outline-none">
           <option value="">-- Tất cả Phân Xưởng / Vị Trí --</option>
@@ -114,7 +114,7 @@
     </div>
   </div>
 
-  <!-- Main Scrollable Content -->
+  <!-- Vùng cuộn chính -->
   <div class="flex-1 overflow-y-auto p-6 space-y-6">
 
     <!-- Smart AI Bridge Banner (Appears on Tab 4: Cost Summary) -->
@@ -137,7 +137,7 @@
       </a>
     </div>
 
-    <!-- Dynamic KPI Summary Cards -->
+    <!-- Thẻ KPI theo dữ liệu -->
     <div id="kpiContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <!-- Injected via JavaScript based on active tab -->
     </div>
@@ -145,7 +145,7 @@
     <!-- Analytics Workspace (Dual View: Charts & Data Grid) -->
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
       
-      <!-- Toolbar -->
+      <!-- Thanh công cụ -->
       <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/50">
         <div class="flex items-center gap-3">
           <h2 id="reportViewTitle" class="font-black text-slate-800 text-base flex items-center gap-2">
@@ -157,7 +157,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- View Toggle -->
+          <!-- Đổi chế độ xem -->
           <div class="inline-flex bg-slate-200/70 p-0.5 rounded-lg text-xs font-bold">
             <button id="btnViewCharts" onclick="setViewMode('CHARTS')" class="px-3 py-1 rounded-md text-slate-600 transition-all">
               <i class="ph-bold ph-chart-pie align-middle mr-1"></i>Biểu Đồ
@@ -167,7 +167,7 @@
             </button>
           </div>
 
-          <!-- Fast Search -->
+          <!-- Tìm nhanh -->
           <div class="relative">
             <input type="text" id="reportSearchInput" placeholder="Tìm kiếm nhanh..." onkeyup="handleSearch(event)" class="pl-8 pr-3 py-1 bg-white border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-primary focus:outline-none w-44">
             <i class="ph-bold ph-magnifying-glass absolute left-2.5 top-1.5 text-slate-400 text-xs"></i>
@@ -175,38 +175,38 @@
         </div>
       </div>
 
-      <!-- Content Views -->
+      <!-- Các chế độ hiển thị -->
       <div class="p-6">
         
-        <!-- Charts View Panel -->
+        <!-- Xem biểu đồ -->
         <div id="panelCharts" class="hidden">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
               <h3 id="chart1Title" class="font-bold text-slate-800 text-sm mb-4">Phân Bổ Theo Phân Xưởng / Danh Mục</h3>
               <div id="chart1Container" class="h-64 flex flex-col justify-center items-center">
-                <!-- Injected via JS -->
+                <!-- JavaScript điền nội dung -->
               </div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
               <h3 id="chart2Title" class="font-bold text-slate-800 text-sm mb-4">Cơ Cấu Tài Chính & Tỷ Lệ</h3>
               <div id="chart2Container" class="h-64 flex flex-col justify-center items-center">
-                <!-- Injected via JS -->
+                <!-- JavaScript điền nội dung -->
               </div>
             </div>
 
           </div>
         </div>
 
-        <!-- Data Grid View Panel -->
+        <!-- Xem bảng dữ liệu -->
         <div id="panelGrid" class="overflow-x-auto overflow-y-auto custom-scrollbar">
           <table class="w-full text-left text-xs border-collapse min-w-[700px]">
             <thead id="reportTableHead" class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
-              <!-- Injected via JS -->
+              <!-- JavaScript điền nội dung -->
             </thead>
             <tbody id="reportTableBody" class="divide-y divide-slate-100 text-slate-600">
-              <!-- Injected via JS -->
+              <!-- JavaScript điền nội dung -->
             </tbody>
           </table>
           <div id="tableEmptyState" class="hidden py-16 text-center text-slate-400">
@@ -315,7 +315,7 @@
     </div>
 
     <div class="p-4 sm:p-6 overflow-y-auto flex-1 divide-y divide-slate-100 custom-scrollbar" id="historyListContainer">
-      <!-- Injected via JS -->
+      <!-- JavaScript điền nội dung -->
     </div>
 
     <div class="p-4 bg-slate-50 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2 shrink-0 text-xs text-slate-500">
@@ -344,7 +344,7 @@
     </button>
   </div>
 
-  <!-- Progress Bar -->
+  <!-- Thanh tiến độ -->
   <div class="w-full bg-slate-100 rounded-full h-2 mb-3 overflow-hidden">
     <div id="jobDrawerProgressBar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 15%"></div>
   </div>
@@ -365,7 +365,7 @@
   let pollInterval = null;
   let lastPreviewData = null;
 
-  // Format choice selector in modal
+  // Chọn định dạng xuất trong hộp thoại
   document.querySelectorAll('.format-choice').forEach(label => {
     label.addEventListener('click', () => {
       document.querySelectorAll('.format-choice').forEach(l => {
@@ -919,7 +919,7 @@
     barsHtml += '</div>';
     container1.innerHTML = barsHtml;
 
-    // Summary Distribution
+    // Tóm tắt phân bố
     const summary = lastPreviewData.summary || {};
     let distHtml = '<div class="grid grid-cols-2 gap-4 w-full px-4 text-center">';
     if (currentTab === 'ASSET_VALUATION') {
@@ -978,7 +978,7 @@
     }
   }
 
-  // Export Modal Management
+  // Quản lý hộp thoại xuất báo cáo
   // Mở tùy chọn xuất tệp.
   function openExportModal() {
     const titles = {
@@ -1103,7 +1103,7 @@
     if (pollInterval) clearInterval(pollInterval);
   }
 
-  // History Modal
+  // Hộp thoại lịch sử
   // Mở lịch sử xuất tệp.
   async function openHistoryModal() {
     document.getElementById('historyModal').classList.remove('hidden');
@@ -1194,7 +1194,7 @@
     return getCookie('csrftoken') || '';
   }
 
-  // Initial load
+  // Tải lần đầu
   document.addEventListener('DOMContentLoaded', () => {
     switchTab('ASSET_VALUATION');
   });

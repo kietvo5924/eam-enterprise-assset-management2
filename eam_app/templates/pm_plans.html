@@ -7,7 +7,7 @@
 {% block content %}
 <div class="flex-1 flex flex-col h-full overflow-hidden">
   
-  <!-- Page Header (Compact) -->
+  <!-- Đầu trang -->
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
     <div>
       <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-[0.18em] mb-0.5">KẾ HOẠCH BẢO TRÌ</p>
@@ -38,7 +38,7 @@
     </div>
   </div>
 
-  <!-- KPI Grid (Compact) -->
+  <!-- Lưới KPI thu gọn -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
     <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-neutral-200/90 shadow-xs hover:shadow-sm transition relative overflow-hidden group">
       <div class="flex justify-between items-start mb-2 relative z-10">
@@ -93,10 +93,10 @@
     </div>
   </div>
 
-  <!-- Views Container -->
+  <!-- Khung các chế độ xem -->
   <div class="flex-1 flex flex-col bg-white border border-neutral-200 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] min-h-[550px] relative">
     
-    <!-- View: Calendar -->
+    <!-- Xem lịch -->
     <div id="view-calendar" class="w-full h-full flex flex-col absolute inset-0">
       <div class="p-3 sm:p-4 border-b border-neutral-200 flex flex-wrap justify-between items-center gap-3 bg-white shrink-0 rounded-t-2xl">
         <h3 class="font-bold text-base text-neutral-800 m-0">Lịch Trình Bảo Trì Định Kỳ</h3>
@@ -117,7 +117,7 @@
       </div>
     </div>
 
-    <!-- View: List -->
+    <!-- Xem danh sách -->
     <div id="view-list" class="w-full h-full flex flex-col hidden bg-white rounded-2xl overflow-hidden absolute inset-0">
       <div class="p-3 sm:p-4 border-b border-neutral-200 flex flex-wrap justify-between items-center gap-3 bg-white shrink-0">
         <div class="flex items-center gap-3">
@@ -145,7 +145,7 @@
       </div>
     </div>
 
-    <!-- View: Plans -->
+    <!-- Xem kế hoạch -->
     <div id="view-plans" class="w-full h-full flex flex-col hidden bg-white rounded-2xl overflow-hidden absolute inset-0">
       <div class="p-3 sm:p-4 border-b border-neutral-100 flex flex-wrap justify-between items-center gap-3 bg-white shrink-0">
         <div>
@@ -277,7 +277,7 @@
         </table>
       </div>
 
-      <!-- Pagination UI -->
+      <!-- Điều khiển phân trang -->
       <div class="p-3 sm:p-4 border-t border-neutral-100 flex items-center justify-between bg-white shrink-0 rounded-b-2xl">
         <div class="text-xs text-neutral-500 font-medium" id="page-info">
           Trang 1 / 1
@@ -292,7 +292,7 @@
   </div>
 </div>
 
-<!-- Modal Create PM -->
+<!-- Tạo kế hoạch bảo trì định kỳ -->
 <div id="pm-modal" class="fixed inset-0 z-[100] hidden">
   <div class="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" onclick="closePmModal()"></div>
   <div class="absolute right-0 top-0 bottom-0 w-full max-w-[550px] bg-white shadow-2xl flex flex-col transform transition-transform duration-300">
@@ -413,7 +413,7 @@
             <input type="text" id="pm-asset-search" oninput="filterPmModalAssets()" placeholder="Tìm nhanh thiết bị theo tên..." class="w-full pl-8 pr-3 py-1.5 bg-neutral-50 hover:bg-white border border-neutral-200 rounded-lg text-xs focus:outline-none focus:border-primary transition-colors" />
           </div>
 
-          <!-- Quick actions -->
+          <!-- Thao tác nhanh -->
           <div class="flex items-center justify-between text-xs text-neutral-500 pt-1 pb-1 border-t border-neutral-100">
             <span id="pm-selected-assets-count" class="font-bold text-primary">0 thiết bị được chọn</span>
             <div class="flex items-center gap-3">
@@ -423,7 +423,7 @@
             </div>
           </div>
 
-          <!-- Assets Checklist Box -->
+          <!-- Danh sách chọn tài sản -->
           <div id="pm-assets-checklist" class="max-h-48 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
             {% for a in assets %}
             <label class="flex items-center justify-between p-2.5 rounded-xl hover:bg-neutral-50 cursor-pointer border border-neutral-100 transition-colors pm-modal-asset-item"
@@ -511,7 +511,7 @@
 
             <!-- Container for dynamic checklist rows in Modal -->
             <div id="pm-checklists-container" class="space-y-2.5">
-              <!-- Populated dynamically by JS -->
+              <!-- JavaScript điền dữ liệu -->
             </div>
             
             <div id="pm-checklists-empty" class="text-xs text-neutral-400 italic text-center py-2 bg-white rounded-xl border border-dashed border-neutral-200">
@@ -636,7 +636,7 @@
   </div>
 </div>
 
-<!-- Assignment Drawer -->
+<!-- Bảng phân công -->
 <div id="assign-drawer" class="fixed inset-0 z-[100] hidden">
   <div class="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" onclick="closeAssignments()"></div>
   <div class="absolute right-0 top-0 bottom-0 w-full max-w-[550px] bg-white shadow-2xl flex flex-col transform transition-transform duration-300">
@@ -688,7 +688,7 @@
   </div>
 </div>
 
-<!-- Event Detail Drawer -->
+<!-- Bảng chi tiết sự kiện -->
 <div id="event-detail-drawer" class="fixed inset-0 z-[100] hidden">
   <div class="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" onclick="closeEventDetail()"></div>
   <div class="absolute right-0 top-0 bottom-0 w-full max-w-[450px] bg-white shadow-2xl flex flex-col transform transition-transform duration-300">
@@ -702,7 +702,7 @@
       </button>
     </div>
     <div class="flex-1 overflow-y-auto p-4 sm:p-5 bg-neutral-50/50 custom-scrollbar" id="event-detail-content">
-        <!-- content injected here -->
+        <!-- Vùng điền nội dung -->
     </div>
   </div>
 </div>
@@ -716,7 +716,7 @@
   let viewMode = 'calendar';
   
   document.addEventListener('DOMContentLoaded', function() {
-      // Initialize FullCalendar
+      // Khởi tạo lịch FullCalendar
       const calendarEl = document.getElementById('calendar');
       calendar = new FullCalendar.Calendar(calendarEl, {
           initialView: 'dayGridMonth',
@@ -786,7 +786,7 @@
       });
       calendar.render();
       
-      // Load saved viewMode
+      // Đọc chế độ xem đã lưu
       const savedMode = localStorage.getItem('maintenanceViewMode');
       if(savedMode) {
           switchView(savedMode);
@@ -915,13 +915,13 @@
       viewMode = mode;
       localStorage.setItem('maintenanceViewMode', mode);
       
-      // Update buttons
+      // Cập nhật các nút
       document.querySelectorAll('#btn-view-calendar, #btn-view-list, #btn-view-plans').forEach(btn => {
           btn.className = 'px-3 py-1.5 rounded-md text-sm font-bold text-neutral-500 hover:bg-neutral-50 transition-colors';
       });
       document.getElementById('btn-view-' + mode).className = 'px-3 py-1.5 rounded-md text-sm font-bold shadow-sm bg-primary-50 text-primary transition-colors';
       
-      // Update containers
+      // Cập nhật khung hiển thị
       document.getElementById('view-calendar').classList.add('hidden');
       document.getElementById('view-list').classList.add('hidden');
       document.getElementById('view-plans').classList.add('hidden');
@@ -1014,7 +1014,7 @@
           return;
       }
       
-      // sort by start date
+      // Sắp xếp theo ngày bắt đầu
       events.sort((a,b) => new Date(a.start) - new Date(b.start));
       
       events.forEach(e => {
@@ -1536,7 +1536,7 @@
       }
   }
 
-  // PM Modal JS
+  // Xử lý hộp thoại bảo trì định kỳ
   // Mở biểu mẫu kế hoạch.
   function openPmModal(id='', name='', desc='', trigger='TIME', interval_value='', interval_unit='MONTHS', is_active=true, is_floating=false, suppress_pending=true, lead_time=0, duration='', assigned_asset_ids=[], checklists=[], materials=[], maintenance_action='GENERAL', required_tools=[]) {
       document.getElementById('pm-modal').classList.remove('hidden');
@@ -1579,7 +1579,7 @@
       });
       updatePmSelectedAssetsCount();
 
-      // Checklists
+      // Danh sách kiểm tra
       const chkContainer = document.getElementById('pm-checklists-container');
       const chkEmpty = document.getElementById('pm-checklists-empty');
       if (chkContainer) chkContainer.innerHTML = '';
@@ -1590,13 +1590,13 @@
           if (chkEmpty) chkEmpty.classList.remove('hidden');
       }
       
-      // Tools
+      // Dụng cụ
       const toolsSet = new Set((required_tools || []).map(String));
       document.querySelectorAll('.pm-tool-cb').forEach(cb => {
           cb.checked = toolsSet.has(String(cb.value));
       });
 
-      // Materials
+      // Vật tư
       const matMap = new Map();
       (materials || []).forEach(m => {
           matMap.set(String(m.spare_part_id || m.sparePartId || m.id), m.quantity);
@@ -1737,10 +1737,10 @@
 
       let trigger = document.getElementById('pm-trigger').value;
       
-      // Gather checklists
+      // Thu thập các mục kiểm tra
       const checklists = getPmChecklistsData();
       
-      // Gather materials
+      // Thu thập vật tư
       const materials = [];
       document.querySelectorAll('.pm-spare-part-cb:checked').forEach(cb => {
           const spId = cb.value;
@@ -1753,10 +1753,10 @@
           });
       });
 
-      // Gather tools
+      // Thu thập dụng cụ
       const required_tools = Array.from(document.querySelectorAll('.pm-tool-cb:checked')).map(cb => cb.value);
 
-      // Gather selected assets
+      // Lấy các tài sản đã chọn
       const selectedAssetIds = Array.from(document.querySelectorAll('.pm-asset-checkbox:checked')).map(cb => cb.value);
       
       const data = {

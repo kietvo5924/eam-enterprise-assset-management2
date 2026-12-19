@@ -9,6 +9,7 @@ class AuthService {
   final _secureStorage = const FlutterSecureStorage();
 
   // Gửi thông tin đăng nhập.
+  // TRA CỨU | Đăng nhập trên điện thoại.
   Future<String?> login(String username, String password) async {
     try {
       final response = await _dio.post('/api/v1/auth/login', data: {
@@ -27,7 +28,7 @@ class AuthService {
 
           final prefs = await SharedPreferences.getInstance();
           
-          // Securely store tokens
+          // Lưu mã xác thực an toàn
           await _secureStorage.write(key: 'token', value: token);
           if (refreshToken != null) {
             await _secureStorage.write(key: 'refreshToken', value: refreshToken);

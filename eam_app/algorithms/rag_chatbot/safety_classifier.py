@@ -1,4 +1,4 @@
-# Phân loại tình huống nguy hiểm để chọn luồng trả lời.
+# [Chatbot RAG] Phân loại tình huống nguy hiểm để chọn luồng trả lời.
 """
 Context-Aware Life-Safety Classifier (Rule 1, Rule 6).
 Distinguishes between:
@@ -41,11 +41,12 @@ EXTENDED_THEORETICAL = list(THEORETICAL_KEYWORDS) + [
 
 
 # Phân loại tình huống nguy hiểm để chọn luồng trả lời.
+# TRA CỨU | Chatbot RAG. Phân loại nguy hiểm để ưu tiên hướng dẫn an toàn.
 def classify_safety_context(prompt: str) -> Dict[str, Any]:
     """
     Classifies the user query for life-safety emergencies.
     
-    Returns:
+    Kết quả trả về
         dict: {
             'is_emergency': bool,
             'hazard_type': Optional[str],

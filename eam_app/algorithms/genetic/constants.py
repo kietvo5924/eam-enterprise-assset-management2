@@ -1,4 +1,4 @@
-# Các tham số và giới hạn dùng trong lập lịch nhiều ca.
+# [Lập lịch di truyền GA] Các tham số và giới hạn dùng trong lập lịch nhiều ca.
 """
 Constants and Configuration Parameters for Task 11.2 Genetic Algorithm (GA)
 Multi-Objective Workload Scheduling & Task Assignment Optimization.

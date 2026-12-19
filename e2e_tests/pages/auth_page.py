@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử auth.
+# Thao tác trình duyệt dùng lại khi kiểm thử đăng nhập và đăng xuất.
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
 

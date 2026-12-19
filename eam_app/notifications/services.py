@@ -70,6 +70,7 @@ class NotificationRouter:
 
 
 # Kiểm tra sự kiện trùng trước khi gửi.
+# TRA CỨU | Kiểm tra trùng lặp trước khi gửi thông báo.
 def check_and_apply_deduplication(tenant_id, event_type, entity_id, recipient_id, window_seconds=300):
     """
     Sliding-Window Deduplication (Rule 2).
@@ -125,6 +126,7 @@ def check_ooo_delegation(recipient, tenant_id):
 
 
 # Tạo thông báo cho người nhận.
+# TRA CỨU | Gửi thông báo đến người nhận theo cấu hình.
 def send_notification(
     recipient,
     title,

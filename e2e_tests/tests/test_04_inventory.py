@@ -1,4 +1,4 @@
-# Kiểm thử thao tác trên trình duyệt.
+# Kiểm thử kho vật tư trên trình duyệt.
 import re
 import pytest
 from playwright.sync_api import expect

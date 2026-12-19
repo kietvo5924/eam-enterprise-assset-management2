@@ -1,4 +1,4 @@
-# Quản lý quy tắc an toàn và cách gọi tại xưởng.
+# [Chatbot RAG] Quản lý quy tắc an toàn và cách gọi tại xưởng.
 """
 Multi-worker persistent safety configuration module.
 Synchronizes custom slang technical dictionary and emergency hazard overrides

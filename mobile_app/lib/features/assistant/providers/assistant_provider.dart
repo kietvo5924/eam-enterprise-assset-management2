@@ -94,7 +94,7 @@ class AssistantProvider extends ChangeNotifier {
     final userMsgId = const Uuid().v4();
     final assistantMsgId = const Uuid().v4();
 
-    // 1. Add User Message
+    // 1. Thêm tin nhắn người dùng
     _messages.add(
       AssistantMessage(
         id: userMsgId,
@@ -203,14 +203,14 @@ class AssistantProvider extends ChangeNotifier {
     return result;
   }
 
-  /// Send feedback vote
+  /// Gửi đánh giá
   // Chuyển đánh giá của người dùng.
   Future<bool> submitFeedback(
     AssistantMessage message,
     String voteType, {
     String? feedbackNotes,
   }) async {
-    // Find preceding user query
+    // Tìm câu hỏi trước đó
     final msgIndex = _messages.indexOf(message);
     String userQuery = 'Câu hỏi kỹ thuật';
     if (msgIndex > 0) {

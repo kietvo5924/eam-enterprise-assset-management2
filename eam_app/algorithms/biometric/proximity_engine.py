@@ -1,4 +1,4 @@
-# Đối chiếu mã phát và cường độ tín hiệu Bluetooth.
+# [Chấm công sinh trắc học] Đối chiếu mã phát và cường độ tín hiệu Bluetooth.
 """
 Log-Distance Path Loss RSSI Distance Calculation Engine (From-Scratch).
 Căn cứ Đề cương Đồ án Tốt nghiệp & Đặc tả Kỹ thuật Phase 11.7.
@@ -35,6 +35,7 @@ RSSI_MAX_VALID_DBM = -15
 
 
 # Ước lượng khoảng cách từ cường độ sóng, kết quả phụ thuộc vật cản.
+# TRA CỨU | Ước lượng khoảng cách Bluetooth BLE từ cường độ tín hiệu RSSI.
 def calculate_ble_log_distance(
     rssi: int,
     tx_power_1m: int = -59,
@@ -75,6 +76,7 @@ def calculate_ble_log_distance(
 
 
 # Đối chiếu tín hiệu thu được với phạm vi cho phép.
+# TRA CỨU | Xác minh kỹ thuật viên ở gần máy bằng tín hiệu BLE.
 def verify_ble_proximity(
     rssi: int,
     max_radius_meters: float = MAX_GEOFENCE_RADIUS_METERS,

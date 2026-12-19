@@ -10,8 +10,8 @@ from users.serializers import UserSerializer
 
 class NullableUUIDField(serializers.UUIDField):
     """
-    UUIDField treats empty string or whitespace-only string as None.
-    Prevents HTML form selects sending "" for optional UUID from causing validation errors.
+    UUIDField coi chuỗi rỗng hoặc toàn khoảng trắng là None.
+    Tránh lỗi khi biểu mẫu HTML gửi chuỗi rỗng cho UUID không bắt buộc.
     """
     # Chuyển dữ liệu gửi lên sang kiểu dùng trong hệ thống.
     def to_internal_value(self, data):
@@ -130,7 +130,7 @@ class WorkOrderSerializer(serializers.ModelSerializer):
     isCapitalized = serializers.BooleanField(source='is_capitalized', read_only=True)
     costBreakdown = WorkOrderCostSerializer(source='cost_breakdown', read_only=True)
 
-    # Phase 11.8 Fields
+    # Các trường của giai đoạn 11.8
     severityLevel = serializers.CharField(source='severity_level', read_only=True)
     marginalBoundaryWarning = serializers.BooleanField(source='marginal_boundary_warning', read_only=True)
     decisionPathExplanation = serializers.CharField(source='decision_path_explanation', read_only=True)

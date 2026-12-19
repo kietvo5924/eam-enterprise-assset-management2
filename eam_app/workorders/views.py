@@ -30,6 +30,7 @@ from users.permissions import HasPermission
 from rest_framework.permissions import IsAuthenticated
 from assets.views import success_response
 
+# TRA CỨU | API danh sách và tạo phiếu công việc. Tìm select_for_update để xem cách khóa dòng tồn kho.
 class WorkOrderListView(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -138,7 +139,7 @@ class WorkOrderListView(APIView):
             override_reason=data.get('overrideReason'),
         )
         
-        # Save Checklists
+        # Lưu danh sách kiểm tra
         from workorders.models import WorkOrderChecklistItem, WorkOrderMaterial
         from assets.models import SparePart
         from algorithms.decision_tree_hsm import DecisionTreeChecklistEngine
@@ -191,7 +192,7 @@ class WorkOrderListView(APIView):
                 override_reason=data['overrideReason']
             )
             
-        # Save Materials and Deduct Inventory with select_for_update to avoid race conditions
+        # Khóa dòng bằng select_for_update khi lưu vật tư và trừ tồn kho để tránh cập nhật đồng thời
         materials = data.get('materials', [])
         for pm in materials:
             part_id = pm.get('sparePartId')
@@ -242,7 +243,7 @@ class WorkOrderListView(APIView):
                 is_variance_adjustment=False
             )
 
-        # Initialize vendor_cost if specified during Work Order creation
+        # Khởi tạo vendor_cost nếu có chi phí nhà cung cấp khi tạo phiếu
         if 'vendorCost' in data and data['vendorCost'] is not None:
             from workorders.models import WorkOrderCost
             WorkOrderCost.objects.update_or_create(
@@ -251,13 +252,14 @@ class WorkOrderListView(APIView):
                 defaults={'vendor_cost': data['vendorCost']}
             )
         
-        # Mock Async Event
+        # Mô phỏng sự kiện bất đồng bộ
         import logging
         logger = logging.getLogger(__name__)
         logger.info(f"[KAFKA MOCK] workorder.events - WorkOrderCreatedEvent: wo_id={wo.id}")
         
         return success_response(WorkOrderSerializer(wo).data)
 
+# TRA CỨU | API chi tiết phiếu công việc. Tìm RETURN để xem phần hoàn kho khi thay đổi vật tư.
 class WorkOrderDetailView(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -303,7 +305,7 @@ class WorkOrderDetailView(APIView):
         from workorders.models import WorkOrderChecklistItem, WorkOrderMaterial
         from assets.models import SparePart
         
-        # Update Checklists
+        # Cập nhật danh sách kiểm tra
         if 'checklists' in data:
             wo.checklists.all().delete()
             for pc in data['checklists']:
@@ -316,17 +318,17 @@ class WorkOrderDetailView(APIView):
                     is_completed=False
                 )
                 
-        # Update Materials
+        # Cập nhật vật tư
         if 'materials' in data:
             from decimal import Decimal
             from assets.models import StockTransaction
             cost_center_str = wo.incident_location.name if wo.incident_location else (wo.asset.location.name if wo.asset and wo.asset.location else '')
-            # Restore old inventory and create RETURN transactions idempotently
+            # Hoàn kho vật tư cũ và ghi giao dịch RETURN sao cho gọi lại không hoàn trùng
             from workorders.services import WorkOrderTransitionService
             WorkOrderTransitionService.restore_work_order_inventory(wo)
             wo.materials.all().delete()
             
-            # Save new materials
+            # Lưu danh sách vật tư mới
             for pm in data['materials']:
                 part_id = pm.get('sparePartId')
                 part = SparePart.objects.select_for_update().filter(id=part_id, tenant_id=wo.tenant_id).first()
@@ -394,7 +396,7 @@ class WorkOrderDetailView(APIView):
         if wo.status not in ['CREATED', 'ASSIGNED']:
             raise ValidationError('Only CREATED or ASSIGNED Work Orders can be deleted')
             
-        # Restore inventory and cancel tool reservations
+        # Hoàn kho và hủy đặt dụng cụ
         from workorders.services import WorkOrderTransitionService
         WorkOrderTransitionService.restore_work_order_inventory(wo)
         WorkOrderTransitionService.cancel_work_order_reservations(wo)
@@ -402,6 +404,7 @@ class WorkOrderDetailView(APIView):
         wo.delete()
         return success_response(None)
 
+# TRA CỨU | API phân công kỹ thuật viên cho phiếu công việc.
 class WorkOrderAssignView(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -441,11 +444,11 @@ class WorkOrderAssignView(APIView):
             
         wo.save()
         
-        # Dispatch Notification to Assignee
+        # Gửi thông báo cho người được phân công
         from notifications.services import notify_work_order_assigned
         notify_work_order_assigned(wo, assignee=assignee, is_reassigned=is_reassigned)
 
-        # Mock Async Event
+        # Mô phỏng sự kiện bất đồng bộ
         import logging
         logger = logging.getLogger(__name__)
         event_type = "work_order.reassigned" if is_reassigned else "work_order.assigned"
@@ -453,6 +456,7 @@ class WorkOrderAssignView(APIView):
         
         return success_response(WorkOrderSerializer(wo).data)
 
+# TRA CỨU | API đổi trạng thái phiếu công việc.
 class WorkOrderStatusView(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -522,7 +526,7 @@ class WorkOrderStatusView(APIView):
                 if not wo.actual_start_time:
                     wo.actual_start_time = timezone.now()
 
-            # Event-based technician positioning: snap tech coords & zone to machine
+            # Cập nhật tọa độ và khu vực của kỹ thuật viên theo vị trí máy khi có sự kiện
             assigned_user = wo.assigned_to or request.user
             if hasattr(assigned_user, 'technician_profile'):
                 tp = assigned_user.technician_profile
@@ -537,7 +541,7 @@ class WorkOrderStatusView(APIView):
                 tp.availability_status = 'BUSY'
                 tp.save()
 
-            # Dispatch real-time notification to supervisor / creator
+            # Thông báo ngay cho giám sát viên hoặc người tạo phiếu
             try:
                 from notifications.services import notify_work_order_started
                 notify_work_order_started(wo, technician=assigned_user)
@@ -648,6 +652,7 @@ class WorkOrderStatusView(APIView):
         wo.save()
         return success_response(WorkOrderSerializer(wo).data)
 
+# TRA CỨU | API báo cáo sự cố tại hiện trường.
 class WorkOrderReportIncidentView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -688,6 +693,7 @@ class WorkOrderReportIncidentView(APIView):
         })
 
 
+# TRA CỨU | API yêu cầu đổi kỹ thuật viên.
 class WorkOrderRequestReassignmentView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -712,11 +718,11 @@ class WorkOrderRequestReassignmentView(APIView):
 
         reason = serializer.validated_data['reason'].strip()
 
-        # Set status to ON_HOLD to pause work while supervisor reviews reassignment
+        # Chuyển sang ON_HOLD để tạm dừng trong lúc chờ duyệt đổi người thực hiện
         wo.status = 'ON_HOLD'
         wo.save()
 
-        # Free technician availability only if no other IN_PROGRESS work order remains
+        # Chỉ đánh dấu kỹ thuật viên rảnh khi không còn phiếu IN_PROGRESS nào khác
         if hasattr(request.user, 'technician_profile'):
             tp = request.user.technician_profile
             still_busy = WorkOrder.objects.filter(
@@ -727,7 +733,7 @@ class WorkOrderRequestReassignmentView(APIView):
             tp.availability_status = 'BUSY' if still_busy else 'AVAILABLE'
             tp.save()
 
-        # Dispatch notification to Supervisor / Maintenance Managers
+        # Thông báo cho giám sát viên hoặc quản lý bảo trì
         from notifications.services import notify_work_order_reassignment_requested
         notifs = notify_work_order_reassignment_requested(wo, technician=request.user, reason=reason)
 
@@ -737,6 +743,7 @@ class WorkOrderRequestReassignmentView(APIView):
         })
 
 
+# TRA CỨU | API cập nhật danh sách kiểm tra trên phiếu.
 class WorkOrderChecklistView(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -954,6 +961,7 @@ class WorkOrderNoteUpdateView(APIView):
         wo.save()
         return success_response(WorkOrderSerializer(wo).data)
 
+# TRA CỨU | API đính kèm minh chứng cho phiếu công việc.
 class WorkOrderAttachmentView(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -1009,7 +1017,7 @@ class WorkOrderAttachmentView(APIView):
         extension = os.path.splitext(file_obj.name)[1]
         object_name = f"tenant-{wo.tenant_id}/work-orders/{wo.id}/{content_hash}{extension}"
 
-        # Upload to MinIO (Deterministic object name prevents duplicate orphaned objects)
+        # Tải lên MinIO với tên xác định trước để tránh tạo tệp trùng không được tham chiếu
         try:
             from minio import Minio
             client = Minio(
@@ -1102,7 +1110,7 @@ class WorkOrderAttachmentDeleteView(APIView):
         from workorders.models import WorkOrderAttachment
         try:
             attachment = WorkOrderAttachment.objects.get(id=attachment_id, work_order=wo)
-            # In a real app we would delete from storage here
+            # Chỗ dự kiến xóa tệp khỏi kho lưu trữ khi triển khai thực tế
             attachment.delete()
         except WorkOrderAttachment.DoesNotExist:
             raise ValidationError("Attachment not found")
@@ -1135,6 +1143,7 @@ class WorkOrderKpiView(APIView):
             "overdueWorkOrders": overdue
         })
 
+# TRA CỨU | API lịch bảo trì. Ghép phiếu công việc và kế hoạch định kỳ.
 class MaintenanceCalendarView(APIView):
     from rest_framework.authentication import SessionAuthentication
     from rest_framework_simplejwt.authentication import JWTAuthentication
@@ -1211,7 +1220,7 @@ class MaintenanceCalendarView(APIView):
         if status and status != 'SCHEDULED':
             return success_response(events)
 
-        # Append PM Plans
+        # Bổ sung kế hoạch bảo trì định kỳ
         from maintenance.models import PmPlanAssignment
         from dateutil.relativedelta import relativedelta
         import time
@@ -1247,7 +1256,7 @@ class MaintenanceCalendarView(APIView):
                 if due_date >= start_date and due_date <= end_date:
                     ts = int(time.mktime(due_date.timetuple()) * 1000)
                     
-                    # Construct originalData for PM_PLAN
+                    # Tạo originalData cho PM_PLAN
                     materials_list = []
                     for mat in plan.materials.all():
                         materials_list.append({
@@ -1285,11 +1294,12 @@ class MaintenanceCalendarView(APIView):
         return success_response(events)
 
 
+# TRA CỨU | Phân công Hungarian. Xem trước ma trận chi phí và các cặp đề xuất.
 class WorkOrderAutoAssignPreviewView(APIView):
     """
     POST /api/v1/work-orders/auto-assign/preview/
-    Evaluates optimal Kuhn-Munkres assignment plan with 10 guardrails.
-    Returns explainable cost matrix, assignment proposals, and conflict warnings.
+    Tìm phương án phân công Kuhn-Munkres với 10 điều kiện kiểm soát.
+    Trả về ma trận chi phí kèm giải thích, đề xuất phân công và cảnh báo xung đột.
     """
     permission_classes = [IsAuthenticated]
 
@@ -1321,11 +1331,12 @@ class WorkOrderAutoAssignPreviewView(APIView):
         return success_response(preview_result)
 
 
+# TRA CỨU | Phân công Hungarian. Ghi phương án đã duyệt và xử lý xung đột.
 class WorkOrderAutoAssignApplyView(APIView):
     """
     POST /api/v1/work-orders/auto-assign/apply/
-    Atomically locks candidate records and applies approved assignment plan.
-    Dispatches Kafka/WebSocket/DB assignment notifications.
+    Khóa các bản ghi liên quan và áp dụng phương án đã duyệt trong cùng giao dịch.
+    Gửi thông báo phân công qua Kafka, WebSocket và cơ sở dữ liệu.
     """
     permission_classes = [IsAuthenticated]
 
@@ -1375,10 +1386,11 @@ class WorkOrderAutoAssignApplyView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
 
+# TRA CỨU | Lập lịch di truyền GA. Khởi chạy tác vụ tối ưu.
 class WorkOrderGAAutoAssignInitiateView(APIView):
     """
     POST /api/v1/work-orders/ga-auto-assign/
-    Initiates asynchronous multi-objective Genetic Algorithm scheduling task.
+    Khởi chạy tác vụ nền lập lịch đa mục tiêu bằng thuật toán di truyền.
     """
     permission_classes = [IsAuthenticated]
 
@@ -1434,11 +1446,12 @@ class WorkOrderGAAutoAssignInitiateView(APIView):
         }, status=status.HTTP_202_ACCEPTED)
 
 
+# TRA CỨU | Lập lịch di truyền GA. Tra cứu tiến độ và đường hội tụ.
 class WorkOrderGAAutoAssignProgressView(APIView):
     """
     GET /api/v1/work-orders/ga-auto-assign/<task_id>/progress/
-    Polls evolution progress, generation convergence curve, and Pareto front solutions.
-    Strictly isolated by tenant (anti-IDOR).
+    Đọc tiến độ qua từng thế hệ, đường hội tụ và các phương án trên biên Pareto.
+    Giới hạn truy cập theo doanh nghiệp để ngăn truy xuất chéo bằng mã định danh (IDOR).
     """
     permission_classes = [IsAuthenticated]
 
@@ -1472,11 +1485,12 @@ class WorkOrderGAAutoAssignProgressView(APIView):
         })
 
 
+# TRA CỨU | Lập lịch di truyền GA. Lưu phương án Pareto được chọn.
 class WorkOrderGAAutoAssignApplyView(APIView):
     """
     POST /api/v1/work-orders/ga-auto-assign/apply/
-    Atomically applies approved Pareto assignment plan to the database.
-    Dispatches real-time notification alerts.
+    Ghi phương án Pareto đã duyệt vào cơ sở dữ liệu trong một giao dịch.
+    Gửi cảnh báo theo thời gian thực.
     """
     permission_classes = [IsAuthenticated]
 
@@ -1528,15 +1542,16 @@ class WorkOrderGAAutoAssignApplyView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
 
+# TRA CỨU | Kiểm tra điều kiện phân công tự động trước khi chạy Hungarian hoặc GA.
 class WorkOrderAlgorithmReadinessView(APIView):
     """
     POST /api/v1/work-orders/algorithm-readiness/
-    Pre-checks all prerequisites before executing Hungarian or Genetic Algorithm:
-    - Verifies whether technicians exist in the tenant.
-    - Verifies whether any technicians are on-duty and available.
-    - Verifies whether eligible, unblocked work orders exist.
-    - Evaluates floorplan scope constraints if applicable.
-    Returns clear, human-readable explanations and action recommendations if conditions fail.
+    Kiểm tra điều kiện trước khi chạy Hungarian hoặc thuật toán di truyền.
+    - Doanh nghiệp đã có kỹ thuật viên chưa?
+    - Có kỹ thuật viên đang trực và sẵn sàng nhận việc không?
+    - Có phiếu đủ điều kiện và không bị chặn không?
+    - Kiểm tra giới hạn mặt bằng nếu có.
+    Nếu thiếu điều kiện, trả về lý do và gợi ý xử lý.
     """
     permission_classes = [IsAuthenticated]
 
@@ -1573,7 +1588,7 @@ class WorkOrderAlgorithmReadinessView(APIView):
         issues = []
         warnings = []
 
-        # 1. Evaluate Technicians
+        # 1. Đánh giá kỹ thuật viên
         base_tech_users = User.objects.filter(
             tenant=tenant,
             status='ACTIVE'
@@ -1624,7 +1639,7 @@ class WorkOrderAlgorithmReadinessView(APIView):
             if total_techs > 0 and available_techs_count == 0:
                 issues.append(f"Không có kỹ thuật viên nào đang rảnh (AVAILABLE) và đang trong ca trực để tiếp nhận khẩn cấp ngay (Tổng số KTV: {total_techs}).")
 
-            # Warn if available techs currently hold heavy active obligations
+            # Cảnh báo nếu kỹ thuật viên đang rảnh vẫn còn nhiều công việc phải xử lý
             if available_techs_count > 0:
                 avail_user_ids = list(available_tech_profiles.values_list('user_id', flat=True))
                 heavy_count = WorkOrder.objects.filter(
@@ -1635,7 +1650,7 @@ class WorkOrderAlgorithmReadinessView(APIView):
                 if heavy_count > 0:
                     warnings.append(f"Lưu ý: Có {heavy_count} phiếu ASSIGNED/IN_PROGRESS đang tồn đọng trên nhóm KTV khả dụng; Hungarian sẽ tính toán dư địa giờ công & deadline để tránh quá tải.")
         else:
-            # GENETIC: multi-day horizon technician check
+            # Kiểm tra lịch kỹ thuật viên trong nhiều ngày cho thuật toán di truyền
             start_d = start_date or local_today
             end_d = end_date if (end_date and end_date >= start_d) else (start_d + timedelta(days=horizon_days - 1))
             eff_horizon = max(1, (end_d - start_d).days + 1)
@@ -1678,7 +1693,7 @@ class WorkOrderAlgorithmReadinessView(APIView):
             if total_techs > 0 and available_techs_count == 0:
                 issues.append(f"Không có kỹ thuật viên nào có ca trực khả dụng trong khoảng {start_d.strftime('%d/%m')} – {end_d.strftime('%d/%m')} (Tổng số KTV: {total_techs}).")
 
-        # 2. Evaluate Work Orders
+        # 2. Đánh giá phiếu công việc
         eligible_wos_count = 0
         blocked_wos_count = 0
 
@@ -1844,6 +1859,7 @@ class WorkOrderEvaluateAlertView(APIView):
         return success_response(evaluation, message="Đánh giá Cây quyết định thành công")
 
 
+# TRA CỨU | API lùi bước đại tu trong máy trạng thái HSM.
 class WorkOrderHsmRollbackView(APIView):
     """
     Task 11.8: Quản đốc yêu cầu làm lại (Rollback checklist chạy thử về sửa chữa)
@@ -1917,6 +1933,7 @@ class WorkOrderHsmRollbackView(APIView):
         }, message="Đã thực hiện lùi bước quy trình (Rollback) thành công.")
 
 
+# TRA CỨU | API tạm dừng quy trình đại tu HSM.
 class WorkOrderHsmHoldView(APIView):
     """
     Task 11.8: Kích hoạt tạm hoãn ON_HOLD hoặc tiếp tục RESUME

@@ -62,7 +62,7 @@ class DatabaseMapper {
       try {
         return json.decode(entity.rawJson!) as Map<String, dynamic>;
       } catch (e) {
-        // Fallback
+        // Phương án dự phòng
       }
     }
     return {

@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử roles.
+# Thao tác trình duyệt dùng lại khi kiểm thử vai trò và phân quyền.
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
 
@@ -20,7 +20,7 @@ class RolesPage(BasePage):
         
         if permission_names:
             for p_name in permission_names:
-                # Find the checkbox that is a sibling/descendant of the label containing the text
+                # Tìm ô chọn cùng cấp hoặc nằm trong nhãn có nội dung cần tìm
                 label = self.page.locator('label').filter(has_text=p_name).first
                 label.click()
         
@@ -28,7 +28,7 @@ class RolesPage(BasePage):
         
     # Chỉnh quyền của vai trò.
     def edit_role(self, role_name, new_name):
-        # Click edit button for the specific role row
+        # Nhấn sửa ở dòng vai trò tương ứng
         row = self.page.locator(f'tr:has-text("{role_name}")').first
         row.locator('button[title="Edit"]').click()
         
@@ -42,19 +42,19 @@ class RolesPage(BasePage):
 
     # Xóa vai trò đã chọn.
     def delete_role(self, name):
-        # Need to handle confirmation dialog
+        # Xử lý hộp thoại xác nhận
         self.page.on("dialog", lambda dialog: dialog.accept())
         row = self.page.locator(f'tr:has-text("{name}")').first
         row.locator('button[title="Delete"]').click()
 
     # Chuyển người dùng sang vai trò khác khi xóa vai trò cũ.
     def delete_assigned_role_and_reassign(self, name, fallback_name):
-        # This will trigger the reassign modal instead of standard JS confirm if the role has users
+        # Khi vai trò còn người dùng, hệ thống mở hộp thoại chuyển vai trò thay cho xác nhận mặc định
         self.page.once("dialog", lambda dialog: dialog.accept())
         row = self.page.locator(f'tr:has-text("{name}")').first
         row.locator('button[title="Delete"]').click()
         
-        # Now expect the reassign modal
+        # Chờ hộp thoại chuyển vai trò
         expect(self.page.locator('#reassign-modal')).to_be_visible(timeout=5000)
         self.page.select_option('#fallback-role-id', label=fallback_name)
         self.page.click('#btn-confirm-delete')

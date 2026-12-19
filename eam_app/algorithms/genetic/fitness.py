@@ -1,4 +1,4 @@
-# Đánh giá lịch theo tay nghề, tải việc và các khoản phạt.
+# [Lập lịch di truyền GA] Đánh giá lịch theo tay nghề, tải việc và các khoản phạt.
 """
 Multi-Objective Fitness Evaluation Function with Enterprise Guardrail Penalties.
 Implements Rule 2 (Overload Penalty), Rule 3 (Virtual Tech / Backlog Penalty),
@@ -167,6 +167,7 @@ def _evaluate_tool_time_overlap_conflicts(tech_schedules: Dict[int, Dict[str, An
 
 
 # Chấm điểm cả lịch sau khi trừ điểm vi phạm ràng buộc.
+# TRA CỨU | Thuật toán di truyền GA. Hàm thích nghi chấm điểm một phương án phân công.
 def evaluate_individual_fitness(individual,
                                 tasks: List[Any],
                                 technicians: List[Any],

@@ -1,4 +1,4 @@
-# Chấm điểm từng cặp kỹ thuật viên và vị trí cần giao.
+# [Phân công Hungarian] Chấm điểm từng cặp kỹ thuật viên và vị trí cần giao.
 import re
 import unicodedata
 import math
@@ -515,7 +515,7 @@ def build_tenant_competency_catalog(tenant) -> Dict[str, Any]:
 def is_skill_satisfied(required_skill: str, tech_skills_list: list, catalog: Dict[str, Any] = None) -> bool:
     """
     Evaluates whether a technician's skills satisfy the required work order skill.
-    Supports:
+    Hỗ trợ
     - Default 'GENERAL' / common maintenance (all techs qualify)
     - Code <-> Name bidirectional matching from tenant Master Data
     - Category & domain synonym matching (e.g. AUTOMATION <-> TỰ ĐỘNG HÓA)
@@ -569,7 +569,7 @@ def is_skill_satisfied(required_skill: str, tech_skills_list: list, catalog: Dic
 def is_certification_satisfied(required_cert: str, tech_certs_list: list, tech_user=None, catalog: Dict[str, Any] = None) -> bool:
     """
     Evaluates whether a technician has the required safety certification.
-    Supports:
+    Hỗ trợ
     - Code <-> Name equivalence
     - Structured UserCertification check with expiration tracking
     - Case-insensitive comparison
@@ -672,6 +672,7 @@ def check_floorplan_hard_constraint(tech, wo, catalog: Dict[str, Any] = None) ->
 
 
 # Tách điều kiện loại trừ khỏi các tiêu chí có thể bù trừ bằng điểm.
+# TRA CỨU | Phân công Hungarian. Tính chi phí ghép một kỹ thuật viên với một công việc.
 def evaluate_pair_cost(tech_profile, wo_slot, active_workload: int = 0,
                        has_in_progress: bool = False, current_time=None,
                        catalog: Dict[str, Any] = None,

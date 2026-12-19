@@ -1,4 +1,4 @@
-# So sánh hướng của hai vectơ khuôn mặt.
+# [Chấm công sinh trắc học] So sánh hướng của hai vectơ khuôn mặt.
 """
 Cosine Similarity & L2-Norm Linear Algebra Matcher (100% From-Scratch).
 Căn cứ Đề cương Đồ án Tốt nghiệp & Đặc tả Kỹ thuật Phase 11.7.
@@ -147,6 +147,7 @@ def calculate_cosine_similarity_from_scratch(
 
 
 # Đối chiếu điểm tương đồng với ngưỡng xác thực khuôn mặt.
+# TRA CỨU | Nhận diện khuôn mặt. So sánh độ tương đồng cosin với ngưỡng xác minh.
 def verify_face_cosine_similarity(
     live_vec: list[float],
     profile_vec: list[float],
@@ -156,7 +157,7 @@ def verify_face_cosine_similarity(
     Kiểm tra độ khớp khuôn mặt giữa vector thời gian thực từ camera
     và vector hồ sơ đăng ký trên Web với ngưỡng chuẩn 0.72.
 
-    Returns:
+    Kết quả trả về
         (is_verified: bool, similarity: float)
     """
     sim = calculate_cosine_similarity_from_scratch(live_vec, profile_vec)

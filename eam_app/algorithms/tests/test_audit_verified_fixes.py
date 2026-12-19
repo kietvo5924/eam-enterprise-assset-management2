@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử hồi quy các lỗi đã sửa.
 """
 Bộ kiểm thử hồi quy toàn diện cho đợt Deep Audit & Verified Fix (Phase 11.4 - 11.6 & Core Systems).
 Kiểm tra 15 hạng mục xác minh và sửa lỗi:

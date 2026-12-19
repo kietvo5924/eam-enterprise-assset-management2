@@ -1,4 +1,4 @@
-# Đóng gói tài liệu tra cứu khi mất mạng.
+# [Chatbot RAG] Đóng gói tài liệu tra cứu khi mất mạng.
 """
 Offline Edge Pre-fetch Package Generator (Rule 8, TC-RAG-09).
 Generates an offline synchronization package for mobile devices containing:

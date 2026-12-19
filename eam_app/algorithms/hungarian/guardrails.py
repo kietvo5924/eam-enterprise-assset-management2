@@ -1,4 +1,4 @@
-# Kiểm tra điều kiện áp dụng cho ghép kỹ thuật viên với vị trí trên phiếu.
+# [Phân công Hungarian] Kiểm tra điều kiện áp dụng cho ghép kỹ thuật viên với vị trí trên phiếu.
 """
 Guardrails and Pre/Post-processing Engines for Task 11.1 Hungarian Assignment
 """
@@ -69,6 +69,7 @@ def filter_task_dependencies(work_orders) -> Tuple[List[Any], List[Dict[str, Any
 
 
 # Tách nhu cầu nhân sự của một phiếu thành từng vị trí để ghép một người với một vị trí.
+# TRA CỨU | Tách phiếu cần nhiều người thành các vị trí để ghép từng kỹ thuật viên.
 def decompose_crew_slots(work_orders) -> List[WorkOrderSlot]:
     """
     Rule 6: Multi-Technician Crew Slot Decomposition
@@ -104,6 +105,7 @@ def sort_technicians_tie_breaker(technicians_qs) -> List[Any]:
 
 
 # Tìm xung đột khi nhiều phiếu cần cùng dụng cụ.
+# TRA CỨU | Tìm xung đột khi nhiều công việc cùng cần một dụng cụ.
 def detect_shared_tool_conflicts(assigned_slots: List[Tuple[Any, WorkOrderSlot]], tenant) -> List[Dict[str, Any]]:
     """
     Rule 5: Shared Tool Bottleneck Detection Guardrail

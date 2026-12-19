@@ -1,4 +1,4 @@
-# Kiểm tra điều kiện áp dụng cho dự báo tuổi thọ còn lại.
+# [Tuổi thọ còn lại RUL] Kiểm tra điều kiện áp dụng cho dự báo tuổi thọ còn lại.
 """
 The 10 Core Defense Guardrails for Predictive Maintenance RUL (Phase 11.5).
 Phòng vệ toàn diện: Khởi động nguội, Lọc Standby, Kẹp Phantom Recovery, Lọc đơn điệu vật lý,
@@ -264,6 +264,7 @@ class PredictiveRULGuardrails:
         return float(round(operating_rul_days / dc, 1))
 
     # Ước lượng độ bất định từ độ phân tán của nhiều lần dự đoán.
+    # TRA CỨU | Ước lượng độ bất định của dự đoán bằng Monte Carlo Dropout.
     @staticmethod
     def calculate_mc_dropout_uncertainty(predictions: List[float]) -> Dict[str, Any]:
         """
@@ -286,6 +287,7 @@ class PredictiveRULGuardrails:
         }
 
     # Phát hiện tuổi thọ tăng bất thường khi chưa có căn cứ sửa chữa.
+    # TRA CỨU | Kiểm tra phục hồi giả khi tuổi thọ dự đoán tăng bất thường.
     @staticmethod
     def check_phantom_recovery(
         model_predicted_rul: float,

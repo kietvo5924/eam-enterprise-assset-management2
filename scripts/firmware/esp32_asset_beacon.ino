@@ -1,4 +1,4 @@
-// Firmware phát tín hiệu Bluetooth nhận diện máy. Tệp này không đọc nhiệt độ hoặc độ rung.
+// ESP32 iBeacon | Phát tín hiệu Bluetooth BLE để nhận diện máy khi chấm công. Thiết bị này không đo nhiệt độ hay độ rung.
 /*
  * ==============================================================================
  * EAM ENTERPRISE ASSET MANAGEMENT — ESP32 UNIVERSAL ASSET PROXIMITY BEACON

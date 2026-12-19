@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử base.
+# Thao tác trình duyệt dùng lại khi kiểm thử các thao tác chung.
 from playwright.sync_api import Page, expect
 
 class BasePage:
@@ -13,7 +13,7 @@ class BasePage:
 
     # Đọc thông báo phản hồi trên màn hình.
     def get_toast(self, type="success"):
-        # We look for elements containing the success or danger classes that our UI templates use
+        # Tìm phần tử mang lớp success hoặc danger trong mẫu giao diện
         if type == "success":
             return self.page.locator('.text-success').first
         return self.page.locator('.text-danger').first

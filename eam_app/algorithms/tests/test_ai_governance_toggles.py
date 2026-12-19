@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử bật tắt chức năng AI.
 import uuid
 from django.test import TestCase
 from django.utils import timezone

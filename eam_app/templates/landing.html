@@ -16,7 +16,7 @@
 
 {% block body_content %}
 <div class="flex-1 min-h-0 overflow-y-auto bg-white text-neutral-800 scroll-smooth">
-  <!-- Top Navigation -->
+  <!-- Điều hướng đầu trang -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-neutral-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="/" class="flex items-center gap-2.5 no-underline shrink-0">
@@ -52,7 +52,7 @@
   </header>
 
   <main>
-    <!-- Hero Section -->
+    <!-- Phần giới thiệu chính -->
     <section class="eam-grid-bg border-b border-neutral-200 bg-neutral-50/70">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
         <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -155,7 +155,7 @@
       </div>
     </section>
 
-    <!-- Core Modules Section -->
+    <!-- Các phân hệ chính -->
     <section id="modules" class="scroll-mt-16 py-16 sm:py-20 bg-white border-b border-neutral-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl mb-12">
@@ -232,7 +232,7 @@
       </div>
     </section>
 
-    <!-- Operational Workflow Strip -->
+    <!-- Quy trình vận hành -->
     <section id="workflow" class="scroll-mt-16 py-14 sm:py-16 bg-neutral-50 border-b border-neutral-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -309,7 +309,7 @@
               <form id="landing-contact-form" method="post" action="{% url 'portal_contact' %}" class="space-y-4">
                 {% csrf_token %}
 
-                <!-- Honeypot field for anti-spam -->
+                <!-- Trường bẫy chống thư rác -->
                 <div class="hidden" aria-hidden="true">
                   <label for="contact-website">Website</label>
                   <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" />
@@ -412,7 +412,7 @@
     </section>
   </main>
 
-  <!-- Footer -->
+  <!-- Phần cuối -->
   <footer class="bg-neutral-50 border-t border-neutral-200 py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
       <div>&copy; 2026 EAM Enterprise Asset Management.</div>

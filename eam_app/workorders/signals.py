@@ -7,6 +7,7 @@ from assets.models import MeterReading
 
 
 # Thực hiện các bước liên quan sau khi phiếu hoàn tất.
+# TRA CỨU | Xử lý sự kiện sau khi hoàn thành phiếu công việc.
 @receiver(post_save, sender=WorkOrder)
 def on_work_order_completed(sender, instance, **kwargs):
     if kwargs.get('raw'):

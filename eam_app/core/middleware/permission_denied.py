@@ -7,10 +7,10 @@ from django.utils.deprecation import MiddlewareMixin
 
 class PermissionDeniedMiddleware(MiddlewareMixin):
     """
-    Middleware that intercepts PermissionDenied exceptions to return:
-    - A polished, branded HTML 403 error page for web browser navigation.
-    - A JSON response for API or AJAX fetch requests.
-    Works seamlessly in both DEBUG=True and production environments.
+    Chặn ngoại lệ PermissionDenied để chọn dạng phản hồi phù hợp.
+    - Trả trang HTML báo lỗi 403 khi truy cập bằng trình duyệt.
+    - Trả JSON cho yêu cầu API hoặc AJAX.
+    Áp dụng cả khi bật DEBUG và khi triển khai chính thức.
     """
     # Chuyển lỗi phát sinh sang phản hồi thích hợp.
     def process_exception(self, request, exception):
@@ -33,11 +33,11 @@ class PermissionDeniedMiddleware(MiddlewareMixin):
                 'code': 'PERMISSION_DENIED',
             }, status=403)
 
-        # Extract required permission if available (e.g. "... (user:read required).")
+        # Tách mã quyền cần có từ thông báo lỗi nếu có
         match = re.search(r'\((.*?)\s+required\)', error_msg)
         required_perm = match.group(1) if match else None
 
-        # Friendly permission names mapping
+        # Đổi mã quyền sang tên dễ hiểu
         perm_names = {
             'user:read': 'Xem danh sách người dùng (Read Users)',
             'user:create': 'Tạo người dùng mới (Create User)',

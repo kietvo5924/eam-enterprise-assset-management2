@@ -1,4 +1,4 @@
-# Điều kiện xác nhận hiện diện ở đầu và cuối công việc.
+# [Chấm công sinh trắc học] Điều kiện xác nhận hiện diện ở đầu và cuối công việc.
 """
 Gatekeeper Security Interlock (Cổng Gác 15 Phút & Khóa Hiện Trường Cổng 2).
 Căn cứ Đề cương Đồ án Tốt nghiệp & Đặc tả Kỹ thuật Phase 11.7.
@@ -21,12 +21,13 @@ from rest_framework.response import Response
 
 
 # Kiểm tra điều kiện hiện diện khi bắt đầu phiếu.
+# TRA CỨU | Kiểm tra điều kiện chấm công trước khi bắt đầu phiếu.
 def verify_start_work_order_gate(work_order, user) -> Response | None:
     """
     Cổng 1: Bắt buộc kiểm tra sự tồn tại của bản ghi điểm danh sinh trắc học
     hợp lệ trong vòng 15 phút gần nhất trước khi cho phép chuyển trạng thái IN_PROGRESS.
 
-    Returns:
+    Kết quả trả về
         None nếu thỏa mãn điều kiện mở khóa;
         Response (status 403) nếu vi phạm quy chuẩn an toàn.
     """
@@ -74,11 +75,12 @@ def verify_start_work_order_gate(work_order, user) -> Response | None:
 
 
 # Kiểm tra lại điều kiện hiện diện khi hoàn tất phiếu.
+# TRA CỨU | Xác minh hiện diện khi hoàn thành phiếu công việc.
 def verify_complete_work_order_gate(work_order, user, ble_verification_data: dict = None) -> Response | None:
     """
     Cổng 2: Kiểm tra sự hiện diện thực tế của thợ tại máy trước khi hoàn thành nghiệm thu.
 
-    Returns:
+    Kết quả trả về
         None nếu thỏa mãn điều kiện;
         Response (status 403) nếu thợ vắng mặt / không bắt được sóng ESP32.
     """

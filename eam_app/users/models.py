@@ -83,7 +83,7 @@ class User(AbstractBaseUser, BaseTenantModel):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # For Django Admin compatibility if needed
+    # Hỗ trợ trang quản trị Django khi cần
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
 
@@ -92,7 +92,7 @@ class User(AbstractBaseUser, BaseTenantModel):
     preferred_language = models.CharField(max_length=10, default='vi', blank=True, help_text="Ngôn ngữ ưu tiên cá nhân của người dùng")
 
     objects = UserManager()
-    all_objects = AllUserManager() # Bypassing tenant filter if needed
+    all_objects = AllUserManager() # Bỏ bộ lọc doanh nghiệp khi cần
 
     USERNAME_FIELD = 'username'
     REQUIRED_FIELDS = ['email']

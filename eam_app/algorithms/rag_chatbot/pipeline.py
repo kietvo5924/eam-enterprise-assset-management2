@@ -1,14 +1,14 @@
-# Từ câu hỏi hiện trường đến câu trả lời có kiểm tra an toàn.
+# [Chatbot RAG] Từ câu hỏi hiện trường đến câu trả lời có kiểm tra an toàn.
 """
-Comprehensive RAG Chatbot Pipeline Orchestrator (Rules 1-10, Specs Section 4.1).
-Integrates:
-1. Context-aware life-safety classifier (stops RAG on real emergencies)
-2. Slang & onomatopoeia query expansion
-3. Dual-stream PGVector retrieval (Parent-Child, tenant-isolated equipment vs global software guide)
-4. Similarity threshold tiers (<0.65 fallback, 0.65-0.75 amber warning, >=0.75 confident)
-5. Contradiction guard (preserves safety prohibitions)
-6. Real-time live inventory interlock (read-only, no deduction)
-7. Actionable Chat-to-WorkOrder draft generation (status='CREATED', draft only)
+Điều phối quy trình trợ lý RAG theo quy tắc 1 đến 10, mục 4.1 của đặc tả.
+Các thành phần phối hợp
+1. Đánh giá an toàn theo ngữ cảnh và dừng RAG khi có tình huống khẩn cấp thực sự
+2. Mở rộng câu hỏi chứa tiếng lóng và từ tượng thanh
+3. Truy xuất PGVector theo quan hệ cha con, tách tài liệu máy theo doanh nghiệp và dùng chung hướng dẫn phần mềm
+4. Dưới 0,65 dùng phương án dự phòng, từ 0,65 đến dưới 0,75 cảnh báo màu vàng, từ 0,75 có độ tin cậy cao
+5. Kiểm tra mâu thuẫn để giữ nguyên các điều cấm về an toàn
+6. Đọc tồn kho hiện tại mà không trừ vật tư
+7. Tạo phiếu nháp từ cuộc trò chuyện với status='CREATED'
 """
 
 import logging
@@ -37,7 +37,7 @@ SYSTEM_GUIDE_KEYWORDS = [
 
 
 STRONG_SOFTWARE_INDICATORS = [
-    # Pages & Modules
+    # Trang và phân hệ
     'trang tổng quan', 'tổng quan', 'dashboard', 'sơ đồ mặt bằng', 'floorplan',
     'trang cây tài sản', 'cây tài sản', 'cây thiết bị', 'danh mục tài sản', 'quản lý tài sản',
     'trang phiếu bảo trì', 'phiếu bảo trì', 'phiếu sửa chữa', 'phiếu wo', 'vòng đời phiếu',
@@ -53,7 +53,7 @@ STRONG_SOFTWARE_INDICATORS = [
     'người dùng', 'quản lý người dùng',
     'phân quyền', 'vai trò', 'quản lý vai trò',
     'đơn vị', 'tenant',
-    # General UI / Software indicators
+    # Từ khóa chung về giao diện và phần mềm
     'trang web có gì', 'hệ thống có gì', 'phần mềm có gì',
     'nút trên trang', 'nút này', 'nút', 'button', 'giao việc', 'bắt đầu sửa chữa', 
     'phần mềm eam', 'hệ thống eam', 
@@ -107,14 +107,14 @@ DYNAMIC_ACTION_INDICATORS = [
 # Nhận diện thao tác phần mềm mà người dùng cần hướng dẫn.
 def extract_software_action_query(prompt: str) -> str:
     """
-    For composite queries containing physical conditions and software intent
+    Khi câu hỏi vừa mô tả tình trạng máy vừa hỏi cách sử dụng phần mềm,
     (e.g., 'máy bơm bị xì nhớt thì bấm nút tạo phiếu ở đâu',
            'khi thiết bị gặp sự cố để tạo phiếu bảo trì thì bấm ở đâu'),
-    extracts the pure software action clause with its target object to maximize vector retrieval relevance.
+    tách thao tác và đối tượng cần xử lý để tìm vectơ liên quan hơn.
     """
     lower = prompt.lower().strip()
 
-    # Target objects / actions that ensure the extracted clause is meaningful and specific
+    # Đối tượng và thao tác giúp xác định cụ thể ý người hỏi
     target_terms = [
         'tạo phiếu', 'lập phiếu', 'phiếu bảo trì', 'phiếu sửa chữa', 'phiếu wo', 'báo hỏng',
         'thêm vật tư', 'nhập kho', 'xuất kho', 'phụ tùng', 'vật tư', 'linh kiện',
@@ -137,7 +137,7 @@ def extract_software_action_query(prompt: str) -> str:
 
 # Phân biệt câu hỏi về tính năng với câu hỏi kỹ thuật thiết bị.
 def is_system_feature_query(prompt: str, asset_context: Optional[Dict[str, Any]] = None) -> bool:
-    """Detects if query is asking about EAM software usage rather than machine repairs."""
+    """Nhận diện câu hỏi về cách dùng phần mềm EAM để phân biệt với sửa máy."""
     lower = prompt.lower().strip()
     
     # 1. Any direct inquiry about portal pages ("trang ...", "màn hình ...", "giao diện ...", "menu ...")
@@ -148,13 +148,13 @@ def is_system_feature_query(prompt: str, asset_context: Optional[Dict[str, Any]]
         lower.startswith('tab ') or ' tab ' in lower):
         return True
 
-    # 2. Check dynamic action indicators, strong indicators, and system guide keywords
+    # 2. Kiểm tra dấu hiệu thao tác, từ khóa đặc trưng và từ khóa hướng dẫn hệ thống
     has_action_indicator = any(k in lower for k in DYNAMIC_ACTION_INDICATORS)
     has_strong_indicator = any(k in lower for k in STRONG_SOFTWARE_INDICATORS)
     has_system_keyword = any(k in lower for k in SYSTEM_GUIDE_KEYWORDS)
 
     if has_action_indicator or has_strong_indicator or has_system_keyword:
-        # Check if the query is strictly physical machine fault troubleshooting
+        # Kiểm tra câu hỏi có chỉ đề cập lỗi vật lý của máy không
         machine_fault_terms = [
             'xì nhớt', 'xì dầu', 'rò rỉ', 'áp suất tụt', 'áp suất giảm',
             'quá nhiệt', 'kêu cọc cọc', 'nóng máy', 'rung lắc', 'hỏng bạc đạn', 'cháy nổ',
@@ -162,7 +162,7 @@ def is_system_feature_query(prompt: str, asset_context: Optional[Dict[str, Any]]
         ]
         has_machine_fault = any(term in lower for term in machine_fault_terms)
         
-        # If machine fault terms are present, only treat as system guide if explicit UI/software terms exist
+        # Khi có từ khóa lỗi máy, chỉ chọn hướng dẫn hệ thống nếu người dùng nói rõ về giao diện hoặc phần mềm
         if has_machine_fault:
             explicit_software = [
                 'nút', 'button', 'phần mềm', 'hệ thống', 'trang', 'màn hình',
@@ -172,7 +172,7 @@ def is_system_feature_query(prompt: str, asset_context: Optional[Dict[str, Any]]
             if not any(sw in lower for sw in explicit_software):
                 return False
 
-        # When asking about software actions or buttons, route to system guide even if asset_context exists
+        # Câu hỏi về nút bấm hoặc thao tác phần mềm vẫn đi theo hướng dẫn hệ thống dù có asset_context
         return True
 
     if asset_context and asset_context.get('model'):
@@ -182,6 +182,7 @@ def is_system_feature_query(prompt: str, asset_context: Optional[Dict[str, Any]]
 
 
 # Phân loại nguy cơ, tra tài liệu rồi kiểm tra câu trả lời trước khi gửi.
+# TRA CỨU | Chatbot RAG. Điểm vào xử lý câu hỏi và tổng hợp câu trả lời.
 def process_rag_query(
     prompt: str,
     asset_context: Optional[Dict[str, Any]] = None,
@@ -189,9 +190,9 @@ def process_rag_query(
     stream: bool = False
 ) -> Dict[str, Any]:
     """
-    Main entry point for processing an AI assistant technical query.
+    Điểm tiếp nhận câu hỏi kỹ thuật của trợ lý AI.
     """
-    # Step 1: Life-Safety Classification (Rule 1, Rule 6)
+    # Bước 1. Phân loại nguy cơ đe dọa tính mạng (quy tắc 1 và 6)
     safety_result = classify_safety_context(prompt)
     if safety_result['is_emergency']:
         return {
@@ -214,11 +215,11 @@ def process_rag_query(
             }
         }
 
-    # Step 2: Query Expansion (Rule 2)
+    # Bước 2. Mở rộng truy vấn (quy tắc 2)
     expansion_res = expand_slang_query(prompt, asset_context)
     expanded_query = expansion_res['expanded_query']
 
-    # Step 3: Determine query branch
+    # Bước 3. Chọn nhánh xử lý câu hỏi
     is_sys_guide = is_system_feature_query(prompt, asset_context)
 
     asset_model = None
@@ -229,7 +230,7 @@ def process_rag_query(
         manufacture_year = asset_context.get('manufactureYear') or asset_context.get('manufacture_year')
         serial_number = asset_context.get('serialNumber') or asset_context.get('serial_number')
 
-        # Auto-lookup asset metadata from database if assetId is provided
+        # Tra thông tin tài sản trong cơ sở dữ liệu khi có assetId
         asset_id = asset_context.get('assetId') or asset_context.get('asset_id')
         if asset_id and (not asset_model or not serial_number):
             try:
@@ -248,8 +249,8 @@ def process_rag_query(
             except Exception:
                 pass
 
-    # Step 4: Multi-source PGVector Retrieval (Rule 4, Rule 5)
-    # For system guides, query directly with user prompt to avoid English technical slang pollution
+    # Bước 4. Truy xuất nhiều nguồn bằng PGVector (quy tắc 4 và 5)
+    # Dùng nguyên câu hỏi về hệ thống để tránh nhiễu do bổ sung tiếng lóng kỹ thuật tiếng Anh
     search_query = prompt if is_sys_guide else expanded_query
 
     retrieved_chunks = retrieve_relevant_chunks(
@@ -262,7 +263,7 @@ def process_rag_query(
         limit=4
     )
 
-    # For system guides, if query contains a compound condition, perform dual retrieval with action intent
+    # Với câu hỏi có nhiều điều kiện, tìm thêm theo ý định thao tác phần mềm
     if is_sys_guide:
         action_intent = extract_software_action_query(prompt)
         if action_intent and action_intent.lower() != search_query.lower():
@@ -284,11 +285,11 @@ def process_rag_query(
                             merged.append(c)
                     retrieved_chunks = merged[:4]
 
-    # Step 5: Similarity Tier Classification (Rule 10, TC-RAG-12)
+    # Bước 5. Phân mức tương đồng (quy tắc 10, TC-RAG-12)
     top_score = retrieved_chunks[0]['similarity'] if retrieved_chunks else 0.0
     tier_info = classify_similarity_tier(top_score)
 
-    # Safe Fallback when score < 0.65
+    # Chọn câu trả lời an toàn khi điểm dưới 0,65
     if tier_info['isFallback'] or not retrieved_chunks:
         return {
             "success": True,
@@ -309,7 +310,7 @@ def process_rag_query(
             }
         }
 
-    # Step 6: Parent-Child Context Assembly & Diagram Anchors
+    # Bước 6. Ghép ngữ cảnh từ đoạn cha và con, gắn điểm tham chiếu sơ đồ
     parent_sections = []
     all_diagram_anchors = []
     cited_sources = []
@@ -325,7 +326,7 @@ def process_rag_query(
             seen_parent.add(p_content)
             parent_sections.append(p_content)
 
-            # Categorize text stream
+            # Phân loại luồng văn bản
             src_type = chunk['source_type']
             if src_type == 'TACIT_WORK_ORDER':
                 prov = chunk.get('provenance_wo_code') or 'Lịch sử xưởng'
@@ -353,10 +354,10 @@ def process_rag_query(
 
     full_context = "\n\n".join(parent_sections)
 
-    # Step 7: Live Inventory Interlock (Rule 7)
+    # Bước 7. Đối chiếu tồn kho hiện tại (quy tắc 7)
     inventory_items = check_live_inventory(full_context + " " + prompt, tenant_id=tenant_id)
 
-    # Step 8: Build Prompt & Synthesize Response
+    # Bước 8. Soạn chỉ dẫn cho mô hình và tổng hợp câu trả lời
     system_prompt = (
         "Bạn là Trợ lý AI Bảo trì Hiện trường thông minh trong hệ thống Quản lý Tài sản Doanh nghiệp (EAM).\n"
         "Nguyên tắc cốt lõi:\n"
@@ -373,10 +374,10 @@ def process_rag_query(
     gen_result = ollama.generate(prompt=expanded_query, system_prompt=system_prompt, stream=stream)
     raw_reply = gen_result.get('response', '')
 
-    # If fallback synthesizer returned template, format cleanly with real retrieved chunks
+    # Nếu nhận mẫu trả lời dự phòng, điền các đoạn thực sự truy xuất được
     if gen_result.get('source') == 'FALLBACK_SYNTHESIZER':
         if is_sys_guide or system_texts:
-            # Extract the exact matching section for the queried page/feature
+            # Tách đúng mục hướng dẫn của trang hoặc chức năng được hỏi
             extracted_section = parent_sections[0] if parent_sections else full_context
             if extracted_section.startswith("### ℹ️ HƯỚNG DẪN TÍNH NĂNG HỆ THỐNG EAM:"):
                 raw_reply = extracted_section
@@ -393,16 +394,16 @@ def process_rag_query(
                 f"### 2. 💡 MẸO THỰC TẾ TẠI NHÀ MÁY:\n{tacit_part}"
             )
 
-    # Step 9: Contradiction Guard (Rule 1, Rule 8)
+    # Bước 9. Kiểm tra mâu thuẫn (quy tắc 1 và 8)
     # Đối chiếu sau khi sinh câu trả lời vì chỉ cần thiếu một từ phủ định là hướng dẫn có thể đảo nghĩa.
     guard_res = check_negation_contradiction(raw_reply, full_context)
     final_reply = guard_res['safe_reply']
 
-    # Prepend amber warning if in medium confidence tier
+    # Thêm cảnh báo màu vàng ở đầu khi độ tin cậy trung bình
     if tier_info.get('warning'):
         final_reply = f"{tier_info['warning']}\n\n{final_reply}"
 
-    # Step 10: Actionable Work Order Draft (Rule 9)
+    # Bước 10. Tạo bản nháp phiếu công việc (quy tắc 9)
     actionable_draft = None
     if not is_sys_guide:
         draft_title = f"Khắc phục sự cố {prompt[:50]}"

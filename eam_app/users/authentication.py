@@ -4,17 +4,18 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.response import Response
 from rest_framework import status
 
+# TRA CỨU | Đăng nhập API. Kiểm tra tài khoản và tạo thông tin trả về cho ứng dụng.
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     # Kiểm tra tính hợp lệ giữa các trường dữ liệu.
     def validate(self, attrs):
-        # We override validate to mimic the Java backend's login logic
+        # Ghi đè validate để giữ cách đăng nhập như phiên bản Java
         username = attrs.get(self.username_field)
         password = attrs.get('password')
 
         from users.models import User
         
-        # In Java, it iterates over all tenants to find the user.
-        # In Django, we can just query all_objects to bypass tenant filter
+        # Bản Java lần lượt tìm người dùng trong từng doanh nghiệp.
+        # Trong Django, truy vấn all_objects để tìm tài khoản trước khi biết doanh nghiệp
         user = User.all_objects.filter(username=username).first()
         
         if user and user.check_password(password):
@@ -24,11 +25,11 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             if user.status == 'INACTIVE':
                 return {'error': 'User account is inactive'}
             
-            # Generate token
+            # Tạo mã xác thực
             refresh = self.get_token(user)
             access_token = refresh.access_token
             
-            # Roles and permissions
+            # Vai trò và quyền hạn
             roles_str = ",".join(user.roles.values_list('name', flat=True))
             perms_set = set()
             for role in user.roles.prefetch_related('permissions').all():
@@ -76,7 +77,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
                 "success": False,
                 "message": data['error'],
                 "data": None
-            }, status=status.HTTP_200_OK) # Java usually returns 200 with error message in ApiResponse
+            }, status=status.HTTP_200_OK) # Bản Java thường trả mã 200 và đặt lỗi trong ApiResponse
             
         if data is None:
              return Response({
@@ -97,7 +98,7 @@ from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 class CustomTokenRefreshView(TokenRefreshView):
     # Tiếp nhận và xử lý dữ liệu gửi lên qua CustomTokenRefreshView.
     def post(self, request, *args, **kwargs):
-        # Support both 'refreshToken' (Flutter) and 'refresh' (SimpleJWT)
+        # Chấp nhận cả 'refreshToken' của Flutter và 'refresh' của SimpleJWT
         data = request.data.copy() if hasattr(request.data, 'copy') else dict(request.data)
         if 'refreshToken' in data and 'refresh' not in data:
             data['refresh'] = data['refreshToken']

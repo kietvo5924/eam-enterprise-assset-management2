@@ -148,7 +148,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 24),
           children: [
-            // Custom Horizontal Date Picker
+            // Chọn ngày theo chiều ngang
             Container(
               padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: const BoxDecoration(
@@ -265,7 +265,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
             ),
 
-            // Content Area
+            // Vùng nội dung
             Padding(
               padding: EdgeInsets.only(top: scheduleForDay == null ? 48 : 0),
               child: _isLoading
@@ -353,7 +353,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Shift Card
+          // Thẻ ca làm việc
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -427,7 +427,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
           const SizedBox(height: 20),
 
-          // Duty Zone & Floorplan Card
+          // Thẻ khu vực trực và mặt bằng
           if (status == 'ON_DUTY' && dutyZone != null)
             Container(
               padding: const EdgeInsets.all(20),

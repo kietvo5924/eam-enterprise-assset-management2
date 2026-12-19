@@ -6,7 +6,7 @@
 
 {% block content %}
 <div class="bg-transparent h-full flex flex-col space-y-4 sm:space-y-5">
-  <!-- Page Header (Compact) -->
+  <!-- Đầu trang -->
   <div class="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200/60 shadow-[0_4px_20px_rgb(0,0,0,0.03)] relative overflow-hidden shrink-0 group">
     <div class="absolute top-0 right-0 -mr-32 -mt-32 w-[400px] h-[400px] rounded-full bg-gradient-to-bl from-primary-200/40 via-primary-50/20 to-transparent blur-3xl opacity-60 pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
     <div class="absolute bottom-0 left-0 -ml-32 -mb-32 w-64 h-64 rounded-full bg-gradient-to-tr from-info/10 to-transparent blur-3xl opacity-50 pointer-events-none"></div>
@@ -34,7 +34,7 @@
     </div>
   </div>
 
-  <!-- Metrics Dashboard (Compact) -->
+  <!-- Tổng hợp chỉ số -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 shrink-0">
     <div class="bg-white rounded-xl p-3.5 sm:p-4 border border-neutral-200/60 shadow-sm hover:shadow-md transition relative overflow-hidden group">
       <div class="absolute top-0 right-0 w-20 h-20 bg-primary-50/50 rounded-bl-full -mr-3 -mt-3 transition-transform group-hover:scale-110"></div>
@@ -89,11 +89,11 @@
     </div>
   </div>
 
-  <!-- Main Table Container -->
+  <!-- Khung bảng chính -->
   <div class="bg-white rounded-2xl border border-neutral-200/60 shadow-[0_4px_25px_rgb(0,0,0,0.03)] flex-1 flex flex-col overflow-hidden relative">
     <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-300 via-primary-500 to-primary-600"></div>
     
-    <!-- Search Bar (Compact) -->
+    <!-- Ô tìm kiếm -->
     <div class="p-3 sm:p-4 border-b border-neutral-100/80 bg-white/40 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 relative z-10">
       <div class="relative w-full sm:max-w-md">
         <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 text-base"></i>
@@ -167,7 +167,7 @@
       </table>
     </div>
     
-    <!-- Pagination UI -->
+    <!-- Điều khiển phân trang -->
     <div class="p-3 sm:p-4 border-t border-neutral-100 flex items-center justify-between bg-white shrink-0 rounded-b-2xl">
       <div class="text-xs text-neutral-500 font-medium" id="page-info">
         Trang 1 / 1
@@ -179,7 +179,7 @@
     </div>
   </div>
 </div>
-<!-- Tenant Modal (Compact) -->
+<!-- Hộp thoại doanh nghiệp -->
 <div id="tenant-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-neutral-900/60 backdrop-blur-sm p-3 sm:p-4">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col relative z-10 transition-transform transform scale-95" id="tenant-modal-content">
     <div class="p-4 sm:p-5 border-b border-neutral-100 flex justify-between items-center bg-white relative shrink-0">
@@ -241,7 +241,7 @@
   </div>
 </div>
 
-<!-- Admin Modal (Compact) -->
+<!-- Hộp thoại quản trị viên -->
 <div id="admin-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-neutral-900/60 backdrop-blur-sm p-3 sm:p-4">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col relative z-10 transition-transform transform scale-95" id="admin-modal-content">
     <div class="p-4 sm:p-5 border-b border-neutral-100 flex justify-between items-center bg-white relative shrink-0">
@@ -285,7 +285,7 @@
   </div>
 </div>
 
-<!-- Drawer for Admins (Compact) -->
+<!-- Bảng quản trị viên -->
 <div id="admins-drawer" class="hidden fixed inset-0 z-[100]">
   <div class="absolute inset-0 bg-neutral-900/60 backdrop-blur-sm" onclick="closeAdminsDrawer()"></div>
   <div class="absolute right-0 top-0 bottom-0 w-full max-w-xl bg-white shadow-2xl flex flex-col transform transition-transform translate-x-full duration-300" id="admins-drawer-content">
@@ -310,7 +310,7 @@
         <p class="text-xs text-neutral-500">Đang tải danh sách quản trị viên...</p>
       </div>
       <div id="admins-list" class="space-y-3">
-        <!-- Admins list injected here -->
+        <!-- Nơi điền danh sách quản trị viên -->
       </div>
     </div>
   </div>
@@ -384,7 +384,7 @@
         filterTenants();
     }
 
-    // Tenant Modal
+    // Hộp thoại doanh nghiệp
     // Mở biểu mẫu doanh nghiệp.
     function openTenantModal(id='', name='', code='', plan='FREE', status='ACTIVE') {
         document.getElementById('tenant-modal').classList.remove('hidden');
@@ -485,7 +485,7 @@
         }
     }
 
-    // Admin Modal
+    // Hộp thoại quản trị viên
     // Mở biểu mẫu quản trị viên.
     function openAdminModal(tenantId, adminId='', username='') {
         document.getElementById('admin-modal').classList.remove('hidden');
@@ -570,7 +570,7 @@
         });
     }
 
-    // Admins Drawer
+    // Bảng quản trị viên
     // Mở danh sách quản trị.
     function openAdminsDrawer(tenantId) {
         document.getElementById('admins-drawer').classList.remove('hidden');

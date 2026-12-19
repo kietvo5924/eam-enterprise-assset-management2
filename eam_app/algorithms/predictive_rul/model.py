@@ -1,6 +1,6 @@
-# Mô hình ước tính tuổi thọ từ chuỗi dữ liệu vận hành.
+# [Tuổi thọ còn lại RUL] Mô hình ước tính tuổi thọ từ chuỗi dữ liệu vận hành.
 """
-LSTM Neural Network Architecture & Dual-Engine (PyTorch + Pure NumPy) Inference.
+Kiến trúc mạng LSTM và hai cách suy luận bằng PyTorch hoặc NumPy thuần.
 Hỗ trợ Monte Carlo Dropout (M=20) để định lượng độ bất định (Rule 6).
 """
 
@@ -28,12 +28,12 @@ if HAS_TORCH:
     class PyTorchLSTMRULPredictor(nn.Module):
         """
         Kiến trúc mạng nơ-ron hồi quy 2 lớp LSTM thuần CPU:
-        - Layer 1: nn.LSTM(4, 64, batch_first=True)
-        - Layer 2: nn.Dropout(0.20)
-        - Layer 3: nn.LSTM(64, 32, batch_first=True)
-        - Layer 4: nn.Dropout(0.20)
-        - Layer 5: nn.Linear(32, 1)
-        - Activation: nn.ReLU()
+        - Lớp 1 dùng nn.LSTM(4, 64, batch_first=True)
+        - Lớp 2 dùng nn.Dropout(0.20)
+        - Lớp 3 dùng nn.LSTM(64, 32, batch_first=True)
+        - Lớp 4 dùng nn.Dropout(0.20)
+        - Lớp 5 dùng nn.Linear(32, 1)
+        - Hàm kích hoạt nn.ReLU()
         """
         # Khởi tạo PyTorchLSTMRULPredictor từ input_dim, hidden_1, hidden_2.
         def __init__(self, input_dim=FEATURE_DIM, hidden_1=LSTM_HIDDEN_DIM_1, hidden_2=LSTM_HIDDEN_DIM_2, dropout=MC_DROPOUT_RATE):
@@ -47,7 +47,7 @@ if HAS_TORCH:
 
         # Truyền dữ liệu qua các lớp của mạng.
         def forward(self, x):
-            # x: Tensor (batch_size, 30, 4)
+            # Đầu vào x có kích thước (batch_size, 30, 4)
             out, _ = self.lstm1(x)
             out = self.dropout1(out)
             out, _ = self.lstm2(out)
@@ -108,7 +108,7 @@ class NumpyLSTMRULPredictor:
         W_gate1 = rng.uniform(-scale1, scale1, (4 * self.hidden_1, self.input_dim))
         U_gate1 = rng.uniform(-scale1, scale1, (4 * self.hidden_1, self.hidden_1))
         b_gate1 = np.zeros(4 * self.hidden_1)
-        b_gate1[self.hidden_1:2 * self.hidden_1] = 1.0  # Forget gate bias = 1.0
+        b_gate1[self.hidden_1:2 * self.hidden_1] = 1.0  # Độ lệch của cổng quên bằng 1.0
 
         # Trọng số tầng LSTM 2
         W_gate2 = rng.uniform(-scale2, scale2, (4 * self.hidden_2, self.hidden_1))
@@ -135,6 +135,7 @@ class NumpyLSTMRULPredictor:
         return (x * mask) / keep_prob
 
     # Tính một lượt dự báo.
+    # TRA CỨU | LSTM dự đoán tuổi thọ còn lại RUL. Tính một lượt lan truyền tiến.
     def forward_one_pass(self, sequence_30x4: np.ndarray, apply_dropout: bool = True) -> float:
         """
         Thực hiện một lượt lan truyền xuôi (Forward pass).
@@ -163,10 +164,10 @@ class NumpyLSTMRULPredictor:
             h1 = o_t * np.tanh(c1)
             lstm1_out[t] = h1
 
-        # Layer 2: Dropout 1
+        # Lớp 2. Lần áp dụng Dropout đầu tiên
         lstm1_out = self._apply_inverted_dropout(lstm1_out, self.dropout_rate, training=apply_dropout)
 
-        # Forward LSTM Layer 2
+        # Lan truyền tiến qua lớp LSTM thứ hai
         W2 = self.weights['W_gate2']
         U2 = self.weights['U_gate2']
         b2 = self.weights['b_gate2']
@@ -189,7 +190,7 @@ class NumpyLSTMRULPredictor:
         # Layer 4: Dropout 2 trên hidden state cuối cùng
         last_hidden = self._apply_inverted_dropout(h2, self.dropout_rate, training=apply_dropout)
 
-        # Layer 5: Linear FC + ReLU
+        # Lớp 5. Kết nối đầy đủ rồi áp dụng ReLU
         raw_pred = float(np.squeeze(np.dot(self.weights['W_fc'], last_hidden) + self.weights['b_fc']))
 
         # Cơ chế physics-informed degradation adjustment:
@@ -205,7 +206,7 @@ class NumpyLSTMRULPredictor:
         return max(0.0, min(RUL_MAX_CLIP_DAYS, calibrated_rul))
 
 
-# Singleton Model Instance
+# Dùng chung một thể hiện mô hình
 _GLOBAL_MODEL = None
 
 # Lấy mô hình dự báo thời gian sử dụng còn lại.

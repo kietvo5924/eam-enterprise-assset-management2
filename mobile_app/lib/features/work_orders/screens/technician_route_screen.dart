@@ -52,7 +52,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
   bool _isPlaying = false;
   Timer? _playbackTimer;
 
-  // Animation controllers
+  // Điều khiển hiệu ứng
   late AnimationController _dashAnimController;
   late AnimationController _pulseAnimController;
 
@@ -789,7 +789,7 @@ class _TechnicianRouteScreenState extends State<TechnicianRouteScreen>
         ),
         const SizedBox(height: 8),
 
-        // Zoom controls
+        // Điều khiển thu phóng
         Container(
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.96),

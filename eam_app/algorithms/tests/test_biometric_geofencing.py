@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử chấm công sinh trắc học và phạm vi BLE.
 """
 Test Suite for Phase 11.7: Smart Field Biometric Attendance & Micro-Geofencing.
 Implements Acceptance Verification Matrix TC-BIO-01 to TC-BIO-14:

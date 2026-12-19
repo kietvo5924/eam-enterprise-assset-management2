@@ -146,7 +146,7 @@ class AssistantService {
     final actionSummary = data['actionSummary']?.toString();
     final reply = data['reply']?.toString() ?? 'Không nhận được câu trả lời từ hệ thống.';
 
-    // Semantic relevance
+    // Độ liên quan ngữ nghĩa
     SemanticRelevance? semanticRelevance;
     if (data['semanticRelevance'] is Map<String, dynamic>) {
       semanticRelevance = SemanticRelevance.fromJson(
@@ -154,7 +154,7 @@ class AssistantService {
       );
     }
 
-    // Diagram anchors
+    // Điểm tham chiếu sơ đồ
     final diagramAnchors = <DiagramAnchor>[];
     if (data['diagramAnchors'] is List) {
       for (final item in data['diagramAnchors'] as List) {
@@ -164,7 +164,7 @@ class AssistantService {
       }
     }
 
-    // Inventory items
+    // Vật tư trong kho
     final inventoryAvailability = <InventoryItem>[];
     if (data['inventoryAvailability'] is List) {
       for (final item in data['inventoryAvailability'] as List) {
@@ -174,7 +174,7 @@ class AssistantService {
       }
     }
 
-    // Actionable work order draft
+    // Bản nháp phiếu công việc có thể thao tác
     WorkOrderDraft? actionableWorkOrderDraft;
     if (data['actionableWorkOrderDraft'] is Map<String, dynamic>) {
       actionableWorkOrderDraft = WorkOrderDraft.fromJson(
@@ -182,7 +182,7 @@ class AssistantService {
       );
     }
 
-    // Cited sources
+    // Nguồn trích dẫn
     final citedSources = <CitedSource>[];
     if (data['citedSources'] is List) {
       for (final item in data['citedSources'] as List) {

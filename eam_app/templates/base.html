@@ -163,7 +163,7 @@
     
     <div class="h-screen flex flex-col overflow-hidden bg-neutral-50">
       {% block body_content %}
-      <!-- Header -->
+      <!-- Phần đầu -->
       <header class="bg-white border-b border-neutral-200 h-14 flex justify-between items-center z-50 shadow-sm shrink-0 w-full relative px-1 sm:px-4">
         <div class="flex items-center h-full min-w-0">
           <div class="w-10 sm:w-16 h-full flex items-center justify-center shrink-0 border-r border-transparent">
@@ -225,7 +225,7 @@
             </div>
           </div>
 
-          <!-- Brand Theme Palette Selector -->
+          <!-- Chọn bảng màu thương hiệu -->
           <div class="relative notranslate" id="theme-selector-container">
             <button id="theme-selector-btn" type="button" aria-label="Chọn màu giao diện" class="w-8 h-8 rounded-lg hover:bg-neutral-100 flex items-center justify-center text-neutral-600 hover:text-primary transition-colors cursor-pointer border border-neutral-200/80 bg-white shadow-xs" title="Đổi màu sắc chủ đạo">
               <span id="current-theme-dot" class="w-3.5 h-3.5 rounded-full bg-primary ring-2 ring-white shadow-xs"></span>
@@ -258,16 +258,16 @@
             </div>
           </div>
 
-          <!-- Notification Bell Component -->
+          <!-- Chuông thông báo -->
           <div class="relative" id="notification-bell-container">
             <button id="notification-bell-btn" type="button" aria-label="Thông báo" class="w-8 h-8 rounded-full hover:bg-neutral-100 flex items-center justify-center text-neutral-600 hover:text-primary relative transition-colors cursor-pointer focus:outline-none">
               <i class="ph ph-bell text-lg"></i>
               <span id="notification-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-danger text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm ring-2 ring-white">0</span>
             </button>
             
-            <!-- Notification Dropdown -->
+            <!-- Danh sách thông báo thả xuống -->
             <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-[calc(100vw-24px)] max-w-sm sm:w-96 bg-white border border-neutral-200 rounded-2xl shadow-2xl z-50 overflow-hidden text-neutral-800">
-              <!-- Header -->
+              <!-- Phần đầu -->
               <div class="px-4 pt-3 pb-2 bg-neutral-50/80 border-b border-neutral-100">
                 <div class="flex items-center justify-between mb-2">
                   <div class="flex items-center gap-2">
@@ -311,14 +311,14 @@
                 </div>
               </div>
 
-              <!-- Notification List Container -->
+              <!-- Khung danh sách thông báo -->
               <div id="notification-list" class="max-h-[360px] overflow-y-auto divide-y divide-neutral-100">
-                <!-- Loading State -->
+                <!-- Trạng thái đang tải -->
                 <div id="notification-loading" class="py-8 text-center text-neutral-400 text-xs flex flex-col items-center gap-2">
                   <i class="ph ph-spinner animate-spin text-xl text-primary"></i>
                   <span>Đang tải thông báo...</span>
                 </div>
-                <!-- Empty State -->
+                <!-- Khi chưa có dữ liệu -->
                 <div id="notification-empty" class="hidden py-10 text-center flex flex-col items-center justify-center px-4">
                   <div class="w-12 h-12 rounded-full bg-neutral-100 text-neutral-400 flex items-center justify-center mb-2 text-2xl">
                     <i class="ph ph-bell-slash"></i>
@@ -330,7 +330,7 @@
                 <div id="notification-items" class="divide-y divide-neutral-100"></div>
               </div>
 
-              <!-- Footer -->
+              <!-- Phần cuối -->
               <div class="p-2.5 bg-neutral-50/90 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
                 <span class="text-[11px] text-neutral-400">Thông báo thời gian thực</span>
                 <button id="notification-refresh-btn" type="button" class="text-[11px] font-medium text-neutral-600 hover:text-primary flex items-center gap-1 cursor-pointer transition-colors">
@@ -366,22 +366,22 @@
         </div>
       </header>
 
-      <!-- Main Content Area -->
+      <!-- Vùng nội dung chính -->
       <main class="flex-1 overflow-hidden relative flex">
-        <!-- Sidebar -->
+        <!-- Thanh bên -->
         <nav id="sidebar" class="fixed inset-y-0 left-0 z-50 md:static md:z-40 w-64 bg-white border-r border-neutral-200 flex flex-col transition-all duration-300 shrink-0 shadow-2xl md:shadow-sm overflow-hidden -translate-x-full md:translate-x-0">
           <div class="flex-1 overflow-y-auto overflow-x-hidden pb-4 scrollbar-hide">
             <div class="px-4 pt-4 pb-2">
               <p class="sidebar-text text-[10px] font-bold text-neutral-400 uppercase tracking-[0.18em] mb-2 whitespace-nowrap transition-opacity duration-300 opacity-100">KHÔNG GIAN LÀM VIỆC</p>
             </div>
             <div class="flex flex-col gap-0.5 px-3">
-              <!-- Dashboard (Everyone) -->
+              <!-- Tổng quan cho mọi người -->
               <a href="{% url 'portal_dashboard' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_dashboard' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_dashboard' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-squares-four text-lg shrink-0"></i>
                 <span class="sidebar-text font-medium text-sm whitespace-nowrap transition-opacity duration-300 opacity-100">Tổng quan</span>
               </a>
 
-              <!-- Asset Registry -->
+              <!-- Sổ tài sản -->
               {% if 'asset:read' in user_permissions %}
               <a href="{% url 'portal_asset_registry' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_asset_registry' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_asset_registry' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-cube text-lg shrink-0"></i>
@@ -395,7 +395,7 @@
               </div>
               {% endif %}
 
-              <!-- Work Orders -->
+              <!-- Phiếu công việc -->
               {% if 'work_order:read' in user_permissions %}
               <a href="{% url 'portal_work_orders' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_work_orders' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_work_orders' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-clipboard-text text-lg shrink-0"></i>
@@ -409,7 +409,7 @@
               </div>
               {% endif %}
 
-              <!-- Workforce & Tools -->
+              <!-- Nhân lực và dụng cụ -->
               {% if 'workforce:read' in user_permissions or 'work_order:read' in user_permissions or 'user:read' in user_permissions %}
               <a href="{% url 'portal_workforce_tools' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_workforce_tools' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_workforce_tools' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-toolbox text-lg shrink-0"></i>
@@ -423,7 +423,7 @@
               </div>
               {% endif %}
 
-              <!-- Maintenance (PM Plans) -->
+              <!-- Kế hoạch bảo trì định kỳ PM -->
               {% if 'pm_plan:read' in user_permissions %}
               <a href="{% url 'portal_pm_plans' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_pm_plans' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_pm_plans' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-calendar-check text-lg shrink-0"></i>
@@ -437,7 +437,7 @@
               </div>
               {% endif %}
 
-              <!-- Reports -->
+              <!-- Báo cáo -->
               {% if 'reports:read' in user_permissions or is_system_admin %}
               <a href="{% url 'portal_reports' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_reports' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_reports' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-chart-line-up text-lg shrink-0"></i>
@@ -451,7 +451,7 @@
               </div>
               {% endif %}
 
-              <!-- Cost Forecasting (Task 11.6) -->
+              <!-- Dự báo chi phí (11.6) -->
               {% if 'cost_forecast:read' in user_permissions or 'reports:read' in user_permissions or is_system_admin %}
               <a href="{% url 'portal_cost_forecasting' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_cost_forecasting' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_cost_forecasting' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-trend-up text-lg shrink-0"></i>
@@ -459,7 +459,7 @@
               </a>
               {% endif %}
 
-              <!-- Inventory -->
+              <!-- Kho vật tư -->
               {% if 'inventory:read' in user_permissions %}
               <a href="{% url 'portal_inventory' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_inventory' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_inventory' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-package text-lg shrink-0"></i>
@@ -478,7 +478,7 @@
               <p class="sidebar-text text-[10px] font-bold text-neutral-400 uppercase tracking-[0.18em] mb-2 whitespace-nowrap transition-opacity duration-300 opacity-100">HỆ THỐNG & QUẢN TRỊ</p>
             </div>
             <div class="flex flex-col gap-0.5 px-3">
-              <!-- Users -->
+              <!-- Người dùng -->
               {% if 'user:read' in user_permissions %}
               <a href="{% url 'portal_users' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_users' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_users' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-users text-lg shrink-0"></i>
@@ -492,7 +492,7 @@
               </div>
               {% endif %}
 
-              <!-- Roles -->
+              <!-- Vai trò -->
               {% if 'role:read' in user_permissions %}
               <a href="{% url 'portal_roles' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_roles' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_roles' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-shield-check text-lg shrink-0"></i>
@@ -506,7 +506,7 @@
               </div>
               {% endif %}
 
-              <!-- Asset Config -->
+              <!-- Cấu hình tài sản -->
               {% if 'asset_category:read' in user_permissions or 'asset:read' in user_permissions %}
               <a href="{% url 'portal_asset_categories' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_asset_categories' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_asset_categories' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-tag text-lg shrink-0"></i>
@@ -520,7 +520,7 @@
               </div>
               {% endif %}
 
-              <!-- Settings -->
+              <!-- Cài đặt -->
               {% if 'tenant:read' in user_permissions %}
               <a href="{% url 'portal_settings' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_settings' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_settings' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-gear text-lg shrink-0"></i>
@@ -534,7 +534,7 @@
               </div>
               {% endif %}
 
-              <!-- AI Knowledge Hub (Task 11.9) -->
+              <!-- Kho tri thức AI (11.9) -->
               {% if 'assistant:manage_knowledge' in user_permissions or 'tenant:update' in user_permissions or is_system_admin %}
               <a href="/admin/rag-knowledge/" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.path == '/admin/rag-knowledge/' or request.resolver_match.url_name == 'portal_rag_knowledge' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.path == '/admin/rag-knowledge/' or request.resolver_match.url_name == 'portal_rag_knowledge' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-brain text-lg shrink-0"></i>
@@ -543,7 +543,7 @@
               {% endif %}
 
 
-              <!-- Audit Logs -->
+              <!-- Nhật ký hệ thống -->
               {% if 'audit_logs:read' in user_permissions %}
               <a href="{% url 'portal_audit_logs' %}" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group h-10 overflow-hidden {% if request.resolver_match.url_name == 'portal_audit_logs' %}bg-primary-50 text-primary font-semibold{% else %}text-neutral-600 hover:bg-neutral-100{% endif %}">
                 <i class="{% if request.resolver_match.url_name == 'portal_audit_logs' %}ph-fill{% else %}ph group-hover:text-primary transition-colors{% endif %} ph-file-text text-lg shrink-0"></i>
@@ -567,7 +567,7 @@
             </div>
           </div>
           
-          <!-- User card (CRM-style) -->
+          <!-- Thẻ người dùng -->
           <div class="sidebar-card mt-auto p-3 overflow-hidden transition-opacity duration-300 opacity-100">
             <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3 flex items-center gap-3 w-56">
               <div class="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shrink-0">
@@ -589,7 +589,7 @@
         </nav>
         <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-40 md:hidden transition-opacity"></div>
 
-        <!-- Content Router -->
+        <!-- Điều hướng nội dung -->
         <div class="flex-1 flex flex-col min-w-0 bg-neutral-50 overflow-y-auto relative">
           <!-- Topbar (Compact CRM-style: search + breadcrumb) -->
           <header class="h-11 bg-white/90 backdrop-blur-md border-b border-neutral-200 flex items-center justify-between px-3 sm:px-5 shrink-0 z-40 sticky top-0 shadow-xs">
@@ -600,7 +600,7 @@
             </div>
             
             <div class="flex items-center gap-3 shrink-0 pl-4">
-              <!-- Search -->
+              <!-- Tìm kiếm -->
               <div class="relative hidden md:block">
                 <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-sm"></i>
                 <input type="text" placeholder="Tìm kiếm tài nguyên..." class="w-64 pl-8 pr-3 py-1 bg-neutral-50 border border-neutral-200 rounded-lg text-xs focus:outline-none focus:border-primary focus:bg-white focus:ring-1 focus:ring-primary/20 transition-all" />
@@ -624,7 +624,7 @@
       {% endblock %}
     </div>
 
-    <!-- Change Password Modal -->
+    <!-- Hộp thoại đổi mật khẩu -->
     <div id="change-password-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
       <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col">
         <div class="px-6 py-4 border-b border-neutral-200 flex justify-between items-center bg-neutral-50 shrink-0">
@@ -652,10 +652,10 @@
       </div>
     </div>
 
-    <!-- Notification Detail Modal -->
+    <!-- Chi tiết thông báo -->
     <div id="notification-detail-modal" class="hidden fixed inset-0 z-[120] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4">
       <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
-        <!-- Modal Header -->
+        <!-- Tiêu đề hộp thoại -->
         <div class="px-6 py-4 border-b border-neutral-200 flex justify-between items-center bg-neutral-50/90 shrink-0">
           <div class="flex items-center gap-2.5">
             <div id="notif-modal-icon-container" class="w-8 h-8 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center text-lg shrink-0">
@@ -671,38 +671,38 @@
           </button>
         </div>
 
-        <!-- Modal Body -->
+        <!-- Nội dung hộp thoại -->
         <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
-          <!-- Badges & Time Row -->
+          <!-- Nhãn và thời gian -->
           <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-neutral-100 text-xs">
             <div class="flex items-center gap-2" id="notif-modal-badges">
-              <!-- Dynamically populated -->
+              <!-- Điền theo dữ liệu -->
             </div>
             <span id="notif-modal-time" class="text-neutral-400 text-xs flex items-center gap-1 font-medium">
               <i class="ph ph-clock text-xs"></i> <span>Vừa xong</span>
             </span>
           </div>
 
-          <!-- Title -->
+          <!-- Tiêu đề -->
           <div>
             <label class="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-1">Tiêu đề</label>
             <h4 id="notif-modal-title" class="text-sm font-bold text-neutral-900 leading-snug"></h4>
           </div>
 
-          <!-- Message -->
+          <!-- Thông điệp -->
           <div>
             <label class="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-1">Nội dung chi tiết</label>
             <div id="notif-modal-message" class="p-3.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-700 leading-relaxed whitespace-pre-wrap"></div>
           </div>
 
-          <!-- Sender & Target Info -->
+          <!-- Người gửi và đối tượng nhận -->
           <div id="notif-modal-meta" class="text-xs text-neutral-500 bg-neutral-50/50 p-2.5 rounded-lg border border-neutral-100 flex flex-wrap items-center justify-between gap-2">
             <span id="notif-modal-sender" class="flex items-center gap-1.5"><i class="ph ph-user"></i> Người gửi: Hệ thống</span>
             <span id="notif-modal-target" class="text-[11px] text-neutral-400"></span>
           </div>
         </div>
 
-        <!-- Modal Footer -->
+        <!-- Cuối hộp thoại -->
         <div class="px-5 sm:px-6 py-3.5 bg-neutral-50 border-t border-neutral-200 flex flex-wrap justify-between items-center gap-2 shrink-0">
           <button type="button" onclick="document.getElementById('notification-detail-modal').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-neutral-600 hover:text-neutral-900 bg-neutral-200/80 hover:bg-neutral-300/80 rounded-lg transition-colors">
             Đóng
@@ -798,7 +798,7 @@
       });
       resetInactivityTimeout();
 
-      // Helper to get CSRF token
+      // Lấy mã CSRF
       // Đọc mã xác thực yêu cầu của Django.
       function getCsrfToken() {
           const el = document.querySelector('[name=csrfmiddlewaretoken]');
@@ -838,7 +838,7 @@
           return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
       }
 
-      // Notification Bell Logic
+      // Xử lý chuông thông báo
       const tenantId = '{{ current_tenant.id|default:"" }}';
       const isUserAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
 
@@ -1049,7 +1049,7 @@
               const isActionable = Boolean(item.is_actionable || item.isActionable);
               const actionStatus = (item.action_status || item.actionStatus || 'NOT_APPLICABLE').toUpperCase();
 
-              // Icon mapping by category
+              // Chọn biểu tượng theo loại
               let iconClass = 'ph-bell';
               if (category === 'WORK_ORDER') iconClass = 'ph-wrench';
               else if (category === 'MAINTENANCE') iconClass = 'ph-gear';
@@ -1058,7 +1058,7 @@
               else if (category === 'FINANCE') iconClass = 'ph-currency-circle-dollar';
               else if (category === 'SYSTEM') iconClass = 'ph-shield-warning';
 
-              // Severity badge
+              // Nhãn mức độ nghiêm trọng
               let severityBadge = '';
               if (severity === 'CRITICAL') {
                   severityBadge = '<span class="text-[9px] px-1.5 py-0.5 rounded font-bold bg-danger-50 text-danger border border-danger-200">KHẨN CẤP</span>';
@@ -1070,7 +1070,7 @@
                   severityBadge = '<span class="text-[9px] px-1.5 py-0.5 rounded font-medium bg-neutral-100 text-neutral-600 border border-neutral-200">THÔNG TIN</span>';
               }
 
-              // Actionable tag
+              // Nhãn yêu cầu thao tác
               let actionBadge = '';
               if (isActionable) {
                   if (actionStatus === 'PENDING') {
@@ -1080,7 +1080,7 @@
                   }
               }
 
-              // Sender name snapshot
+              // Tên người gửi tại thời điểm gửi
               const senderName = (item.sender && item.sender.name) ? item.sender.name : (item.sender_name_snapshot || '');
               const senderHtml = senderName ? `<span class="text-[10px] text-neutral-400 flex items-center gap-1" title="Người gửi: ${escapeHtml(senderName)}"><i class="ph ph-user text-[10px]"></i> ${escapeHtml(senderName)}</span>` : '';
 
@@ -1154,19 +1154,19 @@
                   item.isRead = true;
               }
 
-              // Set Title & Message
+              // Đặt tiêu đề và nội dung
               const titleEl = document.getElementById('notif-modal-title');
               const msgEl = document.getElementById('notif-modal-message');
               if (titleEl) titleEl.innerText = item.title || '';
               if (msgEl) msgEl.innerText = item.message || '';
 
-              // Set Time
+              // Đặt thời gian
               const timeAgo = formatTimeAgo(item.created_at || item.createdAt);
               const exactDate = (item.created_at || item.createdAt) ? new Date(item.created_at || item.createdAt).toLocaleString('vi-VN') : '';
               const timeEl = document.getElementById('notif-modal-time');
               if (timeEl) timeEl.innerHTML = `<i class="ph ph-clock text-xs"></i> <span>${timeAgo} (${exactDate})</span>`;
 
-              // Category & Icon
+              // Loại và biểu tượng
               const cat = (item.category || 'SYSTEM').toUpperCase();
               let iconClass = 'ph-bell';
               let catName = 'Hệ thống';
@@ -1181,7 +1181,7 @@
               const iconEl = document.getElementById('notif-modal-icon');
               if (iconEl) iconEl.className = `ph ${iconClass}`;
 
-              // Badges
+              // Nhãn trạng thái
               const severity = (item.severity || 'INFO').toUpperCase();
               let sevBadge = '<span class="text-[10px] px-2 py-0.5 rounded font-bold bg-neutral-100 text-neutral-700">THÔNG TIN</span>';
               if (severity === 'CRITICAL') {
@@ -1206,12 +1206,12 @@
               const badgesEl = document.getElementById('notif-modal-badges');
               if (badgesEl) badgesEl.innerHTML = `${sevBadge} ${actBadge}`;
 
-              // Sender
+              // Người gửi
               const senderName = (item.sender && item.sender.name) ? item.sender.name : (item.sender_name_snapshot || 'Hệ thống tự động');
               const senderEl = document.getElementById('notif-modal-sender');
               if (senderEl) senderEl.innerHTML = `<i class="ph ph-user"></i> Người gửi: <b>${escapeHtml(senderName)}</b>`;
 
-              // Action Buttons
+              // Các nút thao tác
               const resolveBtn = document.getElementById('notif-modal-resolve-btn');
               if (resolveBtn) {
                   if (isActionable && actionStatus === 'PENDING') {
@@ -1349,7 +1349,7 @@
                   });
                   if (res.ok) {
                       this.updateBadge(0, false);
-                      // Update visible items
+                      // Cập nhật các mục đang hiện
                       document.querySelectorAll('.notification-item').forEach(itemEl => {
                           itemEl.classList.remove('bg-primary-50/25');
                           itemEl.classList.add('opacity-70', 'bg-white');
@@ -1580,7 +1580,7 @@
           });
       }
 
-      // Bind mark all read button
+      // Gắn sự kiện đánh dấu đã đọc tất cả
       const markAllBtn = document.getElementById('notification-mark-all-read-btn');
       if (markAllBtn) {
           markAllBtn.addEventListener('click', (e) => {
@@ -1590,7 +1590,7 @@
           });
       }
 
-      // Bind refresh button
+      // Gắn sự kiện tải lại
       const refreshBtn = document.getElementById('notification-refresh-btn');
       if (refreshBtn) {
           refreshBtn.addEventListener('click', (e) => {
@@ -1711,7 +1711,7 @@
           window.NotificationBell.startPolling();
       }
 
-      // Change Password Submit Logic
+      // Gửi yêu cầu đổi mật khẩu
       const cpForm = document.getElementById('change-password-form');
       if (cpForm) {
           cpForm.addEventListener('submit', function(e) {
@@ -1802,12 +1802,12 @@
 
         container.appendChild(toast);
 
-        // Animate slide-in
+        // Hiệu ứng trượt vào
         requestAnimationFrame(() => {
           toast.classList.remove('translate-y-3', 'opacity-0');
         });
 
-        // Auto remove after 4.5s
+        // Tự xóa sau 4,5 giây
         setTimeout(() => {
           toast.classList.add('opacity-0', 'translate-y-3');
           setTimeout(() => toast.remove(), 300);
@@ -1928,10 +1928,10 @@
       }
     </style>
     <div id="ai-assistant-widget-container" class="notranslate" style="position: fixed; bottom: 80px; right: 24px; z-index: 40;">
-      <!-- Circular FAB Button (60px) -->
+      <!-- Nút nổi tròn 60 px -->
       <button id="ai-assistant-fab" onclick="toggleAIAssistantChat()" title="Trợ lý Kỹ thuật AI RAG" class="w-[60px] h-[60px] rounded-full bg-primary hover:bg-primary-600 text-white shadow-2xl flex items-center justify-center cursor-pointer transition-transform transform hover:scale-105 active:scale-95 relative group border-2 border-white/60">
         <i class="ph-fill ph-robot text-3xl"></i>
-        <!-- Context Badge -->
+        <!-- Nhãn ngữ cảnh -->
         <span id="ai-context-indicator" class="hidden absolute top-0 right-0 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full animate-ping"></span>
         <span id="ai-context-dot" class="hidden absolute top-0 right-0 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full"></span>
         <span class="absolute right-[70px] bg-neutral-900/90 text-white text-xs px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-md">
@@ -1939,9 +1939,9 @@
         </span>
       </button>
 
-      <!-- Chat Popup Drawer (400 x 620px) -->
+      <!-- Khung trò chuyện 400 × 620 px -->
       <div id="ai-assistant-drawer" class="hidden fixed bottom-6 right-6 w-[400px] h-[620px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-48px)] bg-white rounded-2xl shadow-2xl border border-neutral-200 flex flex-col overflow-hidden z-[45]">
-        <!-- Header -->
+        <!-- Phần đầu -->
         <div class="bg-primary text-white px-4 py-3 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
@@ -1967,7 +1967,7 @@
           </div>
         </div>
 
-        <!-- Quick Action Chips -->
+        <!-- Gợi ý thao tác nhanh -->
         <div class="bg-neutral-50 border-b border-neutral-200 p-2 flex gap-1.5 overflow-x-auto shrink-0 scrollbar-none text-[11px]">
           <button type="button" onclick="sendActionChip('Quy trình bảo dưỡng định kỳ SOP')" class="px-2.5 py-1 bg-white hover:bg-primary-50 hover:text-primary rounded-full border border-neutral-200 whitespace-nowrap text-neutral-600 transition-colors shadow-2xs font-medium cursor-pointer">
             🔍 Quy trình SOP
@@ -1986,9 +1986,9 @@
           </button>
         </div>
 
-        <!-- Messages Body -->
+        <!-- Nội dung tin nhắn -->
         <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-neutral-50/60 text-xs">
-          <!-- Welcome Message -->
+          <!-- Lời chào -->
           <div class="flex items-start gap-2">
             <div class="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <i class="ph-fill ph-robot text-base"></i>
@@ -2112,7 +2112,7 @@
         const assetId = (windowAssetContext && windowAssetContext.assetId) || '7253e5a2-dd25-4378-8f83-c4da326ef053';
         const msgContainer = document.getElementById('ai-chat-messages');
 
-        // Show user request
+        // Hiện yêu cầu người dùng
         const userMsgHtml = `
           <div class="flex items-start justify-end gap-2">
             <div class="bg-emerald-600 text-white p-3 rounded-2xl rounded-tr-xs shadow-2xs max-w-[85%] font-medium">
@@ -2191,7 +2191,7 @@
 
         const msgContainer = document.getElementById('ai-chat-messages');
 
-        // Append User Message
+        // Thêm tin nhắn của người dùng
         const userMsgHtml = `
           <div class="flex items-start justify-end gap-2">
             <div class="bg-primary text-white p-3 rounded-2xl rounded-tr-xs shadow-2xs max-w-[85%] leading-relaxed font-medium">
@@ -2201,7 +2201,7 @@
         `;
         msgContainer.insertAdjacentHTML('beforeend', userMsgHtml);
 
-        // Append Loading Indicator
+        // Hiện trạng thái đang tải
         const loadingId = 'ai-loading-' + Date.now();
         const loadingHtml = `
           <div id="${loadingId}" class="flex items-center gap-2">
@@ -2255,7 +2255,7 @@
       function renderAIResponse(userPrompt, data) {
         const msgContainer = document.getElementById('ai-chat-messages');
 
-        // 1. Relevance Badge
+        // 1. Nhãn độ liên quan
         let simBadge = '';
         if (data.semanticRelevance) {
           const tier = data.semanticRelevance.tier;
@@ -2269,10 +2269,10 @@
           }
         }
 
-        // 2. Format Body Content
+        // 2. Định dạng nội dung
         let formattedReply = formatMarkdownText(data.reply || '');
 
-        // 3. Diagram Anchors
+        // 3. Điểm tham chiếu sơ đồ
         let diagramsHtml = '';
         if (data.diagramAnchors && data.diagramAnchors.length > 0) {
           diagramsHtml = '<div class="mt-2.5 pt-2 border-t border-neutral-100 space-y-1.5"><div class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Neo sơ đồ kỹ thuật:</div>';
@@ -2295,7 +2295,7 @@
           diagramsHtml += '</div>';
         }
 
-        // 4. Live Inventory Interlock
+        // 4. Đối chiếu tồn kho hiện tại
         let inventoryHtml = '';
         if (data.inventoryAvailability && data.inventoryAvailability.length > 0) {
           inventoryHtml = '<div class="mt-2.5 pt-2 border-t border-neutral-100 space-y-1.5"><div class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Tồn kho phụ tùng thực tế:</div>';
@@ -2339,7 +2339,7 @@
           `;
         }
 
-        // 6. Feedback buttons (👍 / 👎)
+        // 6. Nút phản hồi 👍 / 👎
         const feedbackHtml = `
           <div class="flex items-center justify-between pt-2 border-t border-neutral-100 mt-2 text-[10px] text-neutral-400">
             <span>Phản hồi hữu ích?</span>
@@ -2457,14 +2457,14 @@
       function formatMarkdownText(text) {
         if (!text) return '';
         let escaped = escapeHtml(text);
-        // Headings
+        // Các tiêu đề
         escaped = escaped.replace(/### (.*?)\n/g, '<h5 class="font-bold text-neutral-900 mt-2 mb-1">$1</h5>');
         escaped = escaped.replace(/## (.*?)\n/g, '<h4 class="font-bold text-neutral-900 mt-2 mb-1">$1</h4>');
-        // Bold
+        // In đậm
         escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
-        // Quotes
+        // Trích dẫn
         escaped = escaped.replace(/&gt; (.*?)\n/g, '<blockquote class="border-l-2 border-red-500 pl-2 text-red-700 bg-red-50 py-1 my-1">$1</blockquote>');
-        // Newlines
+        // Xuống dòng
         escaped = escaped.replace(/\n/g, '<br/>');
         return escaped;
       }

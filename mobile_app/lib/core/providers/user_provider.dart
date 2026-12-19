@@ -48,7 +48,7 @@ class UserProvider extends ChangeNotifier {
             .deleteOrphanedAssets(_tenantId)
             .catchError((_) => 0);
       } catch (e) {
-        // Ignore DB init/cleanup errors
+        // Bỏ qua lỗi khởi tạo hoặc dọn cơ sở dữ liệu
       }
     }
   }

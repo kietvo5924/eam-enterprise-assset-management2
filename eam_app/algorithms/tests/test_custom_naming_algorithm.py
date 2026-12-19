@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử tên kỹ năng riêng của doanh nghiệp.
 """
 Unit and Integration Test Suite: Custom Enterprise Naming in Hungarian Algorithm
 Verifies that custom skills, certifications, and categories named according to

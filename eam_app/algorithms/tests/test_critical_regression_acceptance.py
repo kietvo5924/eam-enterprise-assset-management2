@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử hồi quy các tình huống nghiệm thu quan trọng.
 """
 Kiểm thử hồi quy trọng yếu (Supplemental Acceptance Verification) trên PostgreSQL độc lập:
 1. Tồn kho và định giá (Inventory & Valuation Engine)

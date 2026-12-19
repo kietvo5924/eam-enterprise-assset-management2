@@ -10,22 +10,22 @@ class AuditMiddleware:
     def __call__(self, request):
         user_id = 'system'
         
-        # If authenticated via session
+        # Xác thực bằng phiên đăng nhập
         if hasattr(request, 'user') and request.user.is_authenticated:
             user_id = str(request.user.id)
         else:
-            # Check JWT token
+            # Kiểm tra mã JWT
             auth_header = request.headers.get('Authorization')
             if auth_header and auth_header.startswith('Bearer '):
                 token = auth_header.split(' ')[1]
                 try:
                     from rest_framework_simplejwt.tokens import AccessToken
                     access_token = AccessToken(token)
-                    # We configured USER_ID_CLAIM to 'sub' which holds username. 
-                    # But if we need user UUID, maybe it's not in the token. 
-                    # Wait, in authentication.py we put username in 'username' and 'sub'.
-                    # Let's just store the username as user_id for auditing, matching Java which might use user ID string.
-                    # Java says: userId = ((CustomUserDetails) auth.getPrincipal()).getId().toString();
+                    # Trường USER_ID_CLAIM được cấu hình là 'sub' để chứa tên đăng nhập.
+                    # Mã JWT có thể không chứa UUID người dùng.
+                    # Đối chiếu cách gán username và sub trong authentication.py.
+                    # Dùng tên đăng nhập làm user_id trong nhật ký thao tác.
+                    # Bản Java chuyển mã người dùng thành chuỗi bằng getId().toString().
                     user_id = access_token.get('userId', 'system')
                 except Exception:
                     pass

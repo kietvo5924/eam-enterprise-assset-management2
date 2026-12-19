@@ -49,7 +49,7 @@ class TenantMiddleware:
             auth_tenant_id = jwt_tenant_id or (getattr(forced_user, 'tenant_id', None) if forced_user else None)
             is_super = jwt_is_superuser or (getattr(forced_user, 'is_superuser', False) if forced_user else False)
 
-            # Security check: if user is authenticated and attempts to access another tenant
+            # Kiểm tra trường hợp người dùng đã đăng nhập cố truy cập doanh nghiệp khác
             # Đối chiếu doanh nghiệp trong yêu cầu với tài khoản đăng nhập trước khi cho truy cập dữ liệu.
             if header_tenant_id and auth_tenant_id and not is_super:
                 if str(header_tenant_id) != str(auth_tenant_id):
@@ -66,7 +66,7 @@ class TenantMiddleware:
                         {'error': 'Tenant context is missing! A valid tenant_id is required to access data.'},
                         status=400
                     )
-                # For non-API routes, let the view/login_required decorator handle it
+                # Với đường dẫn ngoài API, để hàm xử lý hoặc login_required kiểm tra
             else:
                 set_current_tenant(tenant_id)
         else:

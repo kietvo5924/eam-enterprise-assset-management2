@@ -1,4 +1,4 @@
-# Chuẩn bị dữ liệu lịch sử cho dự báo chi phí.
+# [Dự báo chi phí QRF] Chuẩn bị dữ liệu lịch sử cho dự báo chi phí.
 """
 Feature Engineering Pipeline cho Dự báo Chi phí & Ngân sách Bảo trì (Task 11.6).
 Trích xuất 16 đặc trưng chuỗi thời gian đa biến, bóc tách nợ kỹ thuật tồn đọng,

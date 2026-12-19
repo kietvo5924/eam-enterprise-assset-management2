@@ -1,7 +1,7 @@
 # Kiểm tra hiện diện tại máy khi thực hiện phiếu.
 """
-Attendance & Biometric API Views (Phase 11.7).
-Endpoints:
+API chấm công và sinh trắc học (11.7).
+Các đường dẫn API
     POST /api/v1/biometric/enroll/
     POST /api/v1/attendance/check-in/
     POST /api/v1/attendance/verify-presence/
@@ -158,6 +158,7 @@ class BiometricEnrollView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
 
+# TRA CỨU | API chấm công tại hiện trường.
 class AttendanceCheckInView(APIView):
     """
     POST /api/v1/attendance/check-in/

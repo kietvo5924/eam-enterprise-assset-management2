@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử dashboard.
+# Thao tác trình duyệt dùng lại khi kiểm thử bảng tổng quan KPI.
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
 

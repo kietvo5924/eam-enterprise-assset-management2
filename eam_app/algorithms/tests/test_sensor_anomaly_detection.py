@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử phát hiện bất thường cảm biến.
 """
 Automated Test Suite for Task 11.4 — Condition Monitoring & Inspection Anomaly Detection.
 Covers all 12 Acceptance Criteria & Edge Cases (TC-ANOM-01 through TC-ANOM-12).

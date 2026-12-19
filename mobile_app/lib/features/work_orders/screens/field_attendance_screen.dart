@@ -191,6 +191,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
   }
 
   // Bắt đầu nhận diện trên luồng hình ảnh.
+  // TRA CỨU | Nhận diện khuôn mặt từ camera khi chấm công.
   Future<void> _startLiveFaceScan() async {
     // Các khung hình đến liên tiếp. Không mở lượt đối chiếu khác khi lượt trước chưa kết thúc.
     if (_isScanningFace || _isProcessingBiometric || _isFacePassed) return;
@@ -334,7 +335,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header Card
+                // Thẻ tiêu đề
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -369,7 +370,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                 ),
                 const SizedBox(height: 14),
 
-                // Step indicator
+                // Chỉ báo bước hiện tại
                 Row(
                   children: [
                     _buildStepBubble(1, 'Sóng ESP32 BLE', _currentStep >= 1, _bleResult?.isWithinRange == true),
@@ -408,7 +409,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                   const SizedBox(height: 16),
                 ],
 
-                // Content based on Step
+                // Nội dung theo bước
                 if (_currentStep == 1) _buildBleStepContent() else _buildFaceStepContent(),
               ],
             ),
@@ -538,7 +539,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
           ),
           const SizedBox(height: 24),
 
-          // BLE Status info
+          // Trạng thái Bluetooth BLE
           if (_isScanningBle)
             const Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -646,7 +647,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
             ),
           const SizedBox(height: 24),
 
-          // Actions
+          // Thao tác
           if (_bleResult?.isWithinRange == true)
             ElevatedButton(
               onPressed: () {
@@ -760,7 +761,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
           ),
           const SizedBox(height: 14),
 
-          // Live Camera Viewfinder Oval
+          // Khung ngắm camera hình bầu dục
           Center(
             child: Container(
               width: 196,
@@ -780,7 +781,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      // 1. Live Camera Stream
+                      // 1. Hình ảnh trực tiếp từ camera
                       if (_cameraController != null && _cameraController!.value.isInitialized)
                         FittedBox(
                           fit: BoxFit.cover,
@@ -831,7 +832,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                           ),
                         ),
 
-                      // 3. Animated Laser Scanning Line
+                      // 3. Hiệu ứng tia quét
                       if (_isScanningFace && !_isFacePassed)
                         AnimatedBuilder(
                           animation: _scanLineController,
@@ -864,7 +865,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                           },
                         ),
 
-                      // 4. Processing Overlay
+                      // 4. Lớp phủ khi xử lý
                       if (_isProcessingBiometric)
                         Container(
                           color: Colors.black.withValues(alpha: 0.55),
@@ -899,7 +900,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
                           ),
                         ),
 
-                      // 5. Success Overlay
+                      // 5. Lớp phủ khi thành công
                       if (_isFacePassed)
                         Container(
                           color: const Color(0xFF052E16).withValues(alpha: 0.7),
@@ -938,7 +939,7 @@ class _FieldAttendanceScreenState extends State<FieldAttendanceScreen>
           ),
           const SizedBox(height: 20),
 
-          // Guidance & Status Badges
+          // Hướng dẫn và nhãn trạng thái
           if (_isScanningFace)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

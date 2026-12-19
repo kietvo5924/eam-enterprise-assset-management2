@@ -4,7 +4,7 @@ from users.models import Permission
 # Cung cấp quyền người dùng cho giao diện.
 def user_permissions(request):
     """
-    Context processor providing active user's permissions, roles, and admin status to all templates.
+    Cung cấp quyền, vai trò và trạng thái quản trị của người dùng cho các mẫu giao diện.
     """
     if not hasattr(request, 'user') or not request.user.is_authenticated:
         return {

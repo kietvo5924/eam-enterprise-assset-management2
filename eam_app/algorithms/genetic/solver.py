@@ -1,8 +1,8 @@
-# Tìm phương án cho bài toán lập lịch nhiều ca.
+# [Lập lịch di truyền GA] Tìm phương án cho bài toán lập lịch nhiều ca.
 """
-Core Evolution Loop & Solver for Task 11.2 GA Workload Scheduling.
-Implements Rule 5 (Adaptive Stagnation Mutation), Elitism (TC-GA-01),
-and Real-time Generation Progress Callbacks.
+Vòng lặp tiến hóa và bộ giải lập lịch bằng thuật toán di truyền GA (11.2).
+Khi tiến hóa đình trệ, điều chỉnh đột biến theo quy tắc 5. Bảo toàn cá thể ưu tú (TC-GA-01)
+và báo tiến độ theo từng thế hệ.
 """
 import numpy as np
 from typing import List, Dict, Any, Callable, Optional
@@ -19,9 +19,10 @@ from .fitness import evaluate_individual_fitness
 from .pareto import extract_pareto_front_solutions
 
 
+# TRA CỨU | Thuật toán di truyền GA. Vòng lặp tiến hóa qua các thế hệ nằm trong run.
 class MaintenanceGAScheduler:
     """
-    Genetic Algorithm Engine for Multi-Objective Maintenance Workload Scheduling.
+    Lập lịch bảo trì đa mục tiêu bằng thuật toán di truyền.
     """
     # Khởi tạo MaintenanceGAScheduler từ work_orders, technicians, config.
     def __init__(self,
@@ -62,7 +63,7 @@ class MaintenanceGAScheduler:
         self.planning_horizon_days = int(planning_horizon_days or 7)
         self.allow_reassign_assigned = bool(allow_reassign_assigned)
 
-        # Convert to lightweight representations
+        # Chuyển sang cấu trúc dữ liệu gọn để đánh giá nhiều lần
         self.tasks = [
             GATask(
                 wo,
@@ -101,7 +102,7 @@ class MaintenanceGAScheduler:
 
     # Lặp qua các thế hệ và theo dõi mức cải thiện điểm.
     def run(self) -> Dict[str, Any]:
-        """Executes full genetic evolution across generations."""
+        """Chạy quá trình tiến hóa qua các thế hệ."""
         if not self.tasks or not self.techs:
             return {
                 "bestFitness": 0.0,
@@ -111,7 +112,7 @@ class MaintenanceGAScheduler:
                 "paretoSolutions": []
             }
 
-        # 1. Initialize Population (20% Heuristic Seeds + 80% Random Safe)
+        # 1. Khởi tạo quần thể gồm 20% cá thể theo kinh nghiệm và 80% ngẫu nhiên có kiểm soát
         self.population = initialize_population(
             pop_size=self.pop_size,
             tasks=self.tasks,
@@ -122,9 +123,9 @@ class MaintenanceGAScheduler:
         n_techs = len(self.techs)
         elitism_k = max(1, int(self.pop_size * ELITISM_RATIO))
 
-        # 2. Evolution Loop
+        # 2. Vòng lặp tiến hóa
         for gen in range(1, self.max_gen + 1):
-            # Evaluate fitness of all individuals
+            # Tính độ thích nghi của từng cá thể
             fitness_values = []
             for ind in self.population:
                 f_val = evaluate_individual_fitness(
@@ -141,7 +142,7 @@ class MaintenanceGAScheduler:
             current_gen_best = max(fitness_values)
             current_gen_avg = round(float(np.mean(fitness_values)), 1)
 
-            # Rule 5: Stagnation Detection & Adaptive Cataclysmic Mutation
+            # Quy tắc 5. Phát hiện đình trệ để tăng mức đột biến
             # Chỉ coi là tiến bộ khi điểm vượt mốc tham chiếu theo hệ số 1,001 để tránh nhiễu nhỏ.
             if current_gen_best <= (self.best_fitness * 1.001):
                 self.stagnation_count += 1
@@ -151,9 +152,9 @@ class MaintenanceGAScheduler:
 
             # Khi điểm gần như đứng yên liên tiếp, tăng xác suất đột biến trong một số vòng để thử lịch khác.
             if self.stagnation_count >= STAGNATION_THRESHOLD:
-                # Trigger Cataclysmic Mutation Burst
+                # Kích hoạt đợt đột biến mạnh
                 self.cataclysmic_burst_remaining = CATACLYSMIC_BURST_GENERATIONS
-                self.stagnation_count = 0  # Reset counter
+                self.stagnation_count = 0  # Đặt lại bộ đếm
 
             if self.cataclysmic_burst_remaining > 0:
                 self.mutation_rate = CATACLYSMIC_MUTATION_RATE
@@ -161,10 +162,10 @@ class MaintenanceGAScheduler:
             else:
                 self.mutation_rate = DEFAULT_MUTATION_RATE
 
-            # Sort population descending by fitness
+            # Xếp cá thể theo độ thích nghi giảm dần
             self.population.sort(key=lambda ind: ind.fitness, reverse=True)
 
-            # Record convergence milestone (every 10 generations or first/last)
+            # Ghi mốc hội tụ ở thế hệ đầu, cuối và mỗi 10 thế hệ
             if gen == 1 or gen % 10 == 0 or gen == self.max_gen:
                 self.convergence_history.append({
                     "generation": gen,
@@ -181,15 +182,15 @@ class MaintenanceGAScheduler:
                 break
 
             # -------------------------------------------------------------
-            # 3. Next Generation Assembly: Elitism + Crossover + Mutation
+            # 3. Tạo thế hệ mới bằng bảo toàn cá thể ưu tú, lai ghép và đột biến
             # -------------------------------------------------------------
             new_generation = []
 
-            # TC-GA-01: Elitism Preservation (Top 5% copied verbatim)
+            # TC-GA-01. Sao chép nguyên trạng 5% cá thể tốt nhất
             for top_i in range(elitism_k):
                 new_generation.append(self.population[top_i].clone())
 
-            # Fill remaining population
+            # Tạo các cá thể còn thiếu cho đủ kích thước quần thể
             while len(new_generation) < self.pop_size:
                 p1 = tournament_select(self.population)
                 p2 = tournament_select(self.population)
@@ -220,7 +221,7 @@ class MaintenanceGAScheduler:
             self.population = new_generation
 
         # -------------------------------------------------------------
-        # 4. Extract Top 3 Pareto Front Solutions (Rule 9)
+        # 4. Chọn ba phương án trên biên Pareto (quy tắc 9)
         # -------------------------------------------------------------
         start_d_str = self.planning_start_date.strftime("%Y-%m-%d") if self.planning_start_date else timezone.localtime(self.current_time).date().strftime("%Y-%m-%d")
         from datetime import timedelta

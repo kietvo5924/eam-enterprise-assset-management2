@@ -17,6 +17,7 @@ def success_response(data=None, message="Success"):
         "data": data
     }, status=status.HTTP_200_OK)
 
+# TRA CỨU | API tra cứu nhật ký thao tác.
 class AuditLogListView(APIView):
     permission_classes = [IsAuthenticated]
     

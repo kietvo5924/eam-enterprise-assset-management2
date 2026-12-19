@@ -1,4 +1,4 @@
-# Các tham số và giới hạn dùng trong tra cứu tài liệu kỹ thuật.
+# [Chatbot RAG] Các tham số và giới hạn dùng trong tra cứu tài liệu kỹ thuật.
 """
 Constants and configurations for Task 11.9: Intelligent AI Assistant / Chatbot (RAG).
 Includes:

@@ -1,4 +1,4 @@
-# Ngưỡng phân loại vận tốc rung theo cấu hình thiết bị.
+# [Bất thường cảm biến] Ngưỡng phân loại vận tốc rung theo cấu hình thiết bị.
 # Đọc ngưỡng rung riêng của máy, dùng cấu hình mặc định nếu chưa thiết lập.
 def get_iso_thresholds_for_asset(asset=None) -> dict:
     """
@@ -36,6 +36,7 @@ def get_iso_thresholds_for_asset(asset=None) -> dict:
 
 
 # Đối chiếu vận tốc rung với hai ranh giới để phân loại A/B, C hoặc D.
+# TRA CỨU | Đánh giá độ rung theo ngưỡng ISO 10816.
 def evaluate_iso_10816(metric_code: str, value: float, asset=None) -> dict:
     """
     Đánh giá chỉ số độ rung vận tốc RMS (mm/s) theo tiêu chuẩn quốc tế ISO 10816-3 (Quy Tắc 9 & TC-ANOM-11).

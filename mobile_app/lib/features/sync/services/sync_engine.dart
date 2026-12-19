@@ -43,6 +43,7 @@ class SyncEngine {
   }
 
   // Khởi động một lượt đồng bộ khi đủ điều kiện.
+  // TRA CỨU | Đồng bộ ngoại tuyến. Bắt đầu gửi thao tác đang chờ.
   Future<void> triggerSync() async {
     if (_isSyncing || !NetworkService().isOnline) return;
     _isSyncing = true;
@@ -92,6 +93,7 @@ class SyncEngine {
   }
 
   // Đưa tác vụ lỗi vào diện gửi lại.
+  // TRA CỨU | Đồng bộ ngoại tuyến. Thử lại các thao tác bị lỗi.
   Future<void> retryFailedTasks() async {
     final prefs = await SharedPreferences.getInstance();
     final tenantId = prefs.getString('tenantId') ?? '';
@@ -100,6 +102,7 @@ class SyncEngine {
   }
 
   // Gửi từng thao tác theo loại dữ liệu.
+  // TRA CỨU | Đồng bộ ngoại tuyến. Phân loại thao tác để gọi hàm gửi tương ứng.
   Future<bool> _processTask(SyncQueueEntity task) async {
     try {
       if (task.retryCount >= 3) {
@@ -148,7 +151,7 @@ class SyncEngine {
       }
 
       if (success) {
-        // Success: Remove from queue
+        // Thành công thì xóa khỏi hàng đợi
         await AppDatabase.instance.syncQueueDao.deleteSyncTask(task.id);
         return true;
       } else {
@@ -158,7 +161,7 @@ class SyncEngine {
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) {
-        // Conflict
+        // Xung đột
         await _updateTaskStatus(task, 'CONFLICT');
       } else if (e.response?.statusCode == 400 || e.response?.statusCode == 403 || e.response?.statusCode == 404) {
         // Deterministic error (e.g. invalid status transition, missing notes)
@@ -168,7 +171,7 @@ class SyncEngine {
           task.copyWith(status: 'FAILED', retryCount: 3),
         );
       } else {
-        // Network or other server error
+        // Lỗi mạng hoặc máy chủ
         await _handleFailure(task);
       }
       return false;
@@ -228,6 +231,7 @@ class SyncEngine {
   }
 
   // Chuyển ảnh minh chứng lên máy chủ.
+  // TRA CỨU | Đồng bộ ngoại tuyến. Gửi ảnh minh chứng đã lưu.
   Future<bool> _syncPhoto(Map<String, dynamic> payload, Options options) async {
     final String woId = payload['woId'];
     final String filePath = payload['filePath'];

@@ -1,4 +1,4 @@
-# Mã hóa câu hỏi và tìm đoạn tài liệu gần nghĩa.
+# [Chatbot RAG] Mã hóa câu hỏi và tìm đoạn tài liệu gần nghĩa.
 """
 Sentence-Transformers Embedding & Multi-Source PGVector Query Engine (Rule 2, 4, 5, 10).
 - Uses paraphrase-multilingual-MiniLM-L12-v2 (384 dimensions)
@@ -76,6 +76,7 @@ def format_vector_for_sql(vector: List[float]) -> str:
 
 
 # Tìm các đoạn có nội dung gần với câu hỏi.
+# TRA CỨU | Chatbot RAG. Truy xuất đoạn tài liệu theo độ tương đồng vectơ.
 def retrieve_relevant_chunks(
     query_text: str,
     tenant_id: Optional[str] = None,

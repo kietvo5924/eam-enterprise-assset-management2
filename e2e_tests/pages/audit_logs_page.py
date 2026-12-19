@@ -1,4 +1,4 @@
-# Các thao tác trình duyệt dùng lại khi kiểm thử audit logs.
+# Thao tác trình duyệt dùng lại khi kiểm thử nhật ký thao tác.
 import re
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
@@ -20,8 +20,8 @@ class AuditLogsPage(BasePage):
         
     # Kiểm tra nhật ký có bản ghi.
     def verify_logs_present(self):
-        # The table should have some logs (or at least the empty state should be visible if no logs exist, but typically tests generate data)
-        # We'll just verify the table headers exist
+        # Bảng thường có dữ liệu do kiểm thử tạo ra. Nếu trống thì cần thấy thông báo chưa có nhật ký.
+        # Chỉ kiểm tra sự hiện diện của các tiêu đề cột
         expect(self.page.locator('th', has_text="Time").first).to_be_visible()
         expect(self.page.locator('th', has_text="User").first).to_be_visible()
         expect(self.page.locator('th', has_text="Action").first).to_be_visible()

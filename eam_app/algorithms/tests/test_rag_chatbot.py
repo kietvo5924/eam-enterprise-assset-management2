@@ -1,4 +1,4 @@
-# Kiểm thử thuật toán hỗ trợ bảo trì.
+# Kiểm thử trợ lý kỹ thuật RAG.
 """
 Comprehensive Acceptance Test Suite for Task 11.9:
 Intelligent AI Assistant / Chatbot (RAG & Sentence-Transformers).

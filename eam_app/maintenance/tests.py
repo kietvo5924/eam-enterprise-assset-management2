@@ -135,7 +135,7 @@ class PmInventoryDeductionTestCase(TestCase):
         self.assertIn(str(part_partial.id), wo.required_spare_parts)
         self.assertIn(str(part_zero.id), wo.required_spare_parts)
 
-        # Restoring/cancelling must NOT mint phantom stock
+        # Khôi phục hoặc hủy phiếu không được làm tăng tồn kho ảo
         WorkOrderTransitionService.restore_work_order_inventory(wo)
         part_partial.refresh_from_db()
         part_zero.refresh_from_db()
@@ -193,7 +193,7 @@ class PmInventoryDeductionTestCase(TestCase):
         completed_wo = WorkOrderTransitionService.complete_work_order(wo.id, self.user)
         self.assertEqual(completed_wo.status, "COMPLETED")
 
-        # Stock remains 8.00 (no double deduction on completion)
+        # Tồn kho vẫn là 8.00 vì không trừ lần hai lúc hoàn thành
         part.refresh_from_db()
         self.assertEqual(part.quantity_in_stock, Decimal("8.00"))
         self.assertEqual(completed_wo.actual_cost, Decimal("80000.00"))

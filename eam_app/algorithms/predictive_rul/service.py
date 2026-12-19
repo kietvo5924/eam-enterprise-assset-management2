@@ -1,4 +1,4 @@
-# Điều phối các bước xử lý về dự báo tuổi thọ còn lại.
+# [Tuổi thọ còn lại RUL] Điều phối các bước xử lý về dự báo tuổi thọ còn lại.
 """
 RUL Predictive Service (Phase 11.5 Orchestrator).
 Nhạc trưởng điều phối: Nạp chuỗi thời gian, gọi Guardrails, suy diễn PyTorch/NumPy LSTM,
@@ -37,6 +37,7 @@ class RULPredictiveService:
     """
 
     # Ước tính tuổi thọ còn lại và đánh giá độ tin cậy trước khi đưa ra khuyến nghị.
+    # TRA CỨU | Dự đoán tuổi thọ còn lại RUL. Điều phối dữ liệu đầu vào, dự đoán và kiểm tra kết quả.
     @classmethod
     @transaction.atomic
     def predict_asset_rul(

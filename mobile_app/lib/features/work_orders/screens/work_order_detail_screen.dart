@@ -105,7 +105,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
         ),
       );
     } else {
-      // Revert if failed?
+      // Hoàn tác khi thất bại?
     }
   }
 
@@ -1386,7 +1386,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Info
+              // Thông tin đầu trang
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -1614,7 +1614,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
 
               const SizedBox(height: 24),
 
-              // Checklist Section
+              // Danh sách kiểm tra
               Row(
                 children: [
                   Container(
@@ -1721,7 +1721,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
 
               const SizedBox(height: 20),
 
-              // Attachment Section
+              // Tệp đính kèm
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -2089,7 +2089,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
 
               const SizedBox(height: 32),
 
-              // Resolution Notes Section
+              // Ghi chú xử lý
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -2171,7 +2171,7 @@ class _WorkOrderDetailScreenState extends State<WorkOrderDetailScreen> {
 
               const SizedBox(height: 32),
 
-              // Bottom Action Menu
+              // Trình đơn thao tác phía dưới
               Row(
                 children: [
                   Container(

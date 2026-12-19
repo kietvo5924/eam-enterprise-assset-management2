@@ -62,13 +62,13 @@ class WorkOrder(BaseTenantModel):
     estimated_duration_minutes = models.IntegerField(null=True, blank=True)
     actual_duration_minutes = models.IntegerField(null=True, blank=True)
     
-    # Phase 10.3: Capitalization (CAPEX vs OPEX) & PM Overlap Suppression
+    # 10.3. Phân biệt chi phí đầu tư CAPEX và vận hành OPEX, tránh tính trùng bảo trì định kỳ
     is_capitalized = models.BooleanField(default=False)
     actual_cost = models.DecimalField(max_digits=19, decimal_places=2, null=True, blank=True)
     skipped_reason = models.CharField(max_length=50, null=True, blank=True)
     skipped_reference_wo = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='suppressed_pm_orders')
     
-    # Phase 11.1: Hungarian Assignment Optimization Fields
+    # 11.1. Dữ liệu tối ưu phân công Hungarian
     required_skill = models.CharField(max_length=64, null=True, blank=True)
     min_skill_level = models.SmallIntegerField(default=1)
     required_certification = models.CharField(max_length=100, null=True, blank=True)
@@ -85,9 +85,9 @@ class WorkOrder(BaseTenantModel):
     coords_y = models.FloatField(null=True, blank=True)
     floor_level = models.SmallIntegerField(default=1, null=True, blank=True)
     zone_id = models.CharField(max_length=64, blank=True, default='')
-    # Phase 11.2: Genetic Algorithm Optimization Fields
+    # 11.2. Dữ liệu tối ưu bằng thuật toán di truyền
     required_spare_parts = models.JSONField(default=list, blank=True)
-    # Phase 11.3: Technician Routing Optimization (TSP) Fields
+    # 11.3. Dữ liệu tối ưu lộ trình kỹ thuật viên TSP
     incident_location = models.ForeignKey(
         'assets.Location',
         on_delete=models.SET_NULL,
@@ -115,7 +115,7 @@ class WorkOrder(BaseTenantModel):
         help_text='Khung giờ kết thúc cho phép dừng máy để bảo trì'
     )
 
-    # Phase 11.8: Complex Maintenance Workflow & Facility Management (Decision Tree & HSM)
+    # 11.8. Quy trình bảo trì phức tạp theo cây quyết định và máy trạng thái phân cấp HSM
     SEVERITY_CHOICES = (
         ('NORMAL_MAINTENANCE', 'Normal Maintenance / Bảo dưỡng thông thường'),
         ('CRITICAL_OVERHAUL', 'Critical Overhaul / Đại tu thay thế cốt lõi'),
@@ -363,7 +363,7 @@ class WorkOrderCost(BaseTenantModel):
 # Lưu kết quả kiểm tra hiện diện tại hiện trường.
 class AttendanceLog(BaseTenantModel):
     """
-    Task 11.7: Smart Field Biometric Attendance & Micro-Geofencing Log
+    11.7. Nhật ký chấm công sinh trắc học và xác minh phạm vi tại hiện trường
     Lưu trữ lịch sử điểm danh hiện trường bất biến (Cổng Kép: Bắt đầu & Nghiệm thu).
     """
     VERIFICATION_METHOD_CHOICES = (

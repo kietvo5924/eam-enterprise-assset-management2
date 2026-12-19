@@ -74,7 +74,7 @@ class BleScanResult {
   }
 }
 
-/// BleBeaconService:
+/// Dịch vụ phát hiện thiết bị BLE
 /// Implements pure math Log-Distance Path Loss Model:
 ///   d = 10 ^ ((A - RSSI) / (10 * n))
 /// with nominal Measured Power at 1m A = -59 dBm, Path Loss Exponent n = 2.8.
@@ -154,7 +154,7 @@ class BleBeaconService {
     return sum.isNaN || sum.isInfinite ? 0.0 : sum;
   }
 
-  /// Euclidean L2-norm of a vector
+  /// Chuẩn Euclid L2 của vectơ
   // Tính độ dài vectơ.
   static double l2Norm(List<double> v) {
     double sumSq = 0.0;
@@ -170,7 +170,7 @@ class BleBeaconService {
     return math.sqrt(sumSq);
   }
 
-  /// Cosine Similarity from scratch:
+  /// Tự tính độ tương đồng cosin
   /// Cos(u, v) = (u . v) / (||u|| * ||v||)
   // Đo độ tương đồng theo hướng của hai vectơ.
   static double cosineSimilarity(List<double> u, List<double> v) {
@@ -265,6 +265,7 @@ class BleBeaconService {
 
   /// Quét sóng BLE thực tế đồng bộ điều kiện xác thực với Backend (RSSI >= -92 dBm)
   // Quét thiết bị phát tại máy.
+  // TRA CỨU | Quét Bluetooth BLE để tìm thiết bị phát tín hiệu ở máy.
   Future<BleScanResult> scanForBeacon({
     String? targetUuid,
     Duration timeout = const Duration(seconds: 4),

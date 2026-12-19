@@ -53,7 +53,7 @@ class TenantSettingsView(APIView):
 
         tenant = request.user.tenant
         
-        # Update settings
+        # Cập nhật cài đặt
         tenant.name = request.data.get('name', tenant.name)
         tenant.timezone = request.data.get('timezone', tenant.timezone)
         if 'logoUrl' in request.data or 'logo_url' in request.data:

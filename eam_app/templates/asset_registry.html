@@ -6,12 +6,12 @@
 
 
 {% block content %}
-<!-- Main Content -->
+<!-- Nội dung chính -->
 <div class="flex-1 flex flex-col lg:flex-row gap-4 lg:gap-6 overflow-hidden h-[calc(100vh-7rem)] max-h-[calc(100vh-7rem)]">
-  <!-- Left Pane: Asset List -->
+  <!-- Bên trái là danh sách tài sản -->
   <div id="left-pane" class="w-full lg:w-1/3 lg:min-w-[320px] lg:max-w-sm flex bg-white border border-neutral-200 rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex-col overflow-hidden transition-all duration-300 relative h-full max-h-full">
 
-    <!-- Full Header -->
+    <!-- Tiêu đề đầy đủ -->
     <div id="left-pane-header" class="p-3 border-b border-neutral-200 bg-white flex items-center justify-between z-10 shadow-sm shrink-0">
       <h2 class="font-bold text-neutral-800 text-sm flex items-center gap-2 whitespace-nowrap">
         <i class="ph-fill ph-list-tree text-primary"></i> Cây Tài Sản
@@ -55,13 +55,13 @@
       </div>
     </div>
 
-    <!-- Mini Header (Collapsed) -->
+    <!-- Tiêu đề thu gọn -->
     <div id="left-pane-mini-header" class="hidden py-4 border-b border-neutral-200 bg-white flex flex-col items-center z-10 h-full cursor-pointer hover:bg-neutral-50 transition-colors shrink-0" onclick="toggleLeftPane()" title="Mở rộng">
       <i class="ph-fill ph-list-tree text-primary text-xl"></i>
       <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mt-6" style="writing-mode: vertical-rl; text-orientation: mixed;">CÂY TÀI SẢN</span>
     </div>
 
-    <!-- Content -->
+    <!-- Nội dung -->
     <div id="left-pane-content" class="flex-1 flex flex-col overflow-hidden min-h-0 h-full">
       <div class="p-2 border-b border-neutral-100 bg-neutral-50/50 shrink-0">
         <div class="relative">
@@ -106,17 +106,17 @@
     </div>
   </div>
 
-  <!-- Right Pane: Asset Details -->
+  <!-- Bên phải là chi tiết tài sản -->
   <div id="right-pane" class="flex-1 bg-white border border-neutral-200 rounded-xl flex-col overflow-hidden min-w-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hidden lg:flex relative h-full max-h-full">
     
-    <!-- Empty State -->
+    <!-- Khi chưa có dữ liệu -->
     <div id="empty-state" class="flex-1 flex flex-col items-center justify-center text-neutral-400 p-6">
       <i class="ph-fill ph-cube text-6xl mb-4 text-neutral-200"></i>
       <h3 class="text-xl font-bold text-neutral-800 mb-2">Chọn một thiết bị để xem chi tiết</h3>
       <p class="text-sm">Bấm vào một thiết bị từ cây phân cấp bên trái để xem thông tin chi tiết.</p>
     </div>
 
-    <!-- Details View -->
+    <!-- Xem chi tiết -->
     <div id="details-view" class="hidden flex flex-col h-full max-h-full overflow-hidden">
       <div class="p-3.5 sm:p-4 border-b border-neutral-200 bg-white shrink-0 relative overflow-hidden">
         <div class="absolute top-0 right-0 -mr-16 -mt-16 w-[300px] h-[300px] rounded-full bg-gradient-to-bl from-info/10 via-primary-100/20 to-transparent blur-3xl opacity-50 pointer-events-none"></div>
@@ -144,7 +144,7 @@
                 <span class="flex items-center gap-1.5 text-info bg-info/10 px-2 py-0.5 rounded-lg font-semibold"><i class="ph-fill ph-tree-structure text-sm"></i> <span id="detail-template"></span></span>
               </div>
               <div id="detail-timestamps" class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 text-xs mt-1.5 text-neutral-500">
-                <!-- Timestamp content injected by JS -->
+                <!-- JavaScript điền mốc thời gian -->
               </div>
             </div>
           </div>
@@ -174,11 +174,11 @@
         </div>
       </div>
 
-      <!-- Scrollable Content -->
+      <!-- Nội dung có thể cuộn -->
       <div class="flex-1 overflow-y-auto min-h-0 bg-neutral-50/60 p-4 sm:p-6 custom-scrollbar">
         <div class="space-y-4 sm:space-y-6">
 
-          <!-- TOP CARDS -->
+          <!-- Các thẻ phía trên -->
           <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
             <!-- Vị trí thực tế -->
             <div class="bg-white border border-primary/10 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow min-w-0 flex flex-col justify-center">
@@ -211,7 +211,7 @@
               <p class="text-[10px] font-bold text-success/60 uppercase tracking-widest mb-3">Mã QR</p>
               <div class="flex items-start gap-3 min-w-0">
                 <div class="p-1 bg-white border border-neutral-100 rounded-lg shadow-sm shrink-0 mt-0.5 w-14 h-14 flex items-center justify-center bg-gray-100 qr-canvas-container" id="qr-container">
-                  <!-- QR Canvas injected here -->
+                  <!-- Vùng vẽ mã QR -->
                 </div>
                 <div class="min-w-0 flex-1">
                   <p class="font-bold text-neutral-900 text-base leading-tight truncate font-mono" id="card-qr-code">QR</p>
@@ -225,7 +225,7 @@
             </div>
           </div>
 
-          <!-- BOTTOM TABS -->
+          <!-- Các thẻ phía dưới -->
           <div class="bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden p-6">
             <div class="flex gap-6 border-b border-neutral-200 mb-6">
               <button onclick="switchTab('info')" id="tab-btn-info" class="pb-3 text-sm font-semibold border-b-2 border-primary text-primary flex items-center gap-2 transition-colors"><i class="ph-fill ph-info"></i> Thông Tin Chung</button>
@@ -274,7 +274,7 @@
                     <p class="font-medium text-neutral-500">Chưa có lịch sử bảo trì</p>
                   </div>
                   <div id="history-timeline" class="hidden space-y-4">
-                    <!-- History injected here -->
+                    <!-- Vùng hiển thị lịch sử -->
                   </div>
                 </div>
               </div>
@@ -346,7 +346,7 @@
                     </div>
                   </div>
 
-                  <!-- Details Grid -->
+                  <!-- Lưới thông tin chi tiết -->
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                     <div class="bg-white p-3 rounded-xl border border-neutral-100 shadow-xs">
                       <span class="text-neutral-400 font-bold block mb-1">ĐỘ TIN CẬY 90% (MC-DROPOUT)</span>
@@ -382,17 +382,17 @@
                     </div>
                   </div>
 
-                  <!-- Recommendation Banner -->
+                  <!-- Khuyến nghị -->
                   <div id="rul-recommendation-box" class="mt-3 p-3 bg-neutral-100/70 border border-neutral-200/80 rounded-xl text-xs flex items-start gap-2 text-neutral-700">
                     <i class="ph-bold ph-lightbulb text-primary text-base mt-0.5 shrink-0"></i>
                     <p id="rul-recommendation-text" class="m-0 font-medium leading-relaxed">Đang nạp dữ liệu khuyến nghị bảo trì...</p>
                   </div>
                 </div>
 
-                <!-- Anomaly Alerts Container -->
+                <!-- Cảnh báo bất thường -->
                 <div id="meter-alerts-container" class="hidden"></div>
 
-                <!-- Control Bar -->
+                <!-- Thanh điều khiển -->
                 <div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
                   <div class="relative w-full sm:max-w-md">
                     <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"></i>
@@ -410,7 +410,7 @@
                     <p class="font-medium text-neutral-500">Chưa có chỉ số hoạt động nào</p>
                   </div>
                   <div id="meter-timeline" class="hidden relative border-l-2 border-neutral-200 ml-3 pl-6 space-y-6">
-                    <!-- Timeline items injected here -->
+                    <!-- Các mốc trên dòng thời gian -->
                   </div>
                 </div>
               </div>
@@ -466,7 +466,7 @@
       </div>
 
       <div class="grid grid-cols-3 gap-3">
-        <!-- Metric Code -->
+        <!-- Mã chỉ số -->
         <div>
           <label class="block text-xs font-bold text-neutral-600 uppercase tracking-wider mb-1.5">Chỉ số đo (*)</label>
           <select id="meter-metric-code" onchange="onMetricCodeChange(this.value)" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-semibold text-neutral-800 focus:outline-none focus:border-primary">
@@ -483,12 +483,12 @@
             <option value="CUSTOM">Khác... (Chỉ số tùy chỉnh)</option>
           </select>
         </div>
-        <!-- Ambient Temperature -->
+        <!-- Nhiệt độ môi trường -->
         <div>
           <label class="block text-xs font-bold text-neutral-600 uppercase tracking-wider mb-1.5">Nhiệt độ MT (°C)</label>
           <input type="number" id="meter-ambient-temp" step="0.5" placeholder="VD: 30.0" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-sm text-neutral-800 focus:outline-none focus:border-primary">
         </div>
-        <!-- Load Factor Dropdown -->
+        <!-- Chọn hệ số tải -->
         <div>
           <label class="block text-xs font-bold text-neutral-600 uppercase tracking-wider mb-1.5">Mức tải máy lúc đo (*)</label>
           <select id="meter-load-factor" class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-semibold text-neutral-800 focus:outline-none focus:border-primary">
@@ -530,7 +530,7 @@
         <textarea id="meter-reading-remarks" rows="2" placeholder="Vị trí ổ bi, tiếng ồn lạ, lưu ý..." class="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-sm text-neutral-700 focus:outline-none focus:border-primary resize-none"></textarea>
       </div>
 
-      <!-- Result Banner (Hidden initially) -->
+      <!-- Ẩn kết quả khi mới mở -->
       <div id="meter-submit-result" class="hidden p-3 rounded-xl text-xs font-medium"></div>
     </div>
 
@@ -546,7 +546,7 @@
   </div>
 </div>
 
-<!-- Override Phantom Recovery Modal -->
+<!-- Xác nhận ghi đè khi phát hiện phục hồi giả -->
 <div id="override-phantom-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4">
   <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col">
     <div class="px-6 py-4 border-b border-neutral-200 flex justify-between items-center bg-neutral-50 shrink-0">
@@ -580,7 +580,7 @@
   </div>
 </div>
 
-<!-- Move Asset Modal -->
+<!-- Di chuyển tài sản -->
 <div id="move-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4">
   <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-[90vh] overflow-hidden flex flex-col">
     <div class="px-6 py-4 border-b border-neutral-200 flex justify-between items-center bg-neutral-50 shrink-0">
@@ -625,7 +625,7 @@
       <input type="hidden" id="asset-id" value="">
       <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-4">
-          <!-- Column 1 -->
+          <!-- Cột 1 -->
           <div>
             <label class="block text-sm font-bold text-neutral-700 mb-1.5">Tên tài sản <span class="text-danger">*</span></label>
             <input type="text" id="asset-name" required class="w-full px-4 py-2 bg-white border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium h-10">
@@ -748,7 +748,7 @@
 </div>
 
 
-<!-- Print Filter Modal -->
+<!-- Chọn bộ lọc khi in -->
 <div id="bulk-filter-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4">
   <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col">
     <div class="px-6 py-4 border-b border-neutral-200 flex justify-between items-center bg-neutral-50 shrink-0">
@@ -811,7 +811,7 @@
   </div>
 </div>
 
-<!-- Import Assets Modal -->
+<!-- Nhập tài sản từ tệp -->
 <div id="import-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4">
   <div class="bg-white rounded-3xl shadow-xl w-full max-w-[560px] max-h-[90vh] overflow-hidden flex flex-col p-0 fancy-modal relative">
     <button onclick="closeImportModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white hover:bg-danger hover:border-danger transition-all z-50 cursor-pointer">
@@ -1062,7 +1062,7 @@
     url.searchParams.set('assetId', id);
     window.history.replaceState({}, '', url);
 
-    // UI update for tree
+    // Cập nhật cây tài sản
     document.querySelectorAll('.asset-item').forEach(el => {
       el.classList.remove('bg-primary-50', 'text-primary', 'font-semibold', 'relative');
       el.classList.add('text-neutral-700', 'hover:bg-neutral-100');
@@ -1195,7 +1195,7 @@
       document.getElementById('btn-create-wo').href = "{% url 'portal_work_orders' %}?asset_id=" + id;
       fetchMeterReadings(id);
 
-      // Generate QR
+      // Tạo mã QR
       const qrContainer = document.getElementById('qr-container');
       qrContainer.innerHTML = '<canvas id="qr-canvas"></canvas>';
       QRCode.toCanvas(document.getElementById('qr-canvas'), data.qrCode, {
@@ -1309,6 +1309,7 @@
   }
 
   // Gửi dữ liệu hồ sơ máy.
+  // TRA CỨU | Gửi biểu mẫu thêm hoặc cập nhật tài sản.
   function submitAsset() {
     const id = document.getElementById('asset-id').value;
     const name = document.getElementById('asset-name').value;
@@ -1509,6 +1510,7 @@
   }
 
   // In mã QR của máy.
+  // TRA CỨU | In mã QR tài sản.
   function handlePrintQR() {
     if (!currentSelectedAssetId) return;
     const data = assetsData[currentSelectedAssetId];
@@ -1677,18 +1679,18 @@
     // Kiểm tra nhánh có dữ liệu phù hợp.
     const checkNodeVisibility = (node) => {
       let isVisible = false;
-      // Does it match search directly?
+      // Nút này có khớp trực tiếp từ khóa không?
       if (matchingLocations.has(node) && !status && !category) {
         isVisible = true; // Wait, if there are status/category filters, legacy applies them to assets. If no assets match, is the location still visible? Legacy says YES if the location matched search directly! But let's just make it visible.
       }
       
-      // Does it have visible assets?
+      // Có tài sản nào đang hiển thị không?
       const directAssets = Array.from(node.querySelectorAll(':scope > div[id^="children-"] > .asset-item'));
       if (directAssets.some(a => a.style.display !== 'none')) {
         isVisible = true;
       }
       
-      // Does it have visible children?
+      // Có nút con nào đang hiển thị không?
       const directChildren = Array.from(node.querySelectorAll(':scope > div[id^="children-"] > .tree-node'));
       for (const child of directChildren) {
         if (checkNodeVisibility(child)) {
@@ -2311,6 +2313,7 @@
   }
 
   // Yêu cầu tính lại tuổi thọ.
+  // TRA CỨU | Yêu cầu dự đoán tuổi thọ còn lại RUL cho máy đang chọn.
   function runRulPrediction() {
     if (!currentSelectedAssetId) {
       alert("Vui lòng chọn thiết bị.");
@@ -2599,10 +2602,10 @@
           </div>
         </div>
 
-        <!-- Secondary Alerts Strip -->
+        <!-- Dải cảnh báo phụ -->
         ${secondaryHtml}
 
-        <!-- Work Order Action Bar -->
+        <!-- Thanh thao tác phiếu công việc -->
         ${workOrderHtml}
       </div>
     `;
@@ -2668,7 +2671,7 @@
         const metricCode = mr.metricCode || 'VIBRATION';
         const machineState = mr.machineState || 'RUNNING';
 
-        // Badges
+        // Nhãn trạng thái
         let isoBadge = '';
         if (metricCode === 'VIBRATION' && val !== undefined) {
           const numVal = parseFloat(val);
@@ -2806,6 +2809,7 @@
   }
 
   // Gửi số đo để đánh giá tình trạng máy.
+  // TRA CỨU | Gửi số đo cảm biến để kiểm tra bất thường.
   function submitConditionMonitoringReading() {
     if (!currentSelectedAssetId) {
       alert("Chưa chọn tài sản.");

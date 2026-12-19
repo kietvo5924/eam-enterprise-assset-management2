@@ -1,4 +1,4 @@
-# Kiểm thử thao tác trên trình duyệt.
+# Kiểm thử đăng nhập và đăng xuất trên trình duyệt.
 import pytest
 from playwright.sync_api import expect
 from pages.auth_page import AuthPage
@@ -8,7 +8,7 @@ def test_login_success(page, base_url, admin_user):
     auth_page = AuthPage(page, base_url)
     auth_page.login(admin_user["username"], admin_user["password"])
     
-    # Wait for navigation to dashboard
+    # Chờ chuyển tới bảng tổng quan
     page.wait_for_url(f"{base_url}/")
     
     # Verify Dashboard elements (look for the "Chào buổi sáng" text or the sidebar Dashboard item)
@@ -19,8 +19,8 @@ def test_login_failure(page, base_url):
     auth_page = AuthPage(page, base_url)
     auth_page.login("wronguser", "wrongpass")
     
-    # Look for the error alert
-    # The django login view flashes a message, but let's check if we stay on login
+    # Tìm thông báo lỗi
+    # Django hiển thị thông báo. Kiểm tra trình duyệt có ở lại trang đăng nhập không.
     expect(page).to_have_url(f"{base_url}/login/")
 
 # Kiểm tra đăng xuất.
@@ -29,10 +29,10 @@ def test_logout(page, base_url, admin_user):
     auth_page.login(admin_user["username"], admin_user["password"])
     page.wait_for_url(f"{base_url}/")
     
-    # Open the user menu
+    # Mở trình đơn tài khoản
     page.locator('#user-menu-btn').first.click()
-    # Click logout
+    # Nhấn đăng xuất
     auth_page.logout()
     
-    # Expect redirect to login
+    # Kiểm tra chuyển về trang đăng nhập
     page.wait_for_url(f"{base_url}/login/")

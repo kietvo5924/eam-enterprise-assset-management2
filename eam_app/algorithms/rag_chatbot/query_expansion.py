@@ -1,4 +1,4 @@
-# Mở rộng cách gọi tại xưởng thành từ khóa kỹ thuật.
+# [Chatbot RAG] Mở rộng cách gọi tại xưởng thành từ khóa kỹ thuật.
 """
 Slang & Onomatopoeia Query Expansion Engine (Rule 2).
 Transforms vernacular industrial terms and onomatopoeia into standardized technical keywords
@@ -11,6 +11,7 @@ from .safety_config import ensure_safety_config_loaded
 
 
 # Mở rộng cách gọi tại xưởng thành từ khóa kỹ thuật.
+# TRA CỨU | Mở rộng câu hỏi bằng thuật ngữ kỹ thuật tương ứng tiếng lóng tại xưởng.
 def expand_slang_query(prompt: str, asset_context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """
     Expands vernacular slang and onomatopoeic terms into technical equivalents.
@@ -19,7 +20,7 @@ def expand_slang_query(prompt: str, asset_context: Optional[Dict[str, Any]] = No
         prompt: Raw user query in Vietnamese.
         asset_context: Optional asset dictionary (e.g. {'model': 'PUMP-X100', 'manufactureYear': 2018}).
         
-    Returns:
+    Kết quả trả về
         dict: {
             'original_prompt': str,
             'expanded_query': str,
